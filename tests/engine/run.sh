@@ -25,6 +25,9 @@ done
 # the kick from hit to hit (24 Dec 2026): every hit the first one, whatever the kick before left; a key as it sounds, no tick
 "$CC" -std=c99 -O2 -Wall -Iapp/dsp tests/engine/test_hits.c "$OUT"/brk_fx.o "$OUT"/kick.o "$OUT"/brk_math.o -lm -o "$OUT/test_hits"
 "$OUT/test_hits"
+# the FX chain in two passes, the second core's with SPACE and the first's (26 Dec 2026): the samples of the chain in one, bit for bit
+"$CC" -std=c99 -O2 -Wall -D_POSIX_C_SOURCE=200809L -Iapp/dsp tests/engine/test_passes.c "$OUT"/brk_fx.o "$OUT"/brk_math.o -lm -o "$OUT/test_passes"
+"$OUT/test_passes"
 # KICK › MORE › LEVEL's AUTO GAIN (23 Dec 2026), built in whatever the edition (app/lb_custom.h LB_AG)
 for f in brk_fx kick brk_math; do
     "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_AG=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/ag_$f.o"

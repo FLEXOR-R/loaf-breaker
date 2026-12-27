@@ -144,5 +144,29 @@
   to set them against: perso/stress (a3eec73e, everything on; FLEXOR, 8 Dec 2026: "CPU 98 % / PK 104 %"), counted the same way: 1,219,000 a block, 171,000 of them the second core's; with its six effects shed, as the guard leaves them there, 897,000 and 88,000. So **the whole block is about 830,000 to 1,070,000 instructions of the
   first core**, and the guard acts at 90 % of it. In the next LOAF BREAKER's BLACK FLEXOR's P1 is 477,000 (58,000 the chain's first pass, the second core's): 39 to 51 %; KICK 2, the heaviest of their twenty, 717,000 at worst: 62 to 80 %; with SPACE's DUB over it 796,000: 69 to 89 %. Another processor, its own caches: a scale, no more;
   the CUSTOMs' METER (EDIT, MORE) reads the true one.
-  - *To do, a later step's*: SPACE's plate and its echo hear nothing but the chain's first pass (`verb`, `echo`): made at its end (`brk_fx_pre`, the second core, while the first makes the kick) rather than in `brk_fx_post`, their sum, left and right, put back in those two buffers, they would cost the first core next to nothing and no memory; the REVERB
-    and the DELAY of a slot are played there already.
+    About 11,000 of `app_render` itself are the simulator's own ear (factory.c `host_out`): not on the FM-1.
+  - **SPACE on the second core** (26 Dec 2026, built and proven in the simulator; it was *to do* here): `brk_fx_pre`, the second core's job while the first makes the kick, now makes all the break does without the drums: the chain, its wet mix, the delay after
+    the chain (SPACE's ECHO, DUB, KILL BREAK's) and the plate (SPACE's REVERB, KILL BREAK's tail). `brk_fx_post`, the first core's, adds the drums, then the echoes, then the plate, then the limiter: the order they always had, for floats summed in another round another way. So the
+    shares are kept apart, not summed: the chain in `l` and `r`, the echoes in `in` and `echo`, the plate in `verb` and `room` (app.c `cj.room`: `kl`, nobody's before the overlays): no memory. A share at rest is -0.0f, which leaves what it is added to as it is, a zero's sign too. The FILTER pad's THRU no longer
+    sends the whole chain back to the first core: it filters the drums alone, in their buffer (`drums_thru`), as they join.
+    Not split, as before: the drums THROUGH the chain (MIX, `drums_chain`; AROUND it by default): the chain, the echo and the plate then hear the kick, so all of it stays on the first core, after the kick (P1 with DUB: 555 / 579 before, 520 / 544 now, the break's relief alone).
+    **Nothing the job reads or writes is touched by the first core before `cpu2_done`** (its lines, `rv_*`, `dl_*`, `dub_*`, `pre_q`; the kick's own slots are never a DELAY nor a REVERB). The first core's pass over the KICK FX reads five or six of its words ahead of a test (`dj_s`, `dl_taken` ..) and throws them away, as it always
+    did; it writes none of them: walked in the FM-1's own machine code, both editions. One case isn't the same as before, and it never was right: a job that comes back LATE (over 8 ms: the block is lost
+    already) or faulted is made again on buffers half used: one block, then one core until power-off.
+    The path of a block (before the hand-over + the longer of the kick and the job + after), thousands of instructions, the BLACK, FLEXOR's save, mean / worst of 340 blocks, with the two reliefs just below in:
+
+    | | the path before | now | the job before | now |
+    |---|---|---|---|---|
+    | P1, SPACE at OFF | 426 / 450 | 378 / 401 | 67 / 68 | 76 / 77 |
+    | P1, ROOM | 481 / 505 | 378 / 402 | 69 / 70 | 132 / 133 |
+    | P1, DUB | 505 / 529 | 379 / 402 | 69 / 70 | 154 / 156 |
+    | KICK 2, DUB | 575 / 601 | 449 / 474 | 69 / 70 | 154 / 156 |
+    | a STACK kick, SPACE at OFF | 530 / 667 | 442 / 571 | 67 / 68 | 76 / 77 |
+    | a STACK kick, DUB | 608 / 745 | 442 / 572 | 69 / 70 | 154 / 156 |
+
+    A room costs the first core nothing any more as long as the kick is the longer of the two: each of FLEXOR's twenty is with DUB on, but for the quiet moments of KICK 19 and 20. The job is the longest with four heavy effects in the chain and DUB (TAPE, FLANGER, COMP, EQ: 375 / 378 for a
+    kick's 239 / 245): the path is then 515 / 533, where it was 558 / 576. That is not the longest job there is (checked again on 27 Dec 2026): four TAPEs, their settings, the drums and the filters at random and DUB take it to 527 in the BLACK and 421 in the public version, 39 to 63 % of a full block (the version before, the same programmes: 443 and 335). The path is never worse than before, since what the job took on came off the first core's end. What the two cores cost each other in memory isn't counted there: SETUP's CPU and METER on an FM-1 say it.
+    Proof: engine test test_passes (the chain in two passes against one, random programmes); a harness on both engines (620,000 blocks), random programmes of 60 s in both editions' simulators (1,888,000 blocks, three hours of sound) and the eight rooms one by one (714,000 blocks), the job made at once, at the wait, on a true thread, dropped in the middle (one core from then
+    on), one core from the start: no block differs.
+  - **Two more reliefs, the same samples bit for bit** (26 Dec 2026): STACK's two voices in runs (kick-sound.md: -46,000 a block on a STACK kick) and the break in runs (breaks.md: -36,000 a block, always). Left as ideas: the guard takes SPACE off first, which frees the first core of nothing now while the
+    kick is the longer: it could take off what the late core has; the break's voices on the second core too, once its events are known (-38,000).

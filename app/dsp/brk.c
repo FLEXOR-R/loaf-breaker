@@ -1691,9 +1691,8 @@ static void role_gains(const brk_break_t *b)   /* (once a block) */
 #endif
     }
 }
-static float voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf)   /* (18 Dec 2026: an active voice's
-                                          * sample, its sums the caller's, voice_sum: no call for a voice silent, the
-                                          * sums in registers, the same values in the same order) */
+static inline __attribute__((always_inline)) float voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf)   /* (an
+                                          * active voice's sample: voice_run's) */
 {
     float x;
     if (pf > 0.9999f && pf < 1.0001f)
@@ -1765,25 +1764,89 @@ static float voice_tick(const brk_break_t *b, voice_t *o, float inc, float pf)  
     return x;
 }
 
-/* a voice's sample into the render's sums: the mix, the DUCK's spared share, the throws (voice_tick's, as it added them) */
-static inline __attribute__((always_inline)) void voice_sum(const voice_t *o, float x, float *acc, float *ea, float *va,
-                                                            float *pa)
+/* a voice's next m samples into the render's sums, from i: the mix, the DUCK's spared share, the throws (26 Dec 2026: the
+ * run at a go, a voice after the other: the same sums in the same order a sample); it stops where the voice does. Its speed
+ * is inc[0], or, ts 1 (the tape turns), each sample's own */
+static void voice_run(const brk_break_t *b, voice_t *o, const float *inc, uint32_t ts, float pf, float *out, uint32_t i, uint32_t m)
 {
-    *acc += x;
-    if (!MFX_NOSPARE && ds_mode && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES)
-        *pa += x * (o->kk ? rg_pr[o->slice] : rg_prx[o->slice]);      /* (its share spared by the DUCK) */
-    if (!(MFX_NOSLX & 1) || MFX_TAKES) {
-        *ea += x * o->echo;
-        *va += x * o->verb;
+    float *pa = 0, *ea = 0, *va = 0, sp = 0.0f;
+    if (!MFX_NOSPARE && ds_mode && o->slice >= 0 && o->slice < (int32_t)BRK_MAX_SLICES) {
+        pa = duck_part;                  /* (its share spared by the DUCK) */
+        sp = o->kk ? rg_pr[o->slice] : rg_prx[o->slice];
     }
+    if (!(MFX_NOSLX & 1) || MFX_TAKES) {
+        ea = o->echo != 0.0f ? send_echo : 0;
+        va = o->verb != 0.0f ? send_verb : 0;
+    }
+    for (m += i; i < m && o->active; i++, inc += ts) {
+        float x = voice_tick(b, o, *inc, pf);
+        out[i] += x;
+        if (pa)
+            pa[i] += x * sp;
+        if (ea)
+            ea[i] += x * o->echo;
+        if (va)
+            va[i] += x * o->verb;
+    }
+}
+/* m samples of p at k, a sum of the render's the voices have gone into (p 0: nobody hears it) */
+static __attribute__((noinline)) void sum_scale(float *p, float k, uint32_t m)
+{
+    if (p)
+        for (; m; m--)
+            *p++ *= k;
+}
+#define TV_N 16u                         /* (samples at a go while the tape turns) */
+/* (26 Dec 2026) the break from event to event: how many of the next `left` samples come before anything begins (a step, a tick, a
+ * repeat): the counters, all down by one a sample, go down by as many at once (exact: whole numbers off floats over them). 0:
+ * the next one needs brk_render's whole loop */
+BRK_COLD static uint32_t run_len(uint32_t left, int playing)
+{
+    float *c[9], t = (float)left + 1.0f;
+    uint32_t i, k = 0u, m;
+    if (playing) {
+        c[k++] = &to_next;
+        if (clk_k < 12u)
+            c[k++] = &clk_left;
+        if (sr_slice >= 0)
+            c[k++] = &sr_left;
+        if (rat_count)
+            c[k++] = &rat_left;
+    }
+    for (i = 0; i < 2u; i++) {
+        lane_t *o = &kl[i];
+        int w = o->pending != BRK_NO_SLICE && o->pending_wait >= 0.0f && playing;
+        if ((w || o->slice >= 0) && (i || !suppressed())) {
+            if (w)
+                c[k++] = &o->pending_wait;
+            if (o->slice >= 0)
+                c[k++] = &o->left;
+        }
+    }
+    if (roll_slice >= 0)
+        c[k++] = &roll_left;
+    for (i = 0; i < k; i++)
+        t = *c[i] < t ? *c[i] : t;
+    if (playing && dbl_p && to_next - (float)step_in_len < t)
+        t = to_next - (float)step_in_len;   /* (DOUBLE: the 16th's second step) */
+    if (t <= 1.0f)
+        return 0u;
+    m = (uint32_t)t;
+    if ((float)m == t)                   /* (there on that very sample) */
+        m--;
+    for (i = 0; i < k; i++)
+        *c[i] -= (float)m;
+    if (playing)
+        step_age += (float)m;
+    return m;
 }
 
 static const brk_break_t *swap_now(void);
-void brk_render(float *out, uint32_t n)
+BRK_COLD void brk_render(float *out, uint32_t n)
 {
     const brk_break_t *b = brk_now;
-    uint32_t i, pads = p_pads;
-    float sl = step_len(), inc, pf, half, hmt, ratio, sw = brk_clampf(p_swing, 0.5f, 0.75f);
+    uint32_t i, m, pads = p_pads;
+    float sl = step_len(), pf, half, hmt, ratio, sw = brk_clampf(p_swing, 0.5f, 0.75f);
     float bsl = p_bhalf ? 2.0f * sl : p_bdbl ? 0.5f * sl : sl;   /* (a 16th of the break: two of the tempo's at half time) */
     float sk_po = -1.0f;                 /* (16 Dec 2026: the glide's swap on this step: the voice playing's place in the old
                                           * loop, 0..1: carry_twin) */
@@ -1898,8 +1961,19 @@ void brk_render(float *out, uint32_t n)
     if (((pads & ~(uint32_t)MFX_PADOFF) >> PAD_REVERSE) & 1u)
         half *= brk_clampf(p_ps.rev_speed, 0.5f, 2.0f);
     ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) * (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
-    for (i = 0; i < n; i++) {
-        float acc = 0.0f, ea = 0.0f, va = 0.0f, pa = 0.0f, g;
+    for (i = 0; i < n; i += m) {
+        /* (26 Dec 2026: the samples before the next thing that begins in one go, the same as one by one, bit for bit; while the tape
+         * turns, VINYL BREAK's or BRKCORE's (ts), TV_N at most, each at its own speed) */
+        float iv[TV_N], tv[TV_N];
+        uint32_t j, ts = bc_tdec > 0.0f;
+#if !(MFX_PADOFF >> 6 & 1)
+        ts |= tape < 1.0f || ((PN >> PAD_TAPESTOP) & 1u);
+#endif
+        m = n - i;
+        m = run_len(ts && m > TV_N ? TV_N : m, playing);
+        if (m)
+            goto play;
+        m = 1u;
         if (playing) {
             to_next -= 1.0f;
             if (to_next <= 0.0f) {
@@ -1994,29 +2068,26 @@ void brk_render(float *out, uint32_t n)
                 }
             }
         }
-        {
-            uint32_t j;
-            for (j = 0; j < 2u; j++) {   /* (the pads that own the loop's voice hold lane 0, not the layer) */
-                lane_t *k = &kl[j];
-                int go = ((k->pending != BRK_NO_SLICE && k->pending_wait >= 0.0f && playing) || k->slice >= 0) &&
-                         (j || !suppressed());   /* (16 Dec 2026: asked only when a key waits or loops: nothing
+        for (j = 0; j < 2u; j++) {       /* (the pads that own the loop's voice hold lane 0, not the layer) */
+            lane_t *k = &kl[j];
+            int go = ((k->pending != BRK_NO_SLICE && k->pending_wait >= 0.0f && playing) || k->slice >= 0) &&
+                     (j || !suppressed());   /* (16 Dec 2026: asked only when a key waits or loops: nothing
                                           * else reads it, and suppressed() changes nothing) */
-                if (k->pending != BRK_NO_SLICE && k->pending_wait >= 0.0f && playing && go) {
-                    k->pending_wait -= 1.0f;   /* a snap less than a step (or OFF): its moment */
-                    if (k->pending_wait <= 0.0f)
-                        key_snapped(k, b);
-                }
-                if (k->slice >= 0 && go) {   /* the key loop: its window again, every steps 16ths */
-                    k->left -= 1.0f;
-                    if (k->left <= 0.0f) {   /* (the settings as they are now: a one shot turned back to a loop
-                                              * loops again) */
-                        key_refresh(k, b, k->slice);
-                        if (k->set.mode != KEY_ONESHOT) {
-                            k->n++;
-                            key_begin(k, b, k->slice);
-                        }
-                        k->left += k->steps * bsl;
+            if (k->pending != BRK_NO_SLICE && k->pending_wait >= 0.0f && playing && go) {
+                k->pending_wait -= 1.0f;   /* a snap less than a step (or OFF): its moment */
+                if (k->pending_wait <= 0.0f)
+                    key_snapped(k, b);
+            }
+            if (k->slice >= 0 && go) {   /* the key loop: its window again, every steps 16ths */
+                k->left -= 1.0f;
+                if (k->left <= 0.0f) {   /* (the settings as they are now: a one shot turned back to a loop
+                                          * loops again) */
+                    key_refresh(k, b, k->slice);
+                    if (k->set.mode != KEY_ONESHOT) {
+                        k->n++;
+                        key_begin(k, b, k->slice);
                     }
+                    k->left += k->steps * bsl;
                 }
             }
         }
@@ -2035,18 +2106,7 @@ void brk_render(float *out, uint32_t n)
                     roll_gain = 0.02f;
             }
         }
-        /* tape stop: stop_beats down to nothing, spin_steps back up */
-#if !(MFX_PADOFF >> 6 & 1)
-        if ((PN >> PAD_TAPESTOP) & 1u) {
-            tape -= 1.0f / (brk_clampf(p_ps.stop_beats, 0.25f, 16.0f) * 4.0f * sl);
-            if (tape < 0.0f)
-                tape = 0.0f;
-        } else if (tape < 1.0f) {
-            tape += 1.0f / (brk_clampf(p_ps.spin_steps, 0.25f, 8.0f) * sl);
-            if (tape > 1.0f)
-                tape = 1.0f;
-        }
-#endif
+    play:
         {
             float fxp = 0.0f;            /* the pads' own pitch: the roll's ramp, the freeze's offset */
             if (roll_slice >= 0)
@@ -2063,50 +2123,83 @@ void brk_render(float *out, uint32_t n)
                 }
                 pf = pf_val;
             }
-            if (bc_tdec > 0.0f && (bc_tape -= bc_tdec) < 0.0f)   /* (BRKCORE's tape stop) */
-                bc_tape = 0.0f;
-            inc = ratio * half * (p_vinyl ? tape : 1.0f) * bc_tape;
-            if (!keep) {                 /* SPEED: the pitch is the speed */
-                inc *= pf;
-                pf = 1.0f;
+            for (j = 0; j < (ts ? m : 1u); j++) {
+#if !(MFX_PADOFF >> 6 & 1)
+                /* tape stop: stop_beats down to nothing, spin_steps back up */
+                if ((PN >> PAD_TAPESTOP) & 1u) {
+                    tape -= 1.0f / (brk_clampf(p_ps.stop_beats, 0.25f, 16.0f) * 4.0f * sl);
+                    if (tape < 0.0f)
+                        tape = 0.0f;
+                } else if (tape < 1.0f) {
+                    tape += 1.0f / (brk_clampf(p_ps.spin_steps, 0.25f, 8.0f) * sl);
+                    if (tape > 1.0f)
+                        tape = 1.0f;
+                }
+#endif
+                if (bc_tdec > 0.0f && (bc_tape -= bc_tdec) < 0.0f)   /* (BRKCORE's tape stop) */
+                    bc_tape = 0.0f;
+                tv[j] = tape;
+                iv[j] = ratio * half * (p_vinyl ? tape : 1.0f) * bc_tape * (keep ? 1.0f : pf);   /* (SPEED: the pitch is the speed) */
             }
-            pf *= hmt;
+            pf = keep ? pf * hmt : hmt;
         }
-        if (v[0].active)
-            voice_sum(&v[0], voice_tick(b, &v[0], inc, pf), &acc, &ea, &va, &pa);
-        if (v[1].active)
-            voice_sum(&v[1], voice_tick(b, &v[1], inc, pf), &acc, &ea, &va, &pa);
-        if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
-            float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f)), linc = ratio * half * tape;
-            if (!keep) {
-                linc *= lpf;
-                lpf = 1.0f;
-            }
-            if (lv[0].active)
-                voice_sum(&lv[0], voice_tick(b, &lv[0], linc, lpf), &acc, &ea, &va, &pa);
-            if (lv[1].active)
-                voice_sum(&lv[1], voice_tick(b, &lv[1], linc, lpf), &acc, &ea, &va, &pa);
-        }
-        /* the gate pad: open for gate_len of each 1/8, 1/16 or 1/32 */
-        g = 1.0f;
-        gate_pos += 1.0f;
-        if (((PN >> PAD_GATE) & 1u) && playing) {
-            float per = GATE_STEPS[p_ps.gate_div % BRK_GATE_DIVS] * sl, ph = gate_pos;
-            while (ph >= per)
-                ph -= per;
-            g = ph < brk_clampf(p_ps.gate_len, 0.1f, 0.9f) * per ? 1.0f : 0.0f;
-        }
-        gate_amp += (g - gate_amp) * 0.02f;
-        mute_amp += ((p_mute ? 0.0f : 1.0f) - mute_amp) * 0.02f;   /* (-60 dB in 8 ms) */
-        {
-            float k = (1.0f / 32768.0f) * gate_amp * mute_amp * (p_vinyl && tape < 0.02f ? tape * 50.0f : 1.0f);
-            out[i] = acc * k;
+        for (j = i; j < i + m; j++) {
+            out[j] = 0.0f;
             if (!MFX_NOSPARE && duck_part)
-                duck_part[i] = pa * k;
-            if (send_echo)               /* the slices' throws, for the effects' delay and reverb */
-                send_echo[i] = ea * k;
+                duck_part[j] = 0.0f;
+            if (send_echo)
+                send_echo[j] = 0.0f;
             if (send_verb)
-                send_verb[i] = va * k;
+                send_verb[j] = 0.0f;
+        }
+        for (j = 0; j < 2u; j++)
+            if (v[j].active)
+                voice_run(b, &v[j], iv, ts, pf, out, i, m);
+        if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
+            const float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f));
+            for (j = 0; j < (ts ? m : 1u); j++)
+                iv[j] = ratio * half * tv[j] * (keep ? 1.0f : lpf);
+            for (j = 0; j < 2u; j++)
+                if (lv[j].active)
+                    voice_run(b, &lv[j], iv, ts, keep ? lpf : 1.0f, out, i, m);
+        }
+        /* the gate pad: open for gate_len of each 1/8, 1/16 or 1/32; it and the mute glide, a sample at a time while they do */
+        {
+            const float mt = p_mute ? 0.0f : 1.0f;
+            const float per = GATE_STEPS[p_ps.gate_div % BRK_GATE_DIVS] * sl, op = brk_clampf(p_ps.gate_len, 0.1f, 0.9f) * per;
+            const int gt = ((PN >> PAD_GATE) & 1u) && playing;
+            const int still = !ts && !gt && gate_amp + (1.0f - gate_amp) * 0.02f == gate_amp &&
+                              mute_amp + (mt - mute_amp) * 0.02f == mute_amp;
+            for (j = 0; j < m; j++) {
+                float g = 1.0f, k;
+                if (gt) {
+                    float ph = gate_pos += 1.0f;
+                    while (ph >= per)
+                        ph -= per;
+                    g = ph < op ? 1.0f : 0.0f;
+                }
+                gate_amp += (g - gate_amp) * 0.02f;
+                mute_amp += (mt - mute_amp) * 0.02f;   /* (-60 dB in 8 ms) */
+                k = (1.0f / 32768.0f) * gate_amp * mute_amp * (p_vinyl && tv[j * ts] < 0.02f ? tv[j * ts] * 50.0f : 1.0f);
+                if (still) {             /* (the same one to the run's end) */
+                    sum_scale(out + i, k, m);
+                    sum_scale(!MFX_NOSPARE && duck_part ? duck_part + i : 0, k, m);
+                    sum_scale(send_echo ? send_echo + i : 0, k, m);
+                    sum_scale(send_verb ? send_verb + i : 0, k, m);
+                    break;
+                }
+                out[i + j] *= k;
+                if (!MFX_NOSPARE && duck_part)
+                    duck_part[i + j] *= k;
+                if (send_echo)           /* the slices' throws, for the effects' delay and reverb */
+                    send_echo[i + j] *= k;
+                if (send_verb)
+                    send_verb[i + j] *= k;
+            }
+            if (!gt) {
+                gate_pos += (float)m;
+                gate_pos = gate_pos < 16777216.0f ? gate_pos : 16777216.0f;   /* (as far as ones add up) */
+            }
         }
     }
     status.step = step;

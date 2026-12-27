@@ -371,6 +371,9 @@
   default kick ~546): DISTO 200, TERROR 2 87, the layers' effects 85, PRE EQ 85, SUB SPLIT 81, RUMBLE 62, HARMONICS 61,
   WRECK 58, TAIL MODE SPLIT 56, CLEAN SUB 45, SCAN 35, SCREECH 28. Not done (they'd change the sound or need FLEXOR's
   word): divisions by block constants as products (SUB's / sat, CLEAN's), a stage-at-a-time render over the block.
+  **STACK in runs too** (26 Dec 2026, bit for bit): a STACK kick was rendered a sample at a time (a call into the RAM's voice for each voice and each sample, kk_tick), 46,000 host instructions a block of nothing but calls. Now `kk_run` renders `KK_N` (16) samples of the kick's voice, then as many of
+  the attack's (`kv2`), CRACK's side of the second kept in 16 floats, and splits a run where something changes: the hand-over (x1), the old attack left half way by a new hit, SOLO; GLIDE goes a sample at a time only while the pitch moves, the vinyl always (its speed changes every sample). 32 samples were a little faster
+  (-1,800) but took the interrupt's stack past fm1-base's margin (5,752 of 7,168 B with the quarter kept: 5,734 at most); with 16 it is 5,688. Proof: a harness on both engines (random kicks, STACK, SOLO, GLIDE, notes, the vinyl, CRACK, short blocks, the pictures): 600,000 blocks, none differs; six wrong versions all seen.
 - Kick Lab 2 (14 Nov 2026, 0.9.45, FLEXOR: "une refonte ou des additions ... qui changent vraiment la donne", by ear on
   https://claude.ai/artifact/DZpTr7uf1rQ1DB1kyH4Dww, store `lab2k/choix`: 11 ideas and 8 whole kicks prototyped in numpy
   over the built-in kicks recorded from the host; he liked HARD 909's dry attack and ROLL's chopped tail, turned down

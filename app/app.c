@@ -2384,14 +2384,14 @@ static void perc_job(uint32_t a)
  * second core: it makes the FX chain's first pass on the break (brk_fx_pre) while this one makes the kick, its last
  * pass after (brk_fx_post, the kick joining); handed back, or made here when it is off, gave up or dropped the job */
 static struct {
-    float *in, *echo, *verb, *l, *r;     /* (brk_fx_pre's share kept in them for brk_fx_post) */
+    float *in, *echo, *verb, *room, *l, *r;   /* (brk_fx_pre's share kept in them for brk_fx_post) */
     uint32_t n, pads;
 } cj;
 static uint32_t cj_pre;                  /* (the blocks it was handed over in: the probe cjpre) */
 static void chain_job(uint32_t a)
 {
     (void)a;
-    brk_fx_pre(cj.in, cj.echo, cj.verb, cj.l, cj.r, cj.n, cj.pads);
+    brk_fx_pre(cj.in, cj.echo, cj.verb, cj.room, cj.l, cj.r, cj.n, cj.pads);
 }
 #if LB_CUT_DRUMS
 #define CPU2_JOB chain_job
@@ -6408,6 +6408,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             cj.in = mono;
             cj.echo = echo;
             cj.verb = verb;
+            cj.room = kl;                /* (nobody's before the overlays, after brk_fx_post) */
             cj.l = l;
             cj.r = r;
             cj.n = m;
@@ -6441,6 +6442,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 cj.in = mono;
                 cj.echo = echo;
                 cj.verb = verb;
+                cj.room = kl;            /* (nobody's before the overlays, after brk_fx_post) */
                 cj.l = l;
                 cj.r = r;
                 cj.n = m;

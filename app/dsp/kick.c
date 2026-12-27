@@ -2782,28 +2782,15 @@ BRK_COLD static void kv_go(kv_t *v, const kc_t *c, float *out, uint32_t n)   /* 
     if (v->hm)
         hit_over(v, c, out, n);
 }
-static inline float kv_tick_one(kv_t *v, const kc_t *c, float x)   /* (x: CRACK's side, as kv_run_ram's out) */
+#else
+#define kv_go(v, c, o, n) kv_run_p(v, c, o, n)
+#endif
+static inline float kv_tick(kv_t *v, const kc_t *c)   /* (one sample: the pictures; no CRACK's side) */
 {
+    float x = 0.0f;
     kv_go(v, c, &x, 1u);
     return x;
 }
-#define kv_tick(v, c) kv_tick_one(v, c, 0.0f)
-#define KK_PAR , float side
-#define KK_ON , side
-#define KK_SIDE(x) , x
-#else
-#define kv_go(v, c, o, n) kv_run_p(v, c, o, n)
-static inline float kv_tick_one(kv_t *v, const kc_t *c)
-{
-    float x;
-    kv_run_p(v, c, &x, 1u);
-    return x;
-}
-#define kv_tick(v, c) kv_tick_one(v, c)
-#define KK_PAR
-#define KK_ON
-#define KK_SIDE(x)
-#endif
 
 #if LB_KM2
 /* MOTEUR 2: dirt. LAST (GLUE's fourth knob): the whole kick, after its KICK EQ, into one round clip with its lows (~100 Hz
@@ -2885,19 +2872,39 @@ static const float *ks_pm;               /* (crossbreed) the next render's hits'
 void kick_pitches(const float *pm) { ks_pm = pm; }
 
 /* LOAF BREAKER LAB: STACK, the attack's voice over the kick's own until the hand-over, then the kick alone (SOLO:
- * either alone) */
-static inline float kk_tick(const kc_t *c, const kc_t *c2 KK_PAR)
+ * either alone). (26 Dec 2026) `out`, its next n samples or fewer, how many said: a run of the kick's voice, then the same
+ * samples of the attack's, KK_N at a time (they share nothing but the note), where each sample was two calls into the RAM's
+ * code: the same samples, bit for bit, STACK's two voices a tenth less work */
+#define KK_N 16u                         /* (64 B of the interrupt's stack; 32: 0.3 % less work, its margin gone) */
+static uint32_t kk_run(const kc_t *c, const kc_t *c2, float *out, uint32_t n)
 {
-    uint32_t t = kv.t;
-    float b = kv_tick_one(&kv, c KK_ON), a, x;
-    if (!st_on || t > c->x1 || kv2.t != t)   /* (past the hand-over, or not hit with the kick: STACK came on since) */
-        return p_solo == 1u ? 0.0f : b;
+    float a[KK_N];
+    uint32_t i, m, t = kv.t, solo = p_solo;
+    if (!st_on || t > c->x1 || kv2.t != t) {   /* (past the hand-over, or not hit with the kick: STACK came on since; an
+                                          * attack left half way when it went off goes on from there, as it always did) */
+        m = st_on && kv2.t > t ? kv2.t - t : n;
+        n = n < m ? n : m;
+        kv_go(&kv, c, out, n);
+        if (solo == 1u)
+            for (i = 0; i < n; i++)
+                out[i] = 0.0f;
+        return n;
+    }
+    m = c->x1 + 1u - t;
+    m = m < KK_N ? m : KK_N;
+    n = n < m ? n : m;
+    for (i = 0; i < n; i++)              /* (CRACK's side: for both) */
+        a[i] = out[i];
     kv2.pm = kv.pm;
-    a = kv_tick_one(&kv2, c2 KK_ON);
-    x = t <= c->x0 ? 0.0f : (float)(t - c->x0) / (float)(c->x1 - c->x0);
-    if (t == c->x1)                      /* (handed over: its voice left, nothing to fade in at the next hit) */
+    kv_go(&kv, c, out, n);
+    kv_go(&kv2, c2, a, n);
+    for (i = 0; i < n; i++, t++) {
+        float x = t <= c->x0 ? 0.0f : (float)(t - c->x0) / (float)(c->x1 - c->x0);
+        out[i] = (solo == 2u ? 0.0f : a[i] * (1.0f - x)) + (solo == 1u ? 0.0f : out[i] * x);
+    }
+    if (t > c->x1)                       /* (handed over: its voice left, nothing to fade in at the next hit) */
         kv2.last = kv2.declick = 0.0f;
-    return (p_solo == 2u ? 0.0f : a * (1.0f - x)) + (p_solo == 1u ? 0.0f : b * x);
+    return n;
 }
 #if LB_HQ
 BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (the render's voices: HQ off, its half-bands cleared, once) */
@@ -3176,66 +3183,50 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
 #endif
     {
     float gk = p_glide > 0.5f ? 1.0f / (p_glide * 0.001f * (float)BRK_SR) : 1.0f;   /* (TEST) GLIDE's step a sample */
-    if (!ks_sp && !st_on && gk >= 1.0f && p_solo != 1u) {   /* (10 Dec 2026) the kick alone, as ever: from hit to hit in
-                                          * one go (the same samples, bit for bit) */
-        for (i = from; i < n;) {
-            uint32_t e;
-            for (; j < nat && at[j] <= i; j++) {
-                kr_hit();
-                kv.pm_t = kv.pm = ks_pm ? ks_pm[j] : 1.0f;
-#if LB_KM2
-                kv.pm_t = kv.pm = brk_absf(kv.pm);   /* (MOTEUR 2: live: below 0, by hand) */
-                if (live_hit(t0 + i, ks_pm && ks_pm[j] < 0.0f)) {
-                    j++;
-                    from = i;
-                    goto again;
-                }
-#endif
-            }
-            e = j < nat && at[j] < n ? at[j] : n;
-            kv_go(&kv, &c, out + i, e - i);
-            i = e;
-        }
-#if LB_KM2
-        ks_fat = c.fat;                  /* MOTEUR 2: subfat */
-#endif
-        ks_last = out[n - 1u];
-        return;
-    }
-    for (i = from; i < n; i++) {
-        while (j < nat && at[j] <= i) {  /* the steps' kicks, on their samples */
+    for (i = from; i < n;) {             /* (10 Dec 2026: from hit to hit in one go; 26 Dec 2026: STACK too, and GLIDE once
+                                          * its note is there; the same samples, bit for bit) */
+        uint32_t m;
+        for (; j < nat && at[j] <= i; j++) {   /* the steps' kicks, on their samples */
             float np = ks_pm ? ks_pm[j] : 1.0f;
             kr_hit();
             if (st_on)
                 kv_hit(&kv2);
 #if LB_KM2
-            np = brk_absf(np);
+            np = brk_absf(np);           /* (MOTEUR 2: live: below 0, by hand) */
 #endif
             kv.pm_t = np;                /* (crossbreed: this step's note; TEST: GLIDE, slid to from the last) */
             if (gk >= 1.0f)
                 kv.pm = np;
-            j++;
 #if LB_KM2
-            if (live_hit(t0 + i, ks_pm && ks_pm[j - 1u] < 0.0f)) {   /* (MOTEUR 2: live) */
+            if (live_hit(t0 + i, ks_pm && ks_pm[j] < 0.0f)) {   /* (MOTEUR 2: live) */
+                j++;
                 from = i;
                 goto again;
             }
 #endif
         }
-        if (gk < 1.0f)
-            kv.pm += (kv.pm_t - kv.pm) * gk;
+        m = (j < nat && at[j] < n ? at[j] : n) - i;
+        if (gk < 1.0f) {                 /* (GLIDE: a sample at a time while the note moves) */
+            float pm = kv.pm + (kv.pm_t - kv.pm) * gk;
+            if (pm != kv.pm)
+                m = 1u;
+            kv.pm = pm;
+        }
         if (!ks_sp)
-            out[i] = kk_tick(&c, &c2 KK_SIDE(out[i]));
+            m = kk_run(&c, &c2, out + i, m);
         else {                           /* the vinyl: the kick's own time runs at the speed, read between */
             float s = ks_sp[i];
             ks_ph += s;
             if (ks_ph >= 1.0f) {
                 ks_ph -= 1.0f;
                 ks_a = ks_b;
-                ks_b = kk_tick(&c, &c2 KK_SIDE(out[i]));
+                kk_run(&c, &c2, out + i, 1u);
+                ks_b = out[i];
             }
             out[i] = (ks_a + (ks_b - ks_a) * ks_ph) * (s < 0.02f ? s * 50.0f : 1.0f);
+            m = 1u;
         }
+        i += m;
     }
     }
 #if LB_KM2

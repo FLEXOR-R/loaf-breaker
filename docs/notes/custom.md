@@ -207,6 +207,8 @@
   SRAM free 19,016 -> 18,664 B; GK 579,112 -> 581,344 B (220 B left), SRAM free 10,108 -> 9,708 B. The public build byte
   for byte the same. Probe cjpre (the blocks handed over); custom.txt expects cores 2 and cjpre > 0. SYSTEM › SETUP
   PRESETS 2ND CORE turns it off (set2.cpu1), as in the public firmware.
+  Since then: both editions make the drums and the chain's first pass on the second core (`pub_job`), and since 26 Dec 2026 `brk_fx_pre` makes the wet mix, the delay after the chain and the plate too (SPACE, DUB, KILL BREAK's tail: room-cores.md); `brk_fx_post` is left the drums (the
+  FILTER pad's THRU on them), the sums and the limiter, and what the first pass keeps for it is the chain, the echoes and the plate, no more the dry and the throws.
 - **LOAF KICKER and LOAF BREAKER BREAK** (18 Dec 2026, FLEXOR: "le but va être de me créer un workflow de live ... de
   pouvoir d'un côté profiter de toutes les touches noires et blanches et pareil de l'autre côté ... ce qui sert uniquement
   au break devra être enlevé dans la partie kick"; "LOAF BREAKER sera l'expérience complète ... la seule ... disponible
