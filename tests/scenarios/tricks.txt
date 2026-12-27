@@ -1,8 +1,10 @@
-# LOAF BREAKER CUSTOM, HOME's TRICKS (26 Dec 2026, FLEXOR: a little effect on the break on each white key, each with its own settings): after KICKS, a key
+# LOAF BREAKER CUSTOM, ARP's TRICKS (HOME's until 27 Dec 2026) (26 Dec 2026, FLEXOR: a little effect on the break on each white key, each with its own settings): after EFFECTS 2, a key
 # held plays its trick from the next START, let go it ends; K1 EFFECT, K2 its own setting, K3 START, K4 PLAYS (ONCE to start, HELD, LATCH); saved; as new with
 # RESET, KEYS AND KNOBS. Probes tkon the key heard, tknext the one waiting (1..16, 0 none), tkfx its effect.
 wait 4300
 at PERFORM
+tap ARP
+wait 400
 turn SELECT 2 60
 wait 300
 at TRICKS

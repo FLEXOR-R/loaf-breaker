@@ -1,0 +1,228 @@
+# LOAF BREAKER CUSTOM (27 Dec 2026, FLEXOR: "un 4ème row de touches noires en appuyant sur SEL + REC (il faut vraiment que ce soit un appui simultané sur
+# les deux, ça ne compte pas si l'un est latché)"; "pour le clear il faudra appuyer 3x sur rec + sel"): SEL and REC under a finger, in any order, the
+# eleven keys, OCT- and OCT+ play a row of their own, set on ARP, KEYS, SEL + REC, on every layout; one of the two locked is no fourth row; the
+# clear is three presses of the two in a row, no key played between; saved.
+#   app/build/host/loaf-breaker_host tests/scenarios/row4.txt app/build/scenarios
+wait 4200
+bkput 1 R8
+bkput 2 CHS
+bkput S1 REV
+bkput S2 FRZ
+bkput R1 VNL
+bkput R2 BTM
+bkput B1 HLF
+bkput B3 GAT
+bkput B12 DUB
+wait 300
+expect_text R8
+# SEL then REC: the strip and the keys say it; a key with nothing there is as alone
+press SEL
+texts
+wait 500
+expect_text REV
+press REC
+texts
+wait 60
+expect_text HLF
+expect_text GAT
+expect_text CHS
+expect_no_text REV
+expect_no_text VNL
+shot row4_perform.png
+tap PLAY
+wait 300
+key b0 down
+wait 200
+expect pads 32
+key b0 up
+wait 100
+expect pads 0
+# held past the two buttons: it goes on until let go
+key b0 down
+wait 60
+release REC
+wait 60
+release SEL
+wait 200
+expect pads 32
+key b0 up
+wait 100
+expect pads 0
+# none locked, no card, nothing recorded
+wait 600
+expect sel_lock 0
+expect help 0
+expect recording 0
+expect reclock 0
+# REC then SEL: the same
+press REC
+texts
+wait 100
+press SEL
+texts
+wait 60
+expect_text HLF
+key b0 down
+wait 100
+expect pads 32
+key b0 up
+release SEL
+wait 60
+release REC
+wait 600
+expect sel_lock 0
+expect help 0
+# OCT-
+press SEL
+press REC
+texts
+wait 60
+press OCT-
+wait 100
+expect pads 1024
+release OCT-
+release REC
+release SEL
+wait 600
+expect pads 0
+# SEL locked, REC held: SEL is freed, that is REC's row; REC locked, SEL held: SEL's
+tap SEL
+wait 100
+tap SEL
+wait 100
+expect sel_lock 1
+press REC
+texts
+wait 400
+expect sel_lock 0
+expect_text VNL
+expect_no_text HLF
+release REC
+wait 600
+tap REC
+texts
+wait 100
+tap REC
+texts
+wait 100
+expect reclock 1
+press SEL
+texts
+wait 400
+expect reclock 0
+expect_text REV
+expect_no_text HLF
+release SEL
+wait 600
+tap PLAY
+wait 200
+# THE CLEAR: BRK SEQ's row of kicks. One press, two: nothing gone; the third empties it; three more, back
+go BRK_SEQ
+wait 200
+turnto PRESET JUNGLE
+wait 200
+press SEL
+texts
+wait 50
+tap ARP
+wait 50
+release SEL
+wait 200
+turnto PRESET BP1
+wait 300
+pg BRK_SEQ
+wait 100
+expect ppat 0
+press SEL
+texts
+wait 100
+tap REC
+texts
+wait 100
+expect ppat 0
+tap REC
+texts
+wait 60
+expect_msg CLEAR / ONCE MORE
+tap REC
+texts
+wait 60
+expect_msg SEL + REC X3
+release SEL
+wait 200
+press SEL
+texts
+wait 100
+tap REC
+texts
+wait 100
+tap REC
+texts
+wait 100
+tap REC
+texts
+wait 60
+expect_msg BACK
+release SEL
+wait 1200
+# two, then a key of the row: no count
+press SEL
+texts
+wait 60
+tap REC
+texts
+wait 60
+press REC
+texts
+wait 60
+key b2 down
+wait 60
+key b2 up
+wait 60
+release REC
+wait 60
+tap REC
+texts
+wait 100
+expect_no_text SEL + REC X3
+release SEL
+wait 1200
+# ARP, KEYS, its fourth part: given there, the key plays it there with nothing held; FLEXOR's layout keeps it
+go ROW4
+texts
+wait 200
+expect_text SEL + REC
+card K2 KEY=1
+card K3 FUNCTION=HALF_SPEED
+turn K2 1 10
+wait 60
+bkto FRZ
+key b0 down
+wait 100
+expect pads 32
+key b0 up
+wait 100
+expect pads 0
+shot row4_keys.png
+turn K1 -2 10
+wait 100
+card K1 LAYOUT=FLEXOR
+# (the layout brings key 1 back in hand)
+card K3 FUNCTION=HALF_SPEED
+turn K1 2 10
+wait 100
+card K3 FUNCTION=HALF_SPEED
+# saved
+tap SAVE
+wait 1500
+reboot
+wait 4200
+go ROW4
+texts
+wait 200
+turn K2 -12 10
+wait 60
+card K3 FUNCTION=HALF_SPEED
+turn K2 1 10
+wait 60
+bkto FRZ

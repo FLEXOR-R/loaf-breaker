@@ -24,13 +24,13 @@
 
 /* the lines of ROW[], in the buttons' order: 42 tabs and MOTION's */
 #if LB_MYK
-enum { R_PF, R_KK, R_TS, R_MY, R_ST,
-#elif LB_TRICKS
+enum { R_PF, R_KK, R_MY, R_ST,
+#elif LB_TRICKS && !LB_FX2
 enum { R_PF, R_KK, R_TS, R_ST,
 #else
 enum { R_PF, R_KK, R_ST,
 #endif
-       R_PL, R_CH,                                               /* HOME: PERFORM KICKS (the CUSTOMs: TRICKS) SPLIT BRK SEQ CHAOS */
+       R_PL, R_CH,                                               /* HOME: PERFORM KICKS (the BLACK: MY KEYS) SPLIT BRK SEQ CHAOS */
        R_KP, R_KFX = R_KP + 6, R_SN, R_HH, R_CP, R_BP,           /* EDIT: PRESET ATTACK BODY TAIL DIST EQ FX; SNARE HAT CLAP; BREAK */
        R_SQ, R_KQ = R_SQ + 6, R_DP, R_CN,                        /* SEQ: PATTERN, KICK SNARE HAT CLAP BREAK alone, KICK KEYS; ENV: DROP CHAIN */
        R_FX, R_SP = R_FX + 4,                                    /* FX: the four slots, SPACE */
@@ -38,6 +38,9 @@ enum { R_PF, R_KK, R_ST,
        R_OV,
 #if LB_FX2
        R_OV2,                                                    /* (the CUSTOM BLACK: EFFECTS 2, the same door's second part) */
+#if LB_TRICKS
+       R_TS,                                                     /* (there since 27 Dec 2026, FLEXOR: "range tricks dans ARP après effect 2") */
+#endif
 #endif
        R_KY, R_KN, R_MO,                                         /* ARP: EFFECTS KEYS KNOBS MOTION */
        R_SY, R_SU, R_SC, R_RS, ROWS };                           /* GLO: SYNC SETUP SCREEN RESET */

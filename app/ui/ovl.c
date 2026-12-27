@@ -238,6 +238,10 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
 static uint32_t ky_raw(uint32_t p, uint32_t j)   /* what key j does on layer p in the layout in use, as it is written: 1 + BKF_*, 0 its own
                                           * (j 11, 12: OCT-, OCT+, whose own is the pitch) */
 {
+#if LB_BK4
+    if (p == 3u)
+        return b4_fn(j);
+#endif
     return p == 1u ? selb_fn(j) : p ? recb_fn(j) : j > 10u ? 0u : 1u + bk_plain(j);
 }
 static uint32_t ky_fn(uint32_t p, uint32_t j)    /* (and what it plays: its own the plain key's; 0: the pitch) */
@@ -250,6 +254,10 @@ static int ky_kil11(void) { return ky_fn(0u, 10u) == 1u + BKF_KIL; }
 static uint32_t ky_j(uint32_t p) { return ui.bk_sel < (p ? 13u : 11u) ? ui.bk_sel : 0u; }   /* (the key in hand) */
 static uint8_t *ky_at(uint32_t p, uint32_t j)    /* (its byte in YOURS; OCT-'s and OCT+'s are the player's own on every layout) */
 {
+#if LB_BK4
+    if (p == 3u)
+        return &kfxm.bk4[j];             /* (one row, the player's own on every layout, as OCT- and OCT+) */
+#endif
     return !p ? &set.bkeys.bk[2u + j] : j > 10u ? &set2.oct[2u * p + j - 13u] : p == 1u ? &kx2.selk[j] : rl_at(j);
 }
 /* LOAF: the keys a new FM-1 has, and one after RESET, KEYS AND KNOBS (factory.c writes them: CHOPPAH's, KIL on the last; the CUSTOMs' FLEXOR's): YOURS,
@@ -480,7 +488,7 @@ static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint
 static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p does v */
 {
     bk_release_all();
-    if (j < 11u && (!p || ky_all3()))
+    if (j < 11u && (!p || (p < 3u && ky_all3())))
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
     set_dirty = 1u;
@@ -488,7 +496,7 @@ static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p doe
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */
 {
     uint32_t b = bk_preset(), n = ky_all3() ? 3u : 1u;   /* (the layers it would write) */
-    return j < 11u && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
+    return j < 11u && p < 3u && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
 }
 static const char *ky_wait(uint32_t p, uint32_t k) { return k == 2u && ky_keep(p, ky_j(p)) ? KY_FIRST : 0; }
 #if LB_TRK

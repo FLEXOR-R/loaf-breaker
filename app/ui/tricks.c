@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* LOAF BREAKER CUSTOM: HOME's TRICKS (26 Dec 2026, FLEXOR: "une page avec le même principe [que ROLLS], mais avec ... tout ce qui est pitch dive, gate
+/* LOAF BREAKER CUSTOM: ARP's TRICKS, HOME's until 27 Dec (26 Dec 2026, FLEXOR: "une page avec le même principe [que ROLLS], mais avec ... tout ce qui est pitch dive, gate
  * chop ... les avoir sur un menu où je peux les jouer avec les touches blanches ... choisir que sur telle touche j'ai un fill et sur telle touche je
  * peux mettre un tape stop, sur l'autre un drill burst ... et les régler individuellement"): each white key a little effect on the break (dsp brk.h
  * BRK_TRICK), the kick playing on. The key in hand, the one pressed last, has the four knobs, held or not: K1 EFFECT, K2 its own setting, K3 START,
@@ -206,7 +206,7 @@ static void ts_back(int32_t none)        /* another let go or taken back: the on
     } else
         ts_send(o >= 0 ? o : none);
 }
-static int ts_alive(void)                /* (one waits, plays or is latched: TRICKS' tab lit from HOME's other pages, as BRK SEQ's) */
+static int ts_alive(void)                /* (one waits, plays or is latched: TRICKS' tab lit from its row's other pages, as BRK SEQ's) */
 {
     int32_t n;
 #if LB_MYK                               /* (MY KEYS': its own tab) */
@@ -283,7 +283,7 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
     if (h != was[0] || n != was[1]) {
         was[0] = (int8_t)h;
         was[1] = (int8_t)n;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (the foot: its tab says it, from HOME's others) */
+        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (the foot: its tab says it, from its row's others) */
     }
     h = ts_sent >= 0 ? ts_sent : n >= 0 ? n : h;
     if (h != ts_set) {                   /* (over: the black keys have their own settings again) */

@@ -189,8 +189,8 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     }
     if (!strcmp(cmd, "bkput")) {         /* bkput K NAME: black key K (1..11) does NAME (BKF_NAME), as a save has it, off the grid or
                                           * not; the layout YOURS (24 Dec 2026: MOT and the others no longer offered, still played); S3, R3:
-                                          * with SEL, with REC (S12, S13, R12, R13: OCT-, OCT+) */
-        uint32_t f, l = a[0] == 'S' ? 1u : a[0] == 'R' ? 2u : 0u, k = (uint32_t)atoi(a + (l != 0u)) - 1u;
+                                          * with SEL, with REC, B3 with both (S12, S13, R12, R13: OCT-, OCT+) */
+        uint32_t f, l = a[0] == 'S' ? 1u : a[0] == 'R' ? 2u : LB_BK4 && a[0] == 'B' ? 3u : 0u, k = (uint32_t)atoi(a + (l != 0u)) - 1u;
         for (f = 0; f < BKF_N && strcmp(BKF_NAME[f], b); f++)
             ;
         if (k > (l ? 12u : 10u) || f >= BKF_N) {
@@ -490,7 +490,11 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                   {"DROP", R_DP, 0, 0}, {"CHAIN", R_CN, 0, 0}, {"BRK_CHAIN", R_CN, 0, 2},
                   {"LEVELS", R_LV, 0, 0}, {"BRK_MIX", R_BX, 0, 0}, {"DUCK", R_DK, 0, 0}, {"CROSS", R_CR, 0, 0}, {"MASTER", R_MA, 0, 0},
                   {"MIDI", R_SY, 0, 0}, {"SETUP", R_SU, 0, 0}, {"SCREEN", R_SC, 0, 0}, {"RESET", R_RS, 0, 0},
-                  {"ARP", R_OV, 0, 0}, {"BLACK", R_KY, 0, 0}, {"SEL_BLACK", R_KY, 1, 0}, {"REC_BLK", R_KY, 2, 0}, {"REC_K", R_KN, 1, 0},
+                  {"ARP", R_OV, 0, 0}, {"BLACK", R_KY, 0, 0}, {"SEL_BLACK", R_KY, 1, 0}, {"REC_BLK", R_KY, 2, 0},
+#if LB_BK4
+                  {"ROW4", R_KY, 3, 0},
+#endif
+                  {"REC_K", R_KN, 1, 0},
                   {"ASSIGN", R_KN, 0, 0}, {"HOME_K4", R_KN, 2, 0}, {"MOTION", R_MO, 0, 0}, {"M_SET", R_MO, 1, 0}};
         uint32_t i, sl;
         for (i = 0; i < sizeof GO / sizeof GO[0] && strcmp(GO[i].w, a); i++)
@@ -1491,7 +1495,7 @@ int app_expect(const char *what, int *got)
     {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS, 11 TRICKS; 0 not HOME; the
                                           * button of the page x 10 + 1: 1 HOME, 2 SEQ, 3 ENV, 4 LFO, 5 GLO, 6 ARP; 0 EDIT, FX) */
 #if LB_MYK
-        static const uint8_t HT[7] = {1u, 9u, 11u, 12u, 3u, 8u, 5u};   /* (12 MY KEYS) */
+        static const uint8_t HT[6] = {1u, 9u, 12u, 3u, 8u, 5u};   /* (12 MY KEYS) */
 #elif LB_TRICKS
         static const uint8_t HT[6] = {1u, 9u, 11u, 3u, 8u, 5u};
 #else

@@ -655,7 +655,7 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
             *f = back ? u.f : 0.5f;
         u.t = back ? 0u : plat_ms() | 1u;
         kp_value(p, 0u, t);
-        app_say(back ? t : "FLAT", back ? "BACK" : "SEL + REC: UNDO");
+        app_say(back ? t : "FLAT", back ? "BACK" : CLR_BTN ": UNDO");
         set_dirty = 1u;
         changed_kick();
         ui.redraw |= RG_BLOCKS | RG_FOOT;

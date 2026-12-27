@@ -51,7 +51,7 @@ press SEL
 tap REC
 release SEL
 wait 60
-expect_msg FLAT / SEL + REC: UNDO
+expect_msg FLAT / SEL + REC
 expect pxmid 0
 expect pxlow 4
 press SEL
@@ -68,7 +68,7 @@ press SEL
 tap REC
 release SEL
 wait 60
-expect_msg FLAT / SEL + REC: UNDO
+expect_msg FLAT / SEL + REC
 expect pxmid 0
 # MID EQ: four bands
 pg EQ 1

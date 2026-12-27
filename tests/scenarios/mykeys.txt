@@ -131,6 +131,11 @@ key w0 up
 wait 30
 tap REC
 wait 60
+tap REC
+wait 60
+expect mysrc 1
+tap REC
+wait 60
 release SEL
 wait 60
 expect mysrc 0

@@ -2,10 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TRICKS IS ON ARP, MY KEYS AFTER KICKS** (27 Dec 2026, VERSION 26, the BLACK alone; FLEXOR: "dans la custom range tricks dans ARP après effect 2 et mets my keys après l'onglet kicks"). HOME: PERFORM KICKS MY KEYS SPLIT BRK SEQ CHAOS; ARP: EFFECTS
+  EFFECTS 2 TRICKS KEYS KNOBS (page.h's enum is the order, page.c `ROW` the button; TRICKS' page byte is still PG_HOME, hkick 2). "HOME › TRICKS" in older entries is this page. The fourth row of black keys and the clear in three presses: keys.md, first entries.
 - **HOME › MY KEYS** (27 Dec 2026, VERSION 25, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "Pour la custom, il me faut une nouvelle page sur Home où je peux assigner en fait absolument n'importe lequel des effets sur les white keys de n'importe
-  quelle autre page qui joue avec les white keys."). A tab after TRICKS: each white key plays what a white key plays on another page: a slice of PERFORM, a rhythm of KICKS (or its ONE KICK), one of TRICKS' eighteen, an effect of EFFECTS or EFFECTS 2. Several
+  quelle autre page qui joue avec les white keys."). A tab after KICKS: each white key plays what a white key plays on another page: a slice of PERFORM, a rhythm of KICKS (or its ONE KICK), one of TRICKS' eighteen, an effect of EFFECTS or EFFECTS 2. Several
   together, of different pages: one trick at a time and one rhythm at a time, as on their pages, the effects any together. ui/mykeys.c.
-  - *The knobs* turn the key in hand, the one pressed last. ASSIGN: K1 PAGE, K2 what of it, K3 the setting most used (START, AMOUNT, PATTERN, PITCH), K4 PLAYS. ALGORITHM: SETTINGS, all it has. SEL held + a white key: in hand, nothing heard. SEL + REC: empty.
+  - *The knobs* turn the key in hand, the one pressed last. ASSIGN: K1 PAGE, K2 what of it, K3 the setting most used (START, AMOUNT, PATTERN, PITCH), K4 PLAYS. ALGORITHM: SETTINGS, all it has. SEL held + a white key: in hand, nothing heard. SEL + REC three times: empty.
     K1 or K2 turned under a held key: the old one lets go, the new one begins.
   - *Whose settings*: a trick's are the key's own (its setting, START, PLAYS, KICK OUT), copied from the same TRICKS key when K1 brings it there. An effect's AMOUNT, TAKES, RATE, a slice's four, ONE KICK's TIMING REPEAT PITCH are those of their page: turned
     here, they change there. LATCH, and a rhythm's PATTERN (OUT or PLAYS ON: KICKS' REPLACE or ADD) are the key's. EFFECTS' own LATCH doesn't matter here. RISE never latches.
@@ -14,8 +16,8 @@
     while a trick is in hand, waits or plays (`ts_strip(st, hand)`). Lights: 2 4 .. 16 lit, the empty ones out, what is heard blinks.
   - *In the code*: a trick's key number is 32 + i (bit 30 of the engine's word; tricks.c `ts_dn2`, `ts_forget`; its count is six bits now); effects come in through `ovl_pad_bits` and o2_line's latched (ovl.c), a rhythm through `my_rhy` in kick_keys_poll, over KICKS' own.
     ui.hkick 3 ASSIGN, 4 SETTINGS.
-  - *Saved* at the end of kfxm, `myk[18]`: a word a key, MY_TAG, one spare: kfxm is 3,748 of 3,840 B. **A SAVE made on a firmware without it (the public one, VERSION 24) loses MY KEYS**, nothing else; checked both ways. RESET ALL and KEYS AND KNOBS clear it.
-  - *Room*: 5,400 B of flash, SRAM 72 B, 36 of the pool. A frame: 783,000 instructions at most while playing, PERFORM's 863,000. Scenario mykeys; homeflipcustom and homeselcustom have seven tabs. Probes mykey mysrc myitem mydn mylat myfx.
+  - *Saved* at the end of kfxm, `myk[18]`: a word a key, MY_TAG, one spare: kfxm was then 3,748 of 3,840 B. **A SAVE made on a firmware without it (the public one, VERSION 24) loses MY KEYS**, nothing else; checked both ways. RESET ALL and KEYS AND KNOBS clear it.
+  - *Room*: 5,400 B of flash, SRAM 72 B, 36 of the pool. A frame: 783,000 instructions at most while playing, PERFORM's 863,000. Scenario mykeys; homeflipcustom and homeselcustom walk the tabs. Probes mykey mysrc myitem mydn mylat myfx.
 - **The BLACK's drums are back, SATAN 200 out** (26 Dec 2026, VERSION 20; FLEXOR: "Est-ce qu'on a la place de remettre les drums, donc vraiment le drum lab et tout le bordel, snare, hi-hat, clap, dans la version custom?", told that it fits with a
   break less: "Oui, enlève SATAN 200"). `LB_CUSTOM_DRUMS` (lb_custom.h; 0 on dev), the word DRUMS of tools/custom_commit.py: LB_CUT_DRUMS 0, LAY_NO_LABPG 0, the second core's job the public's (pub_job). **Where an entry below says that the BLACK has no
   drums, it is of before.** ORANGE, made without the word, still has none; its scenarios would be the old ones.

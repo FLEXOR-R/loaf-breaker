@@ -89,4 +89,5 @@
 #endif
 #define LB_TRK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) TRK: a black key plays one of TRICKS' eighteen (app.c BKF_TRK, ui/tricks.c tkk_*) */
 #define LB_MYK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c) */
+#define LB_BK4 (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

@@ -477,10 +477,33 @@ static uint16_t bk_sel_dn;               /* (0.9.49: the black keys pressed with
 static uint32_t recb_fn(uint32_t j);     /* (0.9.93: its REC layer's, below) */
 static uint16_t bk_rec_dn;               /* (0.9.93: the black keys pressed with REC (REC MODE BLACK KEYS), their REC
                                           * function: bit j) */
+#if LB_BK4
+static uint32_t b4_fn(uint32_t j);       /* (27 Dec 2026, FLEXOR: "un 4ème row de touches noires en appuyant sur SEL + REC": black key j's there, 1 + BKF_*, 0
+                                          * none; 11, 12 OCT-, OCT+) */
+static uint16_t bk_b4_dn, bkm_b4;        /* (the black keys pressed with the two, their function there: bit j; bkm_b4: common.c bkf_mask's) */
+#define B4_MOVED || bkm_b4 != bk_b4_dn
+#define B4_NOT(j, f) && b4_fn(j) != (f) + 1u
+#define B4_HAS(j) || (b4_two && b4_fn(j))
+#define B4_ON(s, j) || (bk_layer(3u, s) && b4_fn(j))
+#ifdef PLAT_HOST                         /* (LB_CLEAR1=1, tests/ci_custom.txt: a scenario the public has too, whose clear is one press) */
+#define B4_CLEAR (getenv("LB_CLEAR1") ? 1u : 3u)
+#else
+#define B4_CLEAR 3u
+#endif
+#else
+#define B4_MOVED
+#define B4_NOT(j, f)
+#define B4_HAS(j)
+#define B4_ON(s, j)
+#endif
 static uint32_t bk_fn(uint32_t j)        /* black key j's (0..10) function (0.9.49: pressed with SEL, its SEL KEYS
                                           * function, when it has one; 2 Dec 2026: 11 OCT-, 12 OCT+ with SEL or REC, BKF_N
                                           * none) */
 {
+#if LB_BK4
+    if (j < 13u && bk_b4_dn >> j & 1u && b4_fn(j))
+        return b4_fn(j) - 1u;
+#endif
     if (j == 11u || j == 12u) {
         if (bk_sel_dn >> j & 1u && selb_fn(j))
             return selb_fn(j) - 1u;
@@ -1834,6 +1857,11 @@ static int bk_has(uint32_t f)            /* (a black key of the layout in use do
     for (j = 0; j < 11u; j++)
         if (selb_fn(j) == f + 1u || (rec_bk() && recb_fn(j) == f + 1u))
             return 1;
+#if LB_BK4
+    for (j = 0; j < 13u; j++)
+        if (b4_fn(j) == f + 1u)
+            return 1;
+#endif
     return 0;
 }
 #define terror_off ((set.selk_hi & 16u) && bk_has(BKF_DST))   /* (the kick's own DST switch, each kick its own (kx_put);
@@ -3089,6 +3117,10 @@ typedef struct {
     uint16_t myk[18];                    /* (27 Dec 2026) HOME > MY KEYS: a word a white key, MY_TAG, one spare (ui/mykeys.c); an older object: as
                                           * they start. A SAVE on a firmware without it keeps none */
 #endif
+#if LB_BK4
+    uint8_t bk4[16];                     /* (27 Dec 2026) the black keys' fourth row: the eleven, OCT-, OCT+, 1 + BKF_*, 0 none; three spare. An older
+                                          * object: none */
+#endif
 } kfxm_t;
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
@@ -3101,7 +3133,11 @@ static uint32_t my_kick(uint32_t i);
 #else
 #define KFXM_END sizeof(kfxm_t)
 #endif
-static kfxm_t kfxm PLAT_POOL;            /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
+static kfxm_t kfxm PLAT_POOL;
+#if LB_BK4
+static uint32_t b4_fn(uint32_t j) { return j < 13u && kfxm.bk4[j] <= BKF_N ? kfxm.bk4[j] : 0u; }
+#endif
+                                         /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 #if LB_BIG
 /* (the VST, 9 Dec 2026: its 128 breaks' splits and the WAVE pass PLAT_STORE_MAX: the rest in OBJ_KFXMB) */
 _Static_assert(sizeof(kfxm_t) <= 2u * PLAT_STORE_MAX, "kfxm fits its objects");
@@ -5295,8 +5331,12 @@ void app_init(void)
                 memset(kfxm.kme, 0, sizeof kfxm.kme);
 #endif
 #if LB_MYK
-            if (kn2 < (int)sizeof kfxm)
+            if (kn2 < (int)offsetof(kfxm_t, bk4))
                 memset(kfxm.myk, 0, sizeof kfxm.myk);
+#endif
+#if LB_BK4
+            if (kn2 < (int)sizeof kfxm)
+                memset(kfxm.bk4, 0, sizeof kfxm.bk4);
 #endif
         }
         if (fresh) {

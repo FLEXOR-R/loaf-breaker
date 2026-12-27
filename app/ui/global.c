@@ -1805,7 +1805,7 @@ static void ch_comes(char *t)
 {
     uint32_t e = chk_get(CHK_EVERY), j;
     if (!e) {
-        for (j = 0; j < 11u && bk_fn(j) != BKF_BRC && selb_fn(j) != BKF_BRC + 1u && recb_fn(j) != BKF_BRC + 1u; j++)
+        for (j = 0; j < 11u && bk_fn(j) != BKF_BRC && selb_fn(j) != BKF_BRC + 1u && recb_fn(j) != BKF_BRC + 1u B4_NOT(j, BKF_BRC); j++)
             ;
         e = j < 11u ? 0u : BC_EV_OFF;
     }

@@ -168,7 +168,7 @@ wait 60
 release SEL
 wait 100
 expect sproom 0
-expect_msg SPACE / SEL + REC: BACK
+expect_msg SPACE / SEL + REC
 press SEL
 wait 60
 tap REC

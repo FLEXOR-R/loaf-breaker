@@ -112,7 +112,11 @@ static uint32_t nte_ord[11], nte_cnt;    /* (the presses' order: the last held s
 static int ntk_is(uint32_t j)            /* (key j an NTE key on any layer: its LATCH can always be undone) */
 {
     j %= 11u;
-    return bk_plain(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE;
+    return bk_plain(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE
+#if LB_BK4
+        || b4_fn(j) == 1u + BKF_NTE
+#endif
+        ;
 }
 static void nte_text(uint32_t j, char *t)   /* (its NOTE: +7 ST) */
 {
@@ -245,14 +249,25 @@ static int roll_lit(uint32_t pad) { return !MFX_NOROLLTHRU && roll_held == pad &
 static uint32_t rec_mod(void);           /* (0.9.93: REC held or locked as SEL, REC MODE BLACK KEYS: main.c) */
 /* a black key plays layer p (1 SEL's, 2 REC's): held or locked (s: SEL is). Neither: the one ARP's KEYS shows (25 Dec 2026: on its parts SEL + and
  * REC + a key played its plain function, not the one just chosen for it) */
+#if LB_BK4
+static uint8_t b4_two;                   /* (SEL and REC both under a finger, neither locked: the fourth row, p 3, and no other: main.c input) */
+#endif
 static int bk_layer(uint32_t p, int s)
 {
     int r = (int)rec_mod();
+#if LB_BK4
+    if (b4_two || (p == 3u && (s || r)))
+        return b4_two && p == 3u;
+#endif
     return s || r ? (p == 1u ? s : r) : pg_row() == R_KY && pg_part() == p;
 }
 static uint32_t bk_fn_shown(uint32_t j)
 {
     int s = ui.sel_raw || ui.sel_lock;
+#if LB_BK4
+    if (bk_layer(3u, s))
+        return b4_fn(j) ? b4_fn(j) - 1u : bk_fn(j);
+#endif
     if (bk_layer(1u, s) && selb_fn(j))
         return selb_fn(j) - 1u;
     return bk_layer(2u, s) && recb_fn(j) ? recb_fn(j) - 1u : bk_fn(j);   /* (0.9.93: REC held or locked, its REC layer's) */

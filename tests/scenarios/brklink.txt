@@ -105,7 +105,7 @@ tap REC
 wait 50
 release SEL
 wait 100
-expect_msg BP1 / SEL + REC: BACK
+expect_msg BP1 / SEL + REC
 expect plk 32000
 press SEL
 wait 50

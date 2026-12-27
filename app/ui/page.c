@@ -8,7 +8,7 @@ static const row_t ROW[ROWS + 1u] = {
     [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 200},   /* (the views that scroll: 33 ms, home.c home_frame) */
     [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 200},
 #if LB_TRICKS
-    [R_TS] = {T_TRICKS, B_HOME, 0, D_TS, 0, 1, LY_WAVE, 200},
+    [R_TS] = {T_TRICKS, LB_FX2 ? B_ARP : B_HOME, 0, D_TS, 0, 1, LY_WAVE, 200},
 #endif
 #if LB_MYK
     [R_MY] = {T_MYKEYS, B_HOME, 0, D_MY, 0, 2, LY_WAVE, 200},
@@ -50,7 +50,7 @@ static const row_t ROW[ROWS + 1u] = {
 #if LB_FX2
     [R_OV2] = {T_EFFECTS2, B_ARP, 0, D_OV, 1, 1, LY_WAVE, 200},
 #endif
-    [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3, LY_W20, 200},      /* PLAIN, SEL +, REC + */
+    [R_KY] = {T_KEYS, B_ARP, 0, D_KY, 0, 3 + LB_BK4, LY_W20, 200},      /* PLAIN, SEL +, REC +; the BLACK: SEL + REC */
     [R_KN] = {T_KNOBS, B_ARP, 0, D_KN, 0, 3, LY_W20, 200},    /* SEL +, REC +, HOME K4 */
     [R_MO] = {T_MOTION, B_ARP, 0, D_MO, 0, 2, LY_WAVE, 200},   /* MOTION, SETTINGS */
     [R_SY] = {T_SYNC, B_GLO, 0, D_GL, 0, 1, LY_TALL, 50},
@@ -142,6 +142,9 @@ static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
     {R_KY, 0, PG_OVL, AT_(opage), 1, AT_NO, 0},
     {R_KY, 1, PG_OVL, AT_(opage), 2, AT_NO, 0},
     {R_KY, 2, PG_OVL, AT_(opage), 7, AT_NO, 0},
+#if LB_BK4
+    {R_KY, 3, PG_OVL, AT_(opage), 10, AT_NO, 0},
+#endif
     {R_KN, 0, PG_OVL, AT_(opage), 3, AT_NO, 0},
     {R_KN, 1, PG_OVL, AT_(opage), 8, AT_NO, 0},
     {R_KN, 2, PG_OVL, AT_(opage), 4, AT_NO, 0},

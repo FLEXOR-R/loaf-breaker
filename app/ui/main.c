@@ -759,6 +759,24 @@ static void input(void)
         ctl_input();
         return;
     }
+#if LB_BK4
+    static uint8_t b4_n, b4_clr;         /* (the two pressed together, how many times in a row; three: the page's clear, this pass) */
+    static uint32_t b4_t;
+    {                                    /* (27 Dec 2026, FLEXOR: "un appui simultané sur les deux, ça ne compte pas si l'un est latché"; "pour le clear il
+                                          * faudra appuyer 3x sur rec + sel": both under a finger, in any order. A key played there: no count) */
+        uint32_t two = sel_now & btn >> B_REC;
+        b4_clr = 0u;
+        if (two && !b4_two) {
+            b4_n = (uint8_t)(b4_n && now - b4_t < 800u ? b4_n + 1u : 1u);
+            b4_t = now;
+            if (b4_n == B4_CLEAR)
+                b4_n = 0u, b4_clr = 1u;
+            else if (b4_n == 2u && pg_on()->clear)
+                app_say("CLEAR", CLR_MORE);
+        }
+        b4_two = (uint8_t)two;
+    }
+#endif
     if (ui.sel_lock) {                   /* LOAF BREAKER: SEL locked (SEL x2): it counts as held, lit, until
                                           * pressed again (that press no click) */
         if (sel_now && !ui.sel_raw) {
@@ -814,7 +832,7 @@ static void input(void)
                 }
                 rm_hold = rk_mod == 1u;
             }
-            if (rk_mod)
+            if (rk_mod || LB_BK4)
                 btn &= ~(1u << B_REC);
         } else {
             if (rk_mod == 1u && !rm_free && !rm_combo && now - rm_t < 400u) {   /* (up alone: a click) */
@@ -850,6 +868,9 @@ static void input(void)
                                           * from there; REC still held does nothing, no click) */
             rm_lock = rm_hold = 0u;
             rm_free = 1u;
+#if LB_BK4
+            if (!b4_two)
+#endif
             app_say("REC", "FREE");
         }
     }
@@ -872,6 +893,14 @@ static void input(void)
             if (h && !(oct_prev >> o & 1u)) {
                 bk_sel_dn &= (uint16_t)~(1u << (11u + o));
                 bk_rec_dn &= (uint16_t)~(1u << (11u + o));
+#if LB_BK4
+                bk_b4_dn &= (uint16_t)~(1u << (11u + o));
+                if (bk_layer(3u, btn >> B_SEL & 1u) && b4_fn(11u + o)) {
+                    oct_v |= (uint8_t)(1u << o);
+                    bk_b4_dn |= (uint16_t)(1u << (11u + o));
+                    b4_n = 0u;
+                } else
+#endif
                 if (bk_layer(1u, btn >> B_SEL & 1u) && selb_fn(11u + o)) {
                     oct_v |= (uint8_t)(1u << o);
                     bk_sel_dn |= (uint16_t)(1u << (11u + o));
@@ -993,7 +1022,7 @@ static void input(void)
                     ui.key_since = now;
                 }
     }
-    if (kdn >> BK[10] & 1u && step_entry() && !((btn >> B_SEL & 1u && selb_fn(10u)) || (rec_mod() && recb_fn(10u)))) {
+    if (kdn >> BK[10] & 1u && step_entry() && !((btn >> B_SEL & 1u && selb_fn(10u)) || (rec_mod() && recb_fn(10u)) B4_HAS(10u))) {
                                          /* (29 Nov 2026, FLEXOR: SEQ's STEP, stopped: the last black key a REST; SEL's or REC's under them) */
         step_write(0u, -1);
         kdn &= ~(1u << BK[10]);
@@ -1004,6 +1033,13 @@ static void input(void)
     for (i = 0; i < 11u; i++)            /* (0.9.49, FLEXOR: a black key pressed with SEL held or locked: its SEL KEYS
                                           * function until it is let go, when it has one) */
         if (kdn >> BK[i] & 1u) {
+#if LB_BK4
+            b4_n = 0u;
+            if (bk_layer(3u, btn >> B_SEL & 1u) && b4_fn(i))
+                bk_b4_dn |= (uint16_t)(1u << i);
+            else
+                bk_b4_dn &= (uint16_t)~(1u << i);
+#endif
             if (btn & 1u << B_SEL)
                 ui.tap_combo = 1u;       /* (no SEL click; 0.9.56, FLEXOR: nothing assigned, the key as without SEL) */
             if (bk_layer(1u, btn >> B_SEL & 1u) && selb_fn(i))
@@ -1445,6 +1481,9 @@ static void input(void)
         if (!(keys >> (i < 11u ? BK[i] : OCT_KBIT + i - 11u) & 1u)) {
             bk_sel_dn &= (uint16_t)~(1u << i);
             bk_rec_dn &= (uint16_t)~(1u << i);
+#if LB_BK4
+            bk_b4_dn &= (uint16_t)~(1u << i);
+#endif
         }
     if (bdn & 1u << B_PLAY) {
         brk_status_t st;
@@ -1461,6 +1500,10 @@ static void input(void)
     }
     /* THE BUTTONS (SPEC 1.1). A page's button shows its line where it was left; again, the next tab: each as it goes down, but HOME and
      * LFO, which wait for their release where the hand may be holding them for something else. SEL with one: its second function */
+#if LB_BK4
+    if (b4_clr)
+        bdn |= 1u << B_REC;
+#endif
     if (btn & 1u << B_SEL)               /* (SEL + REC, ARP, FX, HOME: a door's cleared, copied, on or off, its other view) */
         bdn &= ~pg_sel(bdn, (int)sel_now);
     row = pg_row();
@@ -1578,6 +1621,10 @@ static void input(void)
     }
     if (ui.tap_pend && (btn & 1u << B_SEL) && (bdn & ~(1u << B_SEL)))
         ui.tap_combo = 1u;               /* another button with SEL held */
+#if LB_BK4
+    if (b4_two)
+        ui.tap_combo = 1u;               /* (REC there too) */
+#endif
     if ((bdn & ~(1u << B_SEL)) || kdn)
         ui.help = rm_card = sel_card = 0u;   /* the card open: any other button or key closes it, and does what it does. Pressed in
                                           * a click's 400 ms, it doesn't open over the hand that has gone on (a second click
@@ -1800,7 +1847,7 @@ static void leds(void)
         uint32_t f = bk_fn_shown(i);
         if (f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, &st))
             k |= 1u << BK[i];
-        if ((bk_layer(1u, (int)sel) && selb_fn(i)) || (bk_layer(2u, (int)sel) && recb_fn(i)))   /* (0.9.57: SEL held or locked: the keys with a SEL
+        if ((bk_layer(1u, (int)sel) && selb_fn(i)) || (bk_layer(2u, (int)sel) && recb_fn(i)) B4_ON((int)sel, i))   /* (0.9.57: SEL held or locked: the keys with a SEL
                                           * function, mid; 0.9.93 REC's alike) */
             mk |= 1u << BK[i];
     }
@@ -2709,6 +2756,10 @@ void app_frame(void)
         uint8_t sf = ui.lfo_hold || bk_knobs_held() ? 0u : sl;   /* (0.9.57, FLEXOR: a black key held with SEL: its own knobs shown and
                                           * turned; LFO held: K1-K4 are the levels, SEL or REC locked too; the strip still says the
                                           * layer's eleven, 25 Dec 2026: the next key pressed plays them) */
+#if LB_BK4
+        if (b4_two)
+            sl = 3u;                     /* (the fourth row on the strip at once; K1-K4 are SEL's, SEL being held) */
+#endif
         if (ui.help)
             sl = sf = ui.help;           /* (its card up: its layer under it) */
         else if (!sl && pg_row() == R_KY)

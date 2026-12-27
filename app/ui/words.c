@@ -141,8 +141,18 @@ static const char *const OV_SAY[] = {"HOLD A WHITE KEY: AN EFFECT ON TOP",
 static const char *const OV_ONLY[2] = {"THIS ONE IS ON THE BREAK ALONE", "THIS ONE IS ON THE KICK ALONE"};   /* (its TAKES, grey) */
 #endif
 #define KY_LINE "WHAT EACH BLACK KEY DOES"
+#if LB_BK4                               /* (27 Dec 2026: the black keys' fourth row; the clear, three presses of the two buttons) */
+static const char *const KY_SAY[4] = {KY_LINE, KY_LINE, KY_LINE, "SEL AND REC HELD TOGETHER"};
+static const char *const KY_PART[4] = {"PLAIN", "SEL +", "REC +", "SEL + REC"};
+#define CLR_BTN "SEL + REC X3"
+#define CARD_CLR "REC X3: CLEAR THIS"
+#define CLR_MORE "ONCE MORE"
+#else
 static const char *const KY_SAY[3] = {KY_LINE, KY_LINE, KY_LINE};
 static const char *const KY_PART[3] = {"PLAIN", "SEL +", "REC +"};
+#define CLR_BTN "SEL + REC"
+#define CARD_CLR "REC: CLEAR THIS"
+#endif
 #define KN_LINE "WHAT K1-K4 TURN WITH SEL OR REC"
 static const char *const KN_SAY[3] = {KN_LINE, KN_LINE, KN_LINE};
 static const char *const KN_PART[3] = {"SEL +", "REC +", "HOME K4"};
@@ -183,7 +193,7 @@ static const char *const CARD_ROW[3][3] = {{"SELECT", "TEMPO", "BREAK TIME"}, {"
     {"PRESETS", "KICK", "PATTERN"}};     /* (the encoder, SEL's, REC's; on EDIT's KICK SEL's PRESETS is the pattern) */
 static const char *const CARD_KEYS[2] = {"KEYS: THE BREAK", "KEYS: THE KICK"};   /* (the two words only on LOAF's own keys) */
 static const char *const CARD_OCT[2] = {"OCT-", "OCT+"};   /* (then each one's function there, when it has one) */
-static const char *const CARD_OWN[3] = {"ARP: COPY THIS", "REC: CLEAR THIS", "ARP: PASTE ON THIS"};   /* (SEL's: what its page copies, clears, a word) */
+static const char *const CARD_OWN[3] = {"ARP: COPY THIS", CARD_CLR, "ARP: PASTE ON THIS"};   /* (SEL's: what its page copies, clears, a word) */
 enum { CT_KICK = 1, CT_DRUM, CT_DROP, CT_BAR, CT_BP, CT_BANK, CT_ROW, CT_KEY, CT_EFFECT, CT_BAND };
 static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTERN", "BANK", "ROW", "KEY", "EFFECT", "BAND"};
 #define CARD_RULE "SEL PICKS THE SOUND, REC PICKS THE RHYTHM"
@@ -220,7 +230,7 @@ static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTE
 #define PL_STEP "WRITE A STEP FIRST"      /* (nothing there to turn: on THE BREAK every knob, ROTATE on a row with no step) */
 #define PL_RAW "AS RECORDED"             /* (the picture's line: THE BREAK; a BP with nothing in it) */
 #define PL_EMPTY "EMPTY"
-#define PL_UNDO "SEL + REC: BACK"       /* (a row emptied: the same press puts it back) */
+#define PL_UNDO CLR_BTN ": BACK"       /* (a row emptied: the same press puts it back) */
 #define SQ_SAME "SAME: THE SOUND YOU HAVE STAYS"
 #define SQ_BRINGS "WHAT IT BRINGS WITH IT"
 #define SQ_CLEAR "KICK BREAK BRK SEQ SAME"

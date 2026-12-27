@@ -11,7 +11,8 @@ kickstudio
 autogain
 agsilent
 kickcpu
-scenerow
+# LB_CLEAR1=1: a scenario the public has too, whose SEL + REC clears at one press
+scenerow LB_CLEAR1=1
 steprec
 reccustom
 chainwheel
@@ -41,7 +42,7 @@ tutcustom LOAF_FRESH=1
 kickpages
 kickwait
 stageoff
-eqband
+eqband LB_CLEAR1=1
 kickreach                # (as the public list)
 pastends                 # (a knob's end, and what a save has past it)
 knobspage                # (as the public list)
@@ -66,10 +67,11 @@ drumkill
 silentdrum
 midinotes
 duckpick
-spacesave
+spacesave LB_CLEAR1=1
 seqtabs
 resetwhat
 arpheard
 brkload
-brklink
+brklink LB_CLEAR1=1
 brklinkchain
+row4                     # (the black keys' fourth row, SEL and REC held; the clear, three presses of the two; the CUSTOM BLACK alone)
