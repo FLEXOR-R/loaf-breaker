@@ -182,6 +182,13 @@ static int ts_alive(void)                /* (one waits, plays or is latched: TRI
 #ifdef PLAT_HOST
 static void ts_watch(void);
 #endif
+static int ts_says(const char *w)       /* the header says w (no strncmp on the FM-1) */
+{
+    uint32_t i = 0;
+    while (i + 1u < sizeof ui.msg[0] && w[i] && w[i] == ui.msg[0][i])
+        i++;
+    return i + 1u == sizeof ui.msg[0] || (!w[i] && !ui.msg[0][i]);
+}
 static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 {
     static int8_t was[2] = {-1, -1};
@@ -219,7 +226,7 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
             ui.redraw |= RG_WAVE;
         }
         i = (uint32_t)(n >= 0 ? n : h);
-        if (ui.msg_until && ts_lat < 0 && (int32_t)i >= 0 && !strncmp(ui.msg[0], TS_NAME[ts_cfg(i) & 31u], sizeof ui.msg[0]))
+        if (ui.msg_until && ts_lat < 0 && (int32_t)i >= 0 && ts_says(TS_NAME[ts_cfg(i) & 31u]))
             ui.msg_until = ui.msg_until < plat_ms() + 100u ? plat_ms() + 100u : ui.msg_until;   /* (its name in the header until it is over; nothing else's) */
     }
     if (h != was[0] || n != was[1]) {
