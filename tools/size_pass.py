@@ -32,6 +32,8 @@ settings, had been copied into every page of the KICK): each of the 411 function
 round and alone, on this unit's own object (many a build: those whose callers have nothing in common), then the winners one at a time
 from the largest, kept while the object shrank by 6 B; twice over. The object -2,618 B, the image -1,856. 16 B is still the best least
 size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both. tools/size_tune.py does it again and prints the two lists.
+OUT_CUSTOM, IN_CUSTOM (27 Dec 2026): what the CUSTOMs have otherwise, the BLACK's code measured the same way on its own tree (size_tune.py run in it prints
+its two lists whole: these are what differs): the object -1,194 B, the image -632. The public firmware's lists, and its image, as they were.
 
 RAM_TEXTS (25 Dec 2026): the bytes of SRAM the app's texts may take, the longest first: a text there is stored LZMA-packed with the start's RAM
 images (fm1.toml boot_pack), and no code changes. 0 in the public firmware: nothing done, the same image byte for byte. 26 Dec 2026: in the CUSTOMs
@@ -70,6 +72,11 @@ LEFT_IN = {"chain_land", "co_poll", "co_turn", "draw_mset", "draw_pe", "edx_mode
            "klab_turn", "kp_over", "kpre_turn", "kx2_turn", "lu_picture", "mb_knob_turn", "mr_walk", "ms_turn", "mutate",
            "ovl_order_fix", "page_cards", "perc_picture", "poly_row_turn", "poly_strip", "scene_turn", "seq_rotate",
            "sl_kick", "slx_knob_turn", "tap_tempo", "wv_turn", "x_knob_turn", "xb_turn", "xl_turn"}
+# (27 Dec 2026) What the CUSTOM BLACK's own code wants otherwise, measured on it by size_tune.py: kept out here and not above, or let in here and not above
+OUT_CUSTOM = {"break_poll", "dr_hear", "ed_sysex", "glide_begin", "held_key", "hq_put", "kfx_picture", "klab_send", "lay_fx", "mk_make", "nh",
+              "poly_strip", "un_swap", "xl_of"}
+IN_CUSTOM = {"bk_more_turn", "bmx_turn", "edx_bank", "fact_break", "intro_leds", "kit_sysex", "kk_tile", "kv_sig_now", "play_why", "poly_turn",
+             "sv_kk_picture", "tempo_turn", "tkk_put", "ts_put"}
 
 
 def app_names():
@@ -115,6 +122,10 @@ def audio_path(lines, fns, app):
 def custom():
     """whether this is a CUSTOM's tree (tools/custom_commit.py: LB_CUSTOM 1, never on dev)"""
     return bool(re.search(r"^#define LB_CUSTOM 1\b", (Path(__file__).resolve().parent.parent / "app/lb_custom.h").read_text(), re.M))
+
+
+if custom():
+    OUT_TOO, LEFT_IN = OUT_TOO - IN_CUSTOM | OUT_CUSTOM, LEFT_IN - OUT_CUSTOM | IN_CUSTOM
 
 
 def before_unpack(lines, fns):
