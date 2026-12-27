@@ -50,7 +50,7 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
 #if LB_TRICKS
     i = brk_trick_on(&k);
     if (i && !(i >> 31) && ts_kick(i >> 20 & 15u)) {   /* (HOME > TRICKS, KICK OUT: no kick, no tail under a white key's trick, till the next hit after it) */
-        n = 0u;
+        n = hand = 0u;                   /* (a hand's, by MIDI, the same: it was heard for a block, a tick) */
         kx.shut |= !kx.one;
     }
 #endif

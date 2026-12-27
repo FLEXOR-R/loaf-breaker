@@ -1284,12 +1284,12 @@ BRK_COLD static uint32_t tk_tok(void)    /* its 16th now, as bc_step reads it */
     return m[0] >> 7 ? (q ? 0u : m[1]) : m[1u + q % n];
 }
 static void on_step_in(const brk_break_t *b);
-BRK_COLD static int tk_now(const brk_break_t *b, uint32_t g)   /* the one waiting begins on this step */
+BRK_COLD static int tk_now(const brk_break_t *b, uint32_t s)   /* the one waiting begins on the break's 16th s */
 {
-    uint32_t s = tk_wait >> 14 & 31u, n = s == BRK_TK_LOOPEND ? loop_steps(b) : 16u, l = tk_len(tk_wait);
+    uint32_t g = tk_wait >> 14 & 31u, n = g == BRK_TK_LOOPEND ? loop_steps(b) : 16u, l = tk_len(tk_wait);
     if (!TK_END(tk_wait))
-        return !(g % (s ? s : 1u));
-    s = s == BRK_TK_LOOPEND ? (uint32_t)(step + 1) % n : g & 15u;
+        return !(s % (g ? g : 1u));
+    s %= n;
     if (s < (l < n ? n - l : 0u) || (n - s < l && n - s < 2u))   /* (less than 1/8 of it left: the finger is early for the next one) */
         return 0;
     if (n - s < l)                       /* (pressed inside its place: what is left of it, over on the same 1; ui/tricks.c ts_place, the same rule) */
@@ -1304,7 +1304,8 @@ BRK_COLD uint32_t brk_trick_len(uint32_t w, uint32_t *q)   /* (the page's strip)
 BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick over, the next one in, then the step's own work */
 {
     static const uint8_t PAD[BRK_TK_N - BRK_TK_REV] = {PAD_REVERSE, PAD_FREEZE, PAD_HALF, PAD_RANDOM, PAD_DUB};
-    uint32_t g = steps_total - pat_org, e, after = 0u;
+    uint32_t g = (uint32_t)(step + 1) % loop_steps(b), e, after = 0u;   /* (the break's own 16th, what the strip shows: at BREAK TIME HALF or DOUBLE the tempo's
+                                          * bars are others, 27 Dec 2026) */
     if (tk_w) {
         tk_q++;
         if (tk_tap == 2u || ((tk_w >> 19 & 1u || TK_END(tk_w)) && ((tk_w & 255u) < BRK_TK_REV || TK_END(tk_w) ? tk_q >= tk_len(tk_w) : !(g & 15u)))) {
@@ -1334,7 +1335,9 @@ BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick ove
 }
 #define ON_STEP_IN on_step_tk
 #define TK_TOK (tk_w && (tk_w & 255u) < BRK_TK_SHUF)
+#define TK_FAC (p_bhalf && TK_TOK ? 2.0f : bfac())   /* (HALF FAST: a trick's rolls and its stop over the break's 16ths) */
 #else
+#define TK_FAC bfac()
 #define ON_STEP_IN on_step_in
 #endif
 BRK_COLD static void on_step(const brk_break_t *b)
@@ -1402,7 +1405,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             return;
         }
         if (k == 7u)
-            bc_tdec = 1.0f / ((float)tk_len(tk_w) * step_len() * bfac());
+            bc_tdec = 1.0f / ((float)tk_len(tk_w) * step_len() * TK_FAC);
     } else
 #endif
     if (p_bc) {                          /* (BRKCORE: its scheme or move in the pattern's place) */
@@ -1526,7 +1529,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
         if (p->rsv[0] && p->rsv[0] < BRK_SROLL_N && s >= 0 && !(((PN >> PAD_RANDOM) & 1u))) {   /* (its ROLL) */
             static const float SR_16[BRK_SROLL_N] = {0.0f, 4.0f, 3.0f, 2.0f, 1.5f, 4.0f / 3.0f, 1.0f, 2.0f / 3.0f,
                                                      0.5f, 0.25f};
-            float bl = step_len() * bfac();   /* (2 Dec 2026: a roll in the break's 16ths: twice
+            float bl = step_len() * TK_FAC;   /* (2 Dec 2026: a roll in the break's 16ths: twice
                                           * as long at half time, as its steps) */
             sr_len = bl * SR_16[p->rsv[0]];
             sr_min = bl * 0.25f;
@@ -2231,6 +2234,20 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             }
         }
     }
+#if LB_TRICKS
+    {                                    /* (27 Dec 2026: HALF SPEED, a trick's or its key's, in or out in the middle of a slice: the pitch kept, the voices are read
+                                          * elsewhere from there on, a click up to twelve times the break's own steps: the jump taken out, faded in 5 ms) */
+        static float was = 1.0f, y, df;
+        if (hmt != was)
+            df = y - out[0];
+        was = hmt;
+        for (i = 0; i < n && df != 0.0f; i++) {
+            out[i] += df;
+            df = brk_absf(df) < 1e-5f ? 0.0f : df * 0.985f;
+        }
+        y = out[n - 1u];
+    }
+#endif
     status.step = step;
     status.slice = v[cur].active ? v[cur].slice : -1;
     status.bar = bar;

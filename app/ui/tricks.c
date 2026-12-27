@@ -165,6 +165,9 @@ static int ts_alive(void)                /* (one waits, plays or is latched: TRI
     int32_t n;
     return ts_on(&n) >= 0 || n >= 0 || ts_lat >= 0;
 }
+#ifdef PLAT_HOST
+static void ts_watch(void);
+#endif
 static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 {
     static int8_t was[2] = {-1, -1};
@@ -202,6 +205,9 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
         ts_set = (int8_t)h;
         ts_padset();
     }
+#ifdef PLAT_HOST
+    ts_watch();
+#endif
 }
 
 /* its door */
@@ -444,7 +450,40 @@ static void ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N, int32_t *pa
  * end, two rules over the place of the key in hand; a knob turned, that place in white with its sign. It comes: from the line to its place in the skin's
  * amber, a block a beat, its place solid; heard, that same block lit, dark behind the line; the whole strip if it goes on */
 #ifdef PLAT_HOST
-static int32_t ts_said_at = -1, ts_seen, ts_miss;
+static int32_t ts_seen, ts_miss;
+static void ts_watch(void)               /* (each pass, whatever the page) does the one waiting begin, the one heard end, on the 16th ts_place says, never past the
+                                          * loop's end? Probes tkseen, those seen to come, tkmiss, those elsewhere */
+{
+    static uint32_t w0, n0, sent, p0;
+    static int32_t a0 = -1, z0 = -1, s0 = -1;
+    brk_status_t st;
+    int32_t N = (int32_t)pat_len(), a, z;
+    uint32_t n, w = brk_trick_on(&n);
+    brk_status(&st);
+    if (!st.playing || st.step < 0 || st.step >= N || st.pat_pos < p0 || (st.step != s0 && st.step != (s0 + 1) % N))
+        n0 = 0u, z0 = -1;                /* (stopped, begun again, the pattern changed) */
+    if (w && w != w0) {
+        sent = ts_n;
+        if (n0 && !((n0 ^ w) >> 20)) {
+            ts_seen++;
+            if (a0 % N != st.step)
+                ts_miss++, printf("TRICKS: %08x begins on the 16th %d of %d, said %d\n", (unsigned)w, (int)st.step, (int)N, (int)(a0 % N));
+        }
+    }
+    if (w0 && !w && z0 >= 0 && z0 % N != st.step)
+        ts_miss++, printf("TRICKS: %08x over on the 16th %d of %d, said %d\n", (unsigned)w0, (int)st.step, (int)N, (int)(z0 % N));
+    a0 = z0 = -1;
+    if (n) {
+        ts_place(n, 1u, st.step, N, &a0, &z);
+        ts_miss += a0 < 0 || a0 >= N || z <= a0 || (z > N && (n >> 14 & 31u) >= BRK_TK_BAREND);
+    }
+    if (w && !n && (w >> 19 & 1u || ((w >> 14 & 31u) >= BRK_TK_BAREND && sent == ts_n && ts_sent >= 0)))   /* (over by itself, no hand on it since) */
+        ts_place(w, 2u, st.step, N, &a, &z0);
+    w0 = w;
+    n0 = n;
+    s0 = st.step;
+    p0 = st.pat_pos;
+}
 #endif
 static void ts_strip(const brk_status_t *st)
 {
@@ -456,12 +495,6 @@ static void ts_strip(const brk_status_t *st)
     e = w & 255u;
     if (w)
         ts_place(w, how, s, N, &a, &z);
-#ifdef PLAT_HOST
-    if (how == 2u && ts_said_at >= 0)    /* (heard: where the strip said it would be? probes tkseen, tkmiss) */
-        ts_seen++, ts_miss += (a + N) % N != ts_said_at;
-    ts_said_at = how == 1u ? a % N : -1;
-    ts_miss += how && (z <= a || (how == 1u && (a < 0 || a >= N || (z > N && (w >> 14 & 31u) >= BRK_TK_BAREND))));   /* (on the grid: past the loop's end, cut there) */
-#endif
     if (how == 2u && !(w >> 19 & 1u || (w >> 14 & 31u) >= BRK_TK_BAREND))
         a = 0, z = N, how = 3u;          /* (HELD, LATCH on the grid: it goes on, the whole strip) */
     a = a * 240 / N;
@@ -547,7 +580,7 @@ static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value
     .draw = ts_draw};
 #ifdef PLAT_HOST
 static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none, 17..27 a black key's; tkfx its effect (BRK_TK_*);
-                                          * tkseen: how many were seen to come on the strip, tkmiss: heard elsewhere than it said, or drawn past its edge */
+                                          * tkseen: how many were seen to come on the strip, tkmiss: begun or over elsewhere than it says */
 {
     int32_t n, h = ts_on(&n);
     if (!strcmp(name, "tkon"))
@@ -560,6 +593,7 @@ static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext
         *v = (int)ts_seen;
     else if (!strcmp(name, "tkmiss"))
         *v = (int)ts_miss;
+
     else
         return 0;
     return 1;
