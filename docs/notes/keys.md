@@ -58,6 +58,16 @@
     without it, or with a number that can't be, the key starts as new. The sixteen: `kx2.wk`'s row WK_SPLIT (custom.md). Nothing in set2, no new magic.
   - *Such a save in the public firmware* (tried, 27 Dec 2026, simulator to simulator by `flash_dump`, both ways): a plain key on TRK is CHOPPAH's key of that place (key 1 R8, key 5 FRZ), one on SEL + or REC + does its own; an ARP key past 15 plays the effect of the same white key on
     EFFECTS (SUB DROP: LOW CUT). Saved there and back in the BLACK: each trick and each effect as they were.
+  - *Their times, K3* (27 Dec 2026, VERSION 28, FLEXOR: "Il me faudrait aussi plus de réglages de temps ... la page effet 2. J'aimerais que certains aillent plus loin, plus loin dans les
+    deux sens, quand c'est pertinent"). A place is one of keep.h's KP_* (8 BARS .. 1/96, NOW; `KP_48` how long, in 48ths of a beat), or a word of dsp/ovl2.h `OVL2_WORDS`; the knob stops on
+    those of `OVL2_PLACES` (a bit each), longest at the left, but TAIL CUT's (NOW at the left, as before). In bold what is new: REPEAT 1/4 **3/16** 1/8 **1/12** 1/16 **1/24** 1/32 **1/64
+    1/96**; RUSH **4 BARS 2 BARS** 1 BAR 1/2 BAR 1/4 1/8 (over a long way: beats till half of it is left, eighths till a quarter .. the last beats in 1/32: keep.c `rush_q`); ROLL UP 1/4 **3/16** 1/8
+    **1/12** 1/16 **1/24** 1/32 **1/64**; HALF ALL 1/2 BAR 1/4 1/8 **1/12** 1/16 **1/32**; STRETCH 1/8 **1/12** 1/16 **1/24** 1/32 1/64 **1/96**; SCRATCH **1 BAR 1/2 BAR** 1/4 1/8 **1/12** 1/16 1/32;
+    BACKSPIN (none before) **1 BAR** 1/2 BAR **1/4**; ECHO OUT 1/4 **3/16** 1/8 **1/12** 1/16 **1/24** 1/32; SWAP **2 BARS 1 BAR** 1/2 BAR 1/4 1/8 **1/12** 1/16 **1/32**; DUB ALL **1/4** 3/16 1/8 1/12 1/16 **1/24 1/32**;
+    REV TAIL 1/2 BAR 1/4 1/8 **1/12** 1/16 **1/32**; TAIL CUT NOW **1/2 BAR** 1 2 4 **8 BARS**; SUB DROP **DOWN 4** 2 1 **1/2, UP 1/2** 1 2 **4**. DOUBLE, CLIMB, FOLLOW: no times. **A piece that goes round is
+    1/4 at most** (REPEAT, ROLL UP, ECHO OUT): the line holds 0.55 s, half a bar needs 218 BPM. ECHO OUT stays off 1/64: a comb, refused.
+    *Saved* in kfxm.o2k (1 + the place), sixteen bytes at the object's end; kx2.wk keeps in its two bits the nearest of VERSION 27's four, which is all an older firmware reads (and a SAVE there drops
+    the new byte). Every place of before is sample for sample VERSION 27's at 160 BPM (under 110 BPM RUSH's 1 BAR, SCRATCH's 1/4 and BACKSPIN are no longer halved in silence). Scenario arptimes.
   - *Held, their picture* (pads.c `fx_bar`, `fx_bar_of`, FP_*): one bar, a white line on it: the pieces that go round, the way through the record (BACKSPIN, SCRATCH, STRETCH, HALF ALL), the pitch (CLIMB, SUB DROP, PITCH RISE), what is cut left dark (TAIL CUT, GATE CHOP), the break as DOUBLE reads it, a kick on each of the break's own (FOLLOW), the playhead; its
     name left, K3's word right. A new line of ovl2.h needs its own in `fx_bar_of`. It costs a frame what REV's does (callgrind over 1.5 s held: 15.7 to 17.4 million instructions against REV's 15.9).
     Over on its 1 with the finger still down, the bar as it plays and OVER (words.c `OV_OVER`), the key dark.

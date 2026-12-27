@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* ARP's second sixteen, those on the kick's hits and what they ask of its voice (LB_FX2): SWAP, TAIL CUT, CLIMB, SUB DROP. (Part of app.c, before
  * app_render) */
-typedef struct { uint32_t need, t, len; } kx_land_t;   /* what ends on a 1: how many 1s to go, the samples since it began, till it ends */
+typedef struct { uint32_t need, t, len, u; } kx_land_t;   /* what ends on a 1: how many 1s to go, the samples since it began, till it ends; the 16ths from a 1 to the next (8: the half bar's too) */
 static struct {
     uint32_t ix, h, gap, run;                 /* the last 16th begun; the samples since the last kick, those between it and the one before, how many short ones on end */
     float f;                             /* CLIMB: the last kick's factor */
@@ -14,17 +14,19 @@ static struct {
     kx_land_t dl, tl;                    /* SUB DROP's end, TAIL CUT's */
     float g, lv, z1, z2, px, py, df;     /* its low-pass; the last sample in, out; what is left of the jump at the next kick */
 } kx = {.dl = {.len = 1u}, .h = 1u << 20, .miss = 1u << 20, .f = 1.0f, .g = 1.0f, .lv = 1.0f};
-/* bars bars from the one playing (its last 16th: the next one: an early finger) */
-static void kx_land(kx_land_t *l, uint32_t bars, float spb)
+/* half half bars from the one playing, 0 as 2 (its last 16th: the next one: an early finger) */
+static void kx_land(kx_land_t *l, uint32_t half, float spb)
 {
-    l->need = bars + (kx.ix > 14u);
-    l->len = (uint32_t)(spb * 0.25f * (float)(16u * l->need - kx.ix));
+    const uint32_t u = half == 1u ? 8u : 16u, ix = kx.ix & (u - 1u);
+    l->u = u;
+    l->need = (half > 1u ? half >> 1 : 1u) + (ix > u - 2u);
+    l->len = (uint32_t)(spb * 0.25f * (float)(u * l->need - ix));
     l->t = 0u;
 }
-/* a block more; one: the 1 is in it: 1 when it ends there (or when no 1 comes: stopped) */
+/* a block more; one: the 1s in it (1 the bar's, 2 its half's): 1 when it ends there (or when no 1 comes: stopped) */
 static uint32_t kx_landed(kx_land_t *l, uint32_t one, float spb)
 {
-    l->need -= one && l->need;
+    l->need -= (l->u == 8u ? one : one & 1u) && l->need;
     return !l->need || (float)l->t > (float)l->len + spb;
 }
 static float kx_least(float cut, float x)   /* the shorter of two cuts (0: none yet), some 11 ms at least */
@@ -53,7 +55,7 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
 #endif
     for (i = 0u; i < kp_ne; i++) {
         kx.ix = kp_ix[i] & 15u;
-        one |= !kx.ix;                   /* (the 1 is in this block) */
+        one |= kx.ix & 7u ? 0u : kx.ix ? 2u : 1u;   /* (the 1 is in this block, the half bar) */
     }
     /* SUB DROP: one kick, its tail held and bent, no other till it lands, on the 1 after its bars (latched: till it is let go). Pressed just after a
      * kick: that one. KIL ends it. Let go a little late on a beat: that beat's kick, kept back, comes at once, or there was none before the next */
@@ -77,8 +79,9 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
         }
     } else if (d && !kx.done && !kil && (n || (!kx.dw && !kx.shut && (float)kx.h < 0.2f * spb && kick_rings()))) {
         kx.late = !n;
-        kx.k = (uint8_t)ovl_k3(OV_SDROP);
-        kx_land(&kx.dl, 1u + (kx.k & 1u), spb);
+        k = ovl_k3(OV_SDROP) & 7u;       /* (DOWN 4, 2, 1, 1/2, UP 1/2, 1, 2, 4) */
+        kx.k = k > 3u ? 2u : 0u;
+        kx_land(&kx.dl, k > 3u ? 1u << (k - 4u) : 8u >> k, spb);
         kx.r = 0u;
         kx.one = 1u;
         n = n != 0u;
@@ -107,13 +110,13 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
         kx.up = 0u;
     }
     kx.cw = c != 0u;
-    /* TAIL CUT: at once, or little by little over 1, 2, 4 bars (K3), and over on the 1. How much of it is left: a sixteenth at 100, of a beat, or of a
+    /* TAIL CUT: at once, or little by little over half a bar .. 8 bars (K3), and over on the 1. How much of it is left: a sixteenth at 100, of a beat, or of a
      * roll's own gap */
-    k = ovl_k3(OV_TCUT);
+    k = KP_48[ovl_k3(OV_TCUT)] / 96u;    /* (in half bars, 0 NOW) */
     if (!a)
         kx.tdone = 0u;
     else if (!kx.tw || k != kx.tk)
-        kx_land(&kx.tl, k ? 1u << k >> 1 : 1u, spb);
+        kx_land(&kx.tl, k, spb);
     else if (k && kx_landed(&kx.tl, one, spb) && !(ov_stay >> OV_TCUT & 1u))
         kx.tdone = 1u;
     kx.tw = a != 0u;
@@ -121,7 +124,7 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
     u = !k || kx.tl.t >= kx.tl.len ? 1.0f : (float)kx.tl.t / (float)kx.tl.len;
     kx.tl.t += m;
     u = a && !kx.tdone ? brk_exp2f_c(-0.04f * (float)(a - 1u) * u) : 1.0f;
-    ovl_cut = k && kx.tl.need == 1u && kx.ix == 15u && !(ov_stay >> OV_TCUT & 1u) ? 1.0f : u;   /* (the break's slice of the 1 begins before this is asked again) */
+    ovl_cut = k && kx.tl.need == 1u && (kx.ix & (kx.tl.u - 1u)) == kx.tl.u - 1u && !(ov_stay >> OV_TCUT & 1u) ? 1.0f : u;   /* (the break's slice of the 1 begins before this is asked again) */
     for (i = 0u; i < n; i++) {
         kx.gap = kx.h + at[i];
         kx.run = (float)kx.gap < 0.4f * spb ? kx.run + 1u : 0u;
@@ -141,7 +144,7 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
     }
     if (ovl_live(OV_THROW, LV_KICK) && (cut <= 0.0f || cut > 0.25f * spb))   /* (DUB ALL: a 16th) */
         cut = 0.25f * spb;
-    if (kx.one) {                        /* (K3: DOWN 1, 2 bars, UP 1, 2; AMOUNT: how far, two octaves at 100; the bend in over 50 ms: the attack is the kick's) */
+    if (kx.one) {                        /* (K3: DOWN, UP, over half a bar .. 4 bars; AMOUNT: how far, two octaves at 100; the bend in over 50 ms: the attack is the kick's) */
         float w = 0.24f * (float)((kx.amt = d ? (uint8_t)d : kx.amt) - 1u), r = (float)kx.r * (1.0f / 2205.0f);
         u = 1.0f - (float)kx.dl.t / (float)kx.dl.len;
         u = u > 0.0f ? u : 0.0f;
@@ -204,10 +207,11 @@ static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, ui
  * at most: under it, it was a hole */
 static float sw_g[2] = {1.0f, 1.0f}, sw_p, sw_pk;   /* (their gains; the turn, 5 ms ahead, where the next block begins; the break's peak) */
 static float sw_off;                     /* (the beats gone by since STOP) */
+static float sw_d(void) { uint32_t x = KP_48[ovl_k3(OV_SWAP)]; return x ? 48.0f / (float)x : 1.0f; }   /* (its turns a beat) */
 static __attribute__((noinline)) void kx_swap(float *l, float *r, uint32_t m, float beat, float spb, uint32_t who)
 {
     uint32_t i, a = ovl_live(OV_SWAP, who ? LV_KICK : LV_BREAK);
-    float g = sw_g[who], d = 0.5f * (float)(1u << ovl_k3(OV_SWAP)), p, lo = 1.0f - 0.01f * (float)(a - 1u), up = 1.0f;
+    float g = sw_g[who], d = sw_d(), p, lo = 1.0f - 0.01f * (float)(a - 1u), up = 1.0f;
     p = (beat + 256.0f - ((float)m - 220.0f) / spb) * d;   /* (5 ms ahead: open where the beat is) */
     d /= spb;
     if (!kp_off)
@@ -239,7 +243,7 @@ static __attribute__((noinline)) void kx_swap(float *l, float *r, uint32_t m, fl
 static uint32_t kx_duck(const uint16_t *at, uint32_t n, float spb, float *lo)
 {
     uint32_t i, x = 0u, a = ovl_live(OV_SWAP, LV_KICK);
-    float d = 0.5f * (float)(1u << ovl_k3(OV_SWAP)) / spb;
+    float d = sw_d() / spb;
     *lo = 1.0f - 0.01f * (float)(a - 1u);
     *lo *= *lo;
     for (i = 0; a && i < n; i++)

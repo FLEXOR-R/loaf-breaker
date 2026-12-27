@@ -279,7 +279,7 @@ static void fuzz_live(uint32_t b, int last)
         for (i = 0; i < OVL_N; i++)
             amt[i] = (uint8_t)ri(0, 100);
         for (i = 0; i < OVL_N - 16u; i++)
-            k3[i] = (uint8_t)ri(0, 3);
+            k3[i] = (uint8_t)ri(0, 15);
         on = last || chance(30) ? 0u : rnd() & rnd() & OVL_ALL & ~0xFFFFu;
         ovl_set2(on & rnd(), on & rnd(), k3);
         ovl_set(on, amt, 2u, 2u);

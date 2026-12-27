@@ -97,7 +97,7 @@ BRK_COLD void ovl_set2(uint32_t brk, uint32_t kick, const uint8_t *k3)
 {
     uint32_t i;
     for (i = 0; i < OVL_N - 16u; i++)
-        ovl_k[i] = k3[i] & 3u;
+        ovl_k[i] = k3[i] & 15u;
     ovl_on[LV_BREAK] = brk;
     ovl_on[LV_KICK] = kick;
 }

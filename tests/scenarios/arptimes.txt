@@ -1,0 +1,377 @@
+# EFFECTS 2's times (27 Dec 2026, VERSION 28, FLEXOR: "plus loin dans les deux sens, quand c'est pertinent"): every place of each one's K3, in the
+# order it turns, both ends; saved, and read back after a restart. The CUSTOM BLACK alone
+#   app/build/host/loaf-breaker_host tests/scenarios/arptimes.txt app/build/scenarios
+wait 4200
+go ARP2
+wait 200
+# REPEAT
+tapkey w0
+wait 60
+turn K3 -12 8
+wait 40
+card K3 RATE=1/4
+turn K3 1 8
+wait 30
+card K3 RATE=3/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/8
+turn K3 1 8
+wait 30
+card K3 RATE=1/12
+turn K3 1 8
+wait 30
+card K3 RATE=1/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/24
+turn K3 1 8
+wait 30
+card K3 RATE=1/32
+turn K3 1 8
+wait 30
+card K3 RATE=1/64
+turn K3 1 8
+wait 30
+card K3 RATE=1/96
+turn K3 3 8
+wait 30
+card K3 RATE=1/96
+# RUSH
+tapkey w1
+wait 60
+turn K3 -12 8
+wait 40
+card K3 BARS=4_BARS
+turn K3 1 8
+wait 30
+card K3 BARS=2_BARS
+turn K3 1 8
+wait 30
+card K3 BARS=1_BAR
+turn K3 1 8
+wait 30
+card K3 BARS=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 BARS=1/4
+turn K3 1 8
+wait 30
+card K3 BARS=1/8
+turn K3 3 8
+wait 30
+card K3 BARS=1/8
+# ROLL UP
+tapkey w2
+wait 60
+turn K3 -12 8
+wait 40
+card K3 RATE=1/4
+turn K3 1 8
+wait 30
+card K3 RATE=3/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/8
+turn K3 1 8
+wait 30
+card K3 RATE=1/12
+turn K3 1 8
+wait 30
+card K3 RATE=1/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/24
+turn K3 1 8
+wait 30
+card K3 RATE=1/32
+turn K3 1 8
+wait 30
+card K3 RATE=1/64
+turn K3 3 8
+wait 30
+card K3 RATE=1/64
+# HALF ALL
+tapkey w4
+wait 60
+turn K3 -12 8
+wait 40
+card K3 HALVES=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 HALVES=1/4
+turn K3 1 8
+wait 30
+card K3 HALVES=1/8
+turn K3 1 8
+wait 30
+card K3 HALVES=1/12
+turn K3 1 8
+wait 30
+card K3 HALVES=1/16
+turn K3 1 8
+wait 30
+card K3 HALVES=1/32
+turn K3 3 8
+wait 30
+card K3 HALVES=1/32
+# STRETCH
+tapkey w5
+wait 60
+turn K3 -12 8
+wait 40
+card K3 FINE=1/8
+turn K3 1 8
+wait 30
+card K3 FINE=1/12
+turn K3 1 8
+wait 30
+card K3 FINE=1/16
+turn K3 1 8
+wait 30
+card K3 FINE=1/24
+turn K3 1 8
+wait 30
+card K3 FINE=1/32
+turn K3 1 8
+wait 30
+card K3 FINE=1/64
+turn K3 1 8
+wait 30
+card K3 FINE=1/96
+turn K3 3 8
+wait 30
+card K3 FINE=1/96
+# SCRATCH
+tapkey w6
+wait 60
+turn K3 -12 8
+wait 40
+card K3 RATE=1_BAR
+turn K3 1 8
+wait 30
+card K3 RATE=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 RATE=1/4
+turn K3 1 8
+wait 30
+card K3 RATE=1/8
+turn K3 1 8
+wait 30
+card K3 RATE=1/12
+turn K3 1 8
+wait 30
+card K3 RATE=1/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/32
+turn K3 3 8
+wait 30
+card K3 RATE=1/32
+# BACKSPIN
+tapkey w7
+wait 60
+turn K3 -12 8
+wait 40
+card K3 TIME=1_BAR
+turn K3 1 8
+wait 30
+card K3 TIME=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 TIME=1/4
+turn K3 3 8
+wait 30
+card K3 TIME=1/4
+# ECHO OUT
+tapkey w8
+wait 60
+turn K3 -12 8
+wait 40
+card K3 RATE=1/4
+turn K3 1 8
+wait 30
+card K3 RATE=3/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/8
+turn K3 1 8
+wait 30
+card K3 RATE=1/12
+turn K3 1 8
+wait 30
+card K3 RATE=1/16
+turn K3 1 8
+wait 30
+card K3 RATE=1/24
+turn K3 1 8
+wait 30
+card K3 RATE=1/32
+turn K3 3 8
+wait 30
+card K3 RATE=1/32
+# SWAP
+tapkey w10
+wait 60
+turn K3 -12 8
+wait 40
+card K3 HALVES=2_BARS
+turn K3 1 8
+wait 30
+card K3 HALVES=1_BAR
+turn K3 1 8
+wait 30
+card K3 HALVES=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 HALVES=1/4
+turn K3 1 8
+wait 30
+card K3 HALVES=1/8
+turn K3 1 8
+wait 30
+card K3 HALVES=1/12
+turn K3 1 8
+wait 30
+card K3 HALVES=1/16
+turn K3 1 8
+wait 30
+card K3 HALVES=1/32
+turn K3 3 8
+wait 30
+card K3 HALVES=1/32
+# DUB ALL
+tapkey w11
+wait 60
+turn K3 -12 8
+wait 40
+card K3 DUBS=1/4
+turn K3 1 8
+wait 30
+card K3 DUBS=3/16
+turn K3 1 8
+wait 30
+card K3 DUBS=1/8
+turn K3 1 8
+wait 30
+card K3 DUBS=1/12
+turn K3 1 8
+wait 30
+card K3 DUBS=1/16
+turn K3 1 8
+wait 30
+card K3 DUBS=1/24
+turn K3 1 8
+wait 30
+card K3 DUBS=1/32
+turn K3 3 8
+wait 30
+card K3 DUBS=1/32
+# REV TAIL
+tapkey w12
+wait 60
+turn K3 -12 8
+wait 40
+card K3 HALVES=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 HALVES=1/4
+turn K3 1 8
+wait 30
+card K3 HALVES=1/8
+turn K3 1 8
+wait 30
+card K3 HALVES=1/12
+turn K3 1 8
+wait 30
+card K3 HALVES=1/16
+turn K3 1 8
+wait 30
+card K3 HALVES=1/32
+turn K3 3 8
+wait 30
+card K3 HALVES=1/32
+# TAIL CUT
+tapkey w13
+wait 60
+turn K3 -12 8
+wait 40
+card K3 OVER=NOW
+turn K3 1 8
+wait 30
+card K3 OVER=1/2_BAR
+turn K3 1 8
+wait 30
+card K3 OVER=1_BAR
+turn K3 1 8
+wait 30
+card K3 OVER=2_BARS
+turn K3 1 8
+wait 30
+card K3 OVER=4_BARS
+turn K3 1 8
+wait 30
+card K3 OVER=8_BARS
+turn K3 3 8
+wait 30
+card K3 OVER=8_BARS
+# SUB DROP
+tapkey w15
+wait 60
+turn K3 -12 8
+wait 40
+card K3 WAY=DOWN_4
+turn K3 1 8
+wait 30
+card K3 WAY=DOWN_2
+turn K3 1 8
+wait 30
+card K3 WAY=DOWN_1
+turn K3 1 8
+wait 30
+card K3 WAY=DOWN_1/2
+turn K3 1 8
+wait 30
+card K3 WAY=UP_1/2
+turn K3 1 8
+wait 30
+card K3 WAY=UP_1
+turn K3 1 8
+wait 30
+card K3 WAY=UP_2
+turn K3 1 8
+wait 30
+card K3 WAY=UP_4
+turn K3 3 8
+wait 30
+card K3 WAY=UP_4
+# left at a new place each, saved, read back
+tapkey w0
+wait 40
+turn K3 -2 8
+tapkey w1
+wait 40
+turn K3 -9 8
+tapkey w15
+wait 40
+turn K3 -3 8
+wait 60
+tap SAVE
+wait 1500
+reboot
+wait 4300
+go ARP2
+wait 200
+tapkey w0
+wait 60
+card K3 RATE=1/32
+tapkey w1
+wait 60
+card K3 BARS=4_BARS
+tapkey w15
+wait 60
+card K3 WAY=UP_1/2
+tapkey w13
+wait 60
+card K3 OVER=8_BARS

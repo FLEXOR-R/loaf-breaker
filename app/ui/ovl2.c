@@ -5,7 +5,7 @@
  * (Part of app.c's unity: before ui/pads.c.) */
 #if LB_FX2
 /* SAVED in kx2.wk's row WK_SPLIT, sixteen words of 0.9.71's release that nobody has read since, and that every firmware's SAVE, the backup and the
- * VST keep whole. Word i: bits 0-5 effect 16 + i's AMOUNT / 2 + 1, 6-7 its TAKES, 8-9 its K3 (bits 0-5 at 0: the three as the list starts them);
+ * VST keep whole. Word i: bits 0-5 effect 16 + i's AMOUNT / 2 + 1, 6-7 its TAKES, 8-9 its K3 as it was (below; bits 0-5 at 0: the three as the list starts them);
  * 10-14 an effect's number - 15, for place i: 0-10 the ARP keys', 11 the one touched last, 12-14 YOURS's put aside (ky_layout); 0: no number past 15.
  * Word 15's: EFFECTS 2's own LATCH, 0 off (27 Dec 2026: off to start, whatever EFFECTS' is: a SUB DROP, an ECHO OUT are held).
  * Bit 15 (WK_SET: a white key's settings, from an older save or from RESET, KEYS AND KNOBS: wk_fill): the whole word 0.
@@ -16,30 +16,39 @@
 #define O2_LATCH 15u
 #define O2_ROW(id, name, lab, amt, takes, k3, made, place, ...) {amt, takes, k3, made, place},
 static const struct { uint8_t amt, takes, k3, made, place; } O2[] = {OVL2_LIST(O2_ROW)};
-#define O2_F4(n, ...) {#n, __VA_ARGS__},
-static const char *const O2_FOUR[F4_N][5] = {{0}, OVL2_FOURS(O2_F4)};   /* (K3's lists: the name, its four) */
+#define O2_F4(n, w, ...) {#n, w, {__VA_ARGS__}},
+static const struct { const char *n; uint8_t w, four[4]; } O2_FOUR[F4_N] = {{0}, OVL2_FOURS(O2_F4)};   /* (K3's lists) */
+static const char *const O2_WORD[] = {OVL2_WORDS};
+#define O2_PL(id, m) [(id) - 16u] = (uint16_t)(m),
+static const uint16_t O2_PLACE[OVL_N - 16u] = {OVL2_PLACES(O2_PL)};
 static int ov_there(uint32_t e) { return e < OVL_N && OVL_NAME[e]; }   /* (its line may be an empty place) */
 static uint32_t o2_word(uint32_t i)
 {
     uint32_t w = kx2.wk[WK_SPLIT][i & 15u];
     return w & WK_SET ? 0u : w;
 }
-static uint32_t o2_get(uint32_t e, uint32_t f)   /* effect e's AMOUNT (f 0), TAKES (1), K3 (2) */
+/* K3 is saved twice: its place in kfxm.o2k (1 + it), and in the two bits the nearest of the four VERSION 27 knew, which is all an older firmware reads */
+static uint32_t o2_get(uint32_t e, uint32_t f)   /* effect e's AMOUNT (f 0), TAKES (1), K3 (2: its place) */
 {
-    uint32_t w = o2_word(e), a = (w & 63u) - 1u;
+    uint32_t w = o2_word(e), a = (w & 63u) - 1u, k = kfxm.o2k[e & 15u] - 1u;
     if (a > 50u)
-        return f == 0u ? O2[e - 16u].amt : f == 1u ? O2[e - 16u].takes : O2[e - 16u].k3 & 3u;
+        return f == 0u ? O2[e - 16u].amt : f == 1u ? O2[e - 16u].takes : O2_FOUR[O2[e - 16u].k3 >> 2].four[O2[e - 16u].k3 & 3u];
     if (f < 2u)
         return f ? w >> 6 & 3u : 2u * a;
-    for (w = w >> 8 & 3u; w && !O2_FOUR[O2[e - 16u].k3 >> 2][1u + w]; w--)
-        ;                                /* (a list of less than four) */
-    return w;
+    return k < 16u && O2_PLACE[e - 16u] >> k & 1u ? k : O2_FOUR[O2[e - 16u].k3 >> 2].four[w >> 8 & 3u];
 }
 static void o2_set(uint32_t e, uint32_t f, uint32_t v)
 {
-    uint32_t x[3] = {o2_get(e, 0u), o2_get(e, 1u), o2_get(e, 2u)};
+    uint32_t x[3] = {o2_get(e, 0u), o2_get(e, 1u), o2_get(e, 2u)}, i, n = 0u, d, far = 99u;
     x[f] = v;
-    kx2.wk[WK_SPLIT][e & 15u] = (uint16_t)((o2_word(e) & 0x7C00u) | (x[0] / 2u + 1u) | x[1] << 6 | x[2] << 8);
+    for (i = 0; i < 4u; i++) {
+        d = O2_FOUR[O2[e - 16u].k3 >> 2].four[i];
+        d = d > x[2] ? d - x[2] : x[2] - d;
+        if (d < far)
+            far = d, n = i;
+    }
+    kfxm.o2k[e & 15u] = (uint8_t)(1u + x[2]);
+    kx2.wk[WK_SPLIT][e & 15u] = (uint16_t)((o2_word(e) & 0x7C00u) | (x[0] / 2u + 1u) | x[1] << 6 | n << 8);
 }
 static uint32_t o2_keep(uint32_t i, uint32_t e)
 {
@@ -69,10 +78,17 @@ static uint32_t o2_route(uint32_t e) { return o2_only(e) ? o2_only(e) : o2_get(e
 static void o2_route_set(uint32_t e, uint32_t r) { o2_set(e, 1u, r % 3u); }
 static void o2_k3_turn(uint32_t e, int32_t d)
 {
-    o2_set(e, 2u, (uint32_t)clamp((int32_t)o2_get(e, 2u) + (d > 0 ? 1 : -1), 0, 3));
-    o2_set(e, 2u, o2_get(e, 2u));        /* (a list of less than four: nothing kept past its last one, that a longer list would play one day) */
+    int32_t k = (int32_t)o2_get(e, 2u), w = d > 0 != (e == OV_TCUT) ? 1 : -1, n = k;   /* (TAIL CUT's from NOW on, longer to the right) */
+    do
+        n += w;
+    while (n >= 0 && n < 16 && !(O2_PLACE[e - 16u] >> n & 1u));
+    o2_set(e, 2u, (uint32_t)(n < 0 || n > 15 ? k : n));
 }
-static const char *o2_four(uint32_t e, uint32_t name) { return O2_FOUR[O2[e - 16u].k3 >> 2][name ? 0u : 1u + o2_get(e, 2u)]; }   /* (0: none) */
+static const char *o2_four(uint32_t e, uint32_t name)   /* K3's name, its word (0: none) */
+{
+    uint32_t l = O2[e - 16u].k3 >> 2;
+    return name || !l ? O2_FOUR[l].n : O2_WORD[O2_FOUR[l].w + o2_get(e, 2u)];
+}
 static uint32_t ovl_next(uint32_t e, int32_t d)   /* the next effect, round the thirty-two */
 {
     do
@@ -84,7 +100,6 @@ static uint32_t ovl_next(uint32_t e, int32_t d)   /* the next effect, round the 
 static uint32_t o2_cur, o2_was;          /* (the one that has the line, 0 none; those on the time before) */
 static void o2_line(uint32_t on, uint32_t lat)
 {
-    static const uint8_t T0[F4_N] = {KP_1_4, KP_1_4, KP_1_1, KP_1_2, KP_1_8, 0, 0, 0, KP_1_4, KP_3_16};   /* (each list's first: none, RATE, BARS, HALVES, FINE, .. TIMES, DUBS) */
     static uint32_t n;                   /* (the presses, so that the same one again is heard) */
     uint32_t e, cur = o2_cur, nw = on & ~o2_was & OVL_ECHO;
     o2_was = on;
@@ -105,7 +120,7 @@ static void o2_line(uint32_t on, uint32_t lat)
         keep_key(0u, 0u, 0u, 0u);
         return;
     }
-    keep_key(O2[cur - 16u].place, o2_get(cur, 0u), T0[O2[cur - 16u].k3 >> 2] + (O2[cur - 16u].k3 ? o2_get(cur, 2u) : 0u) + (lat >> cur & 1u ? KP_STAY : 0u), n & 255u);
+    keep_key(O2[cur - 16u].place, o2_get(cur, 0u), o2_get(cur, 2u) + (lat >> cur & 1u ? KP_STAY : 0u), n & 255u);
 }
 static uint32_t o2_hush(void)            /* those that are not heard though on: over on their 1, or waiting for the line, which another has */
 {

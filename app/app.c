@@ -3121,6 +3121,10 @@ typedef struct {
     uint8_t bk4[16];                     /* (27 Dec 2026) the black keys' fourth row: the eleven, OCT-, OCT+, 1 + BKF_*, 0 none; three spare. An older
                                           * object: none */
 #endif
+#if LB_FX2
+    uint8_t o2k[16];                     /* (27 Dec 2026, VERSION 28) EFFECTS 2's K3, 1 + its place (dsp/ovl2.h), 0: the two bits it had (ui/ovl2.c). An
+                                          * older object: none; a firmware before it keeps none, and plays those two bits, the nearest of its four */
+#endif
 } kfxm_t;
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
@@ -5335,8 +5339,12 @@ void app_init(void)
                 memset(kfxm.myk, 0, sizeof kfxm.myk);
 #endif
 #if LB_BK4
-            if (kn2 < (int)sizeof kfxm)
+            if (kn2 < (int)offsetof(kfxm_t, o2k))
                 memset(kfxm.bk4, 0, sizeof kfxm.bk4);
+#endif
+#if LB_FX2
+            if (kn2 < (int)sizeof kfxm)
+                memset(kfxm.o2k, 0, sizeof kfxm.o2k);
 #endif
         }
         if (fresh) {

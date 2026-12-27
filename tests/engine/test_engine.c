@@ -3415,10 +3415,10 @@ static void test_ovl(void)
         CHECK(pk < 1.5f, "OVERLAY %s: bounded (peak %.2f)", OVL_NAME[k], pk);
         CHECK(df > 0.01f, "OVERLAY %s: audible (%.4f off the dry sound)", OVL_NAME[k], df);
 #if LB_FX2
-        if (k > OV_LCUT) {               /* (its K3 at each of its four) */
+        if (k > OV_LCUT) {               /* (its K3 at each of its places) */
             uint8_t k3[OVL_N - 16];
             uint32_t v;
-            for (v = 1u; v < 4u; v++) {
+            for (v = 1u; v < 16u; v++) {
                 memset(k3, (int)v, sizeof k3);
                 ovl_set2(0u, 0u, k3);
                 ovl_init(ovl_buf);

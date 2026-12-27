@@ -49,7 +49,7 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
 uint32_t ovl_sounding(void);             /* bit OV_*: sounding now (fading out too) */
 #if LB_FX2
 /* an effect of the list made in brk.c, kick.c, app.c (its MADE): ovl_live(OV_X, LV_BREAK), ovl_live(OV_X, LV_KICK): 0 when it is off or takes the other
- * alone, else 1 + its AMOUNT, 0..100; ovl_k3(OV_X): its K3, 0..3. Words read, no call: from any code */
+ * alone, else 1 + its AMOUNT, 0..100; ovl_k3(OV_X): its K3, a place 0..15 (ovl2.h). Words read, no call: from any code */
 enum { LV_ANY, LV_BREAK, LV_KICK };
 extern volatile float ovl_cut;           /* TAIL CUT: how much is left of a tail, 1 all (app.c fx2_hits.h) */
 extern volatile uint32_t ovl_on[3];

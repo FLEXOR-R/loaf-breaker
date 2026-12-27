@@ -19,7 +19,7 @@
 #define LANDS (B(KP_ECHO) | B(KP_SCRATCH) | B(KP_HALF) | B(KP_RUP))   /* (these too are over on the 1, the finger still down; latched, not) */
 /* (what a key pressed over a REPEAT does to its loop, at once; the others begin again from what comes in) */
 #define KOVER ((B(KP_REPEAT) | B(KP_RUSH) | B(KP_MIRROR) | B(KP_HALF) | B(KP_REVERSE) | B(KP_ECHO)) & ~KEEP_NO)
-static const uint8_t DIV48[KP_DIVS] = {192, 96, 48, 24, 12, 6, 3, 36, 24, 16, 12};   /* (in 48ths of a beat) */
+const uint16_t KP_48[KP_DIVS] = {1536, 768, 384, 192, 96, 48, 36, 24, 16, 12, 8, 6, 4, 3, 2, 0};
 static volatile uint32_t p_key, p_takes;
 static int16_t *ln;
 static int32_t N;                        /* its samples */
@@ -119,24 +119,31 @@ BRK_COLD static int32_t hit_ago(float spb)
 }
 BRK_COLD static void grid(uint32_t w, float spb, grid_t *g)
 {
-    uint32_t kind = w & 255u, x = DIV48[w >> 16 & 15u], u;
+    uint32_t kind = w & 255u, x = KP_48[w >> 16 & 15u], u;
     int32_t room = N - 2 * FD;
     if (HAS(7) && kind == KP_FALL)
         x = 12u;                         /* (its time is how long it falls, its pieces 16ths) */
-    if (kind == KP_SPIN)
-        x = 96u;                         /* (half a bar: shorter it is hardly one) */
-    if (IN(B(KP_HALF) | B(KP_MIRROR) | B(KP_SPIN)))
+    if (IN(B(KP_HALF) | B(KP_MIRROR)))
         room *= 2;
-    if (IN(B(KP_RUSH)))
-        room *= 4;
+    if (IN(B(KP_RUSH) | B(KP_SPIN) | B(KP_SCRATCH)))
+        room = 1 << 30;                  /* (RUSH: its pieces are what must fit, rush_q; the two others go as far back as there is) */
     while (span(x, spb) > room)          /* (more than the line holds) */
         x /= 2u;
-    u = RP(kind) ? 192u : kind == KP_STRETCH ? 48u : x < 12u ? 12u : x;
+    u = RP(kind) ? 192u : kind == KP_STRETCH ? 48u : x == 16u || x == 8u || x == 36u ? 48u : x < 12u ? 12u : x;   /* (triplets, a dotted eighth: by the beat) */
     u = IN(B(KP_HOLD) | B(KP_THROW)) ? 0u : IN(B(KP_ECHO)) && u < 48u ? 48u : u;
     g->q = span(x, spb);
     g->unit = span(u, spb);
     g->n = (int32_t)u / 12;
     g->d = u ? (span(s.ix % (uint32_t)g->n * 12u, spb) + s.since) % g->unit : 0;
+}
+/* RUSH's first pieces: beats, or quarters of a way shorter than a bar; what the line holds */
+BRK_COLD static int32_t rush_q(int32_t way, float spb)
+{
+    int32_t q = way / 4, b = span(48u, spb);
+    q = q > b ? b : q;
+    while (q > N - 2 * FD)
+        q /= 2;
+    return q;
 }
 #if HAS(6)
 /* ECHO, THROW: what a round leaves of the one before, by AMOUNT; the shorter the round the more, so that each time is worth playing */
@@ -184,11 +191,12 @@ BRK_COLD static void piece(float spb)
     q = g.q;
     d = g.d;
     if (IN(B(KP_RUSH))) {  /* quarters of the way, eighths .. thirty-seconds */
+        const int32_t bars = (float)s.way > 9.0f * spb ? 4 : (float)s.way > 5.0f * spb ? 2 : 1;   /* (2 BARS, 4 BARS: beats till half of it is left, eighths till a quarter .. ) */
         g.unit = s.way;                  /* (the way it is on) */
-        q /= 4;
+        q = rush_q(s.way, spb);
         if (!first && q > s.len)         /* (over a REPEAT: its loop at most) */
             q = s.len;
-        while (s.land <= q * 2 + 32 && q > s.way / 32 + 1 && q > (int32_t)(spb * 0.0625f) + 1)
+        while (s.land <= q * 2 * bars + 32 && q > s.way / (32 * bars) + 1 && q > (int32_t)(spb * 0.0625f) + 1)
             q /= 2;                      /* (over a bar: 1/4 1/4 1/8 1/8 1/16 1/16 and four 1/32) */
         d = s.way - s.land;
     }
@@ -305,7 +313,7 @@ BRK_COLD static void piece(float spb)
 #endif
 #if HAS(7)
     case KP_FALL:                        /* each 16th on its time, slower than the last */
-        t = (float)s.run / (float)span(DIV48[s.key >> 16 & 15u], spb);
+        t = (float)s.run / (float)span(KP_48[s.key >> 16 & 15u], spb);
         go(s.w - 2, brk_exp2f_c(-(1.0f + amt) * (t < 1.0f ? t : 1.0f)));
         break;
 #endif
@@ -444,16 +452,17 @@ BRK_COLD static uint32_t under(const float *l, const float *r, uint32_t n)
 BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
 {
     uint32_t kind = w & 255u, way = IN(B(KP_RUSH) | B(KP_SPIN));
-    int32_t e, b, near, need;
+    int32_t e, b, b4, near, need;
     grid_t g;
     grid(w, spb, &g);
     e = g.d % g.q;
     b = RP(kind) ? g.d % span(48u, spb) : 0;
-    near = IN(B(KP_RUSH)) ? g.q / 4 : g.q;
+    b4 = IN(B(KP_RUSH)) ? rush_q(g.q, spb) : g.q;
+    near = b4;
     near = near / 2 < (int32_t)BRK_SR * 7 / 100 ? near / 2 : (int32_t)BRK_SR * 7 / 100;
     if (kind == KP_SPIN && g.q - e < g.q * 3 / 8)
         e -= g.q;                        /* (too short a way: to the next) */
-    need = IN(B(KP_STRETCH)) ? g.d : IN(B(KP_RUSH)) ? e % (g.q / 4) : kind == KP_SPIN ? 4000 : e;
+    need = IN(B(KP_STRETCH)) ? g.d : IN(B(KP_RUSH)) ? e % b4 : kind == KP_SPIN ? 4000 : e;
     if (IN(B(KP_REVERSE) | B(KP_HOLD)))
         need += g.q;
     if (kind == KP_SCRATCH)
@@ -468,7 +477,7 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
         need = -4;                       /* (it has heard nothing yet: the piece that begins on this 16th) */
     else if (RP(kind) && !loop && (float)b > 0.84f * spb)
         return;                          /* (just before a beat: its hit, not the end of the tail before it) */
-    else if (g.n && kind != KP_ECHO && !(b && LATE(b)) && (IN(B(KP_RUSH)) ? g.q / 4 - e % (g.q / 4) : g.q - e) < near && (!loop || way))
+    else if (g.n && kind != KP_ECHO && !(b && LATE(b)) && b4 - e % b4 < near && (!loop || way))
         return;
     if (s.ok < need + 4 && !loop)
         return;

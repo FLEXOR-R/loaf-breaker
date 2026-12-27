@@ -151,7 +151,7 @@ wait 100
 key b3 down
 wait 100
 turn K2 -60 5
-turn K3 5 10
+turn K3 9 10
 wait 60
 hcard K2 AMOUNT=0%
 hcard K3 RATE=1/32

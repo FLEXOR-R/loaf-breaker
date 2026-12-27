@@ -108,7 +108,7 @@ expect ovl_last 23
 expect_msg BACKSPIN
 card K1 AMOUNT=100_%
 card K2 TAKES=ALL
-card K3 -
+card K3 TIME=1/2_BAR
 card K4 LATCH=OFF
 key w7 up
 wait 60
@@ -145,7 +145,7 @@ expect ovl_last 26
 expect_msg SWAP
 card K1 AMOUNT=100_%
 card K2 TAKES=ALL
-card K3 HALVES=1/4_BAR
+card K3 HALVES=1/4
 card K4 LATCH=OFF
 key w10 up
 wait 60
@@ -169,7 +169,7 @@ expect ovl_last 28
 expect_msg REV TAIL
 card K1 AMOUNT=100_%
 card K2 TAKES=KICK
-card K3 HALVES=1/4_BAR
+card K3 HALVES=1/4
 card K4 LATCH=OFF
 key w12 up
 wait 60
@@ -224,16 +224,16 @@ tapkey w0
 wait 60
 turn K1 -20 10
 turn K2 -1 10
-turn K3 1 10
+turn K3 2 10
 wait 60
 expect arp_amt 60
 card K1 AMOUNT=60_%
 card K2 TAKES=KICK
 card K3 RATE=1/16
-turn K3 5 10
+turn K3 9 10
 wait 60
-card K3 RATE=1/32
-turn K3 -9 10
+card K3 RATE=1/96
+turn K3 -12 10
 wait 60
 card K3 RATE=1/4
 tapkey w2
@@ -343,7 +343,7 @@ card K4 LATCH=OFF
 tapkey w8
 wait 60
 turn K1 -60 5
-turn K3 5 10
+turn K3 9 10
 wait 60
 card K1 AMOUNT=0_%
 card K3 RATE=1/32
@@ -398,7 +398,7 @@ tap PLAY
 wait 400
 turn K2 5 10
 turn K1 25 5
-turn K3 -5 10
+turn K3 -9 5
 wait 60
 card K1 AMOUNT=50_%
 card K2 TAKES=ALL
@@ -512,10 +512,10 @@ hcard K1 EFFECT=ECHO_OUT
 turn K1 -1 10
 wait 60
 hcard K1 EFFECT=BACKSPIN
-hcard K3 -
+hcard K3 TIME=1/2_BAR
 turn K1 1 10
 turn K2 -5 10
-turn K3 3 10
+turn K3 9 10
 turn K4 1 10
 wait 60
 hcard K2 AMOUNT=40%
@@ -668,7 +668,7 @@ tapkey w10
 wait 60
 card K1 AMOUNT=100_%
 card K2 TAKES=ALL
-card K3 HALVES=1/4_BAR
+card K3 HALVES=1/4
 tapkey w0
 wait 60
 card K1 AMOUNT=100_%

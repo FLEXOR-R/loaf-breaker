@@ -1195,7 +1195,7 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
 static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 drawn, 0 not one of these */
 {
     static const uint8_t K2[16] = {FP_REP, FP_RUSH, FP_UP, FP_DBL, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_FOL, FP_SWAP, FP_THROW, FP_RTAIL,
-        FP_TCUT, FP_CLIMB, FP_FALL}, P2[16] = {60, 240, 60, 0, 120, 30, 60, 60, 60, 0, 120, 60, 120, 60, 0, 0};   /* (P2: K3's first; the next ones its half) */
+        FP_TCUT, FP_CLIMB, FP_FALL};
     const char *n, *w = 0;
     uint32_t e, k;
     int32_t p;
@@ -1216,15 +1216,13 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
         e = pad == BKF_ARP ? arpk_fx(arpk_focus()) : 0u;
         if (e < 16u)
             return 0;
-        n = OVL_NAME[e], w = o2_four(e, 0u), k = K2[e - 16u], p = P2[e - 16u] >> o2_get(e, 2u);
+        n = OVL_NAME[e], w = o2_four(e, 0u), k = K2[e - 16u], p = KP_48[o2_get(e, 2u)] * 5 / 4;   /* (its piece, 15 px a 16th) */
         if (arpk_on(arpk_focus()) && o2_hush() >> e & 1u)
             k = FP_BAR, w = OV_OVER;     /* (it has ended: the bar as it plays) */
         else if (k == FP_DBL || k == FP_FOL)
             p = (int32_t)o2_get(e, 2u);
-        else if (k == FP_THROW)
-            p = 45 >> (o2_get(e, 2u) >> 1), p = o2_get(e, 2u) & 1u ? p * 2 / 3 : p;   /* (3/16 1/8 1/12 1/16: 45 30 20 15) */
         else if (k == FP_CLIMB || k == FP_FALL)
-            p = o2_get(e, 2u) > 1u ? -1 : 0;
+            p = o2_get(e, 2u) > (k == FP_FALL ? 3u : 1u) ? -1 : 0;
     }
     fx_bar(k, p, st);
     (void)fx_label(1, n, C_HI);

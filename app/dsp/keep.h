@@ -9,8 +9,9 @@
 enum { KP_OFF, KP_REPEAT, KP_RUSH, KP_MIRROR, KP_HALF, KP_REVERSE, KP_ECHO, KP_FALL, KP_STRETCH, KP_SPIN = 10, KP_SCRATCH, KP_THROW, KP_HOLD,
        KP_RUP, KP_N };                   /* (AMOUNT: RUSH the lows taken away on the way, MIRROR the hole in its middle, ECHO and THROW how long they last,
                                           * FALL how low, SCRATCH how far; the others how much of it) */
-enum { KP_1_1, KP_1_2, KP_1_4, KP_1_8, KP_1_16, KP_1_32, KP_1_64,
-       KP_3_16, KP_1_8B, KP_1_12, KP_1_16B, KP_DIVS, KP_STAY = 128 };   /* (the second row: DUB ALL's four, a dotted eighth first, a triplet) */
+/* the times, longest first; KP_48 how long each is, in 48ths of a beat. Saved (ui/ovl2.c): a place never moves */
+enum { KP_8B, KP_4B, KP_2B, KP_1_1, KP_1_2, KP_1_4, KP_3_16, KP_1_8, KP_1_12, KP_1_16, KP_1_24, KP_1_32, KP_1_48, KP_1_64, KP_1_96, KP_NOW, KP_DIVS, KP_STAY = 128 };
+extern const uint16_t KP_48[KP_DIVS];
 /* the line lent (n samples), or taken back (0): it hears from there on */
 void keep_buffer(int16_t *p, uint32_t n);
 /* the main loop: the key held (kind, amount 0..100, KP_1_*), 0 let go; another press: another count. The time or the amount turned under the finger, or
