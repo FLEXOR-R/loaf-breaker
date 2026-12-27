@@ -121,50 +121,78 @@ static int sfx_live(uint32_t now)       /* a kick's or a drop's moment of SHAKE,
  * strip in crt_blit (under the other effects); main.c's rain_frame moves them and redraws the parts of the screen they
  * cross. AMOUNT a steady rain (0: none), ON A KICK a loaf a kick at that chance, AT THE DROP a burst. RAM only */
 static const uint16_t LOAF_PAL[15] = {0x1081u, 0x20E2u, 0x3164u, 0x41C5u, 0x5A47u, 0x6AC8u, 0x7B2Au, 0x8BABu, 0x9C2Du, 0xACB0u, 0xB532u, 0xC5B4u, 0xD636u, 0xE6B8u, 0xEF3Au};
-/* the pictures' range decoder (5 Dec 2026, FLEXOR: "grapiller un peu de mémoire partout"; tools/make_egg.py --ac,
- * LZMA's binary coder): each pixel's grey (4 bits, MSB first, a 16-node tree) in one of 80 contexts, the grey on its
- * left x 5 + the step to the grey above clamped to -2..+2 (0 outside the picture); 12-bit probabilities adapting by
- * 1/16. The splash (screen.c grey_draw) and VINYL BREAK's face (pads.c vn_band) */
-#define AC_CTX (80u * 16u)
+/* the pictures' range decoder (5 Dec 2026, FLEXOR: "grapiller un peu de mémoire partout"; 27 Dec, shorter again: tools/
+ * make_egg.py --ac2, LZMA's binary coder): each pixel's grey (4 bits, MSB first, a 16-node tree), each bit's probability
+ * the mean of two, one for each way of looking round the pixel: the grey above with its step from the left (-1, 0, +1),
+ * and the mean of the left's and the up right's (0 outside the picture). 16 bits each, adapting by 1/8, set at first as
+ * if their grey was the likely one. The four pixels round it all of one grey: one bit first, "the same" (node 0). The
+ * splash (screen.c grey_draw) and VINYL BREAK's face (pads.c); `ac_mem_t` 2.6 KB: the caller's stack, or the canvas while
+ * nothing is in it (the splash is drawn in strips of 60 rows, SCREEN FX's effects see where they end: never shorter) */
+#define AC_N (64u * 16u)
 typedef struct {
-    const uint8_t *b, *e;
+    uint16_t p[AC_N];
+    uint8_t row[2][258];
+} ac_mem_t;
+typedef struct {
+    const uint8_t *b;
     uint32_t rng, code;
+    uint16_t *p, *q;
+    ac_mem_t *m;
 } ac_t;
-static uint32_t ac_bit(ac_t *a, uint16_t *p)   /* one bit, its probability (12 bits) adapting by 1/16 */
+static uint32_t ac_bit(ac_t *a, uint32_t node)   /* one bit, its probability the mean of two */
 {
-    uint32_t bound = (a->rng >> 12) * *p, bit = a->code >= bound;
-    if (!bit) {
-        a->rng = bound;
-        *p = (uint16_t)(*p + ((4096u - *p) >> 4));
-    } else {
+    uint16_t *p = a->p + node, *q = a->q + node;
+    uint32_t v = *p, w = *q, bound = (a->rng >> 12) * ((v + w) >> 5 | 1u), bit = a->code >= bound;
+    int32_t to = 65535;
+    if (bit) {
         a->code -= bound;
-        a->rng -= bound;
-        *p = (uint16_t)(*p - (*p >> 4));
+        bound = a->rng - bound;
+        to = 0;
     }
+    a->rng = bound;
+    *p = (uint16_t)(v + (uint32_t)((to - (int32_t)v) >> 3));
+    *q = (uint16_t)(w + (uint32_t)((to - (int32_t)w) >> 3));
     while (a->rng < 1u << 24) {
         a->rng <<= 8;
-        a->code = a->code << 8 | (a->b < a->e ? *a->b++ : 0u);
+        a->code = a->code << 8 | *a->b++;   /* (never past the end: make_egg.py reads it back so) */
     }
     return bit;
 }
-static void ac_open(ac_t *a, uint16_t *pr, const uint8_t *s, uint32_t n)
+static void ac_open(ac_t *a, ac_mem_t *m, const uint8_t *s)
 {
-    uint32_t i;
-    for (i = 0; i < AC_CTX; i++)
-        pr[i] = 2048u;
+    uint32_t i, n;
+    lcd_sync();                          /* (the last blit may still read the canvas) */
     a->b = s + 5;
-    a->e = s + n;
     a->rng = 0xFFFFFFFFu;
     a->code = (uint32_t)s[1] << 24 | (uint32_t)s[2] << 16 | (uint32_t)s[3] << 8 | s[4];
+    a->m = m;
+    memset(m->row, 0, sizeof m->row);
+    for (i = 0; i < AC_N; i++)
+        m->p[i] = 0x8000u;
+    for (i = 0; i < 64u; i++)
+        for (n = 16u + (i < 48u ? i / 3u : i - 48u); n;) {
+            uint32_t bit = n & 1u;
+            n >>= 1;
+            m->p[i * 16u + n] = bit ? 0x2000u : 0xDFFFu;
+        }
 }
-static uint32_t ac_grey(ac_t *a, uint16_t *pr, uint32_t left, uint32_t up)   /* (up 0 on the first row) */
+static const uint8_t *ac_row(ac_t *a, uint32_t y, uint32_t w)   /* the picture's row y (each in turn): its w greys (256 at most) */
 {
-    int32_t d = (int32_t)up - (int32_t)left;
-    uint32_t node = 1u;
-    uint16_t *p = pr + (left * 5u + (uint32_t)((d < -2 ? -2 : d > 2 ? 2 : d) + 2)) * 16u;
-    while (node < 16u)
-        node = node * 2u + ac_bit(a, p + node);
-    return node - 16u;
+    uint8_t *c = a->m->row[y & 1u] + 1;
+    const uint8_t *u = a->m->row[(y & 1u) ^ 1u] + 1;
+    uint32_t x, l = 0u, ul = 0u;
+    for (x = 0; x < w; x++) {
+        uint32_t up = u[x], ur = u[x + 1u], node = 1u;
+        a->p = a->m->p + (up * 3u + (up > l ? 2u : up == l)) * 16u;
+        a->q = a->m->p + (48u + ((l + ur + 1u) >> 1)) * 16u;
+        if (l == up && l == ul && l == ur && ac_bit(a, 0u))
+            node = 16u + l;
+        while (node < 16u)
+            node = node * 2u + ac_bit(a, node);
+        c[x] = (uint8_t)(l = node - 16u);
+        ul = up;
+    }
+    return c;
 }
 static const uint8_t LOAF_PX[512] = {
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x11u, 0x11u, 0x11u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,

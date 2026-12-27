@@ -371,23 +371,19 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
                                           * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
-                                          * pixel range coded from its neighbours, SPLASH_AC: 5.2 KB, 8.7 KB Huffman
-                                          * coded, 12.7 KB as RLE; decoded once a drawing, 2.9 KB of stack) */
+                                          * pixel range coded from its neighbours, SPLASH_AC: 4.8 KB, 8.7 KB Huffman
+                                          * coded, 12.7 KB as RLE; decoded once a drawing, 2.6 KB of stack) */
 {
-    uint16_t pr[AC_CTX];
-    uint8_t rw[2][SPLASH_W];
     ac_t a;
     int32_t r, sh, y = 0;
-    ac_open(&a, pr, SPLASH_AC, sizeof SPLASH_AC);
+    ac_mem_t m;
+    ac_open(&a, &m, SPLASH_AC);
     for (r = r0; r < h; r += sh) {
         sh = h - r < 60 ? h - r : 60;
         cv_begin(240, (uint32_t)sh, C_BLACK);
         for (; y < r + sh; y++) {
-            uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1];
+            const uint8_t *cur = ac_row(&a, (uint32_t)y, (uint32_t)w);
             int32_t x, x1;
-            uint32_t left = 0u;
-            for (x = 0; x < w; x++)
-                cur[x] = (uint8_t)(left = ac_grey(&a, pr, left, y ? up[x] : 0u));
             if (y < r)
                 continue;
             for (x = 0; x < w; x = x1) {     /* (drawn as runs of one grey) */

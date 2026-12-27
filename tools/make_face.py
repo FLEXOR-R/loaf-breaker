@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """LOAF BREAKER (0.9.30, FLEXOR): the start-up picture's face, for the VINYL BREAK record's label: a square of the
 picture, 16 greys, 0 outside the circle (the label's colour there). 5 Dec 2026: each pixel range coded from its
-neighbours as the splash is (make_egg.py --ac: FACE_AC, 783 B; 2,048 packed two to a byte before), decoded by the app
+neighbours as the splash is (make_egg.py --ac2: FACE_AC; 2,048 packed two to a byte before), decoded by the app
 (common.c ac_*) into its frame each time the record is drawn.
 
   tools/make_face.py art/loaf_breaker.webp app/face_data.h
@@ -13,14 +13,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_egg import ac_pack, ac_unpack  # noqa: E402
+from make_egg import ac2_pack, ac2_unpack  # noqa: E402
 
 SIZE, CX, CY, R = 64, 640, 500, 300      # the label's picture; its square in the art (centre, half side)
 
 
 def write(out, px):
-    buf = ac_pack(px, SIZE, SIZE)
-    assert ac_unpack(buf, SIZE, SIZE) == px, "the range coder does not give the pixels back"
+    buf = ac2_pack(px, SIZE, SIZE)
+    assert ac2_unpack(buf, SIZE, SIZE) == px, "the range coder does not give the pixels back"
     with open(out, "w") as f:
         f.write("/* SPDX-License-Identifier: MPL-2.0 */\n")
         f.write("/* LOAF BREAKER: FACE, made by tools/make_face.py from loaf_breaker.webp: %d x %d, 16 greys (0 outside the\n"

@@ -61,7 +61,7 @@ if CUSTOM:
 # frames; again with the doors, 25 Dec 2026: 287 scenarios, 597,237 frames). HOT: left whole. LOOPS: left alone inside their loops, shared
 # outside them.
 HOT = set("""glyph face_gl gt_mix lb_rect plat_ms plat_enc playing_now bk_preset selb_fn rl_ok recb_fn bk_fn ex_plat_enc
- arp_route ac_grey bkf_mask drum_hear_key arpk_on kk_mode_of kick_keys_page kkb_sel lat_bit vnl_lat bk_lat
+ arp_route ac_row ac_bit bkf_mask drum_hear_key arpk_on kk_mode_of kick_keys_page kkb_sel lat_bit vnl_lat bk_lat
  k2_hold ws_style cv_pset wave_col bk_plain pg_at pg_row pg_door pg_on slices_page rec_mod ex_plat_buttons""".split())
 LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_hash wave_step arp_mask meter app_render
  ac_open lb_begin crt_blit grey_draw ovl_pad_bits pl_empty input cv_line cdj_picture kp_here text_ink sig_of wk_bits pg_parts of_has

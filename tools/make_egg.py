@@ -3,7 +3,7 @@
 """GLOUPI BREAKS' grey pictures (LOAF LORD's egg, LOAF BREAKER's splash and title): a picture -> a C header.
 
   tools/make_egg.py art/loaf_lord.webp app/egg_data.h                       # the egg: 240 x 240, centred
-  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --ac
+  tools/make_egg.py art/loaf_breaker.webp app/splash_data.h --name SPLASH --trim --fit 240x228 --smooth --ac2
   (the start screen's TITLE, title_data.h, gone 29 Nov 2026: it draws the splash's last rows, its lettering)
 
 --rows A:B keeps the source's rows A..B-1 (before anything else); --trim cuts the transparent margins (alpha over 40);
@@ -196,24 +196,121 @@ def ac_unpack(buf, w, h):
     return px
 
 
-def ac_header(N, src, w, h, n, pal565, data):
+# --ac2 (27 Dec 2026, for room: 10 % less than --ac, as fast to read): the same range coder, each bit's probability the mean of two, one for each
+# way of looking round the pixel (ac2_ctx: 64 contexts, 16 nodes a context), 16 bits each, adapting by 1/8, set at first as if their grey
+# was the likely one. Where the four pixels round it are the same grey, one bit first, "the same" (node 0): a flat place is read in one bit, not
+# four. The app's ui/common.c ac_row reads it (the update screen's picture, app/loader/ldr_loaf.h, is still --ac's: its own reader).
+
+
+def ac2_ctx(l, u, ul, ur):
+    return (u * 3 + 1 + (u > l) - (u < l)) * 16, (48 + (l + ur + 1 >> 1)) * 16
+
+
+def ac2_code(bit_of, w, h):
+    """a picture's bits in turn, for the writer and the reader: bit_of(the probability of a 0, 1..4095) -> the bit; the pixels"""
+    P, rows = [0x8000] * (64 * 16), [[0] * (w + 2) for _ in range(h + 1)]     # (a grey 0 all round)
+    for i in range(64):
+        n = 16 + (i // 3 if i < 48 else i - 48)
+        while n:
+            n, q = n >> 1, n & 1
+            P[i * 16 + n] = 0x2000 if q else 0xDFFF
+
+    def one(at, y, x):
+        q = bit_of(P[at[0]] + P[at[1]] >> 5 | 1, y, x)
+        for a in at:
+            P[a] += ((0 if q else 65535) - P[a]) >> 3
+        return q
+    for y in range(h):
+        c, u = rows[y + 1], rows[y]
+        for x in range(1, w + 1):
+            at, node = ac2_ctx(c[x - 1], u[x], u[x - 1], u[x + 1]), 1
+            if c[x - 1] == u[x] == u[x - 1] == u[x + 1] and one(at, y, x):
+                node = 16 + c[x - 1]
+            while node < 16:
+                node = node * 2 + one([a + node for a in at], y, x)
+            c[x] = node - 16
+    return [v for r in rows[1:] for v in r[1:-1]]
+
+
+def ac2_pack(px, w, h):
+    low, rng, cache, csize, out, state = 0, 0xFFFFFFFF, 0, 1, bytearray(), []
+
+    def shift():
+        nonlocal low, cache, csize
+        if low < 0xFF000000 or low >= 1 << 32:
+            carry, t = low >> 32, cache
+            while True:
+                out.append((t + carry) & 0xFF)
+                t = 0xFF
+                csize -= 1
+                if not csize:
+                    break
+            cache = (low >> 24) & 0xFF
+        csize += 1
+        low = (low & 0x00FFFFFF) << 8
+
+    def bit_of(p, y, x):
+        nonlocal low, rng
+        v, at = px[y * w + x - 1], y * w + x
+        if not state or state[0] != at:           # (a pixel's first bit: the flag, or its grey's highest)
+            c = [px[j] if ok else 0 for ok, j in ((x > 1, at - 2), (y, at - w - 1), (y and x > 1, at - w - 2), (y and x < w, at - w))]
+            flat = len(set(c)) == 1
+            state[:] = [at, ([int(v == c[0])] if flat else []) + ([] if flat and v == c[0] else [v >> b & 1 for b in (3, 2, 1, 0)])]
+        q = state[1].pop(0)
+        bound = (rng >> 12) * p
+        if not q:
+            rng = bound
+        else:
+            low += bound
+            rng -= bound
+        while rng < 1 << 24:
+            rng = (rng << 8) & 0xFFFFFFFF
+            shift()
+        return q
+    assert ac2_code(bit_of, w, h) == list(px)
+    for _ in range(5):
+        shift()
+    return bytes(out)
+
+
+def ac2_unpack(buf, w, h):
+    pos, rng, code = 5, 0xFFFFFFFF, int.from_bytes(buf[1:5], "big")
+
+    def bit_of(p, y, x):
+        nonlocal pos, rng, code
+        bound = (rng >> 12) * p
+        q = int(code >= bound)
+        if not q:
+            rng = bound
+        else:
+            code -= bound
+            rng -= bound
+        while rng < 1 << 24:
+            rng = (rng << 8) & 0xFFFFFFFF
+            code = (code << 8 | buf[pos]) & 0xFFFFFFFF    # (never past the end: the app doesn't look)
+            pos += 1
+        return q
+    return ac2_code(bit_of, w, h)
+
+
+def ac_header(N, src, w, h, n, pal565, data, two=False):
     px = []
     for b in data:
         px += [b & 15] * ((b >> 4) + 1)
     assert len(px) == w * h, "the runs do not fill the picture"
-    buf = ac_pack(px, w, h)
-    assert ac_unpack(buf, w, h) == px, "the range coder does not give the pixels back"
+    buf = (ac2_pack if two else ac_pack)(px, w, h)
+    assert (ac2_unpack if two else ac_unpack)(buf, w, h) == px, "the range coder does not give the pixels back"
     body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(buf))
     return ("/* SPDX-License-Identifier: MPL-2.0 */\n"
             f"/* GLOUPI BREAKS: {N}, made by tools/make_egg.py from {src}: {w} x {h}, {n} greys, each pixel range coded "
-            f"from its neighbours (--ac) in {len(buf)} bytes ({len(data)} as RLE). Regenerate it, don't edit it. */\n"
+            f"from its neighbours (--ac{'2' if two else ''}) in {len(buf)} bytes ({len(data)} as RLE). Regenerate it, don't edit it. */\n"
             "#pragma once\n#include <stdint.h>\n"
             f"#define {N}_W {w}\n#define {N}_H {h}\n"
             f"static const uint16_t {N}_PAL[{n}] = {{{pal565}}};\n"
             f"static const uint8_t {N}_AC[{len(buf)}] = {{{body}\n}};\n"), len(buf)
 
 
-def from_header(hdr, out, ac=False):
+def from_header(hdr, out, ac=False, two=False):
     """--from-header: an RLE header re-packed, its pixels as they are."""
     import re
     t = hdr.read_text()
@@ -224,7 +321,7 @@ def from_header(hdr, out, ac=False):
     rle = t[t.index(f"{name}_RLE["):]
     data = bytes(int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]{2})", rle[rle.index("{"):]))
     src = re.search(r"from (\S+):", t).group(1)
-    text, size = (ac_header if ac else huff_header)(name, src, w, h, int(pal.group(1)), pal.group(2), data)
+    text, size = (ac_header if ac or two else huff_header)(name, src, w, h, int(pal.group(1)), pal.group(2), data, *([True] if two else []))
     out.write_text(text)
     print(f"{out}: {name} {w} x {h}, {len(data)} RLE bytes -> {size} {'range coded' if ac else 'Huffman'} bytes")
 
@@ -232,7 +329,7 @@ def from_header(hdr, out, ac=False):
 def main():
     import sys
     if len(sys.argv) in (4, 5) and sys.argv[1] == "--from-header":
-        from_header(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4:] == ["--ac"])
+        from_header(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4:] == ["--ac"], sys.argv[4:] == ["--ac2"])
         return
     from PIL import Image
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -248,6 +345,7 @@ def main():
     ap.add_argument("--preview", type=Path)
     ap.add_argument("--huff", action="store_true", help="the runs Huffman coded (NAME_HUF)")
     ap.add_argument("--ac", action="store_true", help="each pixel range coded from its neighbours (NAME_AC, the app's splash)")
+    ap.add_argument("--ac2", action="store_true", help="the same, 10 %% shorter (27 Dec 2026): what the app reads; --ac: the update screen's")
     ap.add_argument("--smooth", action="store_true", help="in the three darkest greys, a pixel one grey off both its "
                     "neighbours, which agree: theirs (0.9.92: the dither's lone specks in the near-black gone, its runs "
                     "longer: the splash 1.2 KB smaller, nothing seen)")
@@ -298,8 +396,8 @@ def main():
     N = a.name.upper()
     pal565 = ", ".join(f"0x{((g >> 3) << 11) | ((g >> 2) << 5) | (g >> 3):04X}u" for g in greys)
     body = ",".join(("\n    " if i % 24 == 0 else " ") + f"0x{b:02X}" for i, b in enumerate(data))
-    if a.ac:
-        a.header.write_text(ac_header(N, a.src.name, w, h, n, pal565, data)[0])
+    if a.ac or a.ac2:
+        a.header.write_text(ac_header(N, a.src.name, w, h, n, pal565, data, a.ac2)[0])
     elif a.huff:
         a.header.write_text(huff_header(N, a.src.name, w, h, n, pal565, data)[0])
     else:
