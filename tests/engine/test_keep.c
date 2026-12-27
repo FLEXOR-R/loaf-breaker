@@ -1,0 +1,108 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* ARP's second sixteen on the echo's line (27 Dec 2026; app/lb_custom.h LB_FX2, the CUSTOM BLACK's): dsp/keep.c alone, under a step clock as
+ * brk.c's: on the beat whatever the tempo does under the finger, no old sound, no step in the wave at a seam. Each case is a fault that was heard */
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "keep.h"
+#define SR 44100
+#define MAXN (SR * 12)
+#define LINE 24224                       /* (the echo's line, in samples) */
+enum { HITS, ONE, SINE, LATEDC };        /* what plays: a hit a beat, one hit at beat 8, 60 Hz, a level that begins 0.9 of a beat before the press */
+typedef struct {
+    float bpm, to;                       /* the tempo; where it is turned to, 1 BPM each 30 ms from a beat and a fifth after the press (0: it stays) */
+    uint32_t kind, amt, div, stay;
+    float at, hold;                      /* the press, in beats from the 1 of the third bar; for how long */
+    uint32_t div2;                       /* K3 turned there under the finger .. (0: no) */
+    float at2;                           /* .. so many beats after the press */
+    int play;
+} run_t;
+static int16_t line[LINE];
+static float out[MAXN];
+static int beat[64], beats, n, t0, still, fails;   /* (still: the tempo there, and a beat more) */
+static void run(const run_t *r)
+{
+    static float in[MAXN];
+    float bpm = r->bpm, to_next = 0.0f, spb = (float)SR * 60.0f / bpm;
+    uint32_t steps = 0u, cnt = 1u;
+    int i, j, t1, t2, hit = 1 << 28, ch = 1;
+    memset(line, 0, sizeof line);
+    keep_key(0u, 0u, 0u, 0u);
+    keep_buffer(line, LINE);
+    beats = 0;
+    t0 = (int)((8.0f + r->at) * spb);
+    t1 = t0 + (int)(r->hold * spb);
+    t2 = t0 + (int)(r->at2 * spb);
+    n = (t1 + (int)(2.0f * spb)) / 256 * 256;
+    for (i = 0; i < n; i += 256) {
+        float l[256], rr[256];
+        uint16_t at[8];
+        uint8_t ix[8];
+        uint32_t ne = 0u;
+        if (r->to > 0.0f && i >= t0 + (int)(1.2f * spb) + ch * SR * 3 / 100 && bpm != r->to)
+            bpm += r->to > bpm ? 1.0f : -1.0f, ch++, still = i + (int)(1.5f * spb);
+        if (i >= t1)
+            keep_key(0u, 0u, 0u, 0u);
+        else if (i >= t0)
+            keep_key(r->kind, r->amt, (r->div2 && i >= t2 ? r->div2 : r->div) | r->stay, cnt);
+        for (j = 0; j < 256; j++, hit++) {
+            to_next -= 1.0f;
+            if (to_next <= 0.0f) {
+                to_next += (float)SR * 15.0f / bpm;
+                at[ne] = (uint16_t)j;
+                ix[ne++] = (uint8_t)(steps & 63u);
+                if (!(steps & 3u)) {
+                    beat[beats++] = i + j;
+                    if (r->play == HITS || (r->play == ONE && steps == 32u))
+                        hit = 0;
+                }
+                steps++;
+            }
+            in[i + j] = r->play == SINE ? 0.8f * sinf(6.2831853f * 60.0f * (float)(i + j) / (float)SR) : r->play == LATEDC ? (i + j > t0 - (int)(0.9f * spb) ? 0.5f : 0.0f)
+                      : hit < 3000 ? 0.8f * sinf(6.2831853f * 400.0f * (float)hit / (float)SR) * expf(-(float)hit / 700.0f) : 0.0f;
+            l[j] = rr[j] = in[i + j];
+        }
+        keep_block();
+        keep_run(l, rr, 256u, at, ix, ne, (float)SR * 60.0f / bpm, 0u);
+        memcpy(out + i, l, sizeof l);
+    }
+}
+static void say(const char *what, float is, float most)
+{
+    printf("  %-58s %8.3f  (%.3f at most)%s\n", what, (double)is, (double)most, is > most ? "  FAIL" : "");
+    fails += is > most;
+}
+/* the hits heard while it is held, the tempo at its new place: how far from the beat the worst is, ms */
+static float off_beat(float hold)
+{
+    float worst = 0.0f;
+    int i, k, end = t0 + (int)(hold * (float)SR * 60.0f / 170.0f);
+    for (i = still; i < end; i++)
+        if (fabsf(out[i]) > 0.12f) {
+            int best = 1 << 28;
+            for (k = 0; k < beats; k++)
+                if (abs(i - beat[k]) < abs(best))
+                    best = i - beat[k];
+            worst = fabsf((float)best) / 44.1f > worst ? fabsf((float)best) / 44.1f : worst;
+            i += 3200;
+        }
+    return worst;
+}
+int main(void)
+{
+    uint32_t k;
+    printf("keep.c, on the echo's line\n");
+    {   /* the tempo turned up under the finger: the loop stays on the beat */
+        static const uint32_t K[] = {KP_REPEAT, KP_RUP, KP_ECHO};
+        static const char *const NM[] = {"REPEAT held, 170 to 190: off the beat, ms", "ROLL UP held, 170 to 190: off the beat, ms", "ECHO OUT held, 170 to 190: off the beat, ms"};
+        for (k = 0u; k < 3u; k++) {
+            run(&(run_t){.bpm = 170.0f, .to = 190.0f, .kind = K[k], .amt = 50u, .div = KP_1_4, .stay = KP_STAY, .at = 2.05f, .hold = 9.0f, .play = HITS});
+            say(NM[k], off_beat(8.0f), k == 2u ? 4.0f : 1.0f);   /* (ECHO OUT's piece begins on its first sample when that is under 2 ms off) */
+        }
+    }
+    if (fails)
+        printf("%d FAIL\n", fails);
+    return fails != 0;
+}

@@ -668,6 +668,7 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
     s.off = deaf & 2u;
     if (s.key && spb != s.spb) {         /* (another tempo: what ends on a beat still does) */
         float k = spb / s.spb;
+        s.p0 = (int32_t)((float)s.p0 * k + 0.5f);   /* (and what goes round stays on its beat) */
         if (s.land < 1 << 30)
             s.land = (int32_t)((float)s.land * k + 0.5f);
         if ((s.key & 255u) == KP_RUSH)
