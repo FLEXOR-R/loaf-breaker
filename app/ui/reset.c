@@ -314,7 +314,7 @@ static void reset_all(void)
 #endif
     memset(kx2.rsv, 0, sizeof kx2.rsv);  /* (HOME's K4 SUB DECAY, KILL BREAK as it starts, no REC layer, KICK KEYS' key 16 plain; 24 Dec
                                           * 2026: whole, FLEXOR LAYOUT's mark with them: its own again below) */
-    kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = 0u;   /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
+    kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = undo_bn = 0u;   /* (28 Dec 2026: undo_bn: nothing SEL + SAVE could bring back from before) */ /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
     kk_lat = kk_cn = 0u;                 /* (its LATCH off, no key in its CHAIN) */
     kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
     kmem_extras();                       /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole) */
