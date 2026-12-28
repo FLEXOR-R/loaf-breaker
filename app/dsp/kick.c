@@ -3582,7 +3582,7 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
             for (q = 0; q < m && w < KK_N; q++) {
                 ph += ks_sp[i + q];
                 if (ph >= 1.0f)
-                    ph -= 1.0f, w++;
+                    b[w++] = c.ck ? out[i + q] : 0.0f, ph -= 1.0f;   /* (CRACK's side there, as kk_run's out[]: it was what the stack held) */
             }
             m = q;
             while (r < w)
