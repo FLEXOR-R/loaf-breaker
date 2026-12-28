@@ -310,7 +310,7 @@
   One page for both (17 Dec 2026, FLEXOR: "tout sélectionner sur une seule page ... cliquer sur orange ou black. On va
   d'abord faire les breaks du firmware ... la mémoire, je la gérerai sur la page break"): the artifact
   WPKGthZ9Kxb3MYwaNqCvc4 is the firmware's breaks alone, BLACK and ORANGE side by side (each its strip and gauge, core
-  329,060 B + 180 B a break; since the bank is coded, 17 Dec 2026, a break takes ~0.92 of its plain bytes (~0.8 since 26 Dec 2026, prep_breaks.py CODED) and
+  329,060 B + 180 B a break; since the bank is coded, 17 Dec 2026, a break takes ~0.92 of its plain bytes (~0.8 since 26 Dec 2026, ~0.7 since 27 Dec, prep_breaks.py CODED) and
   the core is about 332,400 B: the CUSTOM BLACK's eight 555,832 B, the gauge on plain bytes showing ~17 KB less room
   than there is, to set again on the page), each library break a BLACK and an ORANGE button (both allowed, tagged), its gauge since 23 Dec 2026
   the build's own sum: lib.json's `h` each break's 16 nibble counts, the page's `pack` prep_breaks.py's huf_bank to the byte, CORE

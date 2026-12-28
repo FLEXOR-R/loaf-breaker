@@ -450,23 +450,32 @@ def build_bank(slots, pcm16=False):
     return struct.pack(HDR_FMT, BANK_MAGIC, BANK_VERSION, len(slots), len(body), zlib.crc32(body)) + body
 
 
-# (17 Dec 2026, room for functions, nothing heard or seen changed; the code of 26 Dec) the bank built into the image (--header) keeps its slots'
-# IMA ADPCM nibbles coded: 3.1 to 3.2 bits a sample for 4; the firmware reads them back to the same nibbles, the same samples bit for bit (app/dsp/adpcm.c
+# (17 Dec 2026, room for functions, nothing heard or seen changed; the code of 27 Dec) the bank built into the image (--header) keeps its slots'
+# IMA ADPCM nibbles coded: 2.7 to 3 bits a sample for 4; the firmware reads them back to the same nibbles, the same samples bit for bit (app/dsp/adpcm.c
 # rd_coded). A slot that wouldn't gain stays plain; a coded one's rsv has BANK_CODED (brk_bank.h). Every other bank (-o's, the site's, the
 # player's, the VST's) stays plain: build_bank's own, as it always was.
 # CODED, what the two sides share, in whole numbers (32 bits, wrapping):
-# - a guess of the next move (a sample less the one before it): the last two moves, the level, and three moves of a place earlier in the same bar
-#   (that sample's, the next one's, the one before's), each times its weight (0 at the break's start), over 2^14, 1.5 steps at most; r is that
-#   guess in 56ths of the step (STEP[88 - i] is 229,369 over STEP[i], near enough);
-# - after each nibble (q its move in eighths of the step: 1, 3 .. 15, signed) what it was over the guess, 7 q - r, teaches the weights: times q of
-#   the last two moves for theirs, by the sign of what they weigh for the others, the place's four times as much;
-# - the odds of the nibble in 256ths, its sign flipped when r is under 0: one of 48 rows, |r| by 8 in twelves, and in four how wide of the mark the
-#   last guesses were (a running mean of 4 |7 q - r|, by 32). The rows are the whole bank's own counts;
+# - a guess of the next move (a sample less the one before it): the last two moves, the level, and four moves of an earlier place of the break
+#   (that sample's, the next one's, the two before), each times its weight (0 at the break's start), over 2^15, two steps at most;
+# - the error to expect: 3 times e1 (32 times the mean of how wide of the mark the guesses were), 8 times e2 (4 times a shorter mean), and two steps:
+#   128 times it, or near. inv: 2^30 over that;
+# - the nibble's odds: the sixteen moves it may stand for cut the line in cells, a quarter of a step each, the two at the ends without an end. CURVE says
+#   how likely a move is to fall under a place, by how far over the guess it is, in 16ths of the error to expect (64: the guess itself), in
+#   4096ths, 32 of them kept apart: 2 for each cell, whatever the curve says. It is the bank's breaks' own, near enough (tools/alike.py --curve);
+# - after each nibble (q its move in eighths of the step: 1, 3 .. 15, signed) what it was over the guess, in 32nds of the error expected, 64 at most,
+#   teaches the weights: times 2 q for the last move's, times q for the one before; by the sign of what they weigh for the others, twice, and
+#   eight times for the place's three nearest;
 # - a range coder (rANS: 32 bits, 16 at a time, written from the end), its first number then its words in the order they are read;
-# - the place: runs, two words each (its samples, how many samples back), from breaks/alike.txt, where tools/alike.py, by hand, wrote what sounds
-#   alike; none there: 4 samples back, three more of the break's own last moves. A bar's first 8 samples have none (0): either bar is read alone.
+# - the place: runs, their samples (by 32: 8 bits in the coder's number) then how many samples back (a word), from breaks/alike.txt, where
+#   tools/alike.py, by hand, wrote what sounds alike; none there: 4 samples back, four more of the break's own last moves. The break's first 32
+#   samples have none (0). Never farther than FAR: a second bar read alone (a split's) has the first one read before it, in half the memory.
 ALIKE = Path(__file__).resolve().parent.parent / "breaks" / "alike.txt"
-ROWS, HEAD, OWN = 48, 8, 4
+OWN, RUN, FAR = 4, 32, 53000              # (adpcm.h ADPCM_FAR)
+CURVE = [0, 7, 8, 8, 9, 10, 11, 13, 15, 16, 19, 22, 23, 26, 29, 34, 38, 42, 46, 49, 58, 64, 72, 79, 89, 97, 106, 118, 136, 149, 164, 181, 198, 219,
+         241, 264, 295, 320, 350, 384, 416, 449, 492, 537, 585, 630, 678, 736, 792, 850, 917, 979, 1047, 1115, 1194, 1261, 1336, 1417, 1503, 1589,
+         1668, 1760, 1842, 1922, 2032, 2142, 2222, 2304, 2396, 2475, 2561, 2647, 2728, 2803, 2870, 2949, 3017, 3085, 3147, 3214, 3272, 3328, 3386,
+         3434, 3479, 3527, 3572, 3615, 3648, 3680, 3714, 3744, 3769, 3800, 3823, 3845, 3866, 3883, 3900, 3915, 3928, 3946, 3958, 3967, 3975, 3985,
+         3992, 4000, 4006, 4015, 4018, 4022, 4026, 4030, 4035, 4038, 4041, 4042, 4045, 4048, 4049, 4051, 4053, 4054, 4055, 4056, 4056, 4057, 4064]
 
 
 def nibbles(data, n):
@@ -487,179 +496,155 @@ def alike(data, name, n, path=ALIKE):
     return near
 
 
-def coded_runs(places, n, mid):
-    """-> the runs, [(from, samples, how far back)..]: the places that a bar's own samples allow, its last moves elsewhere. mid: where the second bar
-    begins (0: one bar)"""
-    at = {i: lag for i, lag in places or [] if i < n and i >= (mid if mid and i >= mid else 0) + HEAD}
-    for bar in {0, mid}:
-        at[bar] = 0
-        at.setdefault(bar + HEAD, OWN)
-    out = []
+def coded_runs(places, n):
+    """-> the runs, [(from, samples, how far back)..]: the places as far as the break's own samples allow, its last moves elsewhere"""
+    at = {RUN: OWN, **{i: lag if 3 <= lag <= min(i - 3, FAR) else OWN for i, lag in places or [] if RUN <= i < n and i % RUN == 0}}
+    out = [(0, 0)]
     for i in sorted(at):
-        bar = mid if i >= mid else 0
-        lag = at[i] if i == bar or 2 <= at[i] <= i - bar - 2 else OWN
-        if i == bar or out[-1][1] != lag:
-            out.append((i, lag))
+        if out[-1][1] != at[i]:
+            out.append((i, at[i]))
     runs = []
     for (i, lag), e in zip(out, [i for i, _ in out[1:]] + [n]):
-        runs += [(j, min(32768, e - j), lag) for j in range(i, e, 32768)]
+        runs += [(j, min(256 * RUN, e - j), lag) for j in range(i, e, 256 * RUN)]
     return runs
 
 
-def coded_model(nib, runs, mid):
-    """-> each nibble's place in the odds (its row * 16 + its symbol), the reader before sample mid (adpcm.h adpcm_reader_t's fields), and whether its
-    16 bits hold every weight on the way"""
-    w0 = w1 = w2 = w3 = w4 = w5 = d0 = d1 = q0 = q1 = pr = ix = er = top = 0
-    x, sym, at = [], [], None
-    for first, n, lag in runs:
-        if mid and first == mid:
-            at = {"w": (w0, w1, w2, w3, w4, w5), "s": (x[-1], x[-2], x[-3]), "err": er, "q": (q0, q1), "index": ix}
-        f, a, b, c = first - lag, 0, 0, 0
-        if lag:
-            a, b = x[f] - x[f - 1], x[f - 1] - x[f - 2]
-        for v in nib[first:first + n]:
-            if lag:
-                f += 1
-                c = x[f] - x[f - 1]
+def coded_model(n, runs, nibble):
+    """the two sides' own: goes over the break's n samples. nibble(where, cell) tells each one's (cell: where a cell, 0 .. 16, begins in 4096ths), the
+    writer's from the break, the reader's from the coded bytes"""
+    w0 = w1 = w2 = w3 = w4 = w5 = w6 = d0 = d1 = q0 = q1 = pr = ix = e1 = e2 = 0
+    x = [0] * 4                          # (the samples, four before the first)
+    for first, count, lag in runs:
+        i = first + 4 - lag
+        a, b, bb = (x[i] - x[i - 1], x[i - 1] - x[i - 2], x[i - 2] - x[i - 3]) if lag else (0, 0, 0)
+        for j in range(first, first + count):
+            i += 1
+            c = x[i] - x[i - 1] if lag else 0
             st = STEP[ix]
-            e = ((w0 * d0 + w1 * d1 + w2 * pr + w3 * a + w4 * c + w5 * b + 0x80000000 & 0xFFFFFFFF) - 0x80000000) >> 14
-            m = st + (st >> 1)
-            r = (m if e > m else -m if e < -m else e) * STEP[88 - ix] >> 12
-            k = v & 7
-            sym.append(192 * min(er >> 5, 3) + (abs(r) >> 3 << 4) + (v ^ 8 if r < 0 else v))
-            q, df = 2 * k + 1, (st >> 3) + (st if k & 4 else 0) + (st >> 1 if k & 2 else 0) + (st >> 2 if k & 1 else 0)
-            if v & 8:
-                q, df = -q, -df
+            e = ((w0 * d0 + w1 * d1 + w2 * pr + w3 * a + w4 * c + w5 * b + w6 * bb + 0x80000000 & 0xFFFFFFFF) - 0x80000000) >> 15
+            m = 2 * st
+            e = m if e > m else -m if e < -m else e
+            inv = (1 << 30) // (e1 * 3 + e2 * 8 + m)
+            t, by = (64 << 19) - e * inv, st * inv >> 2
+
+            def cell(y):
+                return CURVE[min(128, max(0, t + (y - 8) * by >> 19))] + 2 * y if 0 < y < 16 else y << 8
+            y = nibble(j, cell)
+            q, k = 2 * y - 15, y - 8 if y > 7 else 7 - y
+            df = (st >> 3) + (st if k & 4 else 0) + (st >> 1 if k & 2 else 0) + (st >> 2 if k & 1 else 0)
             ix = min(88, max(0, ix + ADJ[k]))
-            r = 7 * q - r
-            er += (4 * abs(r) - er) >> 5
-            w0 += r * q0
-            w1 += r * q1
-            w2 += r if pr >= 0 else -r
-            r *= 4
-            w3 += r if a >= 0 else -r
-            w4 += r if c >= 0 else -r
-            w5 += r if b >= 0 else -r
-            a, b, q0, q1, d1, d0 = c, a, q, q0, d0, -pr
-            pr = min(32767, max(-32768, pr + df))
+            d1, d0 = d0, -pr
+            up = pr >= 0
+            pr = min(32767, max(-32768, pr + (df if y > 7 else -df)))
             d0 += pr
+            e = d0 - e
+            g = 2 * min(64, max(-64, e * inv >> 18))
+            e1 += abs(e) - (e1 >> 5)
+            e2 += abs(e) - (e2 >> 2)
+            w0 += g * q0
+            w1 += g * q1 >> 1
+            w2 += g if up else -g
+            w6 += g if bb >= 0 else -g
+            g *= 4
+            w3 += g if a >= 0 else -g
+            w4 += g if c >= 0 else -g
+            w5 += g if b >= 0 else -g
+            bb, b, a, q1, q0 = b, a, c, q0, q
             x.append(pr)
-            top = max(top, abs(w0), abs(w1), abs(w2), abs(w3), abs(w4), abs(w5))
-    return sym, at, top < 32768
 
 
-def coded_odds(counts):
-    """ROWS rows of 16 counts -> the rows' shares of 256, 1 at least, each one's the sum of those before it: 16 bytes a row and a last 0 (whole numbers
-    alone: the same bank on every machine)"""
-    out = []
-    for h in counts:
-        n = sum(h) or 1
-        f = [max(1, (512 * v + n) // (2 * n)) for v in h]
-        while sum(f) < 256:              # (to the one it helps most, from the one it costs least)
-            f[max(range(16), key=lambda s: (h[s] * 2 ** 40 // (2 * f[s] + 1), -s))] += 1
-        while sum(f) > 256:
-            f[min((s for s in range(16) if f[s] > 1), key=lambda s: (h[s] * 2 ** 40 // (2 * f[s] - 1), s))] -= 1
-        out += [sum(f[:s]) for s in range(16)]
-    return out + [0]
+def coded_write(nib, runs):
+    """-> the coded bytes"""
+    cells = []
 
-
-def coded_write(sym, runs, mid, odds):
-    """-> the coded bytes, and before sample mid the coder's number and the byte the reader is on"""
-    x, out, at, last = 1 << 16, [], None, len(sym)
-    for first, n, lag in reversed(runs):
-        for s in reversed(sym[first:first + n]):
-            f = (odds[s + 1] - odds[s]) & 255
-            if x >= f << 24:
+    def told(j, cell):
+        y = 15 - nib[j] if nib[j] & 8 else 8 + nib[j]
+        lo = cell(y)
+        cells.append((lo, cell(y + 1) - lo))
+        return y
+    coded_model(len(nib), runs, told)
+    x, out = 1 << 16, []
+    for first, count, lag in reversed(runs):
+        for lo, f in reversed(cells[first:first + count]):
+            if x >= f << 20:
                 out.append(x & 0xFFFF)
                 x >>= 16
-            x = (x // f << 8) + x % f + odds[s]
-        out += [lag, n]
-        if mid and first == mid:
-            at = x, len(out)
-    return struct.pack(f"<I{len(out)}H", x, *reversed(out)), at and (at[0], 4 + 2 * (len(out) - at[1]))
+            x = (x // f << 12) + x % f + lo
+        out.append(lag)
+        if x >= 1 << 24:
+            out.append(x & 0xFFFF)
+            x >>= 16
+        x = x << 8 | (count - 1) // RUN
+    return struct.pack(f"<I{len(out)}H", x, *reversed(out))
 
 
-def coded_read(data, n, odds):
+def coded_read(data, n):
     """the nibbles read back, the firmware's way (to check what was written)"""
-    x, p, out, smp = struct.unpack_from("<I", data)[0], 4, [], []
-    w, d0, d1, q0, q1, pr, ix, er, left, lag = [0] * 6, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    for i in range(n):
-        if not left:
-            left, lag = struct.unpack_from("<HH", data, p)
-            p += 4
-        left -= 1
-        a, c, b = (smp[j] - smp[j - 1] for j in (i - lag, i - lag + 1, i - lag - 1)) if lag else (0, 0, 0)
-        weighed = (d0, d1, pr, a, c, b)
-        e = sum(u * v for u, v in zip(w, weighed)) & 0xFFFFFFFF
-        e = (e - ((e & 0x80000000) << 1)) >> 14
-        st = STEP[ix]
-        r = min(st + (st >> 1), max(-st - (st >> 1), e)) * STEP[88 - ix] >> 12
-        row = 192 * min(er >> 5, 3) + abs(r) // 8 * 16
-        y = max(s for s in range(16) if odds[row + s] <= x & 255)
-        x = ((odds[row + y + 1] - odds[row + y]) & 255) * (x >> 8) + (x & 255) - odds[row + y]
+    x, p, out = struct.unpack_from("<I", data)[0], 4, []
+
+    def refill():
+        nonlocal x, p
         if x < 65536:
             x = x << 16 | struct.unpack_from("<H", data, p)[0]
             p += 2
-        v = y ^ 8 if r < 0 else y
-        out.append(v)
-        k, sign = v & 7, -1 if v & 8 else 1
-        q = sign * (2 * k + 1)
-        was, pr = pr, min(32767, max(-32768, pr + sign * ((st >> 3) + (k >> 2) * st + (k >> 1 & 1) * (st >> 1) + (k & 1) * (st >> 2))))
-        r = 7 * q - r
-        er += (4 * abs(r) - er) >> 5
-        w = [w[0] + r * q0, w[1] + r * q1, w[2] + (r if was >= 0 else -r)] + [u + 4 * (r if v >= 0 else -r) for u, v in zip(w[3:], (a, c, b))]
-        d0, d1, q0, q1, ix = pr - was, d0, q, q0, min(88, max(0, ix + ADJ[k]))
-        smp.append(pr)
-    return out if x == 1 << 16 and p == len(data) and not left else None
+
+    def runs():
+        nonlocal x, p
+        i = 0
+        while i < n:
+            count = ((x & 255) + 1) * RUN
+            x >>= 8
+            refill()
+            lag = struct.unpack_from("<H", data, p)[0]
+            p += 2
+            yield i, min(count, n - i), lag
+            i += count
+
+    def read(j, cell):
+        nonlocal x
+        v, y = x & 4095, 0
+        for k in (8, 4, 2, 1):
+            y += k if v >= cell(y + k) else 0
+        lo = cell(y)
+        x = (cell(y + 1) - lo) * (x >> 12) + v - lo
+        refill()
+        out.append(y - 8 if y > 7 else 15 - y)
+        return y
+    coded_model(n, runs(), read)
+    return out if x == 1 << 16 and p == len(data) else None
 
 
 def code_bank(bank):
     """build_bank's bank as built into the image: -> (the bank, a slot's bytes in it (36, without its slice table, when every break is on the even
-    grid the firmware works out: app.c slot_cut), the nibbles' odds, each coded slot of two bars or more: its reader as it is where its second
-    bar begins (app.c bar_from(s, 1)), from which the firmware reads a split's bar 2, not after bar 1 decoded and thrown away; the slots whose
-    places nobody has looked for)"""
+    grid the firmware works out: app.c slot_cut); the slots whose places nobody has looked for)"""
     nsl = struct.unpack_from("<H", bank, 6)[0]
     slots = [list(struct.unpack_from(SLOT_FMT, bank, 16 + 168 * k)) for k in range(nsl)]
-    made, counts, lost = {}, [[0] * 16 for _ in range(ROWS)], []   # (fields: name bpm_x100 rate len data_off data_len bars nslices rsv slice...)
-    for s in slots:
-        if s[8] & 1 or s[4] in made:     # (16-bit PCM: none; the same samples: made already)
-            continue
-        d, name = bank[s[4]:s[4] + s[5]], s[0].rstrip(b"\0").decode("ascii", "replace")
-        places, mid = alike(d, name, s[3]), (s[3] // s[6]) & ~1 if s[6] >= 2 else 0
-        runs, nib = coded_runs(places, s[3], mid), nibbles(d, s[3])
-        sym, at, fits = coded_model(nib, runs, mid)
-        if places is None:
-            lost.append(name)
-        if fits:
-            made[s[4]] = nib, runs, mid, sym, at
-            for v in sym:
-                counts[v >> 4][v & 15] += 1
-    odds = coded_odds(counts)
-    table, data, mids = bytearray(), bytearray(), []
+    table, data, lost = bytearray(), bytearray(), []   # (fields: name bpm_x100 rate len data_off data_len bars nslices rsv slice...)
     even = all(list(s[9:10 + s[7]]) == [s[3] * i // s[7] for i in range(s[7] + 1)] for s in slots)
     size = 36 if even else 168
     off = 16 + size * nsl
-    first = {}                           # (a slot whose samples are another's: that one's coded bytes, its second bar's too)
+    first = {}                           # (a slot whose samples are another's: that one's coded bytes)
     for s in slots:
         was, d = s[4], bank[s[4]:s[4] + s[5]]
         if was not in first:
-            data += b"\0" * ((-len(data)) % 4)
-            if was in made:
-                nib, runs, mid, sym, at = made[was]
-                enc, there = coded_write(sym, runs, mid, odds)
+            if not s[8] & 1:             # (16-bit PCM: as it is)
+                name = s[0].rstrip(b"\0").decode("ascii", "replace")
+                places, nib = alike(d, name, s[3]), nibbles(d, s[3])
+                if places is None:
+                    lost.append(name)
+                enc = coded_write(nib, coded_runs(places, s[3]))
                 if len(enc) < len(d):
-                    if coded_read(enc, s[3], odds) != nib:
-                        raise SystemExit(f"{s[0]}: coded, it doesn't read back the same")
+                    if coded_read(enc, s[3]) != nib:
+                        raise SystemExit(f"{name}: coded, it doesn't read back the same")
                     d = enc
                     s[8] |= 2            # (BANK_CODED)
-                    if mid:
-                        mids.append(dict(at, p=off + len(data) + there[1], x=there[0]))
+            data += b"\0" * ((-len(data)) % 4)
             first[was] = off + len(data), len(d), s[8]
             data += d
         s[4], s[5], s[8] = first[was]
         table += struct.pack(SLOT_FMT, *s)[:size]
     body = bytes(table + data)
-    return struct.pack(HDR_FMT, BANK_MAGIC, BANK_VERSION, nsl, len(body), zlib.crc32(body)) + body, size, odds, mids, lost
+    return struct.pack(HDR_FMT, BANK_MAGIC, BANK_VERSION, nsl, len(body), zlib.crc32(body)) + body, size, lost
 
 
 def main():
@@ -726,26 +711,18 @@ def main():
     args.out.with_suffix(".json").write_text(json.dumps(manifest, indent=2))
     print(f"wrote {args.out} and {args.out.with_suffix('.json')}")
     if img:
-        hb, size, odds, mids, lost = img
+        hb, size, lost = img
         if lost:
             print(f"breaks/alike.txt has no line for {', '.join(lost)}: more bytes than needed, the same sound (python3 tools/alike.py writes them)")
         rows = ",\n".join("    " + ",".join(f"0x{b:02x}" for b in hb[i:i + 24]) for i in range(0, len(hb), 24))
         names = ", ".join(s["name"] for s in slots)
-        # (10 Dec 2026) each coded slot's reader as it is where its second bar begins (app.c bar_from(s, 1)): the firmware decodes a split's bar 2
-        # from there instead of decoding bar 1 first and throwing it away
-        mid = (f"#define CH_BANK_NMID {len(mids)}u\n"
-               f"static const adpcm_reader_t CH_BANK_MID[{max(1, len(mids))}] = {{\n" +
-               ",\n".join("    {CH_BANK + %du, %du, {%s}, {%s}, %d, 0u, 0u, {%d, %d}, %du}" % (
-                   m["p"], m["x"], ", ".join(map(str, m["w"])), ", ".join(map(str, m["s"])), m["err"], *m["q"], m["index"]) for m in mids) +
-               ("\n" if mids else "    {0}\n") + "};   /* (adpcm.h) each coded slot's reader where its second bar begins */\n")
-        tab = (f"#define CH_BANK_ODDS_N {len(odds)}u\nstatic const uint8_t CH_BANK_ODDS[CH_BANK_ODDS_N] = {{   /* (the nibbles' odds: {ROWS} rows of 16, in 256ths, each one's the sum of those "
-               "before it) */\n" + ",\n".join("    " + ",".join(f"{v}" for v in odds[i:i + 16]) for i in range(0, len(odds), 16)) + "\n};\n")
         args.header.write_text(
             "/* Generated by tools/prep_breaks.py: don't edit (./build.sh makes it again from breaks/breaks.txt, and\n"
-            f" * git ignores it). Slots: {names}. Their ADPCM coded (a slot's rsv BANK_CODED): CH_BANK_ODDS */\n"
-            "#pragma once\n#include <stdint.h>\n#include \"adpcm.h\"\n"
+            f" * git ignores it). Slots: {names}. Their ADPCM coded: a slot's rsv BANK_CODED */\n"
+            "#pragma once\n#include <stdint.h>\n"
             f"#define CH_BANK_SIZE {len(hb)}u\n#define CH_BANK_SLOT {size}u   /* (a slot's bytes: brk_bank.h) */\n"
-            "static const uint8_t CH_BANK[CH_BANK_SIZE] __attribute__((aligned(4))) = {\n" + rows + "\n};\n" + mid + tab)
+            "#define CH_BANK_CODE 2712u   /* (how its slots are coded: app/dsp/adpcm.c rd_coded's, app.c wants the same) */\n"
+            "static const uint8_t CH_BANK[CH_BANK_SIZE] __attribute__((aligned(4))) = {\n" + rows + "\n};\n")
         print(f"wrote {args.header} ({len(hb)} bytes)")
 
 

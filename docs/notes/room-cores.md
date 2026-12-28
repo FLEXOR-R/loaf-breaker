@@ -2,6 +2,15 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The breaks' bank coded shorter once more, the same samples bit for bit: BLACK 580,360 -> 570,496 B (-9,864), public 547,180 -> 526,416 (-20,764)** (28 Dec 2026, on VERSION 31, by FM-1 builds; in the simulator, not started
+  on an FM-1 yet; breaks.md's first entry says how). The bank: BLACK 149,700 -> 140,000 B, public 149,500 -> 128,900. SRAM: 80 B and 64 B less free (the readers know their room). The interrupt's stack as deep as before.
+  - *The price, time*: 252 instructions a sample for 178, one of them a division (1.4 times; 1.6 if it takes 32 cycles, nobody knows here); a bar 2 read by itself (a split on BAR 2, a hit from a break) reads bar 1 first,
+    2.8 times. In the slow simulator (reads as long as guessed for an FM-1, 30, 50, 70 % of load; 720 changes, 170 and 200 BPM): 16 a 16th late for 7, each asked as the loop ended; no wrong sample, no silence, the keys read as
+    often while it plays; reads twice as long as that: 14 for 5 of 240; PLAY stopped, a split turned waits 1.4 to 2.8 times as long. If an FM-1 reads slower than guessed, the change comes in a 16th late: the start, the update mode and the saves don't pass by here
+    but for the break read at power-on (some 20 ms more).
+  - *main.c break_poll*: a long read's lead was shorter than the time it says is too late (the whole read's time counted once, by half): a split on a loaded FM-1 was written at once each time, the screen still meanwhile. Now only when it is asked that late.
+  - *Tried, nothing in it*: starting weights (30 B), a fifth to a ninth term in the guess (100 to 300 B, 500 at most in the public one, some 8 instructions each), least squares for each block or a book of
+    filters with it (4,000 to 9,000 B longer than this one on the BLACK's). What is left in the bank is noise to this kind of guess: more needs several guesses mixed, twice the time.
 - **The C code itself shorter, by hand: BLACK 580,360 -> 573,244 B (-7,116), public 547,180 -> 540,156 B (-7,024)** (27 Dec 2026, on VERSION 31; SRAM 48 B more: `input`'s keys and clock read by its pieces, and what the linker rounds;
   RAM code the same 36,248 B). Not a sound, a picture, a light, a saved byte moved: 346 scenarios of the BLACK, 307 of the public version, in the simulator, every block of sound, picture, light, MIDI, SysEx and store write hashed, before and after.
   - *What it is*: what was written again and again is now one small `noinline` function, its name said by what it does. ui/common.c: a value's text (`num_unit`, `cat_num`, `num_sgn`, `off_pct`, `on_off`, `cat_two`), a knob's turn

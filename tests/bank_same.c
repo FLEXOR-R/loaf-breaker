@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* tests/bank_same.sh: the bank built into the firmware (app/bank_data.h, coded) read by the firmware's own reader (dsp/adpcm.c) against the plain bank
  * made with it (app/build/bank.bin, dsp/adpcm.c's plain decoder): every sample of every break, whole, in chunks of any size as the glide and
- * the split read them, and from its second bar alone, nothing before it there to look back at. */
+ * the split read them, and its second bar alone, in half the memory, wherever it goes there, nothing written outside it. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +9,7 @@
 #include "brk_bank.h"
 #include "bank_data.h"
 
+#define ROOM 106496u                     /* (app.h CH_PCM_MAX) */
 static uint32_t rnd = 1u;
 static uint32_t chance(uint32_t n)
 {
@@ -19,7 +20,7 @@ static const bank_slot_t *slot(const uint8_t *b, uint32_t size, uint32_t i) { re
 
 int main(int argc, char **argv)
 {
-    static int16_t want[1 << 17], got[1 << 17];
+    static int16_t want[1 << 17], got[ROOM + 2u];
     static uint32_t file[1 << 18];
     const uint8_t *plain = (const uint8_t *)file;
     const bank_header_t *h = (const bank_header_t *)(const void *)CH_BANK, *hp = (const bank_header_t *)(const void *)file;
@@ -34,17 +35,14 @@ int main(int argc, char **argv)
         const uint8_t *data = CH_BANK + s->data_off;
         uint32_t mid = (s->len / s->bars) & ~1u, wrong = 0;
         adpcm_state_t st = {0, 0, 0};
-        const adpcm_reader_t *bar2 = 0;
-        if (s->len != p->len || s->len > 1u << 17 || memcmp(s->name, p->name, 12)) {
+        if (s->len != p->len || s->len > ROOM || memcmp(s->name, p->name, 12)) {
             printf("bank_same: slot %u isn't the plain bank's\n", i);
             return 1;
         }
         adpcm_decode(&st, plain + p->data_off, want, p->len);
-        for (k = 0; k < CH_BANK_NMID; k++)
-            if ((uint32_t)(CH_BANK_MID[k].p - data) < s->data_len)
-                bar2 = &CH_BANK_MID[k];
-        for (t = 0; t < 42u; t++) {      /* 0, 1 whole; then chunks: app.c's 12,288, any up to 700, any at all; every other one the second bar */
-            uint32_t at = 0, n;
+        for (t = 0; t < 42u; t++) {      /* 0, 1 whole; then chunks: app.c's 2,048, any up to 700, any at all; every other one the second bar */
+            uint32_t at = 0, n, lo = 0, room = ROOM, dst = chance(ROOM - s->len + 1u);
+            int16_t *g = got + 1;
             adpcm_reader_t r;
             memset(&r, 0, sizeof r);
             r.p = data;
@@ -52,26 +50,35 @@ int main(int argc, char **argv)
                 memcpy(&r.x, data, 4);
                 r.p += 4;
             }
-            if (t & 1u) {
-                if (!(s->rsv & BANK_CODED) || s->bars < 2u)
-                    continue;
-                if (!bar2) {
-                    printf("bank_same: %.12s: no reader for its second bar\n", s->name);
-                    return 1;
-                }
-                r = *bar2;
-                at = mid;
-            }
-            for (k = 0; k < 1u << 17; k++)
+            for (k = 0; k < ROOM + 2u; k++)
                 got[k] = (int16_t)chance(65536u);        /* (whatever lay there: the reader looks at what it wrote alone) */
-            for (k = at; at < s->len; at += n) {
-                n = t < 2u ? s->len : t < 4u ? 12288u : 1u + chance(t < 22u ? 700u : 40000u);
-                n = n < s->len - at ? n : s->len - at;
-                adpcm_read(&r, CH_BANK_ODDS, got + at, n);
+            if (t & 1u) {
+                if (s->bars < 2u || mid > ROOM / 2u || s->len - mid > ROOM / 2u)
+                    continue;
+                at = mid;                /* (its place: the half's start, a break's or a split's A, its end, a split's B, or any) */
+                room = ROOM / 2u;
+                lo = t & 2u ? room : 0u;
+                n = room - (s->len - mid);
+                dst = lo + (t % 3u == 0u ? 0u : t % 3u == 1u ? n : chance(n + 1u));
             }
-            for (; k < s->len; k++, total++)
-                wrong += got[k] != want[k];
-            if ((s->rsv & BANK_CODED) && (r.p != data + s->data_len || r.x != 65536u || r.left))
+            r.lo = g + lo;
+            r.hi = r.lo + room;
+            r.d = r.lo + (dst - lo + (at > dst - lo ? (at / room + 1u) * room : 0u) - at) % room;
+            got[0] = got[ROOM + 1u] = 0x55;
+            if (lo)
+                g[lo - 1u] = 0x55;
+            else if (room < ROOM)
+                g[room] = 0x55;
+            for (k = 0; k < s->len; k += n) {
+                n = t < 2u ? s->len : t < 4u ? 2048u : 1u + chance(t < 22u ? 700u : 40000u);
+                n = n < s->len - k ? n : s->len - k;
+                adpcm_read(&r, n);
+            }
+            for (k = at; k < s->len; k++, total++)
+                wrong += g[dst + k - at] != want[k];
+            if (got[0] != 0x55 || got[ROOM + 1u] != 0x55 || (lo ? g[lo - 1u] != 0x55 : room < ROOM && g[room] != 0x55))
+                wrong++;                 /* (not a sample outside its room) */
+            if ((s->rsv & BANK_CODED) && (r.p != data + s->data_len || r.x != 65536u))
                 wrong++;                 /* (every word read, none over) */
         }
         coded += s->rsv & BANK_CODED ? s->data_len : 0u;

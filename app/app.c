@@ -48,13 +48,8 @@ extern uint32_t lb_bank_len;
 #define BANK_NSLOTS BANK_SLOTS
 #define BANK_PCM16(s) 0
 #endif
-#if CH_HAVE_BANK && !defined(CH_BANK_ODDS_N)
+#if CH_HAVE_BANK && (!defined(CH_BANK_CODE) || CH_BANK_CODE != 2712u)
 #error "app/bank_data.h is an older one: ./build.sh bank makes it again"
-#endif
-#if CH_HAVE_BANK
-#define CH_ODDS CH_BANK_ODDS             /* (26 Dec 2026: the nibbles' odds, for the bank's coded slots: adpcm_read) */
-#else
-#define CH_ODDS ((const uint8_t *)0)
 #endif
 #if CH_LOGO && LB_KICKER
 #include "splash_kicker.h"          /* LOAF KICKER: its own splash, LOAF KICKER under the face (tools/make_edition_splash.py) */
@@ -4272,8 +4267,8 @@ static void wave_build(const brk_break_t *b)
         ;
 }
 
-/* (17 Dec 2026) slot s of bank bk coded (brk_bank.h BANK_CODED): only in the bank built into the image, whose odds
- * CH_ODDS are; any other bank's slots plain, as they always were read */
+/* (17 Dec 2026) slot s of bank bk coded (brk_bank.h BANK_CODED): only in the bank built into the image; any other
+ * bank's slots plain, as they always were read */
 static int bank_coded(const uint8_t *bk, const bank_slot_t *s)
 {
 #if CH_HAVE_BANK
@@ -4704,35 +4699,6 @@ static void split_push(void)
     brk_split_disp(!spv_on && a < WK_NB && spd_of(a) ? 1 : 0, a < WK_NB ? sp_mask(a) : 0u,
                    a < WK_NB && kfxm.spl[a] && !spv_on ? (float)(kfxm.spl[a] - 1u) * 0.01f : 1.0f);
 }
-/* (10 Dec 2026, FLEXOR: "le split ... comment est-ce qu'on peut alléger ça sans impacter la qualité"): IMA ADPCM only
- * reads forwards, so a bar past the first was reached by decoding the bars before it and throwing them away (the
- * split's A and B on bar 2: up to twice the decode). The bank's breaks carry their reader as it is where their second bar
- * begins, bar_from(s, 1) (tools/prep_breaks.py: bank_data.h CH_BANK_MID, flash, no RAM): the bar decoded from there, the
- * same samples bit for bit. The player's own breaks the old way.
- * (17 Dec 2026) every read of a slot's samples is a reader, adpcm_read's (the bank built into the image coded, any other
- * plain). rd_set puts one on slot s of bank bk at sample at (0 or its second bar's first) when the bank knows how it is
- * there, else at the slot's start; returns the sample it is on (the caller decodes and lets go the rest: a coded slot has
- * none, and its bar's samples stay where they were written until the bar is whole, the reader goes back to them) */
-static uint32_t rd_set(const uint8_t *bk, const bank_slot_t *s, uint32_t at, adpcm_reader_t *r)
-{
-    memset(r, 0, sizeof *r);
-    r->p = bk + s->data_off;
-#if CH_HAVE_BANK
-    if (bank_coded(bk, s)) {
-        uint32_t k;
-        for (k = 0; at && k < (uint32_t)CH_BANK_NMID; k++)
-            if ((uint32_t)(CH_BANK_MID[k].p - r->p) < s->data_len) {
-                *r = CH_BANK_MID[k];
-                return at;
-            }
-        r->x = *(const uint32_t *)(const void *)r->p;
-        r->p += 4;
-    }
-#else
-    (void)at;
-#endif
-    return 0u;
-}
 /* the split's half of a slot: its slices in the bar, re-based to `base` and scaled from the bar's n samples to m, at
  * most 16; into d->slice from k. Returns the count */
 static uint32_t split_slices(const bank_slot_t *s, uint32_t bar, uint32_t from, uint32_t n, uint32_t m,
@@ -4774,7 +4740,10 @@ static uint32_t bar_from(const bank_slot_t *s, uint32_t bar)
     return (s->len / bars * (bar < bars ? bar : bars - 1u)) & ~1u;
 }
 /* (26 Dec 2026: one for the glide, the split's A and its B, each of which had its own) samples of a slot on their way into pcm_a, some at a time: from
- * `from` up to `end`, the reader on `i`; before `from`, the bars before it, decoded and let go (none when the bank knows its reader there: rd_set) */
+ * `from` up to `end`, the reader (adpcm_read's: the bank built into the image coded, any other plain) on `i`.
+ * (27 Dec 2026) A slot reads forwards from its start alone, and a coded one looks back at what it wrote, up to a bar and more: from a second bar on,
+ * the bars before it are written first, round and round in the half of pcm_a where it goes, so that it lands in its place (10 to 26 Dec it began
+ * there, CH_BANK_MID: twice the time now for that bar, a split's or a hit's, and 9 KB less of flash with the public version's) */
 typedef struct {
     adpcm_reader_t r;                    /* (a 16-bit slot's p: its start) */
     int16_t *dst;
@@ -4786,10 +4755,28 @@ typedef struct {
 static bar_rd_t bar_a, bar_b;            /* a break's two bars, one after the other, or a split's A; its B */
 static void bar_set(bar_rd_t *b, const uint8_t *bk, const bank_slot_t *s, uint32_t from, uint32_t n, int16_t *dst, int split)
 {
-    b->i = rd_set(bk, s, from, &b->r);   /* (10 Dec 2026: from the bar's start when known) */
+    b->i = 0u;
     b->from = from;
     b->end = from + n;
     b->dst = dst;
+    memset(&b->r, 0, sizeof b->r);
+    b->r.p = bk + s->data_off;
+    if (bank_coded(bk, s)) {
+        b->r.x = *(const uint32_t *)(const void *)b->r.p;
+        b->r.p += 4;
+    }
+    b->r.lo = pcm_a;
+    b->r.hi = pcm_a + CH_PCM_MAX;
+    if (from) {
+        if (dst + n <= pcm_a + SP_MID)
+            b->r.hi = pcm_a + SP_MID;
+        else
+            b->r.lo = pcm_a + SP_MID;
+        for (n = (uint32_t)(dst - b->r.lo); n < from; n += (uint32_t)(b->r.hi - b->r.lo))
+            ;
+        dst = b->r.lo + (n - from);
+    }
+    b->r.d = dst;
 #if LB_BIG
     b->p16 = (uint8_t)(BANK_PCM16(s) ? 1 + split : 0);
 #else
@@ -4814,15 +4801,13 @@ static uint32_t bar_read(bar_rd_t *b, uint32_t n)   /* n samples' worth more; wh
         return n - k;
     }
 #endif
-    while (n && b->i < b->end) {
-        int out = b->i >= b->from;
-        uint32_t k = (out ? b->end : b->from) - b->i;
+    {
+        uint32_t k = b->end - b->i;
         k = k < n ? k : n;
-        adpcm_read(&b->r, CH_ODDS, out ? b->dst + (b->i - b->from) : 0, k);
+        adpcm_read(&b->r, k);
         b->i += k;
-        n -= k;
+        return n - k;
     }
-    return n;
 }
 static const brk_break_t *split_head(uint32_t a, uint32_t b, brk_break_t *d)
 {
@@ -4986,8 +4971,6 @@ static uint32_t glide_need(uint32_t i)   /* (9 Dec 2026: break_poll's lead: the 
         return s->len / 2u;
     {
         uint32_t b = (spv_a ? split_bars_of(spv_a - 1u) : split_bars_of(i)) & 1u;
-        if (bank_coded(bk, s))           /* (10 Dec 2026: its bar's start known, rd_set: that bar alone) */
-            b = 0u;
         return s->len / bars * (1u + b);
     }
 }

@@ -622,119 +622,91 @@ static void test_perc_sample(void)
     perc_set_sample(PV_SNARE, 0, 0u, 0u);
 }
 
-/* (26 Dec 2026) a small writer of the coded form adpcm_read takes (tools/prep_breaks.py's CODED tells it whole): a's n nibbles, their samples x, in
- * runs of {samples, how far back}; one ends at mid, whose reader goes in r2. -> the bytes, in out (words); tab: the odds, 48 rows of 16 and a 0 */
-static uint32_t enc_coded(const uint8_t *a, const int16_t *x, uint32_t n, uint32_t mid, uint32_t (*run)(uint32_t k, uint32_t *lag), uint16_t *out,
-                          uint8_t *tab, adpcm_reader_t *r2)
+/* (27 Dec 2026) a small writer of the coded form adpcm_read takes (tools/prep_breaks.py's CODED tells it whole): a's n nibbles, their samples x, in
+ * the runs run gives {samples, how far back} -> the bytes, in out (words) */
+static uint32_t enc_coded(const uint8_t *a, const int16_t *x, uint32_t n, uint32_t (*run)(uint32_t k, uint32_t *lag), uint16_t *out)
 {
-    static uint16_t sym[40000], word[60000];
+    static uint16_t low[40000], wide[40000], word[60000];
     static uint32_t at[2000], lags[2000];
-    uint32_t cnt[768] = {0}, i, k, nr = 0, nw = 0, cx = 65536u, wmid = 0, xmid = 0;
-    int32_t w[6] = {0}, m[6] = {0}, q0 = 0, q1 = 0, ix = 0, er = 0, pr = 0, j, top = 0;
-    for (i = 0; i < n; nr++) {           /* the guesses: each nibble's row and place in it */
+    uint32_t i, k, nr = 0, nw = 0, cx = 65536u;
+    int32_t w[7] = {0}, m[7] = {0}, q0 = 0, q1 = 0, ix = 0, e1 = 0, e2 = 0, j;
+    for (i = 0; i < n; nr++) {           /* the guesses: where each nibble's cell begins, how wide it is */
         uint32_t lag, to = i + run(nr, &lag);
         at[nr] = i;
         lags[nr] = lag;
         for (to = to > n ? n : to; i < to; i++) {
-            int32_t st = STEP[ix], z = st + (st >> 1), c = a[i >> 1] >> (4u * (i & 1u)) & 15, q = 2 * (c & 7) + 1, e, r;
+            int32_t st = STEP[ix], c = a[i >> 1] >> (4u * (i & 1u)) & 15, y = c & 8 ? 15 - c : 8 + c, e, inv, g, cut[2];
             uint32_t sum = 0;
-            if (i == mid) {
-                for (j = 0; j < 6; j++)
-                    r2->w[j] = (int16_t)w[j];
-                for (j = 0; j < 3; j++)
-                    r2->s[j] = x[i - 1u - (uint32_t)j];
-                r2->err = (int16_t)er;
-                r2->q[0] = (int8_t)q0;
-                r2->q[1] = (int8_t)q1;
-                r2->index = (uint8_t)ix;
-                r2->lag = r2->left = 0;
+            m[2] = i ? x[i - 1u] : 0;
+            if (lag) {                   /* (the place's: there, the one after, the two before) */
+                const int16_t *f = x + i - lag;
+                m[3] = f[0] - f[-1];
+                m[4] = f[1] - f[0];
+                m[5] = f[-1] - f[-2];
+                m[6] = f[-2] - f[-3];
             }
-            m[0] = i > 1u ? x[i - 1u] - x[i - 2u] : (int32_t)i * x[0];   /* (the last moves, the first from 0) */
-            m[1] = i > 2u ? x[i - 2u] - x[i - 3u] : i == 2u ? x[0] : 0;
-            m[2] = pr;
-            for (j = 0; j < 3; j++) {    /* (the place's: there, the one after, the one before) */
-                uint32_t f = i - lag + (j == 1 ? 1u : 0u) - (j == 2 ? 1u : 0u);
-                m[3 + j] = lag ? x[f] - x[f - 1u] : 0;
-            }
-            for (j = 0; j < 6; j++)
+            for (j = 0; j < 7; j++)
                 sum += (uint32_t)w[j] * (uint32_t)m[j];
-            e = (int32_t)sum >> 14;
-            r = ((e > z ? z : e < -z ? -z : e) * STEP[88 - ix]) >> 12;
-            k = (uint32_t)(192 * (er >> 5 > 3 ? 3 : er >> 5) + ((r < 0 ? -r : r) >> 3) * 16 + (r < 0 ? c ^ 8 : c));
-            cnt[sym[i] = (uint16_t)k]++;
-            q = c & 8 ? -q : q;
-            r = 7 * q - r;
-            er += ((r < 0 ? -r : r) * 4 - er) >> 5;
-            w[0] += r * q0;
-            w[1] += r * q1;
-            w[2] += pr < 0 ? -r : r;
-            for (j = 3; j < 6; j++)
-                w[j] += m[j] < 0 ? -4 * r : 4 * r;
-            for (j = 0; j < 6; j++)
-                top = w[j] > top ? w[j] : -w[j] > top ? -w[j] : top;
+            e = (int32_t)sum >> 15;
+            e = e > 2 * st ? 2 * st : e < -2 * st ? -2 * st : e;
+            inv = (1 << 30) / (3 * e1 + 8 * e2 + 2 * st);
+            for (j = 0; j < 2; j++) {
+                g = ((64 << 19) - e * inv + (y + j - 8) * (st * inv >> 2)) >> 19;
+                cut[j] = y + j == 0 ? 0 : y + j == 16 ? 4096 : ADPCM_CURVE[g < 0 ? 0 : g > 128 ? 128 : g] + 2 * (y + j);
+            }
+            low[i] = (uint16_t)cut[0];
+            wide[i] = (uint16_t)(cut[1] - cut[0]);
+            m[1] = m[0];
+            m[0] = x[i] - m[2];
+            e = m[0] - e;
+            g = (int32_t)((int64_t)e * inv >> 18);
+            g = 2 * (g > 64 ? 64 : g < -64 ? -64 : g);
+            e1 += abs(e) - (e1 >> 5);
+            e2 += abs(e) - (e2 >> 2);
+            w[0] += g * q0;
+            w[1] += g * q1 >> 1;
+            for (j = 2; j < 7; j++)
+                w[j] += (j > 2 && j < 6 ? 4 : 1) * (m[j] < 0 ? -g : g);
             q1 = q0;
-            q0 = q;
+            q0 = 2 * y - 15;
             ix += ADJ[c & 7];
             ix = ix < 0 ? 0 : ix > 88 ? 88 : ix;
-            pr = x[i];
         }
     }
-    CHECK(top < 32768, "the coded form's weights in 16 bits (%d at most)", top);
-    for (k = 0; k < 48u; k++) {          /* the odds: 1 at least, 256 in all, what is over or short on the likeliest */
-        uint32_t t = 0, f[16], b = 0, sum = 0;
-        for (i = 0; i < 16u; i++)
-            t += cnt[16u * k + i];
-        for (i = 0; i < 16u; i++) {
-            f[i] = 1u + (t ? cnt[16u * k + i] * 240u / t : 15u);
-            sum += f[i];
-            b = f[i] > f[b] ? i : b;
-        }
-        f[b] += 256u - sum;
-        for (i = sum = 0; i < 16u; sum += f[i++])
-            tab[16u * k + i] = (uint8_t)sum;
-    }
-    tab[768] = 0;
     for (k = nr, i = n; k--;) {          /* and the range coder, from the end */
         uint32_t end = i;
         while (i-- > at[k]) {
-            uint32_t lo = tab[sym[i]], f = (uint8_t)(tab[sym[i] + 1u] - lo);
-            if (cx >= f << 24) {
+            if (cx >= (uint32_t)wide[i] << 20) {
                 word[nw++] = (uint16_t)cx;
                 cx >>= 16;
             }
-            cx = (cx / f << 8) + cx % f + lo;
+            cx = (cx / wide[i] << 12) + cx % wide[i] + low[i];
         }
         i = at[k];
         word[nw++] = (uint16_t)lags[k];
-        word[nw++] = (uint16_t)(end - i);
-        if (i == mid) {
-            xmid = cx;
-            wmid = nw;
+        if (cx >= 1u << 24) {
+            word[nw++] = (uint16_t)cx;
+            cx >>= 16;
         }
+        cx = cx << 8 | (end - i - 1u) / 32u;
     }
     out[0] = (uint16_t)cx;
     out[1] = (uint16_t)(cx >> 16);
     for (i = 0; i < nw; i++)
         out[2u + i] = word[nw - 1u - i];
-    r2->x = xmid;
-    r2->p = (const uint8_t *)(out + 2u + nw - wmid);
     return 2u * nw + 4u;
 }
-static uint32_t runs_mid;
-static uint32_t runs_of(uint32_t k, uint32_t *lag)   /* a bar's 8 first, 4 samples back, then places 2 to 900 back, runs of 1 to 600 */
+#define FAR_T 15000u                     /* (the farthest place here) */
+static uint32_t runs_of(uint32_t k, uint32_t *lag)   /* the 32 first, 4 samples back for a while, then places 3 to FAR_T back, runs of 32 to 1,600 */
 {
-    static uint32_t at, bar;
-    uint32_t n = 1u + k * 7919u % 600u;
+    static uint32_t at;
+    uint32_t n = 32u * (1u + k * 7919u % 50u);
     if (!k)
-        at = bar = 0;
-    if (at == runs_mid)
-        bar = at;
-    *lag = at == bar ? 0u : at == bar + 8u ? 4u : 2u + k * 6101u % 899u;
-    if (*lag > at - bar - 2u)
-        *lag = at == bar ? 0u : 4u;
-    n = at == bar ? 8u : at == bar + 8u ? 1000u : n;
-    if (at < runs_mid && at + n > runs_mid)
-        n = runs_mid - at;
+        at = 0;
+    *lag = !at ? 0u : at == 32u ? 4u : 3u + k * 6101u % (FAR_T - 2u);
+    if (at && *lag > at - 3u)
+        *lag = k & 1u ? 4u : at - 3u;    /* (as far as the break goes) */
+    n = !at ? 32u : at == 32u ? 8192u : n;
     at += n;
     return n;
 }
@@ -758,45 +730,48 @@ static void test_adpcm(void)
     snr = 10.0 * log10(sig / (err + 1.0));
     CHECK(snr > 20.0, "ADPCM round trip of the break: %.1f dB SNR", snr);
     CHECK(n / 2u < 22000u, "a bar at 22.05 kHz is %u bytes of ADPCM", n / 2u);
-    /* (17 Dec 2026) adpcm_read, plain and (26 Dec) coded as tools/prep_breaks.py codes the bank built into the image: adpcm_decode's samples,
-     * read in chunks of any size, from the start and from a sample in the middle (its reader, as CH_BANK_MID) */
-    {
+    /* (17 Dec 2026) adpcm_read, plain and (27 Dec) coded as tools/prep_breaks.py codes the bank built into the image: adpcm_decode's samples,
+     * read in chunks of any size, whole and round and round in a room as small as the places allow; then nibbles by chance, the wildest it can meet */
+    for (i = 0; i < 2u; i++) {
         static uint16_t hb[40000];
-        static int16_t got[40000];
-        static uint8_t tab[769];
-        uint32_t k, j, size, at, r = 7u, pass, bad[3] = {0, 0, 0};
-        adpcm_reader_t r2 = {0};
-        runs_mid = n / 2u + 1u;
-        size = enc_coded(a, dec, n, runs_mid, runs_of, hb, tab, &r2);
-        for (pass = 0; pass < 3u; pass++) {  /* plain, coded, coded from the middle */
+        static int16_t got[40002];
+        uint32_t k, j, size, at, r = 7u, pass, bad[4] = {0, 0, 0, 0};
+        if (i) {
+            for (j = 0; j < n / 2u; j++)
+                a[j] = (uint8_t)((r = r * 1103515245u + 12345u) >> 16 & (j / 1024u & 1u ? 0x77u : 0xFFu));
+            st = (adpcm_state_t){0, 0, 0};
+            adpcm_decode(&st, a, dec, n);
+        }
+        size = enc_coded(a, dec, n, runs_of, hb);
+        for (pass = 0; pass < 4u; pass++) {  /* plain, coded; whole, then in the smallest room */
+            const uint32_t room = pass & 2u ? FAR_T + 8u : 40000u;
             adpcm_reader_t g = {0};
             g.p = a;
-            if (pass) {
+            if (pass & 1u) {
                 g.x = hb[0] | (uint32_t)hb[1] << 16;
                 g.p = (const uint8_t *)(hb + 2);
             }
-            if (pass == 2u)
-                g = r2;
             memset(got, 0x55, sizeof got);   /* (nothing there but what it writes) */
-            for (at = pass == 2u ? runs_mid : 0u; at < n; at += k) {   /* (chunks of 1 .. 97 samples; plain, every third one decoded and let go) */
+            g.lo = got + 1;
+            g.hi = g.lo + room;
+            g.d = g.lo + (pass & 2u ? 5003u : 0u);
+            for (at = 0u; at < n; at += k) { /* (chunks of 1 .. 97 samples) */
                 r = r * 1103515245u + 12345u;
                 k = 1u + (r >> 16) % 97u;
                 k = k < n - at ? k : n - at;
-                if (!pass && (r >> 8) % 3u == 0u) {
-                    adpcm_read(&g, 0, 0, k);
-                    for (j = 0; j < k; j++)
-                        got[at + j] = dec[at + j];
-                } else
-                    adpcm_read(&g, tab, got + at, k);
+                adpcm_read(&g, k);
+                for (j = 0; j < k; j++)
+                    bad[pass] += g.lo[(at + j + (pass & 2u ? 5003u : 0u)) % room] != dec[at + j];
             }
-            for (i = pass == 2u ? runs_mid : 0u; i < n; i++)
-                bad[pass] += got[i] != dec[i];
-            if (pass)
-                CHECK(g.p == (const uint8_t *)hb + size && g.x == 65536u && !g.left, "adpcm_read coded: every word read, none over (%d of %u B)",
+            bad[pass] += got[0] != 0x5555 || got[1u + room] != 0x5555;
+            if (pass & 1u)
+                CHECK(g.p == (const uint8_t *)hb + size && g.x == 65536u, "adpcm_read coded: every word read, none over (%d of %u B)",
                       (int)(g.p - (const uint8_t *)hb), size);
         }
-        CHECK(bad[0] == 0u && bad[1] == 0u && bad[2] == 0u, "adpcm_read: adpcm_decode's %u samples, plain (%u differ), coded (%u), coded from %u (%u)",
-              n, bad[0], bad[1], runs_mid, bad[2]);
+        CHECK(!(bad[0] | bad[1] | bad[2] | bad[3]), "adpcm_read, %s: adpcm_decode's %u samples, plain (%u differ), coded (%u), in %u samples' room plain (%u), coded (%u)",
+              i ? "nibbles by chance" : "a break", n, bad[0], bad[1], FAR_T + 8u, bad[2], bad[3]);
+        if (i)
+            break;
         CHECK(size < n / 2u, "the coded form is shorter: %u B, %u plain", size, n / 2u);
     }
 }

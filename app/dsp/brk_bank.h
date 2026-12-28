@@ -16,7 +16,7 @@
 #define BANK_SLOTS 16u
 #define BANK_SLICES 32u
 /* (17 Dec 2026, another code since 26 Dec) a slot's rsv bit 1: its IMA ADPCM nibbles coded (the bank built into the image
- * alone: tools/prep_breaks.py --header, bank_data.h CH_BANK_ODDS; adpcm.h adpcm_read), data_len the coded bytes. Any other
+ * alone: tools/prep_breaks.py --header, bank_data.h; adpcm.h adpcm_read), data_len the coded bytes. Any other
  * bank's slots are read plain, whatever this bit says */
 #define BANK_CODED 2u
 
