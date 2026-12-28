@@ -28,7 +28,7 @@ from PIL import Image
 out, img = map(Path, sys.argv[1:3])
 MAP = {p.stem[4:]: p for p in out.glob("man_*.png")}                       # sitepics: man_NAME, NAME in the manual
 MAP |= {"kick-" + n: out / f"site_kick_{s}.png" for n, s in (("preset", "sound"), ("level", "level"), ("more", "more"), ("attack", "punch"),
-        ("body", "sub"), ("tail", "tail"), ("dist", "drive"), ("xsub", "xsub"), ("off", "off"), ("preeq", "preeq"), ("eq", "eq"), ("fx", "fx"))}
+        ("body", "sub"), ("tail", "tail"), ("dist", "drive"), ("xsub", "xsub"), ("off", "off"), ("preeq", "preeq"), ("eq", "eq"), ("midtype", "midtype"), ("fx", "fx"))}
 MAP |= {n: out / f"s5_{s}.png" for n, s in (("start-play", "play"), ("kick-make", "make"), ("start-break", "break"), ("key-held", "held"),
         ("seq-prow", "prow"), ("env-atdrop", "drop"), ("env-chain", "chain"), ("start-save", "save"))}
 MAP["screen-updating"] = out / "ldr_50.ppm"

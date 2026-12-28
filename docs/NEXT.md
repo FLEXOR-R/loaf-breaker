@@ -45,3 +45,10 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **BRK+DRUMS**: the break with your snare, hat and clap, the kick left alone. On ARP › EFFECTS › TAKES, on the roll keys (ARP › KEYS, K4 ROLLS), on VINYL BREAK's and FILTER's THRU. What you had saved sounds the same: the effects' old BREAK already took the drums and now reads BRK+DRUMS; BREAK is the break alone.
 - **FILTER key, THRU on ALL**: the kick goes through the filter too.
 - **MY KEYS, your own layout on the white keys** (off to start: GLO › SETUP, turn PRESETS): each of the sixteen plays what you give it, a slice, a kick rhythm, an effect or a black key's function. TAB puts the page in HOME; ALL also puts your sixteen in place of the slices everywhere.
+- **The kick's tail plays between two kicks**: TAIL › END, K4 **MOVE**. SLAM, STROKES, SWELL or 3+3+2, always in the tempo.
+- **LAST has four characters**: DIST › LAST, K2 **TYPE**: ROUND as before, PULSE, TORN, RIPS. K3 **EVOLVE** puts it on the hit alone, or on the tail alone. The CLIP's PUSH and OUT are now on PRESET › MORE, CLIP.
+- **REESE and GRAVEL in the tempo**: turn their COLOUR (BODY › SUB, K4) left of 0 %.
+- **The kick's EQs go further**: PRE EQ up to 30 dB, a SHELF past the widest Q, and **MID TYPE**: each band of the MID EQ an EQ, a CLIP or a PHASE.
+- **A snare or a hat out of any break**: EDIT › SNARE or HAT › **BREAK**. K1 the break, yours too, K2 which hit. It stays whatever break plays.
+- **The drums' LABs**: ROOM, CRACK, BODY, NOISE, METAL, GATE .. after SHAPE, and MAKE to throw a new drum in a style. The open hat's DECAY is on ROOM.
+- **Hold an effect and see it**: ARP's sixteen, on the white keys and on a black key, KILL BREAK, BREAK TIME, GATE and RANDOM draw what they do to the break. A tap leaves the page as it is.

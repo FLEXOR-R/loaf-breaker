@@ -1,7 +1,7 @@
 # LOAF BREAKER, the CUSTOM BLACK's kick, second round (27 Dec 2026, FLEXOR: "Go kick ultracode"; app/lb_custom.h LB_KM3): the last four
 # bytes of a kick's MOTEUR 2 settings (dsp/kick.h kick_src_t evo lch tmp mov) go wherever its others go. 0 on a new kick; MAKE: a BASE takes the
 # SUB's (tmp) out, a DIRT the three others, OWN gives each back, DICE and a PRESET the four; COPY, SAVE and a restart keep them, RESET, THIS KICK
-# clears them. The CUSTOM BLACK's CI alone.
+# clears them.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickfour.txt app/build/scenarios
 wait 4500
 expect kslot 3

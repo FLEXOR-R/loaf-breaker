@@ -13,7 +13,7 @@
   - *FILTER's THRU*: BREAK, BRK+DRUMS (was BOTH: with OCTAVE on the break, a new FM-1's, the kick was never filtered), DRUMS, ALL (new, 3: the kick too, `brk_fx_late_flt`).
   - *Not done*: NTE's TARGET (KICK, BREAK, BOTH): the drums' TUNE has not the kick's and the break's 24 semitones. The VST and the Studio's EFFECTS list read the new number at their next version.
   - *Measured* (the drums alone, the kick alone, through each choice): each takes what it says and leaves the rest sample for sample in level; settings saved by VERSION 34 give the same recording, bit for bit. Scenario takesbd (both lists).
-- **ANY BREAK'S SNARE OR HAT AS A DRUM** (27 Dec 2026, VERSION 30, in the simulator; the CUSTOM BLACK alone, `LB_BHIT`, ui/perchit.c; FLEXOR: "que je puisse choisir tous les
+- **ANY BREAK'S SNARE OR HAT AS A DRUM** **In the public version too since VERSION 36** (28 Dec 2026, FLEXOR's page to tick; evolution.md). (27 Dec 2026, VERSION 30, in the simulator; the CUSTOM BLACK alone, `LB_BHIT`, ui/perchit.c; FLEXOR: "que je puisse choisir tous les
   snares présents dans mes breaks dans le snare lab, par exemple break 1 puis un autre setting avec snare 1,2 3 etc"; "J'ai besoin que les snares et hh soient des instruments
   que je peux choisir dans le drum lab"). EDIT, SNARE or HAT, the part BREAK (the second): K1 the break (OFF at the left: the drum as it was), K2 which of its hits (n / how many),
   DECAY, LEVEL. The built-in breaks and the player's own.
@@ -30,7 +30,7 @@
     before two renders have seen `wr` (`bh.off` 2). The tail ends sooner, in a fade. test_brkhit.c; the hits fetched are the same (breakhits).
   - *Repaired on the way*: `bh.at` cleared before the coder is primed (the same hit was coded two ways).
   - In the BLACK the LAB's part numbers after SOUND are one more (`DR_Q`). Probes bhkey, bhn, bhsum; scenarios breakhits, labpages.
-- **The LABs' pages are played again, in the CUSTOM BLACK alone** (26 Dec 2026, VERSION 20): custom.md, first entry; `LAY_NO_LABPG` is 1 but there and in the VST. Scenario labpages.
+- **The LABs' pages are played again, in the CUSTOM BLACK alone** **In the public version too since VERSION 36** (28 Dec 2026, FLEXOR's page to tick; evolution.md). (26 Dec 2026, VERSION 20): custom.md, first entry; `LAY_NO_LABPG` is 1 but there and in the VST. Scenario labpages.
 - **EDIT's DRUMS, a door** (25 Dec 2026, the next LOAF BREAKER's S3, branch `next-s3`; the plan's 2.2). **Where an entry below names a page, a tab, a
   part or a knob, it is of the menu before** (P, SOUND, SHAPE, SPACE, TONE, CLAP, GATE, MAKE, the LABs, SECT, BEGINNER's, CLASSIC); what it says of
   the engine, of the bytes saved, of a preset's numbers holds.

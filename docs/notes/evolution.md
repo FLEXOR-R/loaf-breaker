@@ -2,6 +2,14 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 36, WHAT FLEXOR TICKED IS IN THE PUBLIC VERSION** (28 Dec 2026, in the simulator; their page below filled: "Artefact rempli", not a word beside it). Now every firmware's, on by itself:
+  the kick's second and third rounds (`LB_KM3`, `LB_KM4`: LAST's TYPE and EVOLVE, REESE and GRAVEL in the tempo, MOVE), the EQs (`LB_KEQ`: PRE EQ to 30 dB, SHELF, CLIP, PHASE), the pictures of held keys (`LB_VIS`),
+  the drums' LABs (`LAY_NO_LABPG` 0), a break's snares and hats (`LB_BHIT`); and what VERSION 34 and 35 had already put there. **Not ticked, the BLACK's alone**: EFFECTS 2 (`LB_FX2`), KIL quieting the white keys (`LB_KRK`), the fourth row (`LB_BK4`), HQ (`LB_HQ`), SYSTEM (`LAY_CPU`).
+  - *Measured*: the public image 566,456 B (15,108 free; 545,896 before), SRAM 19,408 free, stacks 4,344 (main) and 4,904 (interrupt). The render of a kick as saved +31 to +55 host instructions a sample; the heaviest kick tried 578k a block (the guard: 747k).
+  - *Nothing saved changes*: five saves (0.9.137 to 1.0), their break, rolls, twenty kicks and three drums, sample for sample VERSION 35's; everything new is at 0 (kx2's last four bytes, perc's PX_HIT).
+  - *What moved for a player*: DIST › LAST K2 to K4 (the CLIP's PUSH and OUT are in PRESET › MORE, CLIP), KICK EQ is EQ's fourth part, the drums' SHAPE comes after BREAK, the hat's OH DECAY is on ROOM (K1), its DIRT on SHAPE (K4).
+  - *A drum on the bank's sixth break* (it stands after the player's own ones): its number follows when theirs come or go, as patterns' do (app.c un_swap; scenario hitsix).
+  - *Tests*: seventeen of the public's scenarios brought to the new pages, eleven more in tests/ci_list.txt; tests/edxall.lst kept again (82 lines, each looked at). The sanitizer's simulator draws a millisecond later: its sound can differ from the plain one's where a turn falls, so compare like with like.
 - **FROM THE CUSTOM TO THE PUBLIC, FLEXOR'S PAGE TO TICK** (28 Dec 2026; FLEXOR: "on va doucement pousser des fonctions qui sont sur la custom sur la publique pour les choses qui sont pertinentes"): their private page
   https://claude.ai/artifact/RPtqbyRbhJihVrmr36vrVC (choix/tout, `c` an id a function, `mot`); nothing passes before it is read. Never proposed: their kicks, layouts, settings, SELECT on HOME's tabs.
   - *Measured, the public FM-1 image of VERSION 35 (545,896 B, 35,668 free) with each alone*: EFFECTS 2 +20,204 (`LB_FX2`; MYOPT must not ask for it at 0), its pictures +3,736 (`LB_VIS`, wants it), the fourth row +1,032 (`LB_BK4`; its place o2k is in FX2's

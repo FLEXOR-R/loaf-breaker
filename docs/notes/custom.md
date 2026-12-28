@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **What is the BLACK's alone since VERSION 36** (28 Dec 2026): FLEXOR's kicks, breaks, layouts, settings, splash and SCREEN FX; EFFECTS 2, KIL on the white keys, the fourth row, HQ, SYSTEM, SELECT on HOME's tabs. The kick's rounds, the EQs,
+  the pictures, the LABs and a break's hits are every firmware's (evolution.md); tools/custom_commit.py puts `LB_FX2` alone at 1.
 - **KIL quiets the white keys' rhythms of the kick** (28 Dec 2026, VERSION 34, `LB_KRK`): kick-keys.md, first entry.
 - **MY KEYS in the public firmware too, behind an option** (28 Dec 2026, VERSION 34, in the simulator; FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une petite option cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"). GLO › SETUP, the PRESETS wheel, `LB_MYOPT`:
   - *OFF*, a new FM-1's and RESET's (KEYS AND KNOBS, EVERYTHING): nothing of it anywhere: no tab in HOME, no MYK in ARP › KEYS. Turned off while something is held or latched there, that lets go.

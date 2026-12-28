@@ -356,6 +356,19 @@ wait 4500
 card K2 NOISE=85%
 card K4 DIRT=SOFT
 shot man_drum-hat.png
+pg HAT 4
+wait 3000
+card K1 WAVE=SQUARE
+shot man_drum-lab.png
+pg SNARE 1
+wait 300
+turn K1 2 200
+turn K2 2 200
+wait 4500
+shot man_drum-hit.png
+turn K1 -2 200
+wait 1000
+card K1 BREAK=OFF
 pg BREAK
 wait 4500
 card K1 STRETCH=KEEP_30MS

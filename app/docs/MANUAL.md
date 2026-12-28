@@ -385,7 +385,8 @@ keeps its own.
 ![VINYL BREAK held: the record slows down](img/pad-vinyl.png "VINYL BREAK held")
 
 **A key held shows what it does** over the page: the slice a roll repeats, REV running backwards, GAT's gates, FLT's curve, DUB's echoes,
-VNL's record. A key with nothing to show leaves the page as it is. R8 R16 R32 have the choice, on **GLO › SCREEN** (§13).
+VNL's record, the wave as ARP's effect leaves it, KBR's break cut out, BTM's break slower or faster. Keys that switch show it after a third of a
+second: a tap leaves the page as it is, and so does a key with nothing to show. R8 R16 R32 have the choice, on **GLO › SCREEN** (§13).
 
 ### On the break
 
@@ -458,7 +459,8 @@ BRK+DRUMS to start), SMASH squashes it all up, LOW CUT takes the lows out until 
 | K3 RATE, SWEEP | The speed of CHOP, GATE and PAN; how far DIVE and RISE go |
 | K4 LATCH | ON: a key switches its effect on and off. RISE has RETURN there: how it comes back down |
 
-ALGORITHM goes through them without playing them. An ARP black key plays the one you touch here.
+ALGORITHM goes through them without playing them. An ARP black key plays the one you touch here. Hold a white key a third of a second and the
+screen shows what its effect does to the break, as it plays; let go, the page is back.
 
 ### KEYS
 
@@ -651,7 +653,7 @@ SUB, a PUNCH, a HIT and, if you want one, a dirty GRIT, go into a drive, then DI
 | **BODY** | The low end, its note | SUB, PITCH, SHAPE, BASS, GRIT |
 | **TAIL** | How it dies | TAIL, END, GATE, STACK |
 | **DIST** | The dirt | DRIVE, DISTO, SCREAM, HARM, WRECK, XSUB, LAST, WAVE, ENV |
-| **EQ** | Before, inside and after the dirt | PRE EQ, MID EQ, KICK EQ |
+| **EQ** | Before, inside and after the dirt | PRE EQ, MID EQ, MID TYPE, KICK EQ |
 | **FX** | Its own two effects | FX1, FX2 |
 
 TOK, GRIT, STACK, WAVE and ENV are in their row only while the kick uses them: MORE turns them on. Stopped, the kick plays
@@ -675,10 +677,10 @@ back as it was however far you went. K2, K3 and K4 say how its three sources are
 | 909 | Round, a pure sine | – |
 | SAW | Fatter, with an edge | How far it leans |
 | DEEP | Another SUB an octave under | How much of it |
-| REESE | Two SUBs turning against each other | How far apart |
+| REESE | Two SUBs turning against each other | How far apart; left of 0 %, in the tempo |
 | GROWL | Torn at each wave: it growls behind the kick | How torn |
 | MOTOR | In pulses, in the tempo | Their speed, or SLOWING |
-| GRAVEL | Torn another way each time: broken up | How torn |
+| GRAVEL | Torn another way each time: broken up | How torn; left of 0 %, in the tempo |
 | PITCH DN | It falls onto its note again and again: small kicks rolling behind | The step, or SLOWING |
 | PITCH UP | The note and the dirt climb, over and over | The step, or RUSH |
 | MOTOR UP | Pulses that speed up until the next kick, climbing | How many |
@@ -729,6 +731,7 @@ turning the first turns it on.
 | REV BASS, PUNCH, SUB | The reverse bass's curve; the 909 punch's tone; the round SUB's | CURVE; TONE; TONE |
 | CLEAN | A clean sine under the dirt; a slide towards another kick | CLEAN SUB · MORPH · TO KICK |
 | SCREAM | What the scream leaves alone, where it starts, its top | KEEP SUB · FROM · PUSH |
+| CLIP | The clip before the KICK EQ, the one DIST › LAST switches on | CLIP: HARD, SOFT · PUSH into it · OUT |
 
 ### ATTACK and BODY
 
@@ -755,12 +758,22 @@ DUCK, how far the kick steps back, for a HIT.
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | TAIL | MODE | The mode's own | DRIVE, the tail alone | DECAY |
-| END | END: cut at 40 ms to 3 s; or, left of OFF, **AIR**: over before the next kick, whatever the tempo | FILTER: it closes as it dies | F TIME | |
+| END | END: cut at 40 ms to 3 s; or, left of OFF, **AIR**: over before the next kick, whatever the tempo | FILTER: it closes as it dies | F TIME | MOVE: what the dirt does up to the next kick |
 | GATE | GATE: chopped in time | LENGTH | FADE IN | ROLL SUB: in a roll, the low end of each kick is heard |
 | STACK | ATTACK | CROSS | FADE | SOLO |
 
 **CLASSIC**: it fades before the dirt, and the dirt changes colour as it falls. **CLEAN**: one steady note to the end. **SPLIT**: a dirty
 body, then a clean round SUB. **DIRTY**: a tight hit, dirtier and dirtier. **CHOP**: it falls away fast, short and tight.
+
+**END's MOVE** plays the tail between two kicks, in the tempo, the SUB left where it is. It wants a tail that lasts: on a kick that is over
+before, the header says so.
+
+| MOVE | What you hear |
+| --- | --- |
+| SLAM 1/2, 3/4 | The dirt steps away after the hit, and slams back at half or three quarters of the beat |
+| STROKES 3, 4 | Three or four strokes a beat |
+| SWELL | It climbs up to the next kick |
+| 3+3+2 | Two more blows between two hits |
 
 ### DIST
 
@@ -777,9 +790,13 @@ body, then a clean round SUB. **DIRTY**: a tight hit, dirtier and dirtier. **CHO
 | HARM | 2ND, an octave up | 3RD | 4TH | 5TH |
 | WRECK | TYPE: GABBER, DESK, TAPE, BITS, DECIMATE, DIODE, STAGES | AMOUNT | TONE | MIX |
 | XSUB | X FREQ: everything under it goes round the dirt | LEVEL | DIRT, their own | DECAY |
-| LAST | LAST: one last round clip | CLIP: HARD, SOFT | PUSH into it | OUT |
+| LAST | LAST: one last clip, after everything | TYPE: ROUND, PULSE, TORN, RIPS | EVOLVE: when it comes | CLIP: OFF, HARD, SOFT, before the KICK EQ |
 | WAVE (WT) | POSITION | GAIN | SCAN: the hit on another shape than the tail | TABLE |
 | ENV, DRIVE's | MODE | DEPTH | TIME | TARGET |
+
+**LAST's TYPE**: ROUND rounds off; PULSE beats in the tempo; TORN sticks and jumps; RIPS cracks, closer and closer up to the next kick. **EVOLVE**, right, TAIL: the
+hit stays as it is and LAST comes in on the tail; left, HIT: LAST on the hit, gone on the tail; OFF, all along. The CLIP's PUSH and OUT are on
+PRESET › MORE, CLIP.
 
 ### EQ and FX
 
@@ -787,12 +804,17 @@ body, then a clean round SUB. **DIRTY**: a tight hit, dirtier and dirtier. **CHO
 ![EQ, KICK EQ: out of it](img/kick-eq.png "KICK EQ")
 ![FX1: CRUNCH on the kick alone](img/kick-fx.png "FX1")
 
+![EQ, MID TYPE: each band of the MID EQ an EQ, a CLIP or a PHASE](img/kick-midtype.png "MID TYPE")
+
 Three EQs, K1 **DB**, K2 **FREQ**, K3 **Q**, K4 the **BAND**, the one in hand lit:
 
 - **PRE EQ goes into the dirt**: lift the lows and the body is driven harder, push a narrow mid and the DISTO screams on it, cut a hole
-  and nothing fills it.
-- **MID EQ is what DISTO bites on**: a peak at 300 to 400 Hz is a kick's bark.
+  and nothing fills it. It goes to 30 dB, up or down.
+- **MID EQ is what DISTO bites on**: a peak at 300 to 400 Hz is a kick's bark. **MID TYPE** says what each of its four bands is, a card a band: an
+  **EQ**; a **CLIP**, that band alone saturated (lift its DB on MID EQ); a **PHASE**, that band alone turned over, heard at 0 DB too.
 - **KICK EQ is what comes out**; its last band, ALL, is the kick's level.
+
+**Q all the way left** on PRE EQ or MID EQ stops at the widest bell; turn on and the band is a **SHELF**, everything under it or over it.
 
 **FX1, FX2**: the effects of the FX page (§12) on this kick alone, picked on PRESETS there.
 
@@ -814,14 +836,32 @@ still turn and the switch stays the key's: press it and the stage is back, as yo
 ![The SNARE's SOUND: one hit, drawn large](img/drum-snare.png "SNARE, SOUND")
 ![The HAT's SHAPE](img/drum-hat.png "HAT, SHAPE")
 
-They play under the break with the kick, on the pattern's rows (§7). A tab each, two parts each on **ALGORITHM**:
+They play under the break with the kick, on the pattern's rows (§7). A tab each. Their parts, on **ALGORITHM**, start with SOUND and SHAPE:
 
 | Part | K1 | K2 | K3 | K4 |
 | --- | --- | --- | --- | --- |
 | **SOUND**, all three | SOUND | DRIVE | DECAY | LEVEL |
 | **SHAPE**, the snare | TUNE | TONE, darker or brighter | SNAP: its body, or its noise and crack | DIRT: SOFT, HARD, FOLD, BITS |
-| **SHAPE**, the hat | TUNE | NOISE: metal, or noise | CUT, its lows out | OH DECAY, the open hat's |
+| **SHAPE**, the hat | TUNE | NOISE: metal, or noise | CUT, its lows out | DIRT |
 | **SHAPE**, the clap | TUNE | TONE | SPREAD, its bursts | DIRT |
+
+**BREAK, on SNARE and HAT: a hit out of any break.** K1 **BREAK** picks the break, yours too, K2 **SNARE** (or **HAT**) which of its hits, K3 DECAY, K4 LEVEL.
+The drum keeps it whatever break plays. K1 back on OFF: the drum as it was. If that break leaves the FM-1, the card says GONE and the drum is silent.
+
+![SNARE, BREAK: a snare out of any break](img/drum-hit.png "SNARE, BREAK")
+![The HAT's LAB: METAL](img/drum-lab.png "HAT, METAL")
+
+**ROOM and the LAB: a drum made part by part.** After SHAPE, for the ready ones:
+
+| Drum | Its parts |
+| --- | --- |
+| SNARE | ROOM, CRACK, BODY, NOISE, CLAP, CLAP+, GATE, MAKE |
+| HAT | ROOM (OH DECAY, OH LEVEL: the open hat's), METAL, FILTER, CRACK, MOVE, GATE, MAKE |
+| CLAP | ROOM, BURSTS, BAND, CRACK, BODY, GATE, MAKE |
+
+At first every one is at rest and the drum sounds as before. **MAKE** does it for you: K1 STYLE, K2 MAKE throws a new drum in that style, K3
+MUTATE moves the one you have a little; turn back for the one before. On the snare K4 CLAP IN lays the clap on it; on the hat and the clap
+K4 RESET takes the LAB out.
 
 **SOUND**'s wheel: at its left end **OWN**, the drum as you found it; then **BREAK 1–4**, real hits of the break playing, its snares, its
 hats, its ghost notes; then the ready ones; last, your own sample (§14). On a real hit, SHAPE's TUNE is in
