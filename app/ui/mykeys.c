@@ -524,7 +524,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
             uint32_t s = my_src(i), n = my_item(i), c;
             int wt, lit = my_heard(i, &wt, st), on = lit || wt, sel = my_hand == i && !my_pf();
             uint16_t gr = lit ? C_HI : wt ? C_AMB : i & 1u ? C_LINE : C_BLACK, ink = on ? C_BLACK : my_col(s), wh = on ? C_BLACK : C_WHITE;
-            char t[4] = "";
+            char t[5] = "";          /* (28 Dec 2026: the public's effects have four letters: a byte past its end) */
             if (sel || gr)
                 cv_rect(x, 0, 28, H - 2, sel ? C_WHITE : gr);
             if (sel)

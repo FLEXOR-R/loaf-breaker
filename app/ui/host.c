@@ -26,6 +26,7 @@ void app_host_reboot(void)               /* (reboot, power, crash: the simulator
                                           * tabs, row, SEL locked, forgotten here as at a power-on: HOME, 24 Dec 2026) */
 {
     memset(&ui, 0, sizeof ui);
+    memset(&gl, 0, sizeof gl);           /* (28 Dec 2026: a break on its way in: the next one's length read past its end) */
     ch_run = ch_pend = bch_run = bch_pend = -1;   /* (the chains: picked again from what is saved) */
     ch_seen = -1;
     ui.drop_seen = drop_n;               /* (the render's count, not back at 0 here: seen as a drop come, P1 brought over what was saved) */

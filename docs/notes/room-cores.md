@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **kl2/bugs ON VERSION 34** (28 Dec 2026): v11 merged in (TRICKS out, MY KEYS in the public version): **BLACK 569,124 B, 12,440 free, SRAM 9,528 free; public 545,116 B, 36,448 free, SRAM 26,376**. Stacks: BLACK main 4,632, interrupt 4,952; public 4,244, 5,668.
+  Found by reading the whole and by random play on the sanitized simulators: RESET, EVERYTHING with a MY KEYS key held let its slice go on (reset.c: `my_clear` before the settings go; scenario myreset); MY KEYS' effect names, four letters in the public
+  version, wrote a byte past their array (mykeys.c `t[5]`); and, in the simulator alone, a "reboot" while a break was on its way in kept `gl` as it was, the next read past the bank's end (host.c `app_host_reboot`: a power-on clears it).
 - **kl2/bugs ON VERSION 33** (28 Dec 2026): v11 merged in (the kick's EQs and third round), BLACK 578,368 B; four more faults (#96, #97, #99, #100: +224 B, public +256): **BLACK 578,592 B, 2,972 free, SRAM 9,464 free; public 538,208 B, 43,356 free, SRAM
   26,424**. Stacks: BLACK main 4,632, interrupt 4,960, second core 1,496; public 4,244, 5,668, 1,476.
 - **THE FAULTS REPAIRED (kl2/bugs, 96 commits) ON VERSION 32** (28 Dec 2026): BLACK 574,600 B, SRAM 9,880 free; public 537,920 B, SRAM 26,440. `RAM_TEXTS_CUSTOM` is v11's again (5,640: `TEXTS` is False; the branch had taken it to 7,168 for want of room).
