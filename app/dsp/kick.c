@@ -3741,7 +3741,8 @@ BRK_COLD static uint32_t kc_cost(const kc_t *c, uint16_t *w)
         w[KICK_CO_VOICE] += 47u;
 #endif
 #if LB_KM3
-    if (c->ft > 0.0f)                    /* (REESE in the tempo) */
+    if (c->fat && c->ft > 0.0f)          /* (REESE in the tempo; ft is only worked out under a fat SUB: read alone, 28 Dec 2026, it was whatever
+                                          * the stack held, and the CPU page's VOICE a tenth more or less by chance) */
         w[KICK_CO_VOICE] += 47u;
 #endif
     if (c->tmix > 0.0f) {
