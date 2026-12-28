@@ -833,6 +833,7 @@ static void pl_from_break(void)          /* (the first step on THE BREAK, on an 
 }
 static int pl_keyed(void) { return poly_off && (bk_has(BKF_PLY) || bk_has(BKF_SCH)); }   /* (off by the BSQ key, which can put it back on) */
 static void scene_in(uint32_t i, uint32_t v);   /* (seq.c) */
+static uint8_t pl_next = PL_SAME;        /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static uint8_t pl_ld_at = 0xFFu;         /* (pl_load_turn: the BP its copy is of) */
 static pl_pat_t pl_was;                  /* (its copy; SEL + REC's on MIX) */
 static plx_t plx_was;
@@ -1004,6 +1005,8 @@ static void poly_turn(int i, int32_t d)
         set2.pl_off = (uint8_t)((set2.pl_off & ~4u) | (d > 0 ? 4u : 0u));
         if (s && !pl_free && bch_run < 0 && bch_pend < 0)
             scene_in(2u, n);
+        else if (!s && pl_free && bch_pend < 0 && pl_next == n)
+            pl_next = PL_SAME;           /* (28 Dec 2026: FREE again before the bar's end: what plays stays) */
         app_say(pl_free ? PL_STAYS : PL_FOLLOWS, pl_free ? PL_STAYS2 : PL_FOLLOWS2);
         set_dirty = 1u;
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1083,7 +1086,6 @@ static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bos
     pl_row_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static uint8_t pl_next = PL_SAME;        /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static void pl_take(uint32_t c)          /* (c in now, the pattern's own from here, nothing asked) */
 {
     pl_next = PL_SAME;

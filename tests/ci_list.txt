@@ -312,3 +312,4 @@ rolltwo                  # (two rolls held, THRU KICK or BOTH: the one left has 
 heldkey                  # (a white key held from another page is not PERFORM's slice in hand)
 pickown                  # (a BRK SEQ pattern picked in the last bar before a pattern change stays the pattern's it was picked on)
 linkback                 # (LINK back to PATTERN in the last bar: the next pattern keeps its own BRK SEQ pattern)
+linkfree                 # (LINK to PATTERN and back to FREE in one bar: what plays stays)
