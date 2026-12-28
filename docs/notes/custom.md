@@ -10,6 +10,8 @@
     back either: as a tap already did.) Scenario trickonce.
   - *A trick latched at the BAR's or BREAK's END, another taken back over it, START turned meanwhile*: the engine began again from the last word it had been given, one without an effect; the trick was lost and
     TRICKS' picture read TK_LAB[-1] (the simulator crashed). brk.c keeps each word as it was asked (`tk_req` the one waiting's, `tk_own` the one playing's) and begins again from that. Scenario trickback, test_tricks.
+  - *A trick heard lost its own setting (HALF SPEED's and REVERSE's SPEED, RANDOM's PITCH) as another key was pressed that waits*: `ts_pads` puts both on the pads, `ts_set` the one asked last, `ts_hrd` the one heard over
+    it (FREEZE takes its PIECE as it begins, so there the one asked has the last word). The same effect on both keys: the second's setting comes a pass of the main loop after it begins. Scenario trickset.
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
   les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
   neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.

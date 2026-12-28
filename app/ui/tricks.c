@@ -27,8 +27,8 @@ static const char *const TS_START[6] = {"1/16", "1/8", "BEAT", "BAR", "BAR END",
 static const char *const TS_PLAYS[3] = {"HELD", "ONCE", "LATCH"};
 #define TS_BK 16u                        /* (LB_TRK: past the page's sixteen, the black keys set to TRK: 16 + j, 16..26) */
 static uint32_t ts_dn;                   /* the keys down, pressed on this tab, until let go; from TS_BK the TRK black keys */
-static int8_t ts_last, ts_sent = -1, ts_lat = -1, ts_set = -1;   /* the key in hand; the one the engine was given, the latched one, the one whose own
-                                          * setting the pads have (-1 none) */
+static int8_t ts_last, ts_sent = -1, ts_lat = -1, ts_set = -1, ts_hrd = -1;   /* the key in hand; the one the engine was given, the latched one, the two
+                                          * whose own settings the pads have: the one asked last and the one heard (-1 none) */
 static uint8_t ts_n;
 #if LB_MYK                               /* (27 Dec 2026: MY KEYS' sixteen after them, 32 + i, their keys down apart) */
 #define TS_KEYS 48u
@@ -134,10 +134,10 @@ static void ts_put(uint32_t i, uint32_t c)
     kx2.rsv[TS_RSV] = TS_TAG;
     changed();
 }
-static void ts_pads(brk_padset_t *p)     /* (the black keys' settings as the engine has them: the trick's own over them while it is there) */
+static void ts_pad1(brk_padset_t *p, int32_t i)   /* (key i's own setting, over the black keys') */
 {
     static const float RS[5] = {0.5f, 0.75f, 1.0f, 1.5f, 2.0f}, HS[5] = {0.25f, 0.33f, 0.5f, 0.67f, 0.75f}, RP[5] = {0.0f, 3.0f, 5.0f, 7.0f, 12.0f};
-    uint32_t c = ts_set < 0 ? 0u : ts_cfg((uint32_t)ts_set), v = (c >> 5 & 7u) % 5u;
+    uint32_t c = i < 0 ? 0u : ts_cfg((uint32_t)i), v = (c >> 5 & 7u) % 5u;
     if ((c & 31u) == BRK_TK_REV)
         p->rev_speed = RS[v];
     else if ((c & 31u) == BRK_TK_FRZ)
@@ -146,6 +146,14 @@ static void ts_pads(brk_padset_t *p)     /* (the black keys' settings as the eng
         p->half_speed = HS[v];
     else if ((c & 31u) == BRK_TK_RND)
         p->rnd_pitch = RP[v], p->rnd_amount = 1.0f;
+}
+static void ts_pads(brk_padset_t *p)     /* (the black keys' settings as the engine has them: the tricks' own over them while they are there: the one that waits, the one heard over
+                                          * it; but FREEZE takes its PIECE as it begins: there the one that waits has the last word) */
+{
+    ts_pad1(p, ts_set);
+    ts_pad1(p, ts_hrd);
+    if (ts_set >= 0 && (ts_cfg((uint32_t)ts_set) & 31u) == BRK_TK_FRZ)
+        ts_pad1(p, ts_set);
 }
 static void ts_padset(void)
 {
@@ -296,9 +304,10 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
         was[1] = (int8_t)n;
         ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (the foot: its tab says it, from its row's others) */
     }
-    h = ts_sent >= 0 ? ts_sent : n >= 0 ? n : h;
-    if (h != ts_set) {                   /* (over: the black keys have their own settings again) */
-        ts_set = (int8_t)h;
+    n = ts_sent >= 0 ? ts_sent : n;
+    if (n != ts_set || h != ts_hrd) {    /* (over: the black keys have their own settings again) */
+        ts_set = (int8_t)n;
+        ts_hrd = (int8_t)h;
         ts_padset();
     }
 #ifdef PLAT_HOST
@@ -681,11 +690,18 @@ static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value
     .draw = ts_draw};
 #ifdef PLAT_HOST
 static int ts_probe(const char *name, int *v)   /* (host.c PROBE[]) tkon, tknext: the key heard, the one waiting, 1..16, 0 none, 17..27 a black key's, 33..48 MY KEYS'; tkfx its effect (BRK_TK_*);
-                                          * tkseen: how many were seen to come on the strip, tkmiss: begun or over elsewhere than it says; tkmsg: a message is up in the header */
+                                          * tkseen: how many were seen to come on the strip, tkmiss: begun or over elsewhere than it says; tkmsg: a message is up in the header;
+                                          * tkhlf, tkrev, tkfrz: HALF SPEED's and REVERSE's speeds, FREEZE's PIECE as the pads have them, per cent, 0..3 */
 {
     int32_t n, h = ts_on(&n);
+    brk_padset_t p = set.pads;
+    ts_pads(&p);
     if (!strcmp(name, "tkon"))
         *v = h + 1;
+    else if (!strcmp(name, "tkhlf") || !strcmp(name, "tkrev"))
+        *v = (int)((name[2] == 'h' ? p.half_speed : p.rev_speed) * 100.0f + 0.5f);
+    else if (!strcmp(name, "tkfrz"))
+        *v = p.frz_len;
     else if (!strcmp(name, "tknext"))
         *v = n + 1;
     else if (!strcmp(name, "tkfx"))

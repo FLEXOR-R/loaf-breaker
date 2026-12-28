@@ -1,0 +1,69 @@
+# HOME, TRICKS (28 Dec 2026; app/ui/tricks.c ts_pads): a trick heard keeps its own setting (K2) while another key waits for the BREAK's END, and the one that waits has its own as it begins; over, the black
+# keys' are back. Probes tkhlf, tkrev, tkfrz. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/trickset.txt app/build/scenarios
+wait 4300
+go TRICKS
+wait 300
+expect tkhlf 50
+expect tkrev 100
+# key 14 HALF SPEED 25 %, LATCH; key 12 REVERSE 200 %, ONCE at the BREAK's END; key 13 FREEZE 1/8 the same
+turn ALGO 13 20
+wait 60
+card K1 EFFECT=HALF_SPEED
+turn K2 -2 30
+turn K4 1 20
+wait 60
+card K2 SPEED=25_%
+card K4 PLAYS=LATCH
+turn ALGO -2 20
+wait 60
+card K1 EFFECT=REVERSE
+turn K2 2 30
+turn K3 5 20
+wait 60
+card K2 SPEED=200_%
+card K3 START=BREAK_END
+turn ALGO 1 20
+wait 60
+card K1 EFFECT=FREEZE
+turn K2 2 30
+turn K3 5 20
+wait 60
+card K3 START=BREAK_END
+tap PLAY
+wait 200
+tapkey w13
+wait 400
+expect tkon 14
+expect tkhlf 25
+expect tkrev 100
+tapkey w11
+wait 100
+expect tkon 14
+expect tknext 12
+expect tkhlf 25
+expect tkrev 200
+# REVERSE's place: the break's last beat (from 2.47 s)
+wait 1750
+expect tkon 12
+expect tkrev 200
+wait 500
+# over: the latched one again
+expect tkon 14
+expect tkhlf 25
+expect tkrev 100
+# FREEZE waits under HALF SPEED: its PIECE is there before it begins
+expect tkfrz 0
+tapkey w12
+wait 100
+expect tkon 14
+expect tknext 13
+expect tkhlf 25
+expect tkfrz >0
+wait 3000
+expect tkon 14
+expect tkfrz 0
+tapkey w13
+wait 100
+expect tkon 0
+expect tkhlf 50
