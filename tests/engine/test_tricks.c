@@ -185,6 +185,16 @@ int main(int argc, char **argv)
         }
         CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "HELD, %s END: no click", i ? "BREAK" : "BAR");
     }
+    for (i = 0; i < 2u; i++) {           /* (28 Dec 2026) TAPE STOP, LENGTH the whole BAR, HELD: each bar stops as the first one did (the second was silent, and all after) */
+        uint32_t g = i ? 1u : BRK_TK_BAREND, j;
+        run(b, BRK_TRICK(BRK_TK_STOP, 16u, g, 0u, 1u), N16 * 3u, N16 * 90u);
+        for (j = 1u; j < 5u; j++) {
+            uint32_t from = on_at + j * bar;
+            CHECK(rms(b, from, N16 * 4u) > 0.5f * rms(b, on_at, N16 * 4u), "TAPE STOP, 1 BAR, HELD, %s: bar %u heard (%.1f dB)", i ? "1/16" : "BAR END", j + 1u,
+                  20.0 * log10((double)(rms(b, from, N16 * 4u) / rms(b, on_at, N16 * 4u)) + 1e-9));
+        }
+        CHECK(jump(b, 0u, LEN) < 2.5f * jump(a, 0u, LEN), "TAPE STOP, 1 BAR, HELD: no click");
+    }
     for (e = 1; e < BRK_TK_RND; e++) {   /* (RANDOM rolls its dice on from run to run) one held, another that waits taken back (its bit 19 alone, ui/tricks.c ts_back): the first as if nothing had been */
         static float k[LEN];
         run(k, BRK_TRICK(e, 0u, 1u, 0u, 1u), press, rel);

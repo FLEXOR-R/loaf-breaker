@@ -1466,7 +1466,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             }
         p = &tq;
         bc_mv = 2u;
-        if (k && k != 7u)
+        if (k)                           /* (TAPE STOP's own first step too: it was still at 0 from the one before) */
             bc_tape = 1.0f, bc_tdec = 0.0f;
         if (k == 6u) {
             v[cur].gate_left = 0.0f;
