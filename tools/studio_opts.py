@@ -8,7 +8,9 @@ OPTS (0.9.43 to 0.9.138): the VST core's dump of every setting's values (its cor
 OPTN (from the version with the eight pages on, 25 Dec 2026): asked of this very firmware, over the Studio's own messages (scenario command
 edxscan, app/ui/studio.c): K "ADDRESS|NAME" -> [[list, wraps] ..], the lists that setting has had (another under another first knob); an address
 k64 (a KICK's part), d1.11 (a drum's), p5.0 (a page's), fDRIVE (an effect's); FXL FXK ROOMS PRESETS' wheels.
-    ./build.sh --host && tools/studio_opts.py [HOST]      after any change of a setting's values or name"""
+    ./build.sh --host && tools/studio_opts.py [HOST]      after any change of a setting's values or name
+    .. --keep [HOST]      the lists the file has already stay, after the new ones (28 Dec 2026): when an address of a RELEASED version means
+                          another setting now, an FM-1 that isn't updated keeps its knobs in the Studio"""
 import json
 import subprocess
 import sys
@@ -96,8 +98,22 @@ def new(host):
     return {"L": lists, "K": keys, **r}
 
 
+def keep(o, before):
+    """o, and what before had that it has no more: each list after o's own"""
+    for k, v in before["K"].items():
+        for i, w in v:
+            t = before["L"][i]
+            if not any(o["L"][j] == t for j, _ in o["K"].get(k, [])):
+                if t not in o["L"]:
+                    o["L"].append(t)
+                o["K"].setdefault(k, []).append([o["L"].index(t), w])
+    return o
+
+
 def main():
     a = sys.argv[1:]
+    stay = "--keep" in a
+    a = [x for x in a if x != "--keep"]
     was = {}
     for line in DST.read_text(encoding="utf-8").splitlines():
         for n in ("OPTS", "OPTN"):
@@ -106,7 +122,8 @@ def main():
     if a[:1] == ["--old"]:
         was["OPTS"] = old(sys.stdin)
     else:
-        was["OPTN"] = new(a[0] if a else ROOT / "app" / "build" / "host" / "loaf-breaker_host")
+        o = new(a[0] if a else ROOT / "app" / "build" / "host" / "loaf-breaker_host")
+        was["OPTN"] = keep(o, was["OPTN"]) if stay and "OPTN" in was else o
     DST.write_text(HEAD + "".join(f"const {n} = {json.dumps(was[n], separators=(',', ':'))};\n" for n in ("OPTS", "OPTN") if n in was), encoding="utf-8")
     for n, o in was.items():
         print(f"{DST.name}: {n} {len(o['K'])} settings, {len(o['L'])} lists")

@@ -814,7 +814,7 @@ Three EQs, K1 **DB**, K2 **FREQ**, K3 **Q**, K4 the **BAND**, the one in hand li
   **EQ**; a **CLIP**, that band alone saturated (lift its DB on MID EQ); a **PHASE**, that band alone turned over, heard at 0 DB too.
 - **KICK EQ is what comes out**; its last band, ALL, is the kick's level.
 
-**Q all the way left** on PRE EQ or MID EQ stops at the widest bell; turn on and the band is a **SHELF**, everything under it or over it.
+**Q all the way left** on PRE EQ or MID EQ stops at the widest bell; turn on and the band is a **SHELF**: everything under its FREQ, up or down.
 
 **FX1, FX2**: the effects of the FX page (§12) on this kick alone, picked on PRESETS there.
 

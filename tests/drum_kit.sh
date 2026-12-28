@@ -57,11 +57,11 @@ wait 300
 expect psmp 1
 card K1 SOUND=MYSNARE
 card K3 DECAY=FULL
-turn ALGO 1 60
+turn ALGO 2 60
 wait 200
 card K1 TUNE=0_ST
 card K3 -
-turn ALGO 1 60
+turn ALGO -2 60
 wait 200
 wait 1500
 shot kit_snare.png

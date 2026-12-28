@@ -4,6 +4,8 @@
 
 ## The VST on the new LOAF BREAKER (released 26 Dec 2026: 0.9.138)
 
+- **The Studio after VERSION 36** (28 Dec 2026): a card for EQ's MID TYPE, the PRE EQ's curve to 30 dB when the FM-1's goes there, a SHELF drawn as one. The KICK's parts after EQ's third and MORE's after SCREAM have other numbers than 1.0.1's (91 was
+  KICK EQ, 110 SCREAM): the page reads which is which from the FM-1 (ED_INFO); its values, OPTN, are made with `tools/studio_opts.py --keep`: 1.0.1's lists stay after the new ones, so an FM-1 that isn't updated keeps its knobs.
 - **OUT** (26 Dec 2026, FLEXOR: "Publie absolument tout"): vst-v0.9.138, the submodule on loaf-v1.0.0, and lbx-v0.1.4. What it asked, in the VST's CLAUDE.md: two tests brought up to the 1.0.0 (SEL's K1-K4 empty on a new
   machine; ARP's KICK X2 / X4 / TRI made OCTAVE, SMASH, LOW CUT in an older save), two overlaps in its window mended. The site after it, a site-only push: vst.html's texts and its eleven pictures, all 1400 x 850 but
   manager.png (1422 x 736), taken in English on that core; README's two; which VST an FM-1 on 1.0 wants (vst.html, the manual's chapter 14, README).

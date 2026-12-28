@@ -2349,11 +2349,19 @@ function eqView(pn, pre) {
   const val = (j, what) => { const p = band(names[j]); if (!p) return null; const i = p.ks.findIndex((k) => k.name === B[j] + " " + what); return i < 0 ? null : { p, i, t: p.loc[i] !== null && p.info(i).n > 1 ? p.info(i).v[p.loc[i]] : p.ks[i].text }; };
   const pts = () => [0, 1, 2].map((j) => {
     const db = val(j, "DB"), f = val(j, "FREQ"), q = val(j, "Q");
-    return { db: db ? parseFloat(db.t) || 0 : 0, hz: f ? parseHz(f.t) || [126, 999, 5700][j] : [126, 999, 5700][j], q: q ? parseFloat(q.t) || 0.7 : (pre ? 0.8 : [0.707, 1.1, 0.707][j]), dbK: db, fK: f };
+    return { db: db ? parseFloat(db.t) || 0 : 0, hz: f ? parseHz(f.t) || [126, 999, 5700][j] : [126, 999, 5700][j], q: q ? parseFloat(q.t.replace(/^SHELF\s*/, "")) || 0.7 : (pre ? 0.8 : [0.707, 1.1, 0.707][j]), dbK: db, fK: f,
+      sh: !!q && /^SHELF/.test(q.t) };
   });
-  const range = pre ? 18 : 12;
+  const far = () => { const v = val(0, "DB"), r = v && v.p.info(v.i); return !!r && r.n > 1 && parseFloat(r.v[r.n - 1]) > 18; };   /* (28 Dec 2026: the PRE EQ to +-30 dB) */
+  const range = pre ? (far() ? 30 : 18) : 12;
   const gain = (P, hz) => {
-    if (pre) return P.reduce((a, e) => a + e.db / (1 + Math.pow(Math.max(0.2, e.q) * (hz / e.hz - e.hz / hz), 2)), 0);
+    if (pre) return P.reduce((s, e) => {
+      if (e.sh) {                         /* (a SHELF: the lows under its FREQ, dsp/kick.c kick_eq_db) */
+        const A = Math.pow(10, e.db / 40), w2 = (hz / e.hz) ** 2, q2 = A * w2 / (e.q * e.q);
+        return s + 10 * Math.log10(A * A * ((A - w2) ** 2 + q2) / ((1 - A * w2) ** 2 + q2));
+      }
+      return s + e.db / (1 + Math.pow(Math.max(0.2, e.q) * (hz / e.hz - e.hz / hz), 2));
+    }, 0);
     let db = 0;
     P.forEach((e, j) => {
       if (Math.abs(e.db) < 0.25) return;
@@ -2404,7 +2412,7 @@ function eqView(pn, pre) {
   g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = dpr;
   g.fillStyle = "rgba(232,227,216,.4)"; g.font = `600 ${9.5 * dpr}px "Barlow Condensed", sans-serif`;
   [50, 100, 200, 500, 1000, 2000, 5000, 10000].forEach((f) => { const x = X(f); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillText(f >= 1000 ? f / 1000 + "K" : String(f), x + 3 * dpr, H - 4 * dpr); });
-  [-12, -6, 0, 6, 12].forEach((d) => { if (Math.abs(d) > range) return; const y = Y(d); g.strokeStyle = d ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.22)"; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.fillText((d > 0 ? "+" : "") + d, 3 * dpr, y - 3 * dpr); });
+  (range > 18 ? [-24, -12, 0, 12, 24] : [-12, -6, 0, 6, 12]).forEach((d) => { if (Math.abs(d) > range) return; const y = Y(d); g.strokeStyle = d ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.22)"; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.fillText((d > 0 ? "+" : "") + d, 3 * dpr, y - 3 * dpr); });
   const col = pre ? "#f5a524" : "#6cc4ff";
   g.beginPath();
   for (let i = 0; i <= W; i += 2) { const y = Y(clamp(gain(P, 20 * Math.pow(1000, i / W)), -range - 3, range + 3)); if (i) g.lineTo(i, y); else g.moveTo(i, y); }

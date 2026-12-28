@@ -183,7 +183,7 @@ function kickNow(v, tab, onTurn) {
     const three = (pre, nums) => EQN(pre).forEach((t, j) => card(nums[j], t, { graph: !j, cls: j ? "" : "wide tall", draw: j ? null : (q) => eqView(q, pre), onShow: () => v.eqs(), live: band(pre ? "PRE EQ" : "KICK EQ", j),
       sub: pre ? "BEFORE THE DISTORTION" : "AFTER THE DISTORTION", hide: (k, i) => i === 3 && (pre || j > 0) }));
     three(true, [35, 36, 38]);   /* (each EQ's LOW on two rows: MID EQ under the first one's MID) */
-    sect.parts.filter((p) => p.name === "MID EQ").forEach((p) => card(p.p, p.name));
+    sect.parts.filter((p) => p.name === "MID EQ" || p.name === "MID TYPE").forEach((p) => card(p.p, p.name));
     three(false, [40, 41, 42]);
     return;
   }
