@@ -1,0 +1,38 @@
+# CUSTOM BLACK, #95 (28 Dec 2026): SUB DROP over 4 bars held, the tempo turned from 170 to 140 BPM under it: the kick still sounds just before the 1 it lands
+# on. The drop came to its end a second before, and the kick was silent till that 1.
+wait 4300
+master 4095
+go K1
+wait 100
+turn K3 1 10
+wait 100
+expect bar_K1 4369
+pg LEVELS
+wait 100
+turn K1 -60 10
+wait 200
+expect brk_lvl 0
+go ARP2
+wait 200
+tapkey w15
+wait 60
+turn K3 -12 8
+wait 40
+card K3 WAY=DOWN_4
+wait 600
+tap PLAY
+wait 1380
+key w15 down
+wait 500
+press SEL
+turn SELECT -30 10
+release SEL
+wait 60
+expect tempo10 1400
+wait 5180
+# (some half a second before the 1)
+peakreset
+wait 250
+expect peak_db_min -24
+key w15 up
+wait 100
