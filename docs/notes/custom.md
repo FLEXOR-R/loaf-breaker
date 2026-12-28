@@ -188,7 +188,18 @@
         - Another effect let go, then: `s.old` says whether the line is whole behind a TAKES just turned, the one case where REV TAIL may begin on what it hasn't counted; else it waits for the next unit.
           ECHO OUT takes the beat's first piece only if it was heard, else what came just before the press.
         - ECHO OUT, DUB ALL: a round whose time moves by less than an eighth is the tempo, not K3: the same round, its end fading into silence.
-        - *Left*: REV TAIL let go while the tempo goes down (its fade can pass the hit, once in eight or so), a small step a round under ECHO OUT, DUB ALL while the tempo turns (0.36 of a 0.8 sine at most).
+        - *Left*: REV TAIL let go while the tempo goes down (its fade could pass the hit, once in eight or so; #93 below should hold it there too, not measured again), a small step a round under ECHO OUT, DUB ALL while the tempo turns (0.36 of a 0.8 sine at most).
+      - *A third pass* (28 Dec 2026, #90 to #95, #102; the same ways; from 112 BPM up at a steady tempo every other sample as it was; +456 B in all, the others of the day beside: +132):
+        - DUB ALL let go: what goes in fades (`s.e`, 2 ms); cut dead, the step came round as a click, half a beat later and at each round.
+        - REV TAIL over a held REPEAT under 111 BPM: the line is never written over the 4 ms before the loop, which the seam at the turn reads. So a beat goes round whole from 111 BPM up (110 before); under it
+          REPEAT, ROLL UP at 1/4 halve, as they did.
+        - REV TAIL let go right as its way back ends: it stays on the hit's first sample while it fades.
+        - RUSH, REPEAT, ROLL UP, the tempo turned up in the first beat: the line goes on being written to the end of a seam begun.
+        - FOLLOW pressed over a held roll: a repeat with FOLLOW off is forgotten (`hs_new`, brk.c), the press read it at once: a kick under the finger, off the grid. Scenario followroll.
+        - SUB DROP, TAIL CUT: the way done and the way left follow the tempo (`kx_tempo`, fx2_hits.h): 30 BPM down, the drop was over a second before its 1. Scenario sdropslow.
+        - *After a DUB, SCRATCH, RUSH, ECHO OUT came up to two beats late for 8.5 s*: the line hears nothing for them while the echo has it, and the echo slept at -100 dB only. Playing, it sleeps once under
+          -60 dB for one length of the line (`dub_low`, brk_fx_line_lend's `low`): at once from 5 s on after a DUB at 170 BPM. What is cut is at -65 dB at most; stopped, the tail is whole. Sooner than that they
+          are still late, and with a DELAY in a slot as long as it is on: the line is one. Scenario dubthen (probe `keepg`).
   - **SWAP, TAIL CUT, CLIMB, SUB DROP, as they were tuned** (27 Dec 2026, dsp/fx2_hits.h and fx2_kick.h; measured in the simulator, not heard on an FM-1 yet). *What ends on a 1* counts the 1s that go by (`kx_land_t`), not the time: the kick of that 1 is
     the pattern's, whole; over, it stays over until pressed again, whatever a knob does; latched, it doesn't end by itself. **CLIMB** goes two octaves up, one down (AMOUNT 100); let go, the kick that sounds goes home in some 25 ms (`kick_bend`), the next is in tune; pressed
     up to a fifth of a beat late, the kick that sounds takes the first step. **SWAP**: the kicks not heard don't push the break down (`kx_duck`, `pu.hush`, render_duck.inc `DK_T`, 1.0 in the public build); on its turn the break comes up near the kick's level, 6 dB at most; TAKES

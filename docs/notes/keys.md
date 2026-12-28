@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE DRUMS A HELD KEY KEEPS OUT AREN'T SAVED** (28 Dec 2026, both editions, in the simulator, #98): KDR KSN KHH KCP with K1 LATCH OFF: SAVE pressed with the key down kept its drums switched off for good after a power-on, no key held.
+  `sw_put` (app.c) leaves out `drum_held()` (ui/main.c: asked at the save, nothing kept, so LATCH turned on under the finger is saved). A save already stuck: press the key once, SAVE. Scenario drumheld.
 - **WHAT A KEY LATCHES CAN ALWAYS BE UNDONE** (28 Dec 2026, in the simulator; both editions but where said). app.c `bk_does(j, f)`: key j (11 OCT-, 12 OCT+) does f, alone or on a layer in use (REC's with REC MODE on BLACK KEYS, the
   BLACK's fourth); `bk_has`, the NTE keys (`ntk_is` before) and the ARP keys ask it.
   - *An ARP key on SEL +, REC + or SEL + REC* never latched: its effect stopped with the finger, every other press was silent; a plain one latched went out under its own SEL function. `arpk_on`. Its light is still the layer's in sight, as an NTE key's. Scenario arplayer.

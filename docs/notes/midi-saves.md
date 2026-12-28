@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A NOTE'S END LEAVES THE FINGER'S SLICE** (28 Dec 2026, both editions, in the simulator, #101): notes 48 to 63 are the slices; a note-off stopped the slice whatever held it. `midi_slice` (seq.c): a white key down on that slice (`ui.pgw` 0: no
+  other page's) keeps it till it is let go. *Left*: the finger lets go while the note is held, the slice stops (the note isn't asked); on MY KEYS, a key given another slice. Scenario midisame.
 - **A SAVE THAT FAILED IS NO SAVE** (28 Dec 2026, both editions, in the simulator): `save_now` (app.c) for SAVE, AUTO SAVE, the Studio's SAVE and RESET EVERYTHING's: refused by the flash, `set_dirty` stays (SAVE lit) and AUTO SAVE, if on, tries again a minute
   later, once stopped 20 s; it says FAILED each time. After WIPE MEMORY nothing is left to save, as before. Scenario savefail.
   A backup's own save too (`app_backup_flush`, the same day): SAVE stayed lit after it and AUTO SAVE wrote it all a second time. Scenario backupdirty.
