@@ -124,6 +124,7 @@ static int rat_rev;
 static float rat_pitch, step_pitch, rat_dp;   /* (rat_dp, 0.9.95: a big roll's pitch a repeat) */
 static uint32_t step_in_len;             /* the length of the step playing, for the gate */
 static float step_age;
+static float len_16;                     /* (28 Dec 2026: the tempo's 16th that plays, its length with the swing: brk_sync at HALF) */
 static brk_status_t status;
 /* the key loops (brk_keyset), two lanes. Lane 0: the key held last loops its window on the loop's own voices
  * (the sequencer quiet meanwhile), restarting every steps 16ths. Lane 1, the layer (PRD S-032): with a split
@@ -1951,13 +1952,6 @@ BRK_COLD static uint32_t run_len(uint32_t left, int playing)
     return m;
 }
 
-/* the tempo's 16th that plays, its length with the swing (sl: step_len()) */
-static __attribute__((noinline)) float tempo_16(float sl)
-{
-    float sw = brk_clampf(p_swing, 0.5f, 0.75f);
-    return 2.0f * sl * (((steps_total - 1u - pat_org) & 1u) ? 1.0f - sw : sw);
-}
-
 static const brk_break_t *swap_now(void);
 #if LB_FX2
 BRK_COLD static void dt_play(const brk_break_t *b, uint32_t j)   /* DOUBLE: its j-th step in this 16th */
@@ -2156,6 +2150,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 /* swing: the even 16th takes sw of the pair, the odd one the rest */
                 len = 2.0f * sl * (((steps_total - pat_org) & 1u) ? 1.0f - sw : sw);   /* (the tempo's 16ths, the break's
                                           * at half time too) */
+                len_16 = len;
                 step_in_len = (uint32_t)(p_bhalf ? 2.0f * sl : p_bdbl ? 0.5f * len : len);
                 dbl_p = p_bdbl;
                 if (p_swap && (!p_bhalf || !((steps_total - pat_org) & 1u))) {   /* a break waiting: in on this step
@@ -2423,7 +2418,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
     if (p_bhalf || p_bdbl || DT_ON) {    /* (16 Dec 2026) the tempo's 16th: to_next is what is left of it, its length
                                           * the loop's (swing); NORMAL's step is the 16th, phase itself (no RAM spare
                                           * for a count of its own) */
-        float l16 = tempo_16(sl);
+        float l16 = 2.0f * sl * (((steps_total - 1u - pat_org) & 1u) ? 1.0f - sw : sw);
         status.phase16 = l16 > 0.0f ? brk_clampf(1.0f - to_next / l16, 0.0f, 1.0f) : 0.0f;
     } else
         status.phase16 = status.phase;
@@ -3025,7 +3020,7 @@ BRK_COLD void brk_sync(uint32_t n16, float age)
     float sl = step_len(), len, pos, err;
     if (!p_playing || !steps_total || !step_in_len)
         return;
-    len = p_bhalf && !DT_ON ? tempo_16(sl) : LEN16;   /* (DOUBLE: step_in_len half the 16th; HALF: two of them, 28 Dec 2026: the loop then read half a 16th
+    len = p_bhalf && !DT_ON ? len_16 : LEN16;   /* (DOUBLE: step_in_len half the 16th; HALF: two of them, 28 Dec 2026: the loop then read half a 16th
                                           * ahead and was held back, 3 to 19 ms late on the clock) */
     pos = (len - to_next) / len;         /* where the loop is in its 16th (number steps_total - 1 since its start) */
     err = (float)(int32_t)(steps_total - 1u - n16) + pos - age / sl;   /* > 0: the loop is ahead (the counts taken
