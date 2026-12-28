@@ -52,3 +52,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **A snare or a hat out of any break**: EDIT › SNARE or HAT › **BREAK**. K1 the break, yours too, K2 which hit. It stays whatever break plays.
 - **The drums' LABs**: ROOM, CRACK, BODY, NOISE, METAL, GATE .. after SHAPE, and MAKE to throw a new drum in a style. The open hat's DECAY is on ROOM.
 - **Hold an effect and see it**: ARP's sixteen, on the white keys and on a black key, KILL BREAK, BREAK TIME, GATE and RANDOM draw what they do to the break. A tap leaves the page as it is.
+- **A new FM-1 starts with the break at 80 %, the kick and the drums at 100 %** (so does RESET › FX AND MIX). An FM-1 you already play keeps its levels.

@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 37** (28 Dec 2026): a new FM-1's LEVELS, BREAK 80, KICK 100, DRUMS 100; its FX were empty already (mix-fx.md).
 - **VERSION 36, WHAT FLEXOR TICKED IS IN THE PUBLIC VERSION** (28 Dec 2026, in the simulator; their page below filled: "Artefact rempli", not a word beside it). Now every firmware's, on by itself:
   the kick's second and third rounds (`LB_KM3`, `LB_KM4`: LAST's TYPE and EVOLVE, REESE and GRAVEL in the tempo, MOVE), the EQs (`LB_KEQ`: PRE EQ to 30 dB, SHELF, CLIP, PHASE), the pictures of held keys (`LB_VIS`),
   the drums' LABs (`LAY_NO_LABPG` 0), a break's snares and hats (`LB_BHIT`); and what VERSION 34 and 35 had already put there. **Not ticked, the BLACK's alone**: EFFECTS 2 (`LB_FX2`), KIL quieting the white keys (`LB_KRK`), the fourth row (`LB_BK4`), HQ (`LB_HQ`), SYSTEM (`LAY_CPU`).

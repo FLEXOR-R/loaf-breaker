@@ -93,8 +93,8 @@ memory blank for it.
 
 ### A new FM-1
 
-It has twenty kicks, ten drum kits, six breaks and eight drops, and **no pattern written**: P1 to P64 are empty, yours to make. PLAY plays the
-break alone, AMEN10 135 at 170 BPM. On **HOME › KICKS** a white key plays the kick at once; on **SEQ**, K1 HITS up to 4 is a kick on
+It has twenty kicks, ten drum kits, six breaks and eight drops, and **no pattern written**: P1 to P64 are empty, yours to make. The break is at 80%, the kick
+and the drums at 100% (LFO › LEVELS), and the four FX slots are empty. PLAY plays the break alone, AMEN10 135 at 170 BPM. On **HOME › KICKS** a white key plays the kick at once; on **SEQ**, K1 HITS up to 4 is a kick on
 each beat.
 
 **The first start asks**: TUTORIAL or JUST PLAY. Turn any knob, press PLAY. GLO › SETUP K4 starts the tutorial again whenever you like;
@@ -906,7 +906,7 @@ first one.
 ![LEVELS: a fader and its meter for each](img/mix-levels.png "LEVELS")
 
 K1 **BREAK**, K2 **KICK** (all twenty at once), K3 **DRUMS** (the snare, the hat and the clap), K4 **FX**: how much of the FX page
-you hear, from the break as it is to the whole of it.
+you hear, from the break as it is to the whole of it. A new FM-1 starts at 80%, 100%, 100% and 100%.
 
 ### BRK MIX: the break mixed by its drums
 

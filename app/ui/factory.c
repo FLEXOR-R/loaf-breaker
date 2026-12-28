@@ -86,7 +86,13 @@ static void fact_knobs(void)             /* SEL + K1-K4 on the kick in hand (a k
         sk_give(k, F[k]);
 }
 #else
-static void fact_mix(void) { fact_fx(); }   /* (LFO's tabs flat: def_mix's) */
+static void fact_mix(void)               /* (LFO's tabs flat: def_mix's; LEVELS 28 Dec 2026, FLEXOR: "Il faut qu'une machine neuve commence sur 80% pour le
+                                          * break, 100% pour le kick et 100% pour le drum": 100 80 80 before) */
+{
+    fact_fx();
+    set.brk_level = 80u;
+    set.kick.volume = set.perc.volume = 1.0f;
+}
 static void fact_knobs(void)             /* (SEL + K1-K4 on the kick in hand: none given, 26 Dec 2026, FLEXOR: "les knobs, ils ne font rien en SEL ni en REC") */
 {
     uint32_t k;

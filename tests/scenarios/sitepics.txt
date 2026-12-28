@@ -376,7 +376,7 @@ shot man_edit-break.png
 # 11 LFO
 pg LEVELS
 wait 4500
-card K2 KICK=80%
+card K2 KICK=100%
 shot man_mix-levels.png
 pg BRK_MIX
 wait 300

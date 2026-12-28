@@ -2,7 +2,7 @@
 # layout par défaut comme étant celui de Chopa ... mais j'aimerais garder l'interrupteur de kick tout à droite"): CHOPPAH's ten, R8 R16 R32
 # REV FRZ HLF VNL GAT RND FLT, and KIL, a switch; FLEXOR's own three layers only in the CUSTOMs (scenario freshkeyscustom). P1 played for a loop with
 # nothing held, then with each key and the pitch: none leaves the sound as it was (takeoff, ui/factory.c: how far this take is from the
-# first, tenths of dB in the band they differ most in; nothing held, 0 or 1), and at the end nothing is left on. Run with LOAF_FRESH=1.
+# first, tenths of dB in the band they differ most in; nothing held, 0 to 2 since the kick starts at 100 %), and at the end nothing is left on. Run with LOAF_FRESH=1.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/freshkeys.txt app/build/scenarios
 wait 4500
 tapkey w1
@@ -25,7 +25,7 @@ wait 2680
 wait 40
 tap PLAY
 wait 500
-expect takeoff <2
+expect takeoff <3
 # R8
 take 3
 tap PLAY
@@ -36,7 +36,7 @@ key b0 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # R16
 take 4
 tap PLAY
@@ -47,7 +47,7 @@ key b1 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # R32
 take 5
 tap PLAY
@@ -58,7 +58,7 @@ key b2 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # REV
 take 6
 tap PLAY
@@ -69,7 +69,7 @@ key b3 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # FRZ
 take 7
 tap PLAY
@@ -80,7 +80,7 @@ key b4 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # HLF
 take 8
 tap PLAY
@@ -91,7 +91,7 @@ key b5 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # VNL
 take 9
 tap PLAY
@@ -102,7 +102,7 @@ key b6 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # GAT
 take 10
 tap PLAY
@@ -113,7 +113,7 @@ key b7 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # RND
 take 11
 tap PLAY
@@ -124,7 +124,7 @@ key b8 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # FLT
 take 12
 tap PLAY
@@ -135,7 +135,7 @@ key b9 up
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # KIL: a press, off; again, on (26 Dec 2026, FLEXOR: "l'interrupteur de kick tout à droite sur la dernière touche noire, mais il faut que ce soit un latch")
 expect kickhold 0
 tapkey b10
@@ -160,7 +160,7 @@ wait 2680
 wait 40
 tap PLAY
 wait 500
-expect takeoff <2
+expect takeoff <3
 # OCT-
 take 43
 tap PLAY
@@ -171,7 +171,7 @@ tap OCT+
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # OCT+
 take 44
 tap PLAY
@@ -182,7 +182,7 @@ tap OCT-
 wait 40
 tap PLAY
 wait 500
-expect takeoff >1
+expect takeoff >3
 # nothing at the end
 take 45
 tap PLAY
@@ -191,4 +191,4 @@ wait 2680
 wait 40
 tap PLAY
 wait 500
-expect takeoff <2
+expect takeoff <3

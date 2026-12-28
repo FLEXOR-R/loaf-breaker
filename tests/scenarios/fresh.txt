@@ -75,9 +75,9 @@ expect fx_on 0
 expect sproom 0
 expect sp2 60
 pg LEVELS
-card K1 BREAK=100%
-card K2 KICK=80%
-card K3 DRUMS=80%
+card K1 BREAK=80%
+card K2 KICK=100%
+card K3 DRUMS=100%
 card K4 FX=100%
 pg BRK_MIX
 card K1 KICK=0.0_DB
