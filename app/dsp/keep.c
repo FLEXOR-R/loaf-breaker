@@ -370,8 +370,8 @@ BRK_COLD static void piece(float spb)
             int32_t b = span(48u, spb);
             s.len = q;                   /* (it writes no more: what came just before the press) */
             if (first || wr(s.w - s.from) < q) {
-                j = !first || kind != KP_ECHO ? q : d >= q ? d : d < q / 2 && s.ok > d + b ? d + b : q;   /* ECHO: the beat's first piece, the
-                                          * one with the hit in it: this beat's if it is all there, or the last one's */
+                j = !first || kind != KP_ECHO ? q : d >= q && s.ok >= d + 4 ? d : d < q / 2 && s.ok > d + b ? d + b : q;   /* ECHO: the beat's first piece, the
+                                          * one with the hit in it: this beat's if it was heard, or the last one's */
                 s.from = wr(s.w - j);
                 s.p0 = d - j;
             }

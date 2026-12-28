@@ -239,6 +239,17 @@ int main(void)
             w = most(w, fabsf(out[k] - in[k]));
         say("REV TAIL, TAKES turned as it is pressed: not begun", w > 0.3f ? 0.0f : 1.0f, 0.0f);
     }
+    {   /* ECHO OUT at a short RATE soon after another effect: what goes round is what was heard since, not beats before (#70) */
+        static const uint32_t D[] = {KP_1_16, KP_1_12, KP_1_8};
+        float w = 0.0f;
+        int i;
+        for (k = 0u; k < 3u; k++) {
+            run(&(run_t){.bpm = 170.0f, .kind = KP_ECHO, .amt = 50u, .div = D[k], .stay = KP_STAY, .at = 0.6f, .hold = 3.0f, .play = OLD, .before = KP_SCRATCH, .gap = 0.1f});
+            for (i = t0 + 200; i < n; i++)
+                w = most(w, fabsf(out[i]));
+        }
+        say("ECHO OUT just after SCRATCH: the level of old sound", w, 0.01f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
