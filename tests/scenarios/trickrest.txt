@@ -1,0 +1,23 @@
+# ARP, TRICKS (28 Dec 2026; app/ui/tricks.c ts_poll): stopped, a trick that PLAYS ONCE is tapped: nothing waits once it is let go, and the strip is the one of before.
+# The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/trickrest.txt app/build/scenarios
+master 4096
+wait 4500
+go TRICKS
+wait 300
+tapkey w5
+wait 1500
+go PERFORM
+wait 500
+go TRICKS
+wait 1500
+expect_ink 4 46 KEEP
+key w5 down
+wait 60
+expect tknext 6
+expect_ink 4 46 AMB
+key w5 up
+wait 1500
+expect tknext 0
+expect_ink 4 46 SAME
+shot trickrest.png

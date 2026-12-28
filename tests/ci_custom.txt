@@ -107,3 +107,4 @@ hk4keep                  # (HOME K4 leaves the mark of the CUSTOM BLACK's TRICKS
 savefail                 # (a SAVE refused by the flash: still to save, AUTO SAVE tries again)
 mixcard                  # (SEL's card on BRK SEQ's MIX: REC clears the PATTERN)
 tworhythms               # (a rhythm latched on MY KEYS over KICKS' own: what each page's keys say; the CUSTOM BLACK alone)
+trickrest                # (a trick tapped, stopped: nothing waits, the strip as before; the CUSTOM BLACK alone)

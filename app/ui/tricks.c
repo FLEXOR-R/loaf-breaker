@@ -309,7 +309,7 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
     if (h != was[0] || n != was[1]) {
         was[0] = (int8_t)h;
         was[1] = (int8_t)n;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;   /* (the foot: its tab says it, from its row's others) */
+        ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;   /* (the foot: its tab says it, from its row's others; the strip: stopped, nothing else draws it) */
     }
     n = ts_sent >= 0 ? ts_sent : n;
     if (n != ts_set || h != ts_hrd) {    /* (over: the black keys have their own settings again) */
