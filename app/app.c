@@ -4598,7 +4598,7 @@ static const char *break_name(uint32_t i)
     for (k = 0; k < 12u; k++)
         t[k] = s ? s->name[k] : 0;
     t[12] = 0;
-    return s ? t : brk0.name;
+    return s ? t : LB_BHIT && i >= n_breaks ? "GONE" : brk0.name;   /* (GONE, 28 Dec 2026: a SNARE's or a HAT's own, deleted from the site) */
 }
 
 /* (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les mettre et les ranger comme on le souhaite ... mieux régler

@@ -1,0 +1,38 @@
+# A SNARE OUT OF A BREAK THAT HAS NONE, OR THAT IS GONE (28 Dec 2026; app/ui/perchit.c, app.c break_name): silent, and its page says it: K2 NONE; the break deleted from the site, K1 and the
+# title GONE. They said 1, and nothing at all. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/hitgone.txt app/build/scenarios
+master 4096
+own 1
+reboot
+wait 5000
+expect n_user 1
+pg SNARE 1
+wait 200
+card K1 BREAK=OFF
+card K2 SNARE=-
+turn K1 20 10
+wait 2500
+expect bhkey >0
+expect bhn 0
+card K1 BREAK=OWN_1
+card K2 SNARE=NONE
+shot hitgone_none.png
+tap SAVE
+wait 1500
+own 0
+reboot
+wait 5000
+expect n_user 0
+pg SNARE 1
+wait 300
+card K1 BREAK=GONE
+card K2 SNARE=NONE
+texts
+turn K3 1
+wait 300
+expect_text GONE SN 1
+shot hitgone_gone.png
+turn K1 -1 10
+wait 1500
+expect bhn >0
+card K2 SNARE=1/9

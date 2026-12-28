@@ -189,6 +189,8 @@ static void bh_value(uint32_t v, uint32_t f, char *t)
         text_cat(t, f == DF_HBRK ? "OFF" : "-");
     else if (f == DF_HBRK)
         text_cat(t, break_name((uint32_t)perc_x(v)[PX_DTIME] - 1u));
+    else if (bh.key[v] == bh_key(v) && !bh.n[v])   /* (looked for: its break has none) */
+        text_cat(t, "NONE");
     else {
         num_cat(perc_x(v)[PX_PRE] + 1, t);
         if (bh_n(v)) {
