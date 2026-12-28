@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **BREAK TIME DOUBLE and the knobs** (28 Dec 2026, everybody; in the simulator): `settings_apply` says BREAK TIME again at every turn, and `brk_half_time` dropped the 16th's second step each time: with DOUBLE a step of the break was lost and the break stood half a
+  16th behind from there (a break change came in late, 44 ms at the tempo measured). Dropped only as DOUBLE comes or goes now; the BLACK's DOUBLE effect keeps its steps the same way. test_engine (*double time, said again*).
 - **HOME › ROLLS, TRIED AND TAKEN OUT** (VERSION 11, 26 Dec 2026, FLEXOR's ask of the 25th: a roll on each white key, lit the other way round from KICKS; out in VERSION 12: "Tu peux aussi supprimer complètement le nouvel onglet Roles. Je l'ai essayé,
   il n'est pas pertinent, il ne rajoute pas grand-chose"). Not to propose again. Its code: git show d141767c. The repairs of the rolls made on its way stay (PLAY pressed with a roll key held).
 - **The built-in breaks' samples coded shorter, the same samples bit for bit** (26 Dec 2026, room for the live effects; in the simulator, not on an FM-1 yet): 3.1 bits a sample in the public

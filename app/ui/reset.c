@@ -289,8 +289,7 @@ static void reset_all(void)
 #if LB_MYK
     my_clear();
 #endif
-    memset(kfxm.bchn, 0, sizeof kfxm.bchn);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults) */
-    memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);   /* (15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
+    memset(kfxm.bchn, 0, KFXM_WV - KFXM_OLD);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults; 15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
                                           * an older kfxm reads; they outlived RESET ALL with the split off) */
     ch_run = ch_pend = bch_run = bch_pend = -1;
     kx2.ch_sw = CH_SW;                   /* (0.9.76: the CHS key's switch on) */

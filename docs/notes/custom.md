@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TRICKS' keys and the public version** (28 Dec 2026, public; in the simulator): HOME K4 turned there, then SAVE, wrote its byte for older firmwares over TRICKS' mark (`HK4_RSV`, 0xD2 or VERSION 14's 0xD1): back on the BLACK, the sixteen keys were at
+  their first. `home_k4_set` leaves those two alone; its own are 0xA0-0xBF and 0xC0-0xC2, and set2.hk4 is what is read. Scenario hk4keep. MY KEYS are still lost by a SAVE on a firmware without them.
 - **MY KEYS: TWO MORE REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone; scenario myhand):
   - *A black key's function latched on a white key, the key then changed or emptied*: it stayed on with nothing to stop it. `my_put` lets go of what is latched (`bk_release_all`, as ARP's KEYS at each change) when no key at all does that function any more; one that
     another black key still does, on any layer, stays.

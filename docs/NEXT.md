@@ -18,3 +18,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **ROLLS on KICK or BOTH**: tap a faster roll over one you hold, the kick goes back to the first one, as the break does.
 - **A white key you hold while you change page** no longer starts a kick rhythm on KICKS, nor takes K1-K4 on PERFORM.
 - **BRK SEQ**: a break pattern picked just before the next pattern comes in stays with the pattern you picked it on. It replaced the next one's own.
+- **BRK SEQ picked during a build** belongs to the pattern the DROP brings, and to that one alone. The pattern the build plays on keeps its own.
+- **BRK SEQ › MIX › LINK** turned to PATTERN and straight back to FREE: the break pattern you hear stays.
+- **BREAK TIME on DOUBLE**: turning a knob no longer makes the break lose a step.
+- **RESET › EVERYTHING** also clears each pattern's own KICK and BREAK, and the chains' THEN. They came back with the empty patterns.
+- **SAVE or AUTO SAVE that says FAILED**: SAVE stays lit, and AUTO SAVE tries again a minute later.

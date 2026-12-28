@@ -2,6 +2,13 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THREE MORE OF THE SAME FAMILY** (28 Dec 2026, both editions, in the simulator):
+  - *A pick made in a build is the drop's pattern's alone* (`drop_ppick_in`, `pbp_poll`): heard from the build's last 16th, it was written as the own of the pattern the build plays on too. Nobody's own while `pbp_drop` is 1; the drop come, the own of the
+    pattern it brought, the one playing again too (AFTER SAME, a chain's place); stopped before the drop, or the build gone, of the pattern there is. Scenario droppickown (pbpdrop, dropppat hold).
+  - *LINK to PATTERN and back to FREE before the bar's end*: what plays stays; the pattern's own, asked by the first detent, came in all the same. A pick by hand of that very one, still waiting, is dropped with it. Scenario linkfree. LINK to PATTERN in the last
+    bar before a pattern change: `pl_leave`, below; scenario linkback.
+  - *REC + PRESETS' copy* (AS IT WAS) is forgotten by `pl_load`: after RESET EVERYTHING or a restore it brought back the hits of before. Scenario loadreset.
+  - SEL's card on MIX says CLEAR THIS PATTERN, what SEL + REC does there (it said ROW; main.c `sel_own`). Scenario mixcard.
 - **A BRK SEQ PATTERN PICKED IN THE LAST BAR BEFORE A PATTERN CHANGE IS THE PATTERN'S IT WAS PICKED ON** (28 Dec 2026, both editions, in the simulator): asked for the bar's end (`pl_next`), it came in with the next pattern and was written over that one's own,
   with no word; the P row's K3 and LINK put back to PATTERN did the same. `pl_leave`, first thing in `pat_go` (the wheel, a chain, a drop, the Studio): the pick becomes the leaving pattern's own, then `pbp_poll` brings the new one's, or the pick plays on if it
   has none. LINK on FREE and a BRK CHAIN: as before. Scenario pickown.
