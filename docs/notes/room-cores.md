@@ -2,6 +2,18 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The C code itself shorter, by hand: BLACK 580,360 -> 573,244 B (-7,116), public 547,180 -> 540,156 B (-7,024)** (27 Dec 2026, on VERSION 31; SRAM 48 B more: `input`'s keys and clock read by its pieces, and what the linker rounds;
+  RAM code the same 36,248 B). Not a sound, a picture, a light, a saved byte moved: 346 scenarios of the BLACK, 307 of the public version, in the simulator, every block of sound, picture, light, MIDI, SysEx and store write hashed, before and after.
+  - *What it is*: what was written again and again is now one small `noinline` function, its name said by what it does. ui/common.c: a value's text (`num_unit`, `cat_num`, `num_sgn`, `off_pct`, `on_off`, `cat_two`), a knob's turn
+    (`by_one`, `u8_by`, `u8_one`, `u8_pct`, `u8_bit`, `f1_by`, `f1_pct`), a strip (`cv_new`, `cv_put`), a line (`cv_hl`, `cv_vl`), a text (`cv_xs`, `cv_t`, `cv_mid`, `cv_right`), `dirty`, `redraw_bf`, `changed_bf`; app.c `ks_now` and the
+    playing kick's lines in the stores (`kpx_now`, `kx2_now` ..); dsp/kick.c `p100`, `ex50`, `svf3` (three floats in a row, asserted), `lab_n`. **Use them in new code**: a page written the long way costs some 10 to 20 B a line more.
+  - *The three fattest rewritten*: main.c `input` (the black keys: `key_dn`, `key_sw`, a table `KO_F`), app.c `app_render`'s hits (`kh_put`, `kh_key`, `ph_put`), dsp/ovl.c's mix written once.
+  - *Built for size*: `fx_process`, `brk_fx_kick`, `perc_render`, `pads_changed`, `key_let_go` (once a block or a gesture; the loops that count are elsewhere).
+  - *Time*: a block of sound +1,440 instructions on the host whatever plays (0.1 % of a block, measured by callgrind), a frame +0.02 %. Main stack 5,792 B of 10,240, the interrupt's 4,888 of 7,168.
+  - **No dead code left**: a coverage over 342 scenarios of the BLACK leaves 16 functions of the image never run (room_tick, edx_view, edx_vedit, edx_status, fx_reset, kick_wave ..): the Studio's, a drum's ROOM, SEL + REC's clears; each is
+    reached by a hand. Untested isn't dead; the never-run lines weigh some 13 KB in all.
+  - *Gave nothing*: `redraw_f` / `redraw_b` / the text OFF as functions (0 B, the shared bodies of outline_pass.py already have them); the LABs' values as a table (some 250 B, an estimate, for three functions harder to read); near twins
+    `kfx_put` / `kfx_get`, `pat_take` / `pat_give`, `grp_save` / `park_save` (under 100 B each, an estimate). A raw gain in a unit is worth some 0.65 of itself in the image, the outliner having had the rest.
 - **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
   No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
   - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of
