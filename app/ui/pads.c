@@ -1436,11 +1436,13 @@ static void vn_circle(int32_t r, float off, int32_t step, uint16_t c, int32_t to
         cs = t;
     }
 }
-static __attribute__((noinline)) void face_decode(uint8_t *face)   /* VINYL BREAK's face, two pixels a byte */
+static __attribute__((noinline)) void face_decode(uint8_t *face)   /* VINYL BREAK's face, two pixels a byte (27 Dec 2026: its
+                                          * reader's 2.6 KB in the canvas, not on the stack: fm1.toml main_stack) */
 {
     ac_t a;
     uint32_t i;
     const uint8_t *c = 0;
+    _Static_assert(sizeof(ac_mem_t) <= CV_MAX * 2u, "the face's reader in the canvas");
     lcd_sync();                          /* (the panel may still be reading the last strip) */
     ac_open(&a, (ac_mem_t *)(void *)cv_px, FACE_AC);   /* (nothing drawn yet: the canvas for its reader) */
     for (i = 0; i < FACE_N * FACE_N; i++) {

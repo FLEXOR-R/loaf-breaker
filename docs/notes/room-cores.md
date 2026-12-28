@@ -2,6 +2,22 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **SRAM that pays flash: the BLACK 6,064 B lighter for the SRAM it had: 580,360 -> 574,296 B, 7,268 free; SRAM 6,600 -> 6,216 free with 3,072 kept** (28 Dec 2026, on VERSION 31; branch kl2/rm-sram, not
+  started on an FM-1). 9,216 B of SRAM found, no page, sound nor save changed, then spent on texts. The public: 547,180 -> 547,196 B, SRAM 22,440 -> 26,280 free.
+  - *The main stack 10,240 -> 6,400 B, both editions* (fm1.toml): its deepest path was VINYL BREAK's face, 2.6 KB of probabilities on the stack; pads.c `face_decode` has them in the canvas (`lcd_sync` first: the
+    panel may still be reading the last strip). 4,528 B at most now in the BLACK, 4,640 in the public, `ed_sysex > kick_wave > kv_run_ram`. A new big local array in the main loop: stack_calls.py stops the build.
+  - *5,376 B shared in the CUSTOMs* (tools/ram_share.py, size_pass.py `RAM_SHARE_CUSTOM`): the store's page buffer (st_buf, 3,840 B) in the canvas's last 16 rows, the update's two (1,536 B) in the mirror's two. In the IR,
+    the submodule untouched. **The rule it makes: nothing reads or writes an object between a strip's cv_begin and its blit; who keeps something in the canvas between strips uses its first 24,960 bytes.** Each build
+    looks for it in its own code and names who breaks it (six faults put in: seen).
+  - *Which texts* (size_pass.py `packing`, `worth`; `RAM_TEXTS_CUSTOM` 14,500): those that pack best for each byte they take, laid in the order of the alphabet, not the longest first; six tables more in RAM_TABLES. The start
+    unpacks 68,454 coded bits for .data, about 34,000 before: some 4 ms [an estimate].
+  - *Proof*: the simulator with those 3,840 B of the canvas spoilt at each call of the store, against VERSION 31's: every picture, sample, light, MIDI, SysEx and saved byte the same over 359 scenarios (BLACK) and 299
+    (public), and 12 minutes of random play (the saves' marks come from the wall clock: made the simulated one in both). The IR the same once each text's address is replaced by its letters; the image's records
+    unpacked by the start's own decoder: the same bytes. The update's shared buffers are read and checked, not run: an update over USB with the mirror's page open is to try on an FM-1.
+  - **With the texts coded in the flash (tools/text_pass.py, kl2/rm-text), do this instead**: `RAM_TEXTS_CUSTOM` 0, and the SRAM for number tables: `python3 tools/ram_tables.py app/build ROOM` on an FM-1's build prints which
+    pay (0.7 to 0.3 B of flash for each), to put in RAM_TABLES. Built, not proven: the two branches together 567,868 B, 20,632 of SRAM free; 65 tables more, 6,424 B: **564,804 B, 14,232 free**.
+  - *Gave little*: 64 tables in the place of 5,520 B of texts, -276 B; the pool's big ones (pcm_a, dub_line, the canvas) are the audio's or the drawing's, and full.
+    *Looked at and left*: the mirror's ring (mr_q, 4,096 B, idle without a viewer: the USB's interrupt empties it), the backup's lb_bu_buf (5,536 B: a parked group's place already), the interrupt's stack, the second core's.
 - **The data that isn't text, 3,964 B less in the BLACK (580,360 -> 576,396 B, VERSION 31), 3,388 in the public version (547,180 -> 543,792 B)** (27 and 28 Dec 2026, branch kl2/rm-data; SRAM 192 B less taken in the BLACK, 176 in the public; the
   interrupt's stack 4,840 B of 7,168). The same samples, pictures, lights, MIDI and saved bytes: in the simulator, the version before against this one, 79 of the BLACK's 81 scenarios and the public list's 300 give the same bytes; the two others,
   hq and kickcpu, show the processor's real time and differ from one run of the same program to the next. The engine tests pass. Not heard nor seen on an FM-1. Each by an FM-1 build of the BLACK, in turn:
@@ -50,7 +66,7 @@
   - *Four functions the audio or the pass runs once: -440* (outline_pass.py `ONCE`: input, kx_hits, dbl_hits, edx_sysex): the smallest code too, their loops left alone. The interrupt's stack as deep
     as before (4,836 B), the main's 208 less.
   - An FM-1's build of a CUSTOM takes some 20 s more (seven codes to make for each unit).
-  - **Reserve, one number**: `RAM_TEXTS_CUSTOM` 5640 -> 9640: **-2,492 B more for 4,000 of SRAM** (8,816 free then); measured, not taken: the SRAM is the scarcer. The tables that would pack best in their turn: BC_SEG
+  - **Reserve, one number** (taken 28 Dec, above): `RAM_TEXTS_CUSTOM` 5640 -> 9640: **-2,492 B more for 4,000 of SRAM** (8,816 free then); measured, not taken: the SRAM is the scarcer. The tables that would pack best in their turn: BC_SEG
     (345 B gained of 595), AT (319 of 581), KN_KICK (314 of 624), XL_RANGE (360 of 960), ROW (299 of 564), PL_PRE (191 of 288): no better than the texts.
   - Looked for and not there: BLACK's code nothing reaches (a coverage over all 354 scenarios: what never ran is the Studio's, the saves of before, moments no scenario makes); the middle end's
     switches: only `-enable-gvn-hoist`, -180, still an experiment in this compiler, left.

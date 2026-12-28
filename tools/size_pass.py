@@ -40,17 +40,23 @@ images (fm1.toml boot_pack), and no code changes. 0 in the public firmware: noth
 (RAM_TEXTS_CUSTOM, by app/lb_custom.h's LB_CUSTOM) 5,640 B and RAM_TABLES' 2,360, the BLACK's image 570,416 -> 565,572 B, its SRAM 8,064 less; the
 public one keeps its 0 until an FM-1 has started one of them so. A text read before the start has unpacked them stays in the flash (before_unpack:
 none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either build (0: as before). The table: docs/notes/room-cores.md.
+27 Dec 2026, in the CUSTOMs: 14,500 B, in SRAM that nothing else could use (the main stack 3,840 B smaller, RAM_SHARE's 5,376), and no longer the longest
+first: those that pack best for each byte they take (packing, worth), laid in the order of the alphabet: -6,064 B of the BLACK's image. RAM_TABLES has six more.
 RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
 flash, a text's 0.43. No table of functions: a wild write there would be a jump. The unity's and the engine's; a name no longer there does nothing.
+tools/ram_tables.py says which others would pay, on a build.
 
   size_pass.py IN.ll OUT.ll [UNIT]
 """
+import collections
+import math
 import os
 import re
 import sys
 from pathlib import Path
 
 import door_pass
+import ram_share
 import tab_pass
 
 ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|(?!\w*default)\w*fault\w*)$")
@@ -60,8 +66,10 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 5640
-RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI"}
+RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 14500
+RAM_SHARE, RAM_SHARE_CUSTOM = 0, 1               # (tools/ram_share.py: buffers never in use together in one place)
+RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI", "XL_LO",
+              "PL_PRE", "PRESET_X", "K2_SAY", "K2_MODE", "XL_STYLE_NAME"}
 TABLE = re.compile(r"^@([\w.$]+) = internal constant .*(, align \d+)$")
 TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
 TEXT_AT = re.compile(r"getelementptr inbounds \(\[\d+ x i8\], \[\d+ x i8\]\* (@\.str(?:\.\d+)?), i32 0, i32 (\d+)\)")
@@ -147,10 +155,53 @@ def before_unpack(lines, fns):
     return seen
 
 
+def packing(texts):
+    """what each text takes once LZMA has packed them together, about, in bytes: a letter by how often it follows the one before it, or a piece of
+    3 to 12 letters that comes back in another text (27 Dec 2026: a text a byte of which packs well is worth more SRAM than a long one)"""
+    pair, one, piece = collections.Counter(), collections.Counter(), collections.Counter()
+    for t in texts:
+        for a, b in zip("\0" + t, t):
+            pair[a, b] += 1
+            one[a] += 1
+        for k in range(len(t) - 2):
+            for n in range(3, min(12, len(t) - k) + 1):
+                piece[t[k:k + n]] += 1
+
+    def cost(t):
+        at = [0.0] + [math.inf] * len(t)
+        for k, (a, b) in enumerate(zip("\0" + t, t)):
+            at[k + 1] = min(at[k + 1], at[k] + 1 + math.log2((one[a] + 60) / (pair[a, b] + 0.3)))
+            for n in range(3, min(12, len(t) - k) + 1):
+                if piece[t[k:k + n]] < 2:
+                    break
+                at[k + n] = min(at[k + n], at[k] + 16.5)
+        return at[-1] / 8
+    return cost
+
+
+def worth(texts, room):
+    """the texts to put in `room` bytes: those that lose the most bytes for each they take there"""
+    pick = texts
+    for _ in range(4):                            # (first beside all of them, then beside those picked)
+        cost, left, was = packing(pick), room, pick
+        rate = {t: round(cost(t) / len(t), 6) for t in texts}
+        pick = []
+        for t in sorted(texts, key=lambda t: (rate[t], t)):
+            if len(t) <= left:
+                left -= len(t)
+                pick.append(t)
+        if pick == was:
+            break
+    return set(pick)
+
+
 def ram_texts(lines, fns, room):
-    """RAM_TEXTS: the texts into .data, the longest first, while they fit in `room` bytes. One that ends another is read inside it (the linker
-    does that for the flash's, not for .data's), if nothing takes it but by its address."""
+    """RAM_TEXTS: the texts into .data while they fit in `room` bytes, those that pack best first, in the order of the alphabet (what begins the
+    same side by side: LZMA says it in fewer bits). One that ends another is read inside it (the linker does that for the flash's, not for
+    .data's), if nothing takes it but by its address."""
     early = before_unpack(lines, fns)
+    if RAM_TABLES & early:
+        raise SystemExit(f"size_pass: read before the RAM is unpacked: {', '.join(sorted(RAM_TABLES & early))} (RAM_TABLES)")
     texts, at = {}, {}
     for i, ln in enumerate(lines):
         m = TEXT.match(ln)
@@ -158,15 +209,16 @@ def ram_texts(lines, fns, room):
             t = re.sub(r"\\([0-9A-Fa-f]{2})", lambda x: chr(int(x[1], 16)), m[3]) if m[3] is not None else "\0" * int(m[2])
             texts[m[1]], at[m[1]] = t, i
     rest = "\n".join(TEXT_AT.sub("", ln) for ln in lines if not TEXT.match(ln))
-    odd, ends, put, inside = set(re.findall(r"@\.str(?:\.\d+)?\b", rest)), {}, 0, {}
+    odd, ends, put, inside = set(re.findall(r"@\.str(?:\.\d+)?\b", rest)), {}, [], {}
+    back = sorted(t[::-1] for t in set(texts.values()))
+    pick = worth([a[::-1] for a, b in zip(back, back[1:] + [""]) if not b.startswith(a)], room)
     for n in sorted(texts, key=lambda n: (-len(texts[n]), at[n])):
         t = texts[n]
         if t in ends and n not in odd:
             inside[n] = ends[t]
             lines[at[n]] = ""
-        elif put + len(t) <= room:
-            put += len(t)
-            lines[at[n]] = lines[at[n]].replace(", align 1", ', section ".data.texts", align 1')
+        elif t in pick and t not in ends:
+            put.append(n)
             for k in range(len(t)):
                 ends.setdefault(t[k:], (n, k))
 
@@ -175,8 +227,14 @@ def ram_texts(lines, fns, room):
             return m[0]
         n, k = inside[m[1]]
         return f"getelementptr inbounds ([{len(texts[n])} x i8], [{len(texts[n])} x i8]* {n}, i32 0, i32 {k + int(m[2])})"
+    first = min((at[n] for n in put), default=0)
+    moved = [lines[at[n]].replace(", align 1", ', section ".data.texts", align 1') for n in sorted(put, key=lambda n: texts[n])]
+    for n in put:
+        lines[at[n]] = ""
     lines[:] = [TEXT_AT.sub(inner, ln) if "@.str" in ln else ln for ln in lines]
-    print(f"  ok    size_pass: {put} B of texts in the packed RAM image, {len(inside)} more read inside them")
+    if put:
+        lines[first] = "\n".join(moved)
+    print(f"  ok    size_pass: {sum(len(texts[n]) for n in put)} B of texts in the packed RAM image, {len(inside)} more read inside them")
 
 
 def main():
@@ -225,8 +283,11 @@ def main():
         n += 1
     if room:
         ram_texts(lines, fns, room)
-    n, big, small = tab_pass.tabs(lines, Path(dst).parent / "tabs.json")
-    print(f"  ok    tab_pass: {n} tables coded, {big} B as {small} B")
+    if int(os.environ.get("SIZE_PASS_RAM_SHARE", RAM_SHARE_CUSTOM if custom() else RAM_SHARE)):
+        ram_share.share(lines, fns, hot)
+        lines[:] = "\n".join(lines).split("\n")   # (it puts lines in)
+    k, big, small = tab_pass.tabs(lines, Path(dst).parent / "tabs.json")
+    print(f"  ok    tab_pass: {k} tables coded, {big} B as {small} B")
     d, e = door_pass.doors(lines, Path(dst).parent / "doors.json")
     open(dst, "w").write("\n".join(lines))
     print(f"  ok    size_pass: {n} UI functions with {least} B or more of local arrays, or in OUT_TOO, kept out of their "
