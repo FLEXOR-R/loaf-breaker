@@ -55,6 +55,16 @@ NO_MERGE = "-enable-global-merge=0"
 if CUSTOM:
     CODEGENS[1:] = [CODEGENS[1] + [NO_MERGE, "-disable-machine-sink"], CODEGENS[1] + [NO_MERGE, "-pre-RA-sched=source"],
                     CODEGENS[1] + ["-disable-phi-elim-edge-splitting"], CODEGENS[1] + ["-disable-machine-cse"], *CODEGENS[2:]]
+# (27 Dec 2026, the CUSTOMs') A register that holds one address all the time the UI runs: r15 = W15 + 8,192, W15 a 16 KB block of SRAM where the UI's
+# most used variables are put side by side. "r0 = set" is 6 bytes (the address whole in the instruction), "r0 = r15 + 1200" 4, "r0 = r15" 2: the same
+# value. Only in the functions of app/ that nothing but the main loop runs (size_pass.audio_path: none of the others can reach one of them): none of
+# them uses r15 for itself (KEPT, a switch of the compiler; the interrupts, the engine and the platform use it as they like and give it back, as the calling
+# convention wants), and the platform enters them by a door that sets it (w15_NAME). tools/outline_check.py follows it in the linked image.
+KEPT, BLOCK = "-pi32v2-fixed-r15", "W15"
+R15 = CUSTOM and os.environ.get("OUTLINE_R15", "1") == "1"
+R15_ROOM, R15_AT = 16380, 8192
+if R15:
+    CODEGENS[1:] = [more + [KEPT] for more in CODEGENS[1:]] + [[KEPT]]
 # Called more than 20 times a frame, or run once a pixel, a letter, a column (measured on a host built with line counts: 47 scenarios, 53,651
 # frames; again with the doors, 25 Dec 2026: 287 scenarios, 597,237 frames). HOT: left whole. LOOPS: left alone inside their loops, shared
 # outside them.
@@ -117,8 +127,8 @@ def app_functions(fns):
     return {f for f in fns if f.split(".")[0] in names}
 
 
-def register_args(*texts):
-    """the functions whose arguments are all in registers (four words at most, none by value, no ...)"""
+def register_args(*texts, count=None):
+    """the functions whose arguments are all in registers (four words at most, none by value, no ...); count: takes how many words each has"""
     ok, no = set(), set()
     for text in texts:
         for ln in text.split("\n"):
@@ -150,6 +160,8 @@ def register_args(*texts):
                 else:
                     bad = True                   # (64 bits, a structure: not worth a rule)
             (no if bad or words > 4 else ok).add(m.group(1))
+            if count is not None:
+                count[m.group(1)] = 4 if bad else min(4, words)
     return ok - no
 
 
@@ -159,14 +171,16 @@ LINE = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*\t(.*)$")
 
 
 class Tok:                                        # one instruction (a pack or a whole if-block counts as one)
-    __slots__ = ("kind", "key", "size", "emit", "l0", "l1", "sp", "down", "own", "callee", "free", "text")
+    __slots__ = ("kind", "key", "size", "emit", "l0", "l1", "sp", "down", "own", "callee", "free", "text", "was")
+    # was: its assembly before R15 had it shorter (None: the same)
     # kind: L label, D directive, B branch, R leaves the function, C call, I any other, P touches rets, X never moved
     # free: rets is on the stack here, a call may be put in; down: it takes sp down (a frame, a register pushed)
     # own: it names something only its unit may
 
 
 class Fn:                                         # unit: the unit it belongs to (a shared body: None when any may call it)
-    __slots__ = ("code", "unit", "name", "sec", "toks", "lo", "hi")
+    __slots__ = ("code", "unit", "name", "sec", "toks", "lo", "hi", "drop")
+    # drop: {a line the code does without: what the plain code has there}
 
 
 SYMBOL = re.compile(r"[A-Za-z_.$][\w.$]*")
@@ -222,7 +236,7 @@ class Code:
                     while hi > lo and not self.lines[hi].strip():
                         hi -= 1
                     f = Fn()
-                    f.code, f.unit, f.sec, f.lo, f.hi = self, self.unit, sec, lo, hi
+                    f.code, f.unit, f.sec, f.lo, f.hi, f.drop = self, self.unit, sec, lo, hi, {}
                     names = [t for k, t, _ in items if k == "L" and not t.startswith(".L")]
                     f.name = sec[6:] if sec.startswith(".text.") else names[0] if len(names) == 1 else sec
                     f.toks, done[sec] = self.tokens(sec, items, dis.get(sec, []), rel.get(sec, set()), done.get(sec, 0))
@@ -267,7 +281,7 @@ class Code:
             k, t, li = items[i]
             x = Tok()
             x.l0 = li
-            x.callee, x.sp, x.down, x.own, x.free, x.emit = None, False, False, False, False, None
+            x.callee, x.sp, x.down, x.own, x.free, x.emit, x.was = None, False, False, False, False, None, None
             if k in "LD":
                 x.kind, x.key, x.size, x.l1, x.text = k, None, 0, li, t
                 out.append(x)
@@ -619,7 +633,7 @@ class Outliner:
     @staticmethod
     def tok(text, kind, size, raw=None):
         x = Tok()
-        x.kind, x.text, x.size, x.callee, x.l0, x.l1 = kind, text, size, None, -1, -1
+        x.kind, x.text, x.size, x.callee, x.l0, x.l1, x.was = kind, text, size, None, -1, -1, None
         x.free = x.sp = x.down = x.own = False
         x.emit = [raw or "\t" + text]
         x.key = x.emit[0]
@@ -717,14 +731,17 @@ class Match:
 
 # ------------------------------------------------------------------------------------------------ written out
 
-def text_of(f, toks, internal):
-    """a function's assembly, its labels its own (each code numbers them alike)"""
+def text_of(f, toks, internal, plain=False):
+    """a function's assembly, its labels its own (each code numbers them alike); plain: its addresses whole, r15 as if nobody had it"""
     lines, out, p = f.code.lines, [], f.lo
+
+    def between(lo, hi):
+        return [z for i in range(lo, hi) for z in ((f.drop[i] if plain else ()) if i in f.drop else (lines[i],))]
     for x in toks:
         if x.emit is not None and x.l0 >= 0:
-            out += lines[p:x.l0] + x.emit
+            out += between(p, x.l0) + (x.was if plain and x.was else x.emit)
             p = x.l1 + 1
-    out += lines[p:f.hi + 1]
+    out += between(p, f.hi + 1)
     out = [re.sub(r"\s*;.*$", "", ln) for ln in out]
     if f.code.n:
         mine = {x.text for x in f.toks if x.kind == "L" and x.text != f.name}
@@ -733,17 +750,19 @@ def text_of(f, toks, internal):
     return [ln for ln in out if ln.strip() and not (ln.split()[0] == ".globl" and ln.split()[1] in internal)]
 
 
-def write(path, unit, seqs=None, bodies=()):
+def write(path, unit, seqs=None, bodies=(), plain=False):
     """a unit's assembly: the base code's file with each function from its own code, the shared bodies at its end"""
     out, p, base = [], 0, unit.codes[0]
     for sec, f0 in sorted(base.fns.items(), key=lambda kv: kv[1].lo):
         out += [ln for ln in base.lines[p:f0.lo] if ln.strip()]
         f = unit.chosen[sec]
-        out += text_of(f, (seqs or {}).get(id(f), f.toks), unit.internal)
+        out += text_of(f, (seqs or {}).get(id(f), f.toks), unit.internal, plain)
         p = f0.hi + 1
     out += [ln for ln in base.lines[p:] if ln.strip()]
     # (a text put in a section by name: the compiler prints the merge flags without the size its own assembler asks for)
     out = [re.sub(r'^(\s*\.section\s+[^,]+,"a)M?S?(w?",@progbits)$', r"\1\2", ln) for ln in out]
+    if unit.block:
+        out = unit.block.data(out) + ([] if plain else unit.block.doors())
     for f, toks in bodies:
         out += [f'\t.section\t{f.sec},"ax",@progbits', f"\t.globl\t{f.name}", "\t.p2align\t1", f"\t.type\t{f.name},@function",
                 f.name + ":"]
@@ -778,8 +797,32 @@ class Unit:
         self.internal = {f for f, (d, _) in self.fns.items() if d.startswith("define internal ")}
         seen.write_text(re.sub(r"^define internal ", "define ", self.ir, flags=re.M) if CODEGENS[0] is not None else
                         re.sub(r"^\s*uselistorder [^\n]*\basm\b[^\n]*\n", "", self.ir, flags=re.M))   # (it can't read those back)
+        if R15 and self.name == "unity":
+            self.apart(seen)
         (work / f"{self.name}_ir.opt.ll").write_text(self.ir)    # (fm1.toml stack_check reads every *.opt.ll of the build)
         return said
+
+    ZERO = re.compile(r"^@([\w.$]+) = internal (?:unnamed_addr )?global (.*) (?:zeroinitializer|0|null|false|0\.0+e\+00), align \d+$")
+
+    def apart(self, seen):
+        """the variables the audio interrupt never names (size_pass.audio_path), each on its own: no code may count on what stands beside it, so R15's
+        block orders them as it likes. Nobody's in the IR; Block.data gives them their place. {name: (its size, its alignment)}: from their code"""
+        text, s = seen.read_text(), seen.with_suffix(".apart.s")
+        sh(CC, *BASE, self.level, "-Xclang", "-disable-llvm-optzns", "-mllvm", NO_MERGE, "-S", seen, "-o", s)
+        room = {m[1]: (int(m[2]), int(m[3])) for m in re.finditer(r"^\s*\.comm\s+([\w.$]+),(\d+),(\d+)$", s.read_text(), re.M)}
+        s.unlink()
+        hot = size_pass.audio_path(self.ir.split("\n"), self.fns, size_pass.app_names())
+        named = {r for f in hot for ln in self.fns[f][1] for r in REF.findall(ln)}
+        self.alone, out = {}, []
+        for ln in text.split("\n"):
+            m = self.ZERO.match(ln)
+            if m and m[1] in room and m[1] not in named:
+                self.alone[m[1]] = room[m[1]]
+                ln = f"@{m[1]} = external global {m[2]}, align {room[m[1]][1]}"
+            out.append(ln)
+        seen.write_text("\n".join(out))
+
+    alone = {}
 
     def jobs(self, work):
         for n, more in enumerate(CODEGENS):
@@ -813,7 +856,11 @@ class Unit:
             free = live and f.name in ours and f.name not in HOT and f.sec.startswith((".text.", ".app_ram"))
             cold = free and f.name not in hot and f.name not in LOOPS
             small = cold or free and f.name in ONCE
-            g = min((c.fns[sec] for c in self.codes), key=lambda g: (sum(x.size for x in g.toks), g.code.n)) if small else f
+            may = [c.fns[sec] for c in self.codes]
+            if self.block and sec in self.block.ui:   # (the usual code, or the usual code without r15)
+                f = f if self.block.keeps(f) else may[-1]
+                may = [g for g in may if self.block.keeps(g)]
+            g = min(may, key=lambda g: (sum(x.size for x in g.toks), g.code.n)) if small else f
             self.chosen[sec] = g
             if small and f.sec != ".app_ram":
                 self.cold.append(sec)
@@ -826,6 +873,307 @@ class Unit:
             self.size1 += sum(x.size for x in g.toks) if live else 0
 
     size0 = size1 = 0
+    block = None
+
+
+REG = re.compile(r"(?<![\w.])r(\d+)(?:(?:-|_)r(\d+))?(?!\d)")
+ACCESS = re.compile(r"^(?:(r\d+) = ([bh]?)\[(r\d+)(?:\+(\d+))?\]( \([us]\))?|([bh]?)\[(r\d+)(?:\+(\d+))?\] = (r\d+))$")
+
+
+def mentions(text):
+    """the registers an instruction names (r7-r4: all four; r1_r0: both)"""
+    out = set()
+    for a, b in REG.findall(text):
+        a, b = int(a), int(b or a)
+        out |= set(range(min(a, b), max(a, b) + 1))
+    return out
+
+
+def defines(x):
+    """the register a lone instruction gives a new value, not reading it: "r3 = .." (None: any other)"""
+    m = re.match(r"^r(\d+) = (.*)$", x.text) if x.kind == "I" and " / " not in x.text and "#" not in x.text else None
+    return int(m[1]) if m and "++" not in m[2] and int(m[1]) not in mentions(m[2]) else None
+
+
+def flow(toks):
+    """the tokens each one may go on to; None past the end of what is known (it leaves the function, or a jump table's)"""
+    at = {x.text: i for i, x in enumerate(toks) if x.kind == "L"}
+    tab = [at[m] for x in toks if x.kind == "D" for m in re.findall(r"\((\.L[\w.]+)-\.GJ", x.text)]
+    out = []
+    for i, x in enumerate(toks):
+        s = [i + 1]
+        if x.kind not in "LD":
+            s = [at[m] for m in re.findall(r"goto (\.L[\w.]+)", x.text)]
+            if re.search(r"\btb[bh]\b", x.text):
+                s += tab
+            elif x.kind == "R" or x.kind == "X" and re.search(r"\b(rts|pc|goto)\b", x.text):
+                s += [None] + ([i + 1] if x.kind == "X" else [])
+            elif not x.text.startswith("goto "):
+                s.append(i + 1)
+        out.append([q if q is not None and q < len(toks) else None for q in s])
+    return out
+
+
+class Block:
+    """R15's variables, side by side in .bss, and what the UI's functions make of it"""
+    ADDRESS = re.compile(r"^r(\d+) = \(?([A-Za-z_.][\w.$]*)(?: ?\+ ?(\d+)\)?)?$")
+
+    def __init__(self, unit, gone):
+        self.unit, app = unit, size_pass.app_names()
+        hot = size_pass.audio_path(unit.ir.split("\n"), unit.fns, app)
+        base, self.args = unit.codes[0], {}
+        regs = register_args(unit.ir, count=self.args)
+        self.ui = {sec for sec, f in base.fns.items() if f.name.split(".")[0] in app and f.name not in hot
+                   and f.sec not in gone and f.sec.startswith(".text.")}
+        names = {base.fns[sec].name for sec in self.ui}
+        room = {m[1]: (int(m[2]), int(m[3] or 1)) for ln in base.lines for m in [re.match(r"\s*\.comm\s+([\w.$]+),(\d+)(?:,(\d+))?", ln)] if m} | unit.alone
+        uses, first, self.room, wish = collections.Counter(), collections.Counter(), room, []
+        for sec in self.ui:
+            for x in base.fns[sec].toks:
+                m = self.ADDRESS.match(x.text) if x.kind == "I" and x.size == 6 else None
+                if m and m[2] in room:
+                    uses[m[2]] += 1
+                    first[m[2], int(m[3] or 0)] += 1
+            self.fold(base.fns[sec], wish)
+        size, left = {v: room[v][0] + 3 & -4 for v in uses}, R15_ROOM
+        near, here = self.arrange(wish, first, size)
+        while True:                               # (what gives the most a byte; as much as its reach takes, on both sides of the nearest)
+            took, rest = [], left - sum(size[v] for v in near)
+            for v in sorted(set(uses) - set(near), key=lambda v: (-uses[v] / size[v], v)):
+                if room[v][1] <= 16 and size[v] <= rest:
+                    took.append(v)
+                    rest -= size[v]
+            under, low = [], here
+            for v in sorted(took, key=lambda v: (-size[v], v)):
+                if low + size[v] + 15 & -16 <= R15_AT - 16:
+                    low += size[v] + 15 & -16
+                    under.append(v)
+            at, self.at = 0, {}
+            for v in under + near + sorted(set(took) - set(under), key=lambda v: (-room[v][1], -size[v], v)):
+                if v == near[0]:
+                    at = at + 15 & -16
+                    self.start = R15_AT - at - here
+                self.at[v] = at + room[v][1] - 1 & -room[v][1]
+                at = self.at[v] + size[v]
+            if self.start >= 0 and self.start + at <= R15_AT + 8192:
+                break
+            left -= 64
+        self.at = {v: self.start + k for v, k in self.at.items()}
+        self.top = max((k for k in first if self.at.get(k[0], -1) + k[1] == R15_AT), default=(near[0], here))   # (the address r15 holds, for its door)
+        self.size, self.uses = self.start + at, sum(uses[v] for v in self.at)
+        # who enters the UI from outside: by a door
+        self.enter = set()
+        for sec, f in (kv for c in unit.codes for kv in c.fns.items()):
+            if sec in self.ui or f.sec in gone:
+                continue
+            for x in f.toks:
+                for ln in x.emit or ():
+                    for q in () if ln.startswith("\t.short") else SYMBOL.findall(ln):
+                        if q in names:
+                            if not re.search(r"\b(call|goto) " + re.escape(q) + r"$", ln.strip()) or q not in regs:
+                                raise SystemExit(f"outline_pass: {f.name} enters {q} by no door: {ln.strip()}")
+                            self.enter.add(q)
+                            x.was = x.was or list(x.emit)
+                            x.emit = [re.sub(rf"\b{re.escape(q)}$", "w15_" + q, z) for z in x.emit]
+                            x.key = "\n".join(x.emit)
+                            if x.callee == q:
+                                x.callee = "w15_" + q
+        self.kept = {id(c.fns[sec]) for sec in self.ui for c in unit.codes if not any(15 in mentions(x.text) for x in c.fns[sec].toks if x.kind not in "LD")}
+        for sec in self.ui:
+            for c in unit.codes:
+                for x in c.fns[sec].toks:
+                    self.shorter(x)
+                self.fold(c.fns[sec])
+
+    def shorter(self, x):
+        m = self.ADDRESS.match(x.text) if x.kind == "I" and x.size == 6 else None
+        if not m or m[2] not in self.at:
+            return
+        k = self.at[m[2]] + int(m[3] or 0) - R15_AT
+        if not -8192 <= k <= 8191:
+            return
+        d = int(m[1])
+        x.was, x.own = list(x.emit), False
+        x.size = 4 if k else 2
+        x.emit = ["\t.short\t0x%04x, 0x%04x" % (0xe100 | (k >> 12 & 3) << 4 | d, 0xf000 | k & 0xfff)] if k else ["\t.short\t0x%04x" % (0x1600 | 0xf0 | d)]
+        x.key = x.emit[0]
+
+    LIMIT = {"b": (255, 1), "h": (510, 2), "": (1020, 4)}       # (how far from r15 a load or a store reaches by itself)
+
+    def arrange(self, wish, first, size):
+        """the few variables most read by a load alone, in the order, and r15 at the place among them, that let the most of those loads do without their
+        address (and the addresses r15 holds itself be 2 bytes): each moved wherever it gains, from eight orders to begin with -> (them, r15's place)"""
+        gain = collections.defaultdict(collections.Counter)       # {a variable: {r15's distance to it: bytes more from there on}}
+        for v, g, reads in wish:
+            lo = max(at - self.LIMIT[k][0] for k, at in reads) + 3 & -4
+            hi = min(at + sum(self.LIMIT[k]) for k, at in reads) & -4
+            if lo <= hi:
+                gain[v][lo] += g
+                gain[v][hi + 4] -= g
+        at = {}
+        for v, steps in gain.items():
+            at[v], now = {}, 0
+            for d in range(min(steps), max(steps), 4):
+                now += steps[d]
+                at[v][d] = now
+        for (v, k), n in first.items():
+            if v in at:
+                at[v][k] = at[v].get(k, 0) + 2 * n
+        some = sorted((v for v in at if self.room[v][1] <= 16), key=lambda v: (-max(at[v].values()), v))[:9]
+
+        def worth(order):
+            place, end = {}, 0
+            for v in order:
+                place[v] = end + self.room[v][1] - 1 & -self.room[v][1]
+                end = place[v] + size[v]
+            total = collections.Counter()
+            for v, k in place.items():
+                for d, g in at[v].items():
+                    total[k + d] += g
+            return max((g, -k) for k, g in total.items() if 0 <= k <= R15_AT - 512 and end - k <= 7680)
+        best = None
+        for turn in range(8):
+            order = some[turn:] + some[:turn]
+            now, better = worth(order), True
+            while better:
+                better = False
+                for i in range(len(order)):
+                    for j in range(len(order)):
+                        other = order[:i] + order[i + 1:]
+                        other.insert(j, order[i])
+                        w = worth(other)
+                        if w > now:
+                            order, now, better = other, w, True
+            if best is None or now > best[0]:
+                best = now, order
+        return best[1], -best[0][1]
+
+    def fold(self, f, wish=None):
+        """"r1 = r15 + 40" then "r0 = b[r1+3] (u)", r1 read by nothing else: "r0 = b[r15+43] (u)" alone. For an address whose every reader is such an
+        access, reached by no other value of the register, where that is shorter"""
+        toks = f.toks
+        if wish is None and not any(x.was for x in toks):
+            return
+        to = flow(toks)
+        come = collections.defaultdict(list)
+        for i, s in enumerate(to):
+            for q in s:
+                if q is not None:
+                    come[q].append(i)
+        named, new, gone = [mentions(x.text) if x.kind not in "LD" else set() for x in toks], [defines(x) for x in toks], set()
+        for i, x in enumerate(toks):
+            m = self.ADDRESS.match(x.text) if x.was or wish is not None and x.kind == "I" and x.size == 6 else None
+            if not m or m[2] not in (self.at if wish is None else self.room):
+                continue
+            r, k = int(m[1]), self.at[m[2]] + int(m[3] or 0) - R15_AT if wish is None else int(m[3] or 0)
+            seen, todo, reads = set(), list(to[i]), set()
+            while todo:                           # forward: who reads it
+                q = todo.pop()
+                if q in seen:
+                    continue
+                seen.add(q)
+                y = toks[q] if q is not None else None
+                if y is None or y.kind == "X" and r < 4 and re.search(r"\bcall\b", y.text):
+                    todo = None                   # (out of what is known here)
+                    break
+                if y.kind == "R" and not y.callee and r < 4 and r not in named[q]:
+                    if r < 2:                     # (what it gives back may be there)
+                        todo = None
+                        break
+                    continue
+                if y.kind in "RP" and r > 3 and r in named[q] and re.match(r"^\{.*\} = \[sp\+\+\]$", y.text):
+                    continue                      # (its caller's own value back)
+                if y.callee and r < 4:
+                    if r < self.args.get(y.callee, 4):
+                        todo = None
+                        break
+                    continue
+                if r in named[q] and new[q] != r:
+                    g = ACCESS.match(y.text)
+                    if not g:
+                        todo = None
+                        break
+                    reads.add(q)
+                    if g[1] == f"r{r}":
+                        continue
+                if new[q] != r:
+                    todo += to[q]
+            if todo is None or not reads:
+                continue
+            cost, put = 0, []
+            for q in reads:
+                g = ACCESS.match(toks[q].text)
+                kind, base, off = (g[2], g[3], g[4]) if g[1] else (g[6], g[7], g[8])
+                at, (far, step) = k + int(off or 0), self.LIMIT[kind]
+                if base != f"r{r}" or not g[1] and g[9] == base or at % step or \
+                        wish is None and not -far - step <= at <= far:
+                    cost = 99
+                    break
+                if wish is not None:
+                    put.append((kind, at))
+                    cost += 4 - toks[q].size
+                    continue
+                put.append((q, f"{g[1]} = {kind}[r15+{at}]{g[5] or ''}" if g[1] else f"{kind}[r15+{at}] = {g[9]}"))
+                cost += 4 - toks[q].size
+            if cost >= (x.size if wish is None else 4):
+                continue
+            back, todo = set(), [p for q in reads for p in come[q]]    # backward: nothing else gives it to them
+            while todo:
+                p = todo.pop()
+                if p == i or p in back:
+                    continue
+                back.add(p)
+                if p == 0 or new[p] == r or r in named[p] and p not in reads or toks[p].kind in "CXP" and r < 4 or \
+                        p in reads and int((ACCESS.match(toks[p].text)[1] or "r99")[1:]) == r:
+                    cost = 99
+                    break
+                todo += come[p] or [0]
+            if cost >= (x.size if wish is None else 4):
+                continue
+            if wish is not None:
+                wish.append((m[2], 4 - cost, put))
+                continue
+            for q, text in put:
+                y = toks[q]
+                y.was, y.text, y.size, y.emit = y.was or list(y.emit), text, 4, ["\t" + text]
+                y.key = y.emit[0]
+                named[q], new[q] = mentions(text), defines(y)
+            gone.add(i)
+        for i in gone:
+            f.drop[toks[i].l0] = toks[i].was
+        f.toks = [x for i, x in enumerate(toks) if i not in gone]
+
+    def data(self, lines):
+        """the unit's assembly, the block's variables in it as one object of .bss"""
+        out = []
+        for ln in lines:
+            m = re.match(r"\s*\.(?:local|comm)\s+([\w.$]+)", ln)
+            if not m or m[1] not in self.at:
+                out.append(ln)
+        out += [f'\t.section\t.bss.{BLOCK},"aw",@nobits', "\t.p2align\t4", f"\t.type\t{BLOCK},@object", BLOCK + ":"]
+        end = self.start
+        for v, at in sorted(self.at.items(), key=lambda kv: kv[1]):
+            size = self.room[v][0]
+            out += ([f"\t.zero\t{at - end}"] if at > end else []) + [v + ":", f"\t.zero\t{size + 3 & -4}", f"\t.size\t{v}, {size}"]
+            end = at + (size + 3 & -4)
+        out.append(f"\t.size\t{BLOCK}, {self.size - self.start}")
+        for v, (size, align) in sorted(self.unit.alone.items()):       # (those that found no place in it)
+            if v not in self.at:
+                out += [f"\t.local\t{v}", f"\t.comm\t{v},{size},{align}"]
+        return out
+
+    def doors(self):
+        out = []
+        for f in sorted(self.enter):
+            n = "w15_" + f
+            out += [f'\t.section\t.text.{n},"ax",@progbits', f"\t.globl\t{n}", "\t.p2align\t1", f"\t.type\t{n},@function", n + ":",
+                    "\t[--sp] = {rets, r15}", f"\tr15 = {self.top[0]} + {self.top[1]}", f"\tcall {f}", "\t{pc, r15} = [sp++]",
+                    f".Lend_{n}:", f"\t.size\t{n}, .Lend_{n}-{n}"]
+        return out
+
+    def keeps(self, f):
+        """nothing in it takes r15 for itself"""
+        return id(f) in self.kept
 
 
 def dead(objs, out):
@@ -878,6 +1226,8 @@ def main():
         u.read(work)
     still = {}
     for u, gone in zip(units, dead([work / f"{u.name}.0.o" for u in units], out)):
+        if R15 and u.name == "unity":
+            u.block = Block(u, gone)
         u.choose(gone, still)
     before = sum(u.size0 for u in units)
     chosen = before - sum(u.size1 for u in units)
@@ -887,7 +1237,8 @@ def main():
             m = Match(ol)
             for u in units:
                 for sec in u.cold:                # (as light: the one there is)
-                    u.chosen[sec] = min([u.chosen[sec]] + [c.fns[sec] for c in u.codes], key=m.weigh)
+                    u.chosen[sec] = min([u.chosen[sec]] + [c.fns[sec] for c in u.codes if not u.block or sec not in u.block.ui or
+                                                           u.block.keeps(c.fns[sec])], key=m.weigh)
             chosen = before - sum(sum(x.size for x in f.toks) for u in units for f in u.chosen.values() if f.sec not in u.gone)
         ol, total = Outliner([f for u in units for f in u.chosen.values()], still, register_args(*[u.ir for u in units])), 0
         while True:
@@ -897,7 +1248,9 @@ def main():
                 break
     for u in units:
         head = [ln for ln in u.ir.split("\n") if ln.startswith(("target datalayout", "target triple"))]
-        asm = write(work / f"{u.name}.plain.s", u)
+        asm = write(work / f"{u.name}.plain.s", u, plain=True)
+        if u.block and not ol:
+            asm = write(work / f"{u.name}.outlined.s", u)
         if ol:
             seqs = {id(f): tk for f, tk in ol.seqs if f.code}
             asm = write(work / f"{u.name}.outlined.s", u, seqs,
@@ -910,6 +1263,10 @@ def main():
     gone = sorted((HOT | LOOPS | EVERY_BLOCK | PLATFORM) - {f for u in units for f in u.fns})
     if gone:                                      # (inlined, taken out of this build, or renamed: then its list to be put right)
         print("  ok    outline_pass: left whole by name, not in this build: " + " ".join(gone))
+    if R15:
+        b = units[0].block
+        print(f"  ok    outline_pass: r15 holds {b.top[0]} + {b.top[1]} in the UI: {b.uses} addresses of {len(b.at)} variables ({b.size - b.start} B) shorter, "
+              f"{len(b.enter)} doors, {sum(len(u.drop) for u in units[0].chosen.values())} folded into what reads them")
     print(f"  ok    outline_pass: {before} B of code in {len(units)} units: each cold function from the smallest of {len(CODEGENS)} "
           f"codes, {chosen} B less" + (f"; {len(ol.bodies)} shared bodies, {total} B less" if ol else "") + f" ({time.time() - t0:.0f} s)")
 

@@ -29,6 +29,9 @@ NUM = re.compile(r"\b(goto|call) (-?\d+)")
 HEX = re.compile(r"\b0x([0-9a-fA-F]+)")          # (a branch nearer takes a shorter form: its test's number written otherwise)
 SAVE = ("[--sp] = rets", "[--sp] = {rets}")
 BACK = ("pc = [sp++]", "{pc} = [sp++]")
+FROM15 = re.compile(r"^(r\d+) = r15(?: \+ (-?\w+))?$")   # (27 Dec 2026: outline_pass.py's R15, an address in the UI's functions)
+DOOR = re.compile(r"^w15_(\w[\w.]*)$")
+LEAVES = re.compile(r"^goto |^rts$|^(pc|\{pc.*\}) = ")
 
 
 def run(*cmd):
@@ -157,7 +160,21 @@ def plain_image(out):
 
 def compare(A, B):
     bad, addrs, jumps, here = [], [], [], {}
-    count = calls = 0
+    r15, needs = {}, set()                        # what the doors put in r15; the functions and bodies of B that count on it
+    for n, va in B.named.items():
+        if DOOR.match(n):
+            for lo, hi in va:
+                t = [B.ins[a] for a in sorted(range(lo, hi, 2)) if a in B.ins]
+                m = len(t) == 4 and re.match(r"^r15 = -?\d+", t[1][1]) and len(t[1][0]) == 6
+                if not m or t[0][1] != "[--sp] = {rets, r15}" or t[3][1] != "{pc, r15} = [sp++]" or not t[2][1].startswith("call ") or (
+                        B.func(B.target(lo + len(t[0][0]) + 6)) != (DOOR.match(n)[1], 0)):
+                    bad.append((n, "is no door"))
+                else:
+                    r15[int.from_bytes(t[1][0][2:6], "little")] = n
+    if len(r15) > 1:
+        bad.append(("r15", "not the same address at each door"))
+    r15 = min(r15, default=None)
+    count = calls = short = 0
     for n, va in A.named.items():
         if len(va) != len(B.named.get(n, ())):
             bad.append((n, "missing or doubled"))
@@ -223,15 +240,19 @@ def compare(A, B):
                     break
                 if a0 < x < a1 and not tail:
                     jumps.append((n, x, y, [z[0] for z in stack]))
-                elif A.func(x) is None or A.func(x) != B.func(y):
+                elif A.func(x) is None or A.func(x) != B.func(y) and B.func(y) != ("w15_" + A.func(x)[0], A.func(x)[1]):
                     bad.append((n, "another target", hex(a), ta, tb))
             elif len(ra) == 6 and re.match(r"^r\d+ = -?\d+", sa) and ra[:2] == rb[:2]:
                 p, q = (int.from_bytes(r[2:6], "little") for r in (ra, rb))
                 if p != q:
                     addrs.append((n, a, p, q))
             elif ra != rb:
-                bad.append((n, "other bytes", hex(a), ta, hex(b), tb))
-                break
+                m = FROM15.match(sb) if r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+", sa) else None
+                if not m or not sa.startswith(m[1] + " = ") or int.from_bytes(ra[2:6], "little") != r15 + int(m[2] or "0", 0):
+                    bad.append((n, "other bytes", hex(a), ta, hex(b), tb))
+                    break
+                short += 1
+                needs.add(B.func(b)[0])
             count += 1
             a, b = a + len(ra), b + len(rb)
             if tail:
@@ -322,12 +343,74 @@ def compare(A, B):
         p, q = (int.from_bytes(d[i:i + 4], "little") for d in (A.data, B.data))
         if p != q and not same(p, q):
             bad.append((".data", "changed", hex(i)))
-    ram = [(a, z, n) for a, z, n in A.objs if not flash(a)]
-    if ram != [(a, z, n) for a, z, n in B.objs if not flash(a)]:
+    ram, ram2 = ([o for o in e.objs if not flash(o[0]) and not o[2].startswith(".L")] for e in (A, B))   # (.L: a name only where something asks it)
+    if ram != ram2:
         bad.append(("RAM", "laid out otherwise"))
+    if needs:
+        bad += held(B, needs)
     return bad, (f"{len(names)} functions, {count} instructions the same with the {calls} calls into shared bodies followed, "
                  f"{len(jumps)} branches, {len(addrs)} addresses, {objects} read-only objects ({words} pointers), {len(ram)} in RAM, "
-                 f"{len(A.data)} B of .data")
+                 f"{len(A.data)} B of .data" + (f"; {short} addresses from r15 ({r15:#x}), held in all that leads to them" if needs else ""))
+
+
+def held(B, needs):
+    """r15 is what the doors put there wherever it is read: every function that leads to one of `needs`, by a call, a goto or a function pointer
+    (base/tools/stack_ir.py: what each may hold, from the units' IR), up to the doors, never writes it; and nothing leads there but by a door"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "base/tools"))
+    import stack_ir
+    held.ir = held.ir or [p.read_text(errors="replace") for p in sorted(Path(sys.argv[1]).rglob("*.opt.ll"))]
+    points, said = stack_ir.targets(held.ir)
+    for text in held.ir:                          # (felucca-bsp's calls of its own RAM code: fl_far hands the very function it is given)
+        for m in re.finditer(r"^define [^@]*@([\w.$]+)\(.*?^\}", text, re.M | re.S):
+            if m[1] in said["any_in"]:
+                body = m[0]
+                far = dict(re.findall(r"^\s*(%\d+) = .*call [^@]*@fl_far\(i8\* bitcast \([^@]*@([\w.$]+) to i8\*\)\)", body, re.M))
+                far |= {v: far[w] for v, w in re.findall(r"^\s*(%\d+) = bitcast i8\* (%\d+) to ", body, re.M) if w in far}
+                calls = [ln for ln in body.split("\n") if stack_ir.ICALL.search(ln) and "@" not in ln.split("(")[0]]
+                to = [far.get(stack_ir.ICALL.search(ln)[3]) for ln in calls]
+                if to and all(to):
+                    points[m[1]] = set(to)
+
+    def way(n):
+        while n:
+            yield n
+            n = seen[n]
+    into, uses, bad = collections.defaultdict(set), collections.defaultdict(list), []
+    for lo, hi, n in B.funcs:
+        a = lo
+        while a < hi:
+            if a not in B.ins:
+                a += 1
+                continue
+            raw, text = B.ins[a]
+            t = B.target(a)
+            f = B.func(t) if t is not None else None
+            if f and f[0] != n:
+                into[f[0]].add(n)
+            if re.search(r"\b(call|goto) r\d+", text):
+                for f in points.get(n, ()):
+                    into[f].add(n)
+                if n not in points and text.startswith("call") and not OURS.match(n):
+                    bad.append((n, "calls by a pointer, and its IR doesn't"))
+            if re.search(r"\br15(?!\d)", text) and not FROM15.match(ANN.sub("", text)):
+                uses[n].append(text)
+            a += len(raw)
+    seen, todo = {}, [(n, None) for n in needs]
+    while todo:
+        n, by = todo.pop()
+        if n in seen:
+            continue
+        seen[n] = by
+        if uses[n]:
+            bad.append((n, "uses r15, and leads to what counts on it", uses[n][0], "by", *way(n)))
+        come = into[n]
+        if not come:
+            bad.append((n, "counts on r15, and nothing seen leads to it", *way(n)))
+        todo += [(c, n) for c in come if not DOOR.match(c)]
+    return bad
+
+
+held.ir = None
 
 
 def main():
