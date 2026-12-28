@@ -109,15 +109,6 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
 static uint16_t nte_held, nte_lat;       /* (bit j: NTE key j held without LATCH; the one latched on) */
 static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs); the one sounding (0xFF none) */
 static uint32_t nte_ord[11], nte_cnt;    /* (the presses' order: the last held sounds) */
-static int ntk_is(uint32_t j)            /* (key j an NTE key on any layer: its LATCH can always be undone) */
-{
-    j %= 11u;
-    return bk_plain(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE
-#if LB_BK4
-        || b4_fn(j) == 1u + BKF_NTE
-#endif
-        ;
-}
 static void nte_text(uint32_t j, char *t)   /* (its NOTE: +7 ST) */
 {
     int32_t n = ntk_note(j);
@@ -146,7 +137,7 @@ static void nte_poll(void)               /* (each frame: the key sounding, its n
 {
     uint32_t j, cur = 0xFFu, best = 0u;
     for (j = 0; j < 11u; j++) {
-        if (!ntk_is(j))
+        if (!bk_does(j, BKF_NTE))      /* (on any layer: its LATCH can always be undone) */
             nte_held &= (uint16_t)~(1u << j), nte_lat &= (uint16_t)~(1u << j);
         if (nte_held >> j & 1u && nte_ord[j] >= best)
             best = nte_ord[j], cur = j;

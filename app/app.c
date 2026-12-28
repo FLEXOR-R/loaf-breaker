@@ -1853,22 +1853,22 @@ static int32_t morph_i(int32_t a, int32_t b, uint32_t m) { return a + (b - a) * 
 #if LB_MYK
 static int my_has(uint32_t f);           /* (a white key of MY KEYS does it) */
 #endif
+static int bk_does(uint32_t j, uint32_t f)   /* (key j, 11 OCT-, 12 OCT+, does f alone or on a layer in use: what it latched there can be undone) */
+{
+    return (j < 11u && bk_plain(j) == f) || selb_fn(j) == f + 1u || (rec_bk() && recb_fn(j) == f + 1u)
+#if LB_BK4
+        || b4_fn(j) == f + 1u
+#endif
+        ;
+}
 static int bk_has(uint32_t f)            /* (a black key of the layout in use does f; 0.9.71, FLEXOR: or a key's SEL
                                           * function (SEL BLACK, the REC key's too), or the REC key's own: DST, DRV, SUB
                                           * switch there as well, their lights following) */
 {
     uint32_t j;
-    for (j = 0; j < 11u; j++)
-        if (bk_fn(j) == f)
+    for (j = 0; j < 13u; j++)            /* (28 Dec 2026: OCT- and OCT+ too, with SEL or REC: a DST there alone switched nothing) */
+        if (bk_does(j, f))
             return 1;
-    for (j = 0; j < 11u; j++)
-        if (selb_fn(j) == f + 1u || (rec_bk() && recb_fn(j) == f + 1u))
-            return 1;
-#if LB_BK4
-    for (j = 0; j < 13u; j++)
-        if (b4_fn(j) == f + 1u)
-            return 1;
-#endif
 #if LB_MYK
     if (my_has(f))
         return 1;
