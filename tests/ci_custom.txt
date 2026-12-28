@@ -97,3 +97,4 @@ rolltwo                  # (two rolls held, THRU KICK or BOTH: the one left has 
 heldkey                  # (a white key held from another page is not PERFORM's slice in hand)
 myhand                   # (MY KEYS: a function latched on a key that changes; ONE KICK on PERFORM's part; keys held into other pages; the CUSTOM BLACK alone)
 row4rec                  # (the fourth row with REC first, REC MODE on RECORD: nothing recorded; the CUSTOM BLACK alone)
+pickown                  # (a BRK SEQ pattern picked in the last bar before a pattern change stays the pattern's it was picked on)

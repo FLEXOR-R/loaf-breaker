@@ -1084,6 +1084,18 @@ static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bos
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
 static uint8_t pl_next = PL_SAME;        /* (PRESETS playing: the pattern asked, in at the bar's end) */
+static void pl_take(uint32_t c)          /* (c in now, the pattern's own from here, nothing asked) */
+{
+    pl_next = PL_SAME;
+    pl_set(c);
+    pl_assign();
+    set_dirty = 1u;
+}
+static void pl_leave(void)               /* (28 Dec 2026, pat_go: the pattern playing is left: what was picked on it for the bar's end is its own, never the next one's) */
+{
+    if (pl_next != PL_SAME && !pl_free && bch_run < 0 && bch_pend < 0)
+        pl_take(pl_next);
+}
 static int poly_pick_at_drop(int32_t d);   /* (scene.c: a build running, the BRK SEQ pattern picked for the drop) */
 /* (8 Dec 2026, FLEXOR: "des chains de break pattern pour chaîner des patterns de break ... B1 jusqu'à B8") chain c of
  * BRK SEQ patterns picked on BRK SEQ's wheel (after its patterns and presets): its first in at the bar's end (stopped,
@@ -1146,10 +1158,7 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: THE BREAK (on this page alo
         pl_next = (uint8_t)n;
         app_say(n == PL_THEBREAK ? "BRK SEQ OFF NEXT" : pre ? "PRESET NEXT" : "BRK SEQ NEXT", t);
     } else {
-        pl_next = PL_SAME;
-        pl_set(n);
-        pl_assign();
-        set_dirty = 1u;
+        pl_take(n);
         app_say(n == PL_THEBREAK ? "BRK SEQ OFF" : pre ? "BRK SEQ PRESET" : n < PL_PATS && pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;

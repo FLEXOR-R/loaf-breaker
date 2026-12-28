@@ -1,0 +1,96 @@
+# A BRK SEQ PATTERN PICKED ON A PATTERN IS THAT PATTERN'S OWN (28 Dec 2026; app/ui/global.c pl_leave): picked in P1's last bar with P2 asked, it was written over P2's own, and P1 went without:
+# on the BRK SEQ wheel, on SEQ's P row, by LINK; one with none of its own plays the pick on, and takes none
+#   app/build/host/loaf-breaker_host tests/scenarios/pickown.txt app/build/scenarios
+wait 4200
+go BRK_SEQ
+wait 300
+turnto PRESET AMEN
+wait 200
+go PERFORM
+turn PRESET 1 10
+wait 300
+go BRK_SEQ
+turnto PRESET JUNGLE
+wait 200
+expect pbp 19
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect pbp 17
+tap PLAY
+wait 300
+turn PRESET 1 10
+wait 1700
+go BRK_SEQ
+wait 60
+expect pattern 0
+turn PRESET 6 10
+wait 60
+expect pattern 0
+wait 2600
+expect pattern 1
+expect pbp 19
+expect ppat 18
+tap PLAY
+wait 200
+# back on P1: the pick is its own
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect pbp 23
+expect ppat 22
+# SEQ's P row, K3
+tap PLAY
+wait 300
+turn PRESET 1 10
+wait 1700
+tap SEQ
+wait 60
+turnto ALGO PATTERN
+turnto K3 ROLLER
+wait 60
+expect_msg ROLLER
+expect pbp 28
+expect pattern 0
+wait 2600
+expect pattern 1
+expect pbp 19
+expect ppat 18
+tap PLAY
+wait 200
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect pbp 28
+expect ppat 27
+# P2 without one: P1's pick plays on, P2 has none still
+go PERFORM
+turn PRESET 1 10
+wait 300
+expect pattern 1
+tap SEQ
+wait 100
+turnto ALGO PATTERN
+turnto K3 SAME
+expect pbp 0
+go PERFORM
+turn PRESET -1 10
+wait 300
+tap PLAY
+wait 300
+turn PRESET 1 10
+wait 1700
+go BRK_SEQ
+wait 60
+turnto PRESET AMEN
+wait 60
+expect pattern 0
+wait 2600
+expect pattern 1
+expect ppat 16
+expect pbp 0
+tap PLAY
+wait 200

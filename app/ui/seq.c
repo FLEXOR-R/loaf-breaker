@@ -927,6 +927,7 @@ static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the 
                                           * one's changes saved before, stopped); 0 refused */
 {
     uint32_t grp = g / NPAT % NGRP;
+    pl_leave();
     if (grp != set.pgrp) {
         uint32_t was = set.pgrp % NGRP;
         int chg;

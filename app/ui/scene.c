@@ -209,11 +209,8 @@ static void drop_ppick_in(void)          /* (the pattern picked, in now) */
 {
     bch_run = bch_pend = -1;             /* (24 Dec 2026: by hand: it ends a BRK CHAIN, as poly_preset_turn's; the chain
                                           * took its place back at once, or its next place's a bar or four later) */
-    pl_next = PL_SAME;
-    pl_set(drop_ppick - 1u);
-    pl_assign();
+    pl_take(drop_ppick - 1u);
     pbp_drop = playing_now() ? 1u : 0u;
-    set_dirty = 1u;
     drop_ppick = 0u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
