@@ -3463,9 +3463,9 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
             out[i] = 0.0f;
 #if LB_KM2
 #if LB_KMV
-        if ((p_src.fix || kv.mvo) && ks_last != 0.0f) {   /* (what MOVE leaves at the kick's end too) */
+        if ((p_src.fix || kv.mvo || p_rbl > 0.0f) && ks_last != 0.0f) {   /* (what MOVE leaves at the kick's end too) */
 #else
-        if (p_src.fix && ks_last != 0.0f) {
+        if ((p_src.fix || p_rbl > 0.0f) && ks_last != 0.0f) {   /* (and the REVERSE BASS, where no kick takes over) */
 #endif
                                          /* (MOTEUR 2: dirt: the offset HARMONICS' even ones leave under a drive,
                                           * down over this block: cut, it clicked) */

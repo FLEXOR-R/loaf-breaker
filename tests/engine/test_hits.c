@@ -474,6 +474,40 @@ static void test_gone(void)
         }
 }
 
+/* (28 Dec 2026) a short kick, REV BASS up, and no kick on the next beat: the swell stops at the beat, where the DISTO still makes a wave of what
+ * is left of it: down to nothing, not cut there, wherever the beat falls in the block */
+static uint32_t over(uint32_t n)         /* (its last sample that isn't 0) */
+{
+    while (n > 1u && out[n - 1u] == 0.0f)
+        n--;
+    return n - 1u;
+}
+static void test_revbass_end(void)
+{
+    uint32_t i, hit = LEAD;
+    for (i = 0; i < 96u; i++) {
+        float spb = 2646000.0f / (160.0f + 0.7f * (float)i), a, b;
+        kit_t z;
+        uint32_t e;
+        memset(&z, 0, sizeof z);
+        kick_preset(&z.k, i % 12u);
+        z.k.volume = 0.8f;
+        z.k.l[KL_SUB].decay = z.k.l[KL_GRIT].decay = 0.1f;
+        z.px.xo = i / 12u & 1u ? 17u : 0u;   /* (the SUB SPLIT) */
+        z.px.sdrv = 50u;
+        kick_init();
+        kick_gone();
+        put(&z);
+        kick_set_bass(0.0f, 0.8f, 0.37f, 0.5f);
+        run(LEAD + 40000u, &hit, 1u, spb, 0u, 0, 0);
+        e = over(LEAD + 40000u);
+        a = fabsf(out[e]), b = fabsf(out[e - 22u]);
+        CHECK(e > LEAD + (uint32_t)spb - 300u && a < 0.01f && b < 0.05f, "REV BASS on %s%s, %.1f BPM, no kick on the beat: it ends at %.3f, %.3f half a ms before",
+              KICK_PRESET_NAME[i % 12u], z.px.xo ? ", SPLIT" : "", (double)(2646000.0f / spb), (double)a, (double)b);
+    }
+    kick_set_bass(0.0f, 0.0f, 0.37f, 0.5f);
+}
+
 int main(int argc, char **argv)
 {
     brk_fx_init();
@@ -484,6 +518,7 @@ int main(int argc, char **argv)
     test_split_key();
     test_tremolo();
     test_gone();
+    test_revbass_end();
     test_new_subs(argc > 1 && !strcmp(argv[1], "all"));
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;
