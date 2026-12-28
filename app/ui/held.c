@@ -445,7 +445,11 @@ static int held_nth(uint32_t n, int foot)
     if (n < 2u)
         return !n && ui.x2_focus ? (int)BKF_X2 + (ui.x2_focus - 1) % 3 : n && ui.kil_focus ? (int)BKF_KIL : -1;
     if (n == 2u)
+#if LB_MYK                               /* (28 Dec 2026: a MY KEYS key that is ONE KICK: its knobs on KICKS, ASSIGN and SETTINGS alone, PERFORM's four stay) */
+        return k16_down && (kick_keys_page() || (pg_row() == R_MY && !my_pf())) ? HK_16 : -1;
+#else
         return k16_down ? HK_16 : -1;
+#endif
     w = foot ? ui.shown - 100 : key_tuned();
     if (n == 3u)
         return w >= 0 ? HK_SLICE + w : -1;
