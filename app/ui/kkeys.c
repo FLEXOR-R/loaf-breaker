@@ -116,7 +116,7 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
     uint32_t i, pl = playing_now(), on = kick_keys_page() && pl;
     int32_t r;
     {
-        uint8_t dn = (uint8_t)((kick_keys_page() && keys >> WK[15] & 1u) MY_K16);
+        uint8_t dn = (uint8_t)((kick_keys_page() && keys >> WK[15] & 1u && ui.pgw[15] == R_KK + 1u) MY_K16);
         if (dn != k16_down) {
             k16_down = dn;
             ui.redraw |= RG_FOOT;
@@ -132,7 +132,7 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
         kr_key = -1;
         if (on && !kk_lat)               /* (LATCH: the keys pressed latch, held ones play nothing more) */
             for (i = 0; i < 15u; i++)
-                if (keys >> WK[i] & 1u)
+                if (keys >> WK[i] & 1u && ui.pgw[i] == R_KK + 1u)   /* (28 Dec 2026: pressed on KICKS: one held from another page stays that page's) */
                     kr_key = (int8_t)i;
     }
     kkb_fix();                           /* (18 Dec 2026: the banks, BASE + 4) */
