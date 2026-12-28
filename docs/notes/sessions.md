@@ -17,7 +17,7 @@ The share is of the moment: FLEXOR may ask either of them for anything. What the
 - LOAF BREAKER: the VST redesigned, one window on mode X's base, picked by FLEXOR on pictures; lot A (UNDO / REDO, A|B, the tests) being built on GitHub. VST-X is to end inside the main VST; its repository, the site and the
   downloads stay as they are until FLEXOR says so. (Told by that session, 28 Dec 2026, FLEXOR's words to it: "le but sera de ne pas avoir une VST et une VST X, mais juste la VST principale, tout devra être fluide, autant pour faire avec
   une FM-1 que pour editer des kicks et préparer des patterns".) The new lettering is in the VST's branches next and perso/custom, the firmware pinned there at 4cbee1f7.
-- LOAF BREAKER 2: nothing open. VERSION 40 (the name's lettering) is given to FLEXOR, their return is awaited.
+- LOAF BREAKER 2: nothing open. VERSION 40 (the name's lettering) is given to FLEXOR, their return is awaited. The same lettering is on the site since that evening (site only). The logos to print and wear: files sent to FLEXOR, not in the repository.
 
 ## What links them
 

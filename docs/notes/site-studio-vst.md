@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+## The site's name, in the real face (28 Dec 2026)
+
+- FLEXOR asked for the horned logo there ("change le logo sur le site avec "les cornes""), then, before it was up: "On annule, remet le truc qui prend la place de base, sauf que tu mets la nouvelle police, celle avec la vraie police que je
+  t'ai envoyée ... avec le texte qui s'obscurcit sur le dessous, comme c'était déjà le cas". So VERSION 40's two pictures, the site alone on `loaf` (1.0.1 stays), then merged into dev: img/lb_title.png on the front page, LOAF LORD's fill, dark at
+  its foot; img/lb_name.png in every page's header, one bone colour. **The horned logo is not for the site**; the logos and their t-shirt versions are files sent to FLEXOR, not in the repository.
+
 ## The VST on the new LOAF BREAKER (released 26 Dec 2026: 0.9.138)
 
 - **The VST at VERSION 39, in two editions** (28 Dec 2026, FLEXOR: "je veux une version de la VST aussi avancée que notre avancée actuelle (elle devra fonctionner coompletement avec ma custom)"): in the VST's repository, branch `next` (everybody's)
