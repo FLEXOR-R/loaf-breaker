@@ -1,0 +1,130 @@
+# LOAF BREAKER, the CUSTOM BLACK's MID EQ (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en terme de
+# sonorités"; app/lb_custom.h LB_KEQ): KICK, EQ, MID TYPE: a card a band, EQ (a bell or a SHELF, as MID EQ has it), CLIP, PHASE; the band
+# turned is the one MID EQ's K4 has in hand. EQ again: the kick as it was. SEL + REC makes the band in hand an EQ at 0 DB, the same press back.
+# The MEQ key puts them all off. A SHELF can be a CLIP or a PHASE too
+#   app/build/host/loaf-breaker_host tests/scenarios/eqkinds.txt app/build/scenarios
+wait 4500
+expect kslot 3
+kset me.g0 0
+kset me.g1 0
+kset me.g2 0
+kset me.g3 0
+kset disto 40
+pg EQ 1
+wait 200
+pg EQ 2
+wait 600
+card K1 BAND_1=EQ
+card K2 BAND_2=EQ
+card K3 BAND_3=EQ
+card K4 BAND_4=EQ
+ear keep
+# a detent a kind, an end at each side; the header says what it does
+turn K1 -1
+wait 60
+card K1 BAND_1=EQ
+texts
+turn K2 1
+wait 60
+card K2 BAND_2=CLIP
+expect_msg CLIP / CLIPS WHAT IT LIFTS
+expect meband 1
+turn K2 1
+wait 1200
+card K2 BAND_2=PHASE
+expect_msg PHASE / TURNS THE WAVE ROUND
+ear other
+turn K2 3 40
+wait 60
+card K2 BAND_2=PHASE
+kreach
+shot eqkinds_phase.png
+turn K2 -3 40
+wait 1200
+card K2 BAND_2=EQ
+ear same
+# a CLIP lifts first: its DB on MID EQ, the band still in hand
+turn K3 1
+pg EQ 1
+wait 60
+expect meband 2
+card K4 BAND=3
+turn K1 9
+wait 1200
+shot eqkinds_clip.png
+kset me.t2 0
+ear keep
+kset me.t2 1
+ear other
+# a PHASE at 0 DB: its FREQ and its Q are heard; a CLIP's aren't
+kset me.t0 2
+kreach
+# SEL + REC: the band in hand flat and an EQ; back
+expect meband 2
+press SEL
+tap REC
+release SEL
+wait 200
+pg EQ 2
+wait 60
+card K3 BAND_3=EQ
+card K1 BAND_1=PHASE
+press SEL
+tap REC
+release SEL
+wait 200
+card K3 BAND_3=CLIP
+pg EQ 1
+turn K4 -3
+wait 60
+expect meband 0
+nh K2 -
+nh K3 -
+kset me.t0 1
+nh K2 DB_IS_AT_0
+kset me.t0 3
+wait 60
+nh K2 DB_IS_AT_0
+kset me.t0 2
+pg EQ 2
+wait 60
+# a SHELF, as a CLIP, as a PHASE: three sounds; its two words on the picture
+kset me.g0 9
+kset me.q0 -11
+kset me.t0 0
+wait 60
+ear keep
+kset me.t0 1
+ear other
+pg EQ 1
+wait 60
+card K3 Q=SHELF_0.7
+shot eqkinds_shelf.png
+ear keep
+pg EQ 2
+kset me.t0 2
+ear other
+kset me.q0 0
+wait 60
+# the MEQ key: four bells at 0 DB, their kinds kept
+bkput 5 MEQ
+wait 100
+kset me.t1 2
+kset me.g0 6
+ear keep
+kset sw.meq 0
+wait 100
+ear other
+card K1 BAND_1=PHASE
+kset sw.meq 1
+wait 100
+ear same
+# saved, and there after a restart
+tap SAVE
+wait 1500
+reboot
+wait 4500
+pg EQ 2
+wait 100
+card K1 BAND_1=PHASE
+card K2 BAND_2=PHASE

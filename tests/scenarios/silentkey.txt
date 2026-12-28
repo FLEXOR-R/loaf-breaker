@@ -207,17 +207,10 @@ foot -
 bkput 1 PEQ
 key b0 down
 wait 60
-turn K1 -40 4
-wait 30
-turn K2 -40 4
-wait 30
-turn K4 -40 4
-wait 30
-turn K1 18 4
-wait 30
-turn K2 18 4
-wait 30
-turn K4 18 4
+# (its three bands at 0 dB: written, not turned from an end, which is -18 or, under LB_KEQ, -36)
+kset px.low 0
+kset px.mid 0
+kset px.high 0
 wait 30
 key b0 up
 wait 60

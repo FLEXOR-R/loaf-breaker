@@ -472,10 +472,35 @@ static uint32_t kpx_knob(int i)
 {
     return (i & 3) == 3 ? KPX_NONE : (uint32_t)(i & 3) << 4 | (KPQ(KP_PREQ3) ? 2u : KPQ(KP_PREQ2) ? 1u : 0u);
 }
+#if LB_KEQ
+/* (27 Dec 2026) a band's Q a step a detent: under its widest bell the band is a SHELF (dsp/kick.h KICK_EQ_SH). Turned down it stops at the widest
+ * bell, as X FREQ at 40 HZ: the SHELF is one detent more after a pause, never what a quick turn runs into */
+static int32_t kq_step(int32_t q, int32_t d, int32_t hi)
+{
+    static uint32_t last;
+    uint32_t now = plat_ms(), held = now - last >= 300u;
+    int32_t n = clamp(q + d, KICK_EQ_QLO, hi);
+    last = now;
+    return n <= KICK_EQ_SH && (q > KICK_EQ_SH + 1 || (q == KICK_EQ_SH + 1 && !held)) ? KICK_EQ_SH + 1 : n;
+}
+static char *kq_text(int32_t q, char *t)   /* (what goes before its Q; where that goes) */
+{
+    if (q <= KICK_EQ_SH)
+        text_cat(t, "SHELF ");
+    return t + text_n(t);
+}
+#else
+#define kq_step(q, d, hi) clamp((q) + (d), KICK_EQ_QLO, hi)
+#define kq_text(q, t) (t)
+#endif
 static int8_t *kpx_q(kick_px_t *x, uint32_t b) { return b == 1u ? &x->eq_q : &x->eq_qe[b >> 1]; }
 static float kpx_qv(const kick_px_t *x, uint32_t b)   /* (the band's Q: the MID's 1 at 0, LOW's and HIGH's 0.8) */
 {
+#if LB_KEQ
+    return kick_eq_q(b == 1u ? 1.0f : 0.8f, *kpx_q((kick_px_t *)x, b));
+#else
     return (b == 1u ? 1.0f : 0.8f) * brk_exp2f_c((float)*kpx_q((kick_px_t *)x, b) * 0.25f);
+#endif
 }
 __attribute__((noinline)) static void kpx_value(int i, char *t)
 {
@@ -491,7 +516,7 @@ __attribute__((noinline)) static void kpx_value(int i, char *t)
         } else if ((m & 0x30u) == KPX_F)
             hz_text(kpx_hz(x, b), t);
         else if ((m & 0x30u) == KPX_Q)
-            hundredths_text(kpx_qv(x, b), t);
+            hundredths_text(kpx_qv(x, b), kq_text(*kpx_q((kick_px_t *)x, b), t));
         else if (kpx_rn && plat_ms() - kpx_rt < 2000u) {   /* (0.9.92) K4 RESET: how many more */
             num_unit(5 - kpx_rn, t, " MORE >");
         } else
@@ -526,7 +551,7 @@ static float kpx_norm(int i)
         uint32_t m = kpx_knob(i), b = m & 3u;
         return (m & 0x30u) == KPX_G ? (float)(x->eq_g[b] + KICK_PX_DB) * (1.0f / (2.0f * KICK_PX_DB))
                : (m & 0x30u) == KPX_F ? (float)(x->eq_f[b] - KPX_FLO[b]) / (float)(KPX_FHI[b] - KPX_FLO[b])
-               : (m & 0x30u) == KPX_Q ? (float)(*kpx_q((kick_px_t *)x, b) + 8) * 0.05f : 0.0f;
+               : (m & 0x30u) == KPX_Q ? (float)(*kpx_q((kick_px_t *)x, b) - KICK_EQ_QLO) * (1.0f / (float)(12 - KICK_EQ_QLO)) : 0.0f;
     }
     return i == 0 ? (float)x->xo / (float)KICK_XO_N : i == 1 ? (float)(x->sg + 50) * 0.01f
            : i == 2 ? (float)x->sdrv * 0.01f : (float)x->sdec * 0.01f;
@@ -563,7 +588,7 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
         else if ((m & 0x30u) == KPX_F)
             x->eq_f[b] = (int8_t)clamp((int32_t)x->eq_f[b] + d, KPX_FLO[b], KPX_FHI[b]);
         else if ((m & 0x30u) == KPX_Q)
-            *kpx_q(x, b) = (int8_t)clamp((int32_t)*kpx_q(x, b) + dir, -8, 12);
+            *kpx_q(x, b) = (int8_t)kq_step(*kpx_q(x, b), dir, 12);
         else {                           /* (0.9.92, FLEXOR: "une option reset avec 5 tours de potard") K4: five detents
                                           * right within 2 s, the band flat at its own frequency and Q */
             uint32_t now = plat_ms();
@@ -707,9 +732,13 @@ static void me_value(int i, char *t)
             num_unit((int32_t)(hz + 0.5f), t, " HZ");
         }
     } else {
+#if LB_KEQ
+        int32_t q = (int32_t)(10.0f * kick_eq_q(0.8f, m->q[b]) + 0.5f);   /* (tenths) */
+#else
         int32_t q = (int32_t)(8.0f * brk_exp2f_c((float)m->q[b] * 0.25f) + 0.5f);   /* (tenths) */
+#endif
         char u[3] = {'.', (char)('0' + q % 10), 0};
-        num_unit(q / 10, t, u);
+        num_unit(q / 10, kq_text(m->q[b], t), u);
     }
 }
 static float me_norm(int i)
@@ -719,7 +748,7 @@ static float me_norm(int i)
     if (gl_page())
         return i == 0 || i == 3 ? -1.0f : i == 1 ? (float)gl_v(1) / 36.0f : (float)(gl_v(2) + 24) / 36.0f;
     return i == 0 ? (float)b / 3.0f : i == 1 ? (float)(m->g[b] + KICK_ME_DB) / (2.0f * KICK_ME_DB)
-           : i == 2 ? (float)(m->f[b] + 36) / 72.0f : (float)(m->q[b] + 8) / 24.0f;
+           : i == 2 ? (float)(m->f[b] + 36) / 72.0f : (float)(m->q[b] - KICK_EQ_QLO) / (float)(16 - KICK_EQ_QLO);
 }
 static const char *const KQ_NAME[4] = {"DB", "FREQ", "Q", "BAND"};   /* (the three EQs' cards) */
 static void me_turn(int i, int32_t d)
@@ -756,7 +785,7 @@ static void me_turn(int i, int32_t d)
     else if (i == 2)
         m->f[b] = (int8_t)clamp((int32_t)m->f[b] + d, -36, 36);
     else
-        m->q[b] = (int8_t)clamp((int32_t)m->q[b] + d, -8, 16);
+        m->q[b] = (int8_t)kq_step(m->q[b], d, 16);
     me_value(i, t);
     n[5] = (char)('1' + b);
     text_cat(n, KQ_NAME[(i - 1) & 3]);
@@ -1879,6 +1908,14 @@ static void kv_kick(kick_t *k, int8_t *sy)   /* the kick the picture draws: as i
     k->volume = set.kick.volume;
 }
 static uint8_t kv_rgb[KV_W][4];          /* the hit, column by column: its lows, mids, highs and peak */
+#if LB_K4_SLAM
+static int k2_late(uint32_t v)           /* (28 Dec 2026: SLAM's dirt, v 1/2 or 3/4 of the beat, comes back after the kick has ended: 26 dB down on the picture) */
+{
+    v -= KICK_MV + KMV_SLAM;
+    v = v > 1u ? KV_W : (v + 2u) * 34800000u / set.tempo_x10 / KV_MS;
+    return v < KV_W && kv_rgb[v][3] < 13u;
+}
+#endif
 static uint32_t kv_sig;
 /* (0.9.83, FLEXOR: "optimiser tout ça à tout prix": the picture worked out a slice at a time, kick.c kick_pic_*, into
  * these, then copied over the one shown: the old one stays until the new is whole, the frames short meanwhile) */
@@ -2236,7 +2273,12 @@ static void fq_grid(float hz)
     cv_rect(mx - 2, 88, 5, 2, C_AMB);
     cv_rect(mx - 1, 86, 3, 2, C_AMB);
 }
+#if LB_KEQ
+static uint8_t fq_wide;                  /* (27 Dec 2026) the picture drawn is +-36 dB: a band past 18 (kq_picture) */
+static int32_t fq_y(float db) { return 54 - (int32_t)(brk_clampf(fq_wide ? db * 0.5f : db, -19.0f, 19.0f) * (32.0f / 18.0f)); }
+#else
 static int32_t fq_y(float db) { return 54 - (int32_t)(brk_clampf(db, -19.0f, 19.0f) * (32.0f / 18.0f)); }
+#endif
 static void fq_col(int32_t i, float db, int32_t *py, uint32_t c)
 {
     int32_t y = fq_y(db);
@@ -2261,14 +2303,81 @@ static void fq_dot(float f, float db, char b, int sel)
     cv_xs(x - 2, y < 40 ? y + 4 : y - 15, t, sel ? C_WHITE : C_GRAY);
     LC_LOOSE(0);
 }
+#if LB_KEQ
+/* (27 Dec 2026) the three EQs drawn by one: their bands' curve and points. e 0 the PRE EQ, 1 the KICK EQ (its shelves and its LEVEL with it), 2 the MID
+ * EQ. As +-18 dB until a band, or two on one place, goes past it; then the whole is +-36, a dotted line where 18 is */
+static void kq_picture(uint32_t e)
+{
+    const kick_px_t *x = kpx_at(set.kslot);
+    const kick_me_t *m = kme_at(set.kslot);
+    float G[4], Q[4], F0[4], top, lv = e == 1u ? (set.keq[7] - 0.5f) * 24.0f : 0.0f;
+    uint32_t j, k, n = e == 2u ? 4u : 3u, sh = e == 1u ? 5u : 0u, in = e == 2u ? me_band & 3u : kq_b[e];
+    int32_t i, py = 0, q;
+    for (j = 0; j < n; j++) {
+        q = e == 2u ? m->q[j] : e ? 0 : *kpx_q((kick_px_t *)x, j);
+        G[j] = e == 2u ? (float)m->g[j] : e ? (set.keq[KEQ_G[j]] - 0.5f) * 24.0f : (float)x->eq_g[j];
+        Q[j] = e == 2u ? kick_eq_q(0.8f, q) : e ? keq_qv(j) : kpx_qv(x, j);
+        F0[j] = e == 2u ? me_hz(m, j) : e ? keq_hz(j) : kpx_hz(x, j);
+        sh |= (uint32_t)(q <= KICK_EQ_SH) << j;
+    }
+    fq_wide = 0u;
+    for (i = -(int32_t)n; i < (int32_t)KV_W; i++) {   /* (how high at each band first) */
+        float f = i < 0 ? F0[-1 - i] : kpx_fx(i), db = lv;
+        for (j = 0; j < n; j++) {
+            k = e == 1u && j == 2u;      /* (the high shelf: the low one the other way, and its GAIN) */
+            if (G[j] < -0.25f || G[j] > 0.25f)
+                db += kick_eq_db(k ? -G[j] : G[j], Q[j], (int)(sh >> j & 1u), f / F0[j]) + (k ? G[j] : 0.0f);
+        }
+        if (i >= 0)
+            fq_col(i, db, &py, e == 2u ? 0u : e + 1u);
+        else {
+            top = G[-1 - i] * G[-1 - i];
+            top = db * db > top ? db * db : top;
+            fq_wide |= e != 1u && top > 19.0f * 19.0f;
+        }
+    }
+    for (i = 4; fq_wide && i < (int32_t)KV_W; i += 6) {
+        cv_rect(i, 38, 1, 1, C_GRAY);
+        cv_rect(i, 70, 1, 1, C_GRAY);
+    }
+    for (j = 0; j < n; j++)
+        fq_dot(F0[j], G[j], e == 2u ? (char)('1' + j) : "LMH"[j], j == in);
+#if LB_KEQ_TY
+    for (j = 0; e == 2u && j < 4u; j++) {   /* (what a band is, across its point from its number: no other's is there) */
+        char w[8] = {0};
+        k = kick_me_ty(m, j);
+        text_cat(w, MT_KIND[0][k]);
+        if (j != in)                     /* (the band in hand's whole, C or P for the others: side by side they ran into each other) */
+            w[1] = 0;
+        int32_t y = fq_y(G[j]), l = text_w(&FONT_XS, w);
+        if (k) {
+            LC_LOOSE(1);
+            cv_xs(clamp(kpx_x(F0[j]) - l / 2, 4, 236 - l), y < 40 ? y - 15 : y + 4, w, j == in ? C_WHITE : C_GRAY);
+            LC_LOOSE(0);
+        }
+    }
+#endif
+    fq_wide = 0u;
+}
+#endif
 static uint32_t of_a(uint32_t a);        /* (kickpage.c: the card of an old part, 4 a part, held off by a key or the CPU page) */
 static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026: post, the KICK EQ's) */
 {
-    int32_t i, mx, py = 0;
+    int32_t i, mx;
+#if !LB_KEQ
+    int32_t py = 0;
     uint32_t j;
+#endif
     char t[24], u[12];
     cv_oy += 14;                         /* (0.9.82: the picture taller, this one lower) */
     fq_grid(hz);
+#if LB_KEQ
+    if (KPN(KP_XSUB)) {
+        kq_picture(me_page() ? 2u : post != 0);
+        cv_oy -= 14;
+        return;
+    }
+#else
     if (KPN(KP_XSUB)) {           /* PRE L M H: the bells' curve; EQ L M H (post): the KICK EQ's, its shelves and
                                           * bell, its LEVEL with them */
         static const char BN[3] = {'L', 'M', 'H'};
@@ -2307,6 +2416,7 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
         cv_oy -= 14;
         return;
     }
+#endif
     if (!x->xo) {                        /* SUB SPLIT off: the whole kick into the dirt */
         for (i = 0; i < (int32_t)KV_W; i++)
             cv_vl(4 + i, 40 + ((i * 7) % 5), 48 - ((i * 7) % 5), MB_DIM[0]);
@@ -2501,6 +2611,7 @@ static void co_picture(void)
             cv_rect(x0 + CO_BX, y0 + 4, (int32_t)bw, 5, sel ? C_BLACK : w[s] * 5u >= tot ? C_AMB : C_HI);
     }
 }
+#if !LB_KEQ                               /* (else kpx_picture's kq_picture) */
 static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bells, as the PRE EQ's */
 {
     const kick_me_t *m = kme_now();
@@ -2514,6 +2625,9 @@ static void me_picture(float hz)         /* (19 Dec 2026) the MID EQ's four bell
         fq_dot(me_hz(m, j), (float)m->g[j], (char)('1' + j), j == (me_band & 3u));
     cv_oy -= 14;
 }
+#else
+#define me_picture(hz) kpx_picture(hz, 0, 0)
+#endif
 static void kfx_picture(uint32_t k)      /* FX1, FX2: what the effect does (fx.c x_plot, as the FX button's pages): a tone in (dots) and out of it,
                                           * its MIX in, or its response, 0 dB in the middle */
 {

@@ -99,7 +99,7 @@ static uint8_t ed_fxpage;               /* (FX1, FX2: the part asked, MAIN MORE 
 #define ED_MR 96u
 static const struct { uint8_t a, b, row, part; } EDX_DOOR[] = {
     {PG_HOME, 0, R_PF, 0}, {PG_HSET, 0, R_SC, 2}, {PG_GEN, 0, R_CH, 3},
-    {PG_FX, 0, R_FX, 0}, {PG_FX, 1, R_FX + 1, 1}, {PG_FX, 2, R_FX + 2, 2}, {PG_FX, 3, R_FX + 3, 3}, {PG_FX, 4, R_KFX, 28}, {PG_FX, 5, R_KFX, 29},
+    {PG_FX, 0, R_FX, 0}, {PG_FX, 1, R_FX + 1, 1}, {PG_FX, 2, R_FX + 2, 2}, {PG_FX, 3, R_FX + 3, 3}, {PG_FX, 4, R_KFX, 28 + LB_KEQ_TY}, {PG_FX, 5, R_KFX, 29 + LB_KEQ_TY},
     {PG_FX, 6, R_SP, 0},
     {PG_GLOBAL, 0, R_SY, 0}, {PG_GLOBAL, GP_BREAK, R_BP, 0}, {PG_GLOBAL, 2, R_SU, 1}, {PG_GLOBAL, 3, R_SC, 2}, {PG_GLOBAL, GP_LIGHTS, R_SU, 1},
     {PG_MIX, 0, R_LV, 0}, {PG_MIX, 1, R_LV, 0}, {PG_MIX, 2, R_MA, 4}, {PG_MIX, 3, R_DK, 2}, {PG_MIX, 4, R_MA, 4},

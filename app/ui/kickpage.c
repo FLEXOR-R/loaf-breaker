@@ -8,8 +8,11 @@ static void kick_clip(void);             /* (main.c, kkeys.c) */
 static int drum_hear_key(uint32_t i);
 static void drum_hear(uint32_t i);
 enum { KD_SOUND, KD_MAKE, KD_LEVEL, KD_MORE, KD_HIT, KD_PUNCH, KD_TOK, KD_SUB, KD_PITCH, KD_SHAPE, KD_BASS, KD_GRIT, KD_TAIL, KD_END,
-       KD_GATE, KD_STACK, KD_DRIVE, KD_DISTO, KD_SCREAM, KD_HARM, KD_WRECK, KD_XSUB, KD_LAST, KD_WAVE, KD_DENV, KD_PRE, KD_MID, KD_EQ,
-       KD_FX1, KD_FX2, KD_N };
+       KD_GATE, KD_STACK, KD_DRIVE, KD_DISTO, KD_SCREAM, KD_HARM, KD_WRECK, KD_XSUB, KD_LAST, KD_WAVE, KD_DENV, KD_PRE, KD_MID,
+#if LB_KEQ_TY
+       KD_MTY,                           /* (27 Dec 2026: what each of the MID EQ's bands is) */
+#endif
+       KD_EQ, KD_FX1, KD_FX2, KD_N };
 #define K_(p, k) (uint8_t)((p) * 4u + (k) - 1u)   /* the old part p's knob k, 1..4 */
 enum { K_NO = 0xFFu, K_BAND = 0xFEu, K_SET = 0xFDu, K_METER = 0xFCu, K_CORE2 = 0xFBu, K_O = 0xF7u };
                                          /* no card; the band an EQ's page has in hand; MORE's setting; the CUSTOMs' METER and 2ND CORE, which are
@@ -18,6 +21,9 @@ enum { K_NO = 0xFFu, K_BAND = 0xFEu, K_SET = 0xFDu, K_METER = 0xFCu, K_CORE2 = 0
 #if LB_KM3
 enum { K_EVO = 0xD0u, K_LCH, K_MOVE };   /* (27 Dec 2026, the second round's cards, kick_src_t's evo lch mov, no old part's: ka_in gives MOTEUR
                                           * 2's id for it, k2_new) */
+#endif
+#if LB_KEQ_TY
+enum { K_MT = 0xD3u };                   /* (the same day: .. 0xD6, MID TYPE's four, no old part's: here alone, mt_*) */
 #endif
 #define K_TABLE (uint8_t)(LB_CUT_WT ? 0xFFu : K_(46, 4))   /* (WAVE's TABLE: the CUSTOMs have CLASSIC alone, no card) */
 static const uint8_t KN[KD_N][4] = {
@@ -34,7 +40,7 @@ static const uint8_t KN[KD_N][4] = {
     {K_(19, 1), K_(19, 2), K_(20, 2), K_(20, 3)},   /* BASS */
     {K_(5, 1), K_(5, 2), K_(5, 3), K_(5, 4)},       /* GRIT */
     {K_(28, 1), K_(29, 4), K_(29, 3), K_(1, 3)},    /* TAIL */
-#if LB_KMV
+#if LB_K4_MOVE
     {K_(28, 4), K_(29, 1), K_(29, 2), K_MOVE},      /* END */
 #else
     {K_(28, 4), K_(29, 1), K_(29, 2), K_NO},        /* END */
@@ -56,6 +62,9 @@ static const uint8_t KN[KD_N][4] = {
     {K_(45, 1), K_(45, 2), K_(45, 3), K_(45, 4)},   /* DRIVE ENV */
     {K_(35, 1), K_(35, 2), K_(35, 3), K_BAND},      /* PRE EQ: LOW's; MID 36, HIGH 38 */
     {K_(49, 2), K_(49, 3), K_(49, 4), K_(49, 1)},   /* MID EQ */
+#if LB_KEQ_TY
+    {K_MT, K_MT + 1u, K_MT + 2u, K_MT + 3u},        /* MID TYPE */
+#endif
     {K_(40, 1), K_(40, 2), K_(40, 3), K_BAND},      /* KICK EQ: LOW's; MID 41, HIGH 42; ALL: its LEVEL, 40.4 */
     {K_(13, 1), K_(13, 2), K_(13, 3), K_(13, 4)}, {K_(14, 1), K_(14, 2), K_(14, 3), K_(14, 4)}};   /* FX1, FX2 */
 /* the words that weren't plain, by their address, and what the header says of those cards; every other keeps its own (KN_KICK, which the
@@ -122,6 +131,9 @@ static void kp_go(uint32_t s, uint32_t q)   /* (the bytes alone, nothing said) *
     /* the old part whose bytes the picture, AUTO GAIN, the CPU page's co_touch read: K1's; but DISTO + and FX1, FX2, whose pages draw
      * something else than the kick, and MORE. (XSUB keeps its own: where it crosses, FLEXOR's ask of 0.9.82) */
     (void)kp_by_number(p == KD_MORE ? (LAY_CPU && mr_at > MR_SUB ? KP_PART_CPU : KP_PART_PRESET) : p == KD_DISTO ? 15u :
+#if LB_KEQ_TY
+                       p == KD_MTY ? KP_PART_MEQ :
+#endif
                        p >= KD_FX1 ? 44u : a >> 2);
     ui.page = PG_KICK;
     ui.ksect = (uint8_t)s;
@@ -367,6 +379,10 @@ static const char *kp_name(uint32_t p, uint32_t k)
     if (a == K_METER || a == K_CORE2)
         return a == K_METER ? "METER" : "2ND CORE";
 #endif
+#if LB_KEQ_TY
+    if (p == KD_MTY)
+        return MT_BAND[k];
+#endif
     if (p >= KD_PRE && p <= KD_EQ)
         return a == K_(40, 4) ? "LEVEL" : KQ_NAME[k];
     if (ld_at(p, a))
@@ -382,10 +398,15 @@ static float kp_sub_hz(void) { return klab.cur.note ? k2_note_hz() : kick_pitch_
  * 0x2n: heard only where a key of the layout does it, but PEQ's and XSB's), its bit on 0.9.138's CPU page (KICK_CO_*, 0: none), the cards it
  * takes out: from here, so many, twice. Its own page says it (kp_over), the others name it. Its cards turn as ever, and the key's switch stays
  * as the hand left it (25 Dec 2026); what no key can put back on, a turn does (of_on) */
+#if LB_KEQ_TY
+#define MT_4 K_MT, 4
+#else
+#define MT_4 0, 0
+#endif
 static const uint8_t OF[][7] = {
     {BKF_DRV, 0x05, 0, K_(9, 4), 1, 0, 0}, {BKF_DST, 0x04, KICK_CO_DISTO, K_(15, 1), 7, K_(46, 1), 4},
     {BKF_PEQ, 0x11, KICK_CO_PREEQ, K_(35, 1), 8, K_(38, 1), 4}, {BKF_XSB, 0x10, KICK_CO_XSUB, K_(37, 1), 4, 0, 0},
-    {BKF_MEQ, 0x24, 0, K_(49, 2), 3, 0, 0}, {BKF_DPL, 0x15, 0, K_(16, 1), 4, K_(46, 1), 4},
+    {BKF_MEQ, 0x24, 0, K_(49, 2), 3, MT_4}, {BKF_DPL, 0x15, 0, K_(16, 1), 4, K_(46, 1), 4},
     {BKF_SCK, 0x14, KICK_CO_SCREECH, K_(16, 3), 1, 0, 0}, {BKF_SCR, 0x13, KICK_CO_SCREAM, K_(17, 1), 4, K_O, 3},
     {BKF_HRM, 0x12, KICK_CO_HARM, K_(44, 1), 4, 0, 0}, {BKF_WRK, 0x16, KICK_CO_WRECK, K_(39, 1), 4, 0, 0},
     {BKF_DEN, 0x20, KICK_CO_DENV, K_(45, 1), 4, 0, 0}, {BKF_SUB, 0x06, 0, K_(2, 1), 4, 0, 0},
@@ -528,6 +549,10 @@ static const char *kp_wait(uint32_t p, uint32_t k)
             return 0;
         a = K_(3, 2);
     }
+#if LB_KEQ_TY
+    if (a - K_(49, 3) < 2u && kick_me_ty(kme_at(set.kslot), me_band & 3u) == KICK_ME_PHASE)
+        return 0;                        /* (a PHASE does its work at 0 DB) */
+#endif
     for (i = 0; i < sizeof KF / sizeof KF[0]; i++)
         if (a - KF[i][0] < KF[i][1]) {
             ka_value(KF[i][2], t);
@@ -550,6 +575,10 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
         text_cat(t, KQ_BAND[kq_b[p == KD_EQ]]);
     else if (a == K_(49, 1))
         int_text(me_band + 1, t);
+#if LB_KEQ_TY
+    else if (p == KD_MTY)
+        text_cat(t, MT_KIND[0][kick_me_ty(kme_at(set.kslot), k)]);
+#endif
 #if LAY_CPU
     else if (a == K_METER || a == K_CORE2 || a == K_(47, 4))
         text_cat(t, on_off((a == K_METER ? ui.meter_on : a == K_CORE2 ? !set2.cpu1 : hq_on())));
@@ -576,7 +605,7 @@ static float kp_norm(uint32_t p, uint32_t k)
                                   K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3),
                                   K_(15, 3), K_(16, 1), K_(46, 2), K_(15, 4),
 #if LB_KM3
-                                  K_EVO, K_MOVE,
+                                  K_EVO,
 #endif
                                   K_O + 2u};
     uint32_t a = kp_addr(p, k), i;
@@ -588,6 +617,10 @@ static float kp_norm(uint32_t p, uint32_t k)
         return -1.0f;
     if (a == K_(1, 2) && klab.cur.note)
         a = K_(28, 2);                   /* (PITCH with a NOTE set: that note's) */
+#if LB_KEQ_TY
+    if (p == KD_MTY)
+        return (float)kick_me_ty(kme_at(set.kslot), k) * (1.0f / (float)(KICK_ME_N - 1));
+#endif
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);
     if (a == K_(16, 4))
@@ -614,6 +647,21 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
     }
     if (a == K_CORE2) {
         cpu2_turn(d);
+        return;
+    }
+#endif
+#if LB_KEQ_TY
+    if (p == KD_MTY) {                   /* (its band in hand with it: the picture's, MID EQ's next) */
+        kick_me_t *m = kme_at(set.kslot);
+        uint32_t n = (uint32_t)clamp((int32_t)kick_me_ty(m, k) + (d > 0 ? 1 : -1), 0, LB_KEQ_PHASE ? KICK_ME_PHASE : KICK_ME_CLIP);
+        if (!LB_KEQ_CLIP && n == (uint32_t)KICK_ME_CLIP)
+            n = d > 0 ? KICK_ME_PHASE : KICK_ME_BELL;
+        me_band = (uint8_t)k;
+        m->ty = (uint8_t)((m->ty & ~(3u << 2u * k)) | n << 2u * k);
+        set_dirty = 1u;
+        changed_kick();
+        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        app_say(MT_KIND[0][n], MT_KIND[1][n]);
         return;
     }
 #endif
@@ -672,6 +720,11 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
 {
     static struct { uint8_t k, a; uint32_t t; int8_t v; float f; } u;
     uint32_t p = pg_part(), a = kp_addr(p, 0u), b = kq_b[0];
+#if LB_KEQ_TY
+    static uint8_t ty;                   /* (what the band was, an EQ again with its DB) */
+    kick_me_t *m = kme_at(set.kslot);
+    p = p == KD_MTY ? KD_MID : p;
+#endif
     if (p >= KD_FX1) {
         pos_t w;
         pos_get(&w);
@@ -689,7 +742,14 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
             u.a = id;
             u.v = g ? *g : 0;
             u.f = *f;
+#if LB_KEQ_TY
+            ty = m->ty;
+#endif
         }
+#if LB_KEQ_TY
+        if (p == KD_MID)
+            m->ty = (uint8_t)((m->ty & ~(3u << 2u * (me_band & 3u))) | (back ? ty & 3u << 2u * (me_band & 3u) : 0u));
+#endif
         if (g)
             *g = back ? u.v : 0;
         else
@@ -854,7 +914,7 @@ static uint32_t kp_ear(void)             /* the kick in hand as it sounds, stopp
                                           * GLUE's LAST after it (not its two effects): the samples' signature */
 {
     static const uint16_t AT[1] = {0u};
-    float b[256], st[LB_KM3 ? 19 : 16] = {0.0f};
+    float b[256], st[LB_K4_TEAR ? 24 : LB_KM3 ? 19 : 16] = {0.0f};
     uint32_t h = 0u, i;
     kick_apply();
     kick_pitches(0);                     /* (what app_render gives with each block: its own arrays, gone with it) */
@@ -1268,6 +1328,7 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             host_fails++;
             return 1;
         }
+        p = p < ROW[r].n ? p : ROW[r].n - 1u;   /* (EQ.9: its row's last) */
         for (i = 0; i < 8u; i++)
             memcpy(was[i], S[i].p, S[i].len);
         for (d = -1; d <= 1; d += 2) {

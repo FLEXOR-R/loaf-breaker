@@ -1945,6 +1945,10 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
     if (f == BKF_MEQ) {                  /* (20 Dec 2026: the kick's MID EQ heard: a band's GAIN set, not switched off) */
         const kick_px_t *x = kpx_now();
         const kick_me_t *m = kme_now();
+#if LB_KEQ_TY
+        if (m->ty)
+            return !(x->xoff2 & KO2_MEQ);
+#endif
         return !(x->xoff2 & KO2_MEQ) && (m->g[0] || m->g[1] || m->g[2] || m->g[3]);
     }
     if (f == BKF_PEQ) {                  /* (0.9.93: the kick's PRE EQ heard: a band set, not switched off) */

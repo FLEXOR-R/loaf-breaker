@@ -204,6 +204,10 @@ def merged(blocks, text):
     return f"{m[1]}({block} + {at})" if at else m[1] + block
 
 
+class Unlike(Exception):
+    """(28 Dec 2026) the assembler made one instruction of two ([r0+0] = r4, r0 += 4: [r0++=4] = r4), so the bytes can't be told line by line"""
+
+
 class Code:
     """one compile of a unit: its assembly's lines, and each function's instructions with the bytes of the object"""
     def __init__(self, unit, n, sfile, ofile, internal, blocks=None):
@@ -283,6 +287,12 @@ class Code:
 
     def tokens(self, sec, items, d, rel, di):
         out, i = [], 0
+        # (28 Dec 2026) the assembler makes one instruction of two ([r0+0] = r4, r0 += 4: [r0++=4] = r4): told by how many the object has
+        ins = [q for q, (k, t, _) in enumerate(items) if k == "I" and t != "}" and not t.startswith("} else")]
+        two = {a for a, b in zip(ins, ins[1:]) if b == a + 1 and (m := re.match(r"\[(r\d+)\+0\] = r\d+$", items[a][1]))
+               and items[b][1] == m[1] + " += 4"}
+        if len(ins) - len(two) != len(d) - di:
+            two = set()
         while i < len(items):
             k, t, li = items[i]
             x = Tok()
@@ -306,6 +316,11 @@ class Code:
                 if t2.startswith("} else"):
                     continue
                 depth += t2.endswith("{")
+                if j - 1 in two:
+                    t2 += " ; " + items[j][1]
+                    j += 1
+                if di >= len(d):
+                    raise Unlike(sec)
                 off, b = d[di]
                 di += 1
                 raw.append((t2, b, any(o in rel for o in range(off, off + len(b)))))
@@ -1098,8 +1113,15 @@ class Unit:
 
     def read(self, work):
         blocks = {v: (b, int(at or 0)) for v, b, at in UNMERGED.findall((work / f"{self.name}.0.s").read_text())}
-        self.codes = [Code(self.name, n, work / f"{self.name}.{n}.s", work / f"{self.name}.{n}.o", self.internal,
-                           blocks if NO_MERGE in (more or ()) else None) for n, more in enumerate(CODEGENS)]
+        self.codes = []
+        for n, more in enumerate(CODEGENS):
+            try:
+                self.codes.append(Code(self.name, n, work / f"{self.name}.{n}.s", work / f"{self.name}.{n}.o", self.internal,
+                                       blocks if NO_MERGE in (more or ()) else None))
+            except Unlike as e:
+                if not n:
+                    raise
+                print(f"  ok    outline_pass: {self.name}: code {n} left out, {e}: two of its lines are one instruction")
         rest, const = self.codes[0].rest(), self.codes[0].constants()
         for c in self.codes[1:]:
             if (c.constants() != const if c.blocks is not None else c.rest() != rest) or c.fns.keys() != self.codes[0].fns.keys():

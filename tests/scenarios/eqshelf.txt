@@ -1,0 +1,130 @@
+# LOAF BREAKER, the CUSTOM BLACK's EQs, further (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en
+# terme de sonorités"; app/lb_custom.h LB_KEQ): PRE EQ's DB to +-30; its Q and MID EQ's, under its widest bell, a SHELF of its own Q, after a
+# moment's stop there; flat, back, copied, kept by a restart; PEQ's switch. The CUSTOM BLACK's CI alone. Its sound: tests/engine/test_eqband.c
+#   app/build/host/loaf-breaker_host tests/scenarios/eqshelf.txt app/build/scenarios
+wait 4500
+khash keep
+pg EQ 0
+expect kqb0 0
+turn K1 60 5
+wait 60
+expect pxlow 30
+expect_msg LOW DB / +30 DB
+shot eqs_30.png
+turn K1 -90 5
+wait 60
+expect pxlow -30
+card K1 DB=-30_DB
+# Q turned down whole, fast: the widest bell stops it
+turn K3 -30 5
+wait 60
+expect pxql -8
+card K3 Q=0.20
+shot eqs_wide.png
+# a moment, one more: the SHELF, its Q from 0.50 to 4.00, higher the further left
+wait 600
+turn K3 -1
+wait 60
+expect pxql -9
+expect_msg LOW Q / SHELF 0.50
+card K3 Q=SHELF_0.50
+turn K3 -4 5
+wait 60
+card K3 Q=SHELF_1.00
+shot eqs_shelf.png
+turn K3 -30 5
+wait 60
+expect pxql -21
+card K3 Q=SHELF_4.00
+# back up: no stop on the way out
+turn K3 21 5
+wait 60
+expect pxql 0
+card K3 Q=0.80
+# the MID, a narrow one far up; then flat and back in one press
+turn K3 -30 5
+wait 600
+turn K3 -3
+wait 60
+expect pxql -11
+turn K4 1
+turn K1 28 5
+turn K3 8 5
+wait 60
+expect pxmid 28
+sum keep
+press SEL
+tap REC
+release SEL
+wait 60
+expect_msg FLAT / SEL + REC
+expect pxmid 0
+press SEL
+tap REC
+release SEL
+wait 60
+expect pxmid 28
+sum same UNDO
+# MID EQ, the same
+pg EQ 1
+turn K1 60 5
+turn K3 -30 5
+wait 60
+card K1 DB=+24_DB
+card K3 Q=0.2
+expect meg0 24
+wait 600
+turn K3 -2
+wait 60
+card K3 Q=SHELF_0.6
+expect_msg BAND 1 Q / SHELF 0.6
+turn K1 -36 5
+wait 60
+expect meg0 -12
+shot eqs_mid.png
+sum keep
+# nothing at 0 DB, whatever its Q: the header says so
+pg EQ 1
+turn K4 1
+wait 60
+nh K3 DB_IS_AT_0
+turn K4 -1
+wait 60
+nh K3 -
+# the KICK EQ as it was: +-12, its Q as before
+pg EQ LAST
+turn K1 40 5
+wait 60
+card K1 DB=+12.0DB
+turn K1 -12 5
+wait 60
+shot eqs_kick.png
+# kept by a restart, every byte of it
+khash keep
+tap SAVE
+wait 1500
+reboot
+wait 4500
+khash same
+expect pxql -11
+expect pxmid 28
+expect meg0 -12
+# copied onto another kick, the SHELF and the DB past 18 with it
+tap EDIT
+wait 300
+press SEL
+wait 50
+tap ARP
+release SEL
+wait 200
+turn PRESET 1 10
+wait 200
+expect pxmid 0
+press SEL
+wait 50
+tap ARP
+release SEL
+wait 300
+expect pxql -11
+expect pxmid 28
+expect meg0 -12

@@ -154,13 +154,14 @@ typedef struct {
     int8_t dark;                         /* DARK / RAW, -100..100 (0 the kick as it is) */
     uint8_t fix;                         /* KICK_FIX_*: a bit a repaired knob this kick uses (0 as ever) */
 #if LB_KM3
-#define KICK_MOVE_LOW 42                 /* (.mov past it: the lows leave too) */
 #define KICK_TMP_N 6u
     /* (27 Dec 2026, the second round; the four bytes left free, 0 in every save: each at 0 is nothing, bit for bit) */
     uint8_t evo;                         /* LAST's EVOLVE, an int8_t: 1..100 it comes along the kick, -1..-100 it leaves (kick.c la_out_of) */
     uint8_t lch;                         /* LAST's TYPE, KLC_* */
     uint8_t tmp;                         /* REESE, GRAVEL on the tempo: 1 .. KICK_TMP_N, COLOUR's places left of its 0 % (0 and any other: none) */
-    uint8_t mov;                         /* MOVE, an int8_t, -100..100 (kick.c mv_make) */
+    uint8_t mov;                         /* MOVE, what the dirt does up to the next kick: KICK_MV + KMV_* (kick.c mv_over; LB_KM4);
+                                          * -100..100 was the second round's SWELL and KNOCKS: kept, not heard */
+#define KICK_MV 100u
 #else
     uint8_t rsv[4];
 #endif
@@ -174,13 +175,11 @@ uint32_t kick_motor_rate(uint32_t col);  /* MOTOR's COLOUR: 0 1/32, 1/16T, 1/16,
 float kick_knocks(uint32_t col);         /* (24 Dec 2026) CRACKLE's COLOUR: its knocks a second */
 /* MOTEUR 2: hit */
 #include "brk.h"
+enum { KMV_SLAM = 1, KMV_STROKES = 3, KMV_SWELL = 5, KMV_332, KMV_N };   /* (SLAM 1/2, 3/4; STROKES 3, 4) */
 #if LB_KM3
-enum { KLC_ROUND, KLC_PULSE,
-#if LB_KTN
-       KLC_TORN,
-#endif
-       KLC_N };   /* LAST's characters (lch) */
-#define KICK_LAST_ST 9u                  /* (what kick_last_on keeps: floats) */
+enum { KLC_ROUND, KLC_PULSE, KLC_TORN, KLC_RIPS, KLC_N };   /* LAST's characters (lch); .. those that are there */
+#define KLC_HAS(c) ((c) < KLC_N && !((!LB_K4_TORN << KLC_TORN | !LB_K4_RIPS << KLC_RIPS) >> (c) & 1))
+#define KICK_LAST_ST (LB_K4_TEAR ? 13u : 9u)                  /* (what kick_last_on keeps: floats) */
 #else
 #define KICK_LAST_ST 3u
 #endif
@@ -242,7 +241,26 @@ typedef struct {
     uint8_t rsv[1];
 } kick_px_t;
 #define KICK_XO_N 53u
-#define KICK_PX_DB 18
+#define KICK_PX_DB (LB_KEQ_GAIN ? 30 : 18)
+#define KICK_ME_DB 24
+#if LB_KEQ
+/* (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en terme de sonorités") THE BANDS of
+ * the PRE EQ and of the MID EQ, further: the PRE EQ's GAIN to +-30 dB (18 before; the MID EQ's stays 24: past it two bells of today do the
+ * same, measured), and under the widest bell their Q's steps go on, from
+ * KICK_EQ_SH down to KICK_EQ_QLO: the band is a SHELF, all that is under its FREQ up or down by its GAIN, its own Q 0.5 x 2^(n / 4), 0.5
+ * up to 4 (a hump at its edge). An older firmware plays a GAIN past its end at that end, a SHELF as its widest bell, and keeps both */
+#if LB_KEQ_SHELF
+#define KICK_EQ_SH (-9)
+#define KICK_EQ_QLO (-21)
+#else
+#define KICK_EQ_SH (-99)
+#define KICK_EQ_QLO (-8)
+#endif
+float kick_eq_q(float q0, int32_t qs);   /* (a band's Q at its step qs, a bell's from q0; the shelf's: the screen too) */
+float kick_eq_db(float gd, float q, int sh, float w);   /* (the screen: a band's gain, dB, at w times its FREQ; sh: a low shelf) */
+#else
+#define KICK_EQ_QLO (-8)
+#endif
 void kick_set_px(const kick_px_t *x);    /* main loop: the kick playing's */
 /* LOAF BREAKER (2 Dec 2026, FLEXOR: "ok pour les distos ... n'y a il pas d'autres types de drive"; the D+ TYPEs of 0.9.108
  * changed nothing at his levels, D+ DRIVE at its bottom): WRECK, a stage of its own after the DISTOs (before the SUB
@@ -270,12 +288,21 @@ typedef struct {
     int8_t g[4], f[4], q[4];             /* MID EQ: each band's GAIN dB, FREQ semitones from its own, Q step */
     uint8_t push, clip;                  /* GLUE: PUSH dB 0..36, CLIP KICK_GL_* */
     int8_t out;                          /* GLUE: OUT dB -24..12 */
-    uint8_t rsv;
+    uint8_t ty;                          /* (27 Dec 2026, LB_KEQ) what each band is, KICK_ME_*, two bits a band, band 1's the lowest; 0 (every
+                                          * save of before): four bells. Without LB_KEQ kept and not read */
 } kick_me_t;
+/* CLIP: what comes out of the band is clipped, then goes to the next one: up to four stages of EQ and clip, its DB the drive. PHASE: the
+ * band's own curve, its wave turned round: the same colour, the dirt after it bites elsewhere. Both at 0 DB too (a CLIP's then is what the
+ * bands before it lifted). 3 is nobody's: a BELL, as one whose line is 0 in lb_custom.h */
+enum { KICK_ME_BELL, KICK_ME_CLIP, KICK_ME_PHASE, KICK_ME_N };
+#if LB_KEQ_TY
+uint32_t kick_me_ty(const kick_me_t *m, uint32_t b);
+#endif
 enum { KICK_GL_OFF, KICK_GL_HARD, KICK_GL_SOFT, KICK_GL_N };
-#define KICK_ME_DB 24
 void kick_set_me(const kick_me_t *m);    /* main loop: the kick playing's */
+#if !LB_KEQ
 float kick_me_db(const kick_me_t *m, int band, float hz);   /* (the screen: the MID EQ at hz, its band b or all (-1), dB) */
+#endif
 void kick_set_wr(const kick_wr_t *w);    /* main loop: the kick playing's */
 /* (9 Dec 2026, FLEXOR: "une wavetable de distorsion"; "dans la Wavetable ... tous les types de disto qu'il y a déjà
  * dans Disto Plus ... remplacer complètement cet endroit"; "plusieurs [tables] sélectionnables qui soient pertinentes")

@@ -228,7 +228,7 @@ static void selk_value(uint32_t f, int i, char *t)
         if (i)
             return;
         if (f >= SK_PREQ)                /* (0.9.94: a band's Q) */
-            hundredths_text(kpx_qv(x, f - SK_PREQ), t);
+            hundredths_text(kpx_qv(x, f - SK_PREQ), kq_text(*kpx_q((kick_px_t *)x, f - SK_PREQ), t));
         else if (f == SK_GATE) {
             if (!set.gate || set.gate >= 100u)
                 text_cat(t, "OFF");
@@ -353,7 +353,7 @@ static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's, BRK FLT) */
         const kick_px_t *x = kpx_now();
         uint32_t b = (f - SK_PRE) % 3u;
-        return i ? 0.0f : f >= SK_PREQ ? (float)(*kpx_q((kick_px_t *)x, f - SK_PREQ) + 8) * 0.05f : f == SK_GATE ? (set.gate && set.gate < 100u ? (float)set.gate * 0.01f : 1.0f) : f == SK_XO ? (float)x->xo / (float)KICK_XO_N : f == SK_BFLT ? (set.fx.dj + 1.0f) * 0.5f :
+        return i ? 0.0f : f >= SK_PREQ ? (float)(*kpx_q((kick_px_t *)x, f - SK_PREQ) - KICK_EQ_QLO) * (1.0f / (float)(12 - KICK_EQ_QLO)) : f == SK_GATE ? (set.gate && set.gate < 100u ? (float)set.gate * 0.01f : 1.0f) : f == SK_XO ? (float)x->xo / (float)KICK_XO_N : f == SK_BFLT ? (set.fx.dj + 1.0f) * 0.5f :
                f >= SK_PRE + 3u ? (float)(x->eq_f[b] - KPX_FLO[b]) / (float)(KPX_FHI[b] - KPX_FLO[b]) :
                (float)(x->eq_g[b] + KICK_PX_DB) * (1.0f / (2.0f * KICK_PX_DB));
     }
@@ -444,7 +444,7 @@ static void selk_turn(uint32_t f, int i, int32_t d)
             return;
         if (f >= SK_PREQ) {              /* (0.9.94: a band's Q, a step a detent, -8 .. 12 as its page) */
             int8_t *q = kpx_q(x, f - SK_PREQ);
-            *q = (int8_t)clamp((int32_t)*q + d, -8, 12);
+            *q = (int8_t)kq_step(*q, d, 12);
         } else if (f == SK_XO)           /* (29 Nov 2026, FLEXOR: "si le paramètre xfreq est assigné à un knob, il
                                           * fonctionne dépendamment du mute ou du unmute": the knob the frequency
                                           * alone, 40 .. 300 Hz, never OFF, never the XSB key's mute; the KICK menu's X

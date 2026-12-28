@@ -135,6 +135,10 @@ static void rand_src(void)
         s.tmp = (uint8_t)(chance(40) ? ri(1, KICK_TMP_N + 1) : 0);   /* (REESE, GRAVEL in the tempo; one nobody knows) */
         s.mov = (uint8_t)(chance(50) ? ri(-128, 127) : 0);   /* (MOVE, LAST's EVOLVE, the numbers past their ends too) */
         s.evo = (uint8_t)(chance(50) ? ri(-128, 127) : 0);
+#if LB_KM4
+        if (s.mov)
+            s.mov = (uint8_t)(KICK_MV + s.mov % (KMV_N + 1u));   /* (MOVE's own numbers mostly) */
+#endif
 #endif
     }
     kick_set_src(&s);
@@ -198,13 +202,13 @@ static void rand_kick_more(void)
     memset(&px, 0, sizeof px);
     if (chance(60)) {
         for (i = 0; i < 3; i++)
-            px.eq_g[i] = (int8_t)(chance(60) ? ri(-18, 18) : 0);
+            px.eq_g[i] = (int8_t)(chance(60) ? ri(-KICK_PX_DB, KICK_PX_DB) : 0);
         px.eq_f[0] = (int8_t)ri(-24, 86);    /* (ui/kick.c KPX_FLO / KPX_FHI: 20 Hz .. 12 kHz) */
         px.eq_f[1] = (int8_t)ri(-59, 51);
         px.eq_f[2] = (int8_t)ri(-87, 24);
-        px.eq_q = (int8_t)ri(-8, 12);
-        px.eq_qe[0] = (int8_t)ri(-8, 12);
-        px.eq_qe[1] = (int8_t)ri(-8, 12);
+        px.eq_q = (int8_t)ri(KICK_EQ_QLO, 12);     /* (LB_KEQ: a SHELF under -8) */
+        px.eq_qe[0] = (int8_t)ri(KICK_EQ_QLO, 12);
+        px.eq_qe[1] = (int8_t)ri(KICK_EQ_QLO, 12);
     }
     if (chance(50)) {
         px.xo = (uint8_t)ri(0, KICK_XO_N);
@@ -234,15 +238,19 @@ static void rand_kick_more(void)
         memset(&me, 0, sizeof me);
         if (chance(40))
             for (j = 0; j < 4u; j++) {
-                me.g[j] = (int8_t)ri(-24, 24);
+                me.g[j] = (int8_t)ri(-KICK_ME_DB, KICK_ME_DB);
                 me.f[j] = (int8_t)ri(-36, 36);
-                me.q[j] = (int8_t)ri(-8, 16);
+                me.q[j] = (int8_t)ri(KICK_EQ_QLO, 16);
             }
         if (chance(40)) {
             me.clip = (uint8_t)ri(0, KICK_GL_N - 1);
             me.push = (uint8_t)ri(0, 36);
             me.out = (int8_t)ri(-24, 12);
         }
+#if LB_KEQ
+        if (chance(40))
+            me.ty = (uint8_t)ri(0, 255);
+#endif
         kick_set_me(&me);
     }
     memset(&ps, 0, sizeof ps);

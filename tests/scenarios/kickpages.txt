@@ -257,22 +257,22 @@ kpsame EQ.0.3 38.3
 kpsame EQ.1.1 49.2
 kpsame EQ.1.2 49.3
 kpsame EQ.1.3 49.4
-kpsame EQ.2.1 40.1
-kpsame EQ.2.2 40.2
-kpsame EQ.2.3 40.3
+kpsame EQ.9.1 40.1
+kpsame EQ.9.2 40.2
+kpsame EQ.9.3 40.3
 turn K4 +1
 wait 100
-kpsame EQ.2.1 41.1
-kpsame EQ.2.2 41.2
-kpsame EQ.2.3 41.3
+kpsame EQ.9.1 41.1
+kpsame EQ.9.2 41.2
+kpsame EQ.9.3 41.3
 turn K4 +1
 wait 100
-kpsame EQ.2.1 42.1
-kpsame EQ.2.2 42.2
-kpsame EQ.2.3 42.3
+kpsame EQ.9.1 42.1
+kpsame EQ.9.2 42.2
+kpsame EQ.9.3 42.3
 turn K4 +1
 wait 100
-kpsame EQ.2.1 40.4
+kpsame EQ.9.1 40.4
 # STACK's SOLO: what is heard, never saved. WRECK's TYPE: OFF GABBER DESK TAPE BITS DECIMATE DIODE STAGES, and no further
 pg TAIL 3
 wait 100

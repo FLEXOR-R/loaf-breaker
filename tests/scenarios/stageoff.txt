@@ -78,7 +78,7 @@ offs - -
 pg EQ 1
 wait 60
 offs - -
-pg EQ 2
+pg EQ LAST
 wait 60
 offs - -
 pg KICK_FX 0
