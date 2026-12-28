@@ -50,9 +50,6 @@ static void ovl_push(void)
     ovl_set(on, set.ovl_amt, set.ovl_rate, set.ovl_sweep);
 #endif
 }
-#if LB_FX2
-static const char *no_kick_why(void);    /* (held.c) */
-static uint32_t ov_heard(void) { return (ovl_held | ovl_latched | ovl_pad_bits()) & ~o2_hush(); }   /* (of those on, those that sound: the lights, the tiles) */
 #if LB_VIS
 static int vw_on(uint32_t now)           /* (each pass) a white key's effect has its picture now: held, on, over the page it was pressed for */
 {
@@ -62,10 +59,13 @@ static int vw_on(uint32_t now)           /* (each pass) a white key's effect has
             vw_k[i] = 0u;
     for (i = 0; i < 16u && !vw_k[vw_i]; i++)   /* (the last one let go: another still down, at once) */
         vw_i = (vw_i + 1u) & 15u;
-    return vw_k[vw_i] && now - vw_t >= 300u && (r == R_OV || r == R_OV2 || r == R_MY || my_over()) &&
+    return vw_k[vw_i] && now - vw_t >= 300u && (r == R_OV || (LB_FX2 && r == R_OV + 1u) || r == R_MY || my_over()) &&
            (ovl_held | ovl_latched | ovl_pad_bits()) >> (vw_k[vw_i] - 1u) & 1u;
 }
 #endif
+#if LB_FX2
+static const char *no_kick_why(void);    /* (held.c) */
+static uint32_t ov_heard(void) { return (ovl_held | ovl_latched | ovl_pad_bits()) & ~o2_hush(); }   /* (of those on, those that sound: the lights, the tiles) */
 static int arpk_lit(uint32_t j) { return arpk_on(j) && ov_heard() >> arpk_fx(j) & 1u; }
 static int ov_again(uint32_t e)          /* (latched, waiting under another on the line: a press brings it back, it isn't off) */
 {
@@ -190,6 +190,9 @@ static int ov_white(uint32_t i, uint32_t down)
 #else
         int lat = set.ovl_latch && i != OV_RISE;   /* (0.9.95: RISE never latches) */
         ov_hand(i);
+#if LB_VIS
+        vw_press(i, i);
+#endif
 #endif
         if (lat)
             ovl_latched ^= b;

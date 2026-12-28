@@ -35,6 +35,9 @@ card K1 SETTING=SCREAM
 expect_text WHAT IT LEAVES, WHAT IT PUSHES
 turn K1 -1
 wait 60
+card K1 SETTING=CLIP
+turn K1 -1
+wait 60
 card K1 SETTING=CLEAN
 expect_text A CLEAN SUB, A KICK BLENDED IN
 turn K1 -60 5

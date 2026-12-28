@@ -475,15 +475,15 @@ wait 40
 at DIST 8
 pg EQ 0
 wait 40
-turn ALGO 2
+turn ALGO 3
 wait 40
-at EQ 2
+at EQ 3
 turn ALGO 1
 wait 40
 at EQ 0
 turn ALGO -1
 wait 40
-at EQ 2
+at EQ 3
 pg KICK_FX 0
 wait 40
 turn ALGO 1
@@ -497,37 +497,37 @@ wait 40
 at KICK_FX 1
 pg SNARE 0
 wait 40
-turn ALGO 1
+turn ALGO 10
 wait 40
-at SNARE 1
+at SNARE 10
 turn ALGO 1
 wait 40
 at SNARE 0
 turn ALGO -1
 wait 40
-at SNARE 1
+at SNARE 10
 pg HAT 0
 wait 40
-turn ALGO 1
+turn ALGO 9
 wait 40
-at HAT 1
+at HAT 9
 turn ALGO 1
 wait 40
 at HAT 0
 turn ALGO -1
 wait 40
-at HAT 1
+at HAT 9
 pg CLAP 0
 wait 40
-turn ALGO 1
+turn ALGO 8
 wait 40
-at CLAP 1
+at CLAP 8
 turn ALGO 1
 wait 40
 at CLAP 0
 turn ALGO -1
 wait 40
-at CLAP 1
+at CLAP 8
 pg DROP 0
 wait 40
 turn ALGO 2

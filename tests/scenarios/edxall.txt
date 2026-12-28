@@ -71,7 +71,7 @@ expect tat 21
 expect tn 3
 sysex F0 7D 43 48 0D 00 02 02 04 00 01 01 F7
 wait 20
-expect tat 281
+expect tat 291
 expect tn 4
 # GLO: BREAK's page (EDIT's now), SCREEN; MIX: LEVELS for ROUTING's, DUCK, CROSS
 sysex F0 7D 43 48 0D 00 02 03 01 00 01 01 F7
@@ -123,17 +123,17 @@ expect tn 15
 # numbers nobody has any more: nothing turns
 sysex F0 7D 43 48 08 00 02 01 01 01 00 F7
 wait 20
-expect tat 21
+expect tat 111
 expect tn 16
 sysex F0 7D 43 48 08 00 02 0C 01 01 00 F7
 wait 20
-expect tat 31
+expect tat 131
 expect tn 17
-sysex F0 7D 43 48 08 00 02 05 01 01 00 F7
+sysex F0 7D 43 48 08 00 02 0A 01 01 00 F7
 sysex F0 7D 43 48 0D 00 02 03 04 00 01 01 F7
 sysex F0 7D 43 48 08 00 00 2B 01 01 00 F7
 wait 20
-expect tat 31
+expect tat 131
 expect tn 17
 # several detents in one ask: a door has them one by one
 sysex F0 7D 43 48 0D 20 02 05 03 00 01 7D F7

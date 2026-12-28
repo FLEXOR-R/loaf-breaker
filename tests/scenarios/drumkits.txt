@@ -62,7 +62,7 @@ pg CLAP 0
 wait 100
 turn K1 9 20
 turn K4 6 20
-pg SNARE 1
+pg SNARE 2
 wait 100
 turn K1 -5 20
 turn K4 1 20

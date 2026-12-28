@@ -1,0 +1,30 @@
+# A WHITE KEY'S EFFECT HELD ON ARP, EFFECTS, ITS PICTURE (28 Dec 2026, the public firmware: its sixteen; the BLACK's thirty-two: whitepics): shown 99, as whitepics.txt says
+wait 4500
+tap PLAY
+wait 2300
+tap ARP
+wait 300
+at EFFECTS
+tapkey w0
+wait 100
+expect shown -1
+key w0 down
+wait 150
+expect shown -1
+wait 250
+expect shown 99
+card K1 AMOUNT=70_%
+shot vw1_dive.png
+key w6 down
+wait 400
+expect shown 99
+shot vw1_ring.png
+key w6 up
+wait 60
+expect shown 99
+key w0 up
+wait 60
+expect shown -1
+# a black key's, over any page: ARP's own
+tap HOME
+wait 200

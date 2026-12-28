@@ -1,7 +1,7 @@
 # LOAF BREAKER (24 Dec 2026, evo SPEC 2.2): SOUND's wheel, on EDIT's SNARE, HAT and CLAP, has OWN at its left end: the drum as the page found
 # it. One detent too many never loses a drum: the wheel back at its left end gives it whole, to the last byte, what its two pages changed on it
 # before the wheel left it and what a LAB of 0.9.138 had written in it too. Kept while that drum's two pages are up; another page and back, another
-# KIT, another memory (SEQ's row), a paste: the drum as it is then is OWN. A drum made in a LAB says so when its page opens, once a power-on.
+# KIT, another memory (SEQ's row), a paste: the drum as it is then is OWN.
 # (pown: the wheel is on OWN; psn, phh, pcp: the memory each drum has in hand; drlab V N: drum V's memory has a LAB in it)
 wait 4200
 pg SNARE 0
@@ -52,9 +52,9 @@ sum same OWN_AFTER_LFO
 turn K2 5 20
 turn K3 -4 20
 turn K4 -3 20
-turn ALGO 1 20
+pg SNARE 2
 wait 100
-at SNARE 1
+at SNARE 2
 turn K1 3 20
 turn K2 -6 20
 turn K3 7 20
@@ -62,7 +62,7 @@ turn K4 2 20
 wait 100
 card K4 DIRT=FOLD
 sum keep
-turn ALGO 1 20
+pg SNARE 0
 wait 100
 at SNARE 0
 card K1 SOUND=OWN
@@ -70,21 +70,21 @@ turn K1 9 20
 wait 100
 card K1 SOUND=SHRAPNEL
 turn K3 6 20
-turn ALGO 1 20
+pg SNARE 2
 wait 100
 turn K1 5 20
-turn ALGO -1 20
+pg SNARE 0
 wait 100
 card K1 SOUND=SHRAPNEL
 turn K1 -30 20
 wait 100
 card K1 SOUND=OWN
 sum same MY_SNARE
-turn ALGO 1 20
+pg SNARE 2
 wait 100
 card K4 DIRT=FOLD
 # its page left: what is heard then is OWN, and the wheel starts from it
-turn ALGO 1 20
+pg SNARE 0
 turn K1 7 20
 wait 100
 card K1 SOUND=FAT
@@ -129,13 +129,13 @@ turn K1 -1 20
 wait 100
 card K1 SOUND=OWN
 sum same FROM_THE_STUDIO
-# made in a LAB: said once, at the foot, when its page opens; its bytes whole in the save, gone with another sound, back with OWN
+# made in a LAB: not said at the foot when its page opens (it was until 28 Dec 2026, when the public firmware had no page of a LAB); its bytes whole in the save, gone with another sound, back with OWN
 pg PRESET 0
 drlab 0 7
 drlab 2 9
 pg SNARE 0
 wait 60
-expect footsay 1
+expect footsay 0
 sum keep
 turn K1 3 20
 turn K1 -3 20
@@ -150,13 +150,13 @@ wait 60
 expect footsay 0
 pg CLAP 0
 wait 60
-expect footsay 1
+expect footsay 0
 wait 2000
 # the break's own hit has no LAB to speak of
 drlab 1 5
 pg HAT 0
 wait 60
-expect footsay 1
+expect footsay 0
 wait 2000
 turn PRESET 1 20
 drlab 1 5

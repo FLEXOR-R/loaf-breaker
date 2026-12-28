@@ -32,7 +32,7 @@ at CLAP 0
 expect einst 3
 turn ALGO -1 20
 wait 100
-at CLAP 1
+at CLAP 8
 turn ALGO 1 20
 wait 100
 at CLAP 0

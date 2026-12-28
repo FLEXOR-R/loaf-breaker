@@ -454,30 +454,174 @@ turn ALGO 1
 wait 200
 at SNARE 1
 expect chip 1
-expect chips 2
-expect_text THE SNARE, THE HAT, THE CLAP
+expect chips 6
+expect_text ONE OF A BREAK'S OWN, KEPT
 wait 1200
 cards
 pix lit SNARE_1
 texts
 turn ALGO 1
 wait 200
+at SNARE 2
+expect chip 2
+expect chips 6
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit SNARE_2
+texts
+turn ALGO 1
+wait 200
+at SNARE 3
+expect chip 3
+expect chips 6
+expect_text ITS DROP, ITS TAIL, ITS ROOM
+wait 1200
+cards
+pix lit SNARE_3
+texts
+turn ALGO 1
+wait 200
+at SNARE 4
+expect chip 4
+expect chips 6
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_4
+texts
+turn ALGO 1
+wait 200
+at SNARE 5
+expect chip 5
+expect chips 6
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_5
+texts
+turn ALGO 1
+wait 200
+at SNARE 6
+expect chip 6
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_6
+texts
+turn ALGO 1
+wait 200
+at SNARE 7
+expect chip 7
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_7
+texts
+turn ALGO 1
+wait 200
+at SNARE 8
+expect chip 8
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_8
+texts
+turn ALGO 1
+wait 200
+at SNARE 9
+expect chip 9
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_9
+texts
+turn ALGO 1
+wait 200
+at SNARE 10
+expect chip 10
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit SNARE_10
+texts
+turn ALGO 1
+wait 200
 at SNARE 0
 expect chip 0
-expect chips 2
+expect chips 6
 expect_text THE SNARE, THE HAT, THE CLAP
+texts
+turn ALGO -1
+wait 200
+at SNARE 10
+expect chip 10
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at SNARE 9
+expect chip 9
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at SNARE 8
+expect chip 8
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at SNARE 7
+expect chip 7
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at SNARE 6
+expect chip 6
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at SNARE 5
+expect chip 5
+expect chips 6
+texts
+turn ALGO -1
+wait 200
+at SNARE 4
+expect chip 4
+expect chips 6
+texts
+turn ALGO -1
+wait 200
+at SNARE 3
+expect chip 3
+expect chips 6
+texts
+turn ALGO -1
+wait 200
+at SNARE 2
+expect chip 2
+expect chips 6
 texts
 turn ALGO -1
 wait 200
 at SNARE 1
 expect chip 1
-expect chips 2
+expect chips 6
 texts
 turn ALGO -1
 wait 200
 at SNARE 0
 expect chip 0
-expect chips 2
+expect chips 6
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -535,30 +679,158 @@ turn ALGO 1
 wait 200
 at HAT 1
 expect chip 1
-expect chips 2
-expect_text THE SNARE, THE HAT, THE CLAP
+expect chips 5
+expect_text ONE OF A BREAK'S OWN, KEPT
 wait 1200
 cards
 pix lit HAT_1
 texts
 turn ALGO 1
 wait 200
+at HAT 2
+expect chip 2
+expect chips 5
+expect_text THE SNARE, THE HAT, THE CLAP
+wait 1200
+cards
+pix lit HAT_2
+texts
+turn ALGO 1
+wait 200
+at HAT 3
+expect chip 3
+expect chips 5
+expect_text THE OPEN HAT, THE TAIL, THE ROOM
+wait 1200
+cards
+pix lit HAT_3
+texts
+turn ALGO 1
+wait 200
+at HAT 4
+expect chip 4
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit HAT_4
+texts
+turn ALGO 1
+wait 200
+at HAT 5
+expect chip 5
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit HAT_5
+texts
+turn ALGO 1
+wait 200
+at HAT 6
+expect chip 6
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit HAT_6
+texts
+turn ALGO 1
+wait 200
+at HAT 7
+expect chip 7
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit HAT_7
+texts
+turn ALGO 1
+wait 200
+at HAT 8
+expect chip 8
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit HAT_8
+texts
+turn ALGO 1
+wait 200
+at HAT 9
+expect chip 9
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit HAT_9
+texts
+turn ALGO 1
+wait 200
 at HAT 0
 expect chip 0
-expect chips 2
+expect chips 5
 expect_text THE SNARE, THE HAT, THE CLAP
+texts
+turn ALGO -1
+wait 200
+at HAT 9
+expect chip 9
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 8
+expect chip 8
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 7
+expect chip 7
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 6
+expect chip 6
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 5
+expect chip 5
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 4
+expect chip 4
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 3
+expect chip 3
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at HAT 2
+expect chip 2
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at HAT 1
 expect chip 1
-expect chips 2
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at HAT 0
 expect chip 0
-expect chips 2
+expect chips 5
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -616,7 +888,7 @@ turn ALGO 1
 wait 200
 at CLAP 1
 expect chip 1
-expect chips 2
+expect chips 5
 expect_text THE SNARE, THE HAT, THE CLAP
 wait 1200
 cards
@@ -624,22 +896,134 @@ pix lit CLAP_1
 texts
 turn ALGO 1
 wait 200
+at CLAP 2
+expect chip 2
+expect chips 5
+expect_text ITS TAIL, ITS ROOM
+wait 1200
+cards
+pix lit CLAP_2
+texts
+turn ALGO 1
+wait 200
+at CLAP 3
+expect chip 3
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit CLAP_3
+texts
+turn ALGO 1
+wait 200
+at CLAP 4
+expect chip 4
+expect chips 5
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit CLAP_4
+texts
+turn ALGO 1
+wait 200
+at CLAP 5
+expect chip 5
+expect chips 4
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit CLAP_5
+texts
+turn ALGO 1
+wait 200
+at CLAP 6
+expect chip 6
+expect chips 4
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit CLAP_6
+texts
+turn ALGO 1
+wait 200
+at CLAP 7
+expect chip 7
+expect chips 4
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit CLAP_7
+texts
+turn ALGO 1
+wait 200
+at CLAP 8
+expect chip 8
+expect chips 4
+expect_text THE LAB: A DRUM MADE PART BY PART
+wait 1200
+cards
+pix lit CLAP_8
+texts
+turn ALGO 1
+wait 200
 at CLAP 0
 expect chip 0
-expect chips 2
+expect chips 5
 expect_text THE SNARE, THE HAT, THE CLAP
+texts
+turn ALGO -1
+wait 200
+at CLAP 8
+expect chip 8
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at CLAP 7
+expect chip 7
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at CLAP 6
+expect chip 6
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at CLAP 5
+expect chip 5
+expect chips 4
+texts
+turn ALGO -1
+wait 200
+at CLAP 4
+expect chip 4
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at CLAP 3
+expect chip 3
+expect chips 5
+texts
+turn ALGO -1
+wait 200
+at CLAP 2
+expect chip 2
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at CLAP 1
 expect chip 1
-expect chips 2
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at CLAP 0
 expect chip 0
-expect chips 2
+expect chips 5
 press SEL
 turn SELECT 7
 turn ALGO 1

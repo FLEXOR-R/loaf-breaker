@@ -45,7 +45,7 @@ wait 300
 expect kqb0 2
 turn K1 -30 60
 wait 200
-expect pxhigh -18
+expect pxhigh -30
 turn K3 -2 60
 wait 200
 expect pxqh -2

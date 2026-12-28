@@ -84,27 +84,27 @@
 #define LB_FX2 0
 #endif
 #ifndef LB_VIS                           /* (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent") a picture for
-                                          * the black keys held that had none (ui/pads.c fx_bar). The CUSTOM BLACK's alone (tools/custom_commit.py), with
-                                          * LB_FX2; at 0 the image is byte for byte the one without them */
-#define LB_VIS 0
+                                          * the black keys held that had none (ui/pads.c fx_bar). Every firmware's since 28 Dec 2026 (FLEXOR's page to
+                                          * tick, "De la CUSTOM à la publique"); LB_FX2 or not */
+#define LB_VIS 1
 #endif
 #ifndef LB_KM3                           /* (27 Dec 2026, FLEXOR, "Go kick ultracode", to the offer of a clip that evolves along the kick, several
                                           * characters for LAST, REESE and GRAVEL on the tempo) the kick's second round: the last four bytes of
-                                          * kick_src_t (dsp/kick.h: evo, lch, tmp, mov; each 0: nothing). The CUSTOM BLACK's alone
-                                          * (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
-#define LB_KM3 0
+                                          * kick_src_t (dsp/kick.h: evo, lch, tmp, mov; each 0: nothing). Every firmware's since 28 Dec 2026
+                                          * (FLEXOR's page to tick) */
+#define LB_KM3 1
 #endif
 #ifndef LB_KM4                           /* (28 Dec 2026, FLEXOR's ear on the second round: SWELL and TORN to be done again, KNOCKS not answered) the kick's third
-                                          * round, six sounds (docs/notes/kick-sound.md). The CUSTOM BLACK's alone (tools/custom_commit.py): 0, nothing
-                                          * of it. A line each under it: 0 instead of LB_KM4 takes that one out alone; its number (kick_src_t's mov, lch)
+                                          * round, six sounds (docs/notes/kick-sound.md). Every firmware's since 28 Dec 2026 (FLEXOR's page to tick): 0,
+                                          * nothing of it. A line each under it: 0 instead of LB_KM4 takes that one out alone; its number (kick_src_t's mov, lch)
                                           * stays its own, kept in a save and not heard */
-#define LB_KM4 0
+#define LB_KM4 1
 #endif
 #ifndef LB_KEQ                           /* (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en terme de
-                                          * sonorités") the bands of the PRE EQ and of the MID EQ, further. The CUSTOM BLACK's alone (tools/custom_commit.py):
-                                          * 0, nothing of it. Its four things under it, a line each: 0 instead of LB_KEQ takes that one out alone, the
+                                          * sonorités") the bands of the PRE EQ and of the MID EQ, further. Every firmware's since 28 Dec 2026 (FLEXOR's page to
+                                          * tick): 0, nothing of it. Its four things under it, a line each: 0 instead of LB_KEQ takes that one out alone, the
                                           * others as they are; a kick saved with it keeps its bytes and plays as its band was before */
-#define LB_KEQ 0
+#define LB_KEQ 1
 #endif
 #ifndef LB_KEQ_GAIN
 #define LB_KEQ_GAIN LB_KEQ               /* PRE EQ, K1 DB: to +-30 dB (18 before) */
@@ -166,7 +166,11 @@
                                           * key's rhythm whatever K2 says, so R KILL leaves the list; key 16's one kick plays through it, as before */
 #endif
 #ifndef LB_BHIT
-#define LB_BHIT (LB_FX2 && LB_CUSTOM_DRUMS)   /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum
-                                          * lab") the snare and the hat, any of any break's, whatever break plays (ui/perchit.c) */
+#if LB_CUT_DRUMS || LB_NOBRK || LB_BIG
+#define LB_BHIT 0
+#else
+#define LB_BHIT 1                        /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum
+                                          * lab") the snare and the hat, any of any break's, whatever break plays (ui/perchit.c); the public firmware's too since 28 Dec 2026 */
+#endif
 #endif
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

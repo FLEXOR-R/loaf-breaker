@@ -1,0 +1,52 @@
+# A SNARE OUT OF THE BANK'S SIXTH BREAK, WHICH STANDS AFTER THE PLAYER'S OWN (28 Dec 2026; app.c un_swap; the public firmware alone): the drum keeps that
+# break when the player adds one of theirs or takes it out, as a pattern and a drop do; one out of a break that is gone says GONE, and is silent.
+#   app/build/host/loaf-breaker_host tests/scenarios/hitsix.txt app/build/scenarios
+master 4096
+own 1
+reboot
+wait 5000
+expect n_user 1
+pg SNARE 1
+wait 200
+card K1 BREAK=OFF
+turn K1 20 10
+wait 2500
+card K1 BREAK=POLYCHR_190
+expect bhn 9
+expect bhkey 1792
+tap SAVE
+wait 1500
+own 0
+reboot
+wait 5000
+expect n_user 0
+pg SNARE 1
+wait 2500
+card K1 BREAK=POLYCHR_190
+expect bhn 9
+expect bhkey 1536
+# and back: the player's own again, this time the drum's
+own 1
+reboot
+wait 5000
+expect n_user 1
+pg SNARE 1
+wait 2500
+card K1 BREAK=POLYCHR_190
+turn K1 -1
+wait 2500
+card K1 BREAK=OWN_1
+card K2 SNARE=NONE
+expect bhn 0
+tap SAVE
+wait 1500
+own 0
+reboot
+wait 5000
+pg SNARE 1
+wait 300
+card K1 BREAK=GONE
+card K2 SNARE=NONE
+turn K1 -1 10
+wait 2500
+expect bhn >0

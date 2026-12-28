@@ -351,10 +351,10 @@ texts
 wait 100
 expect_text GABBER
 shot man_drum-snare.png
-pg HAT 1
+pg HAT 2
 wait 4500
 card K2 NOISE=85%
-card K4 OH_DECAY=424_MS
+card K4 DIRT=SOFT
 shot man_drum-hat.png
 pg BREAK
 wait 4500

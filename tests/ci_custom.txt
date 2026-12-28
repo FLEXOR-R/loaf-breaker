@@ -5,10 +5,10 @@ hq
 kickmodes
 kickmake
 kickmod
-kickfour                 # (the kick's second round, app/lb_custom.h LB_KM3; the CUSTOM BLACK alone)
+kickfour                 # (the kick's second round, app/lb_custom.h LB_KM3; the public list's too)
 lasttype                 # (DIST, LAST: its TYPE and its EVOLVE, LB_KM3)
-kickmove                 # (TAIL, END: MOVE, app/lb_custom.h LB_KM4; the CUSTOM BLACK alone)
-kicktempo                # (REESE and GRAVEL in the tempo, LB_KM3; the CUSTOM BLACK alone)
+kickmove                 # (TAIL, END: MOVE, app/lb_custom.h LB_KM4; the public list's too)
+kicktempo                # (REESE and GRAVEL in the tempo, LB_KM3; the public list's too)
 kickcrack
 kickkeep
 kickstudio
@@ -29,7 +29,7 @@ arptimes                 # (EFFECTS 2: every time of each K3, saved; the CUSTOM 
 mykeys                   # (HOME: MY KEYS, a white key any white key of another page; the CUSTOM BLACK alone)
 mykeysghost              # (MY KEYS: a key once a rhythm, now something else; the CUSTOM BLACK alone)
 myperform                # (MY KEYS: a black key's function on a white key, its third part PERFORM and HOME out of it; the CUSTOM BLACK alone)
-breakhits                # (EDIT, SNARE and HAT, BREAK: a hit of any break; the CUSTOM BLACK alone)
+breakhits                # (EDIT, SNARE and HAT, BREAK: a hit of any break; the public list's too)
 mywhite                  # (GLO, SETUP: MY KEYS in place of the slices; the CUSTOM BLACK alone)
 arplights                # (ARP, EFFECTS 1 and 2: one key in two lit, one tile in two lighter; the CUSTOM BLACK alone)
 arpover
@@ -123,8 +123,8 @@ followroll               # (FOLLOW pressed over a held roll: no kick before the 
 sdropslow                # (SUB DROP, the tempo turned down under it: it sounds up to the 1; the CUSTOM BLACK alone)
 drumheld                 # (KDR, KSN with LATCH OFF: SAVE pressed with the key down keeps no drum out)
 midisame                 # (a white key and a MIDI note on the same slice: the note's end leaves the finger's slice playing)
-eqshelf LB_CLEAR1=1      # (the EQs, further, app/lb_custom.h LB_KEQ: PRE EQ's DB to +-30, a SHELF; the CUSTOM BLACK alone)
-eqkinds LB_CLEAR1=1      # (.. EQ, MID TYPE: a band of the MID EQ a CLIP or a PHASE; the CUSTOM BLACK alone)
+eqshelf LB_CLEAR1=1      # (the EQs, further, app/lb_custom.h LB_KEQ: PRE EQ's DB to +-30, a SHELF; the public list's too)
+eqkinds LB_CLEAR1=1      # (.. EQ, MID TYPE: a band of the MID EQ a CLIP or a PHASE; the public list's too)
 myslicego                # (a slice held by a MY KEYS key goes on when PERFORM is left; the CUSTOM BLACK alone)
 buildtwo                 # (ENV, DROP, ROLLS: a build's own break roll and the player's key of the same one: neither ends the other's)
 chaosheld                # (CHS with LATCH OFF: SAVE pressed with the key down leaves CHAOS off at power-on)

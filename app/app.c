@@ -4626,6 +4626,13 @@ static void un_swap(uint32_t a, uint32_t b)   /* (breaks a and b, one for the ot
     un_two(kfxm.spg, sizeof kfxm.spg[0], a, b);
     un_two(kfxm.spd, 1u, a, b);
     un_two(kfxm.spl, 1u, a, b);
+#if LB_BHIT
+    for (i = 0; i < 2u * PERC_MEMS; i++) {   /* (28 Dec 2026: a SNARE's, a HAT's hit out of a break) */
+        uint8_t *x = perc_xm(i / PERC_MEMS, i);
+        if (x[PX_RSV] == PX_HIT)
+            x[PX_DTIME] = un_no(x[PX_DTIME], a + 1u, b + 1u);
+    }
+#endif
     wk_brk = (wkrow_t)wk_idx();
 }
 static void un_fix(void)

@@ -406,7 +406,11 @@ static int ovl_time_kind(uint32_t e)     /* 1 RATE, 2 SWEEP, 0 none */
 static __attribute__((noinline)) const char *ov_k3t(uint32_t e)
 {
     int k = ovl_time_kind(e);
-    return k == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] : k == 2 ? OVL_SWEEP_NAME[set.ovl_sweep & 3u] : k ? o2_four(e, 0u) : 0;
+#if LB_FX2
+    if (k == 3)
+        return o2_four(e, 0u);
+#endif
+    return k == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] : k == 2 ? OVL_SWEEP_NAME[set.ovl_sweep & 3u] : 0;
 }
 #undef O2_K3_TEXT
 #define O2_K3_TEXT(e, of16) ov_k3t(e)
@@ -1067,9 +1071,6 @@ static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a 
  * had saved (FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): the keys that had one have it again; the others, a name
  * alone on black before, leave the page as it is */
 #if LB_VIS
-#if !LB_FX2
-#error "LB_VIS wants LB_FX2 (fx_bar_of)"
-#endif
 /* A PICTURE FOR THE KEYS THAT HAD NONE (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent"): which one, and when.
  * A switch or a played key: only while what it switches is on and does something (held.c pad_mute_why), 300 ms after its own press (a tap leaves the page as it
  * is), and not over its own page, which says more; KILL BREAK's CUT is over before that. GATE, RANDOM, ARP at once unless they LATCH (a switch then). VP_*,
@@ -1181,7 +1182,7 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
     }
 #endif
 }
-#if LB_FX2
+#if LB_FX2 || LB_VIS
 /* A BLACK KEY HELD, ITS PICTURE (27 Dec 2026: EFFECTS 2; LB_VIS: ARP's first sixteen, the kick's keys, the break's): one bar of the break, 15 px a
  * 16th, as the key makes it, the white line where it is in the bar. Its colours, its height: PERFORM's; a kick (four a bar where the kick's own effects are
  * drawn) the same way, all lows. One loop, fx_bar: a case each, a column is a fx_px_t */
@@ -1359,8 +1360,10 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
     int32_t x, b0 = st->step < 0 ? 0 : (st->step & 16) * 15, n = p > 0 ? p : 60, hit = -240, y = 0, yx = 0, y2 = 0, mx = 0;   /* (the line's run, the mark's) */
     uint32_t mark = 0u;
     const brk_break_t *b = brk_get_break();
+#if LB_FX2
     const float len = k == FP_DBL && ovl_am[OV_DOUBLE] < 100u ? brk_exp2f_c(0.03f * (float)ovl_am[OV_DOUBLE] - 3.0f) :
                       k == FP_FOL && ovl_am[OV_FOLLOW] < 100u ? brk_exp2f_c(0.04f * (float)ovl_am[OV_FOLLOW] - 4.0f) : 1.0f;   /* (their LENGTH) */
+#endif
 #if LB_VIS
     const int32_t on = (int32_t)(ovl_since(e) / (441000u / set.tempo_x10)) - head;   /* (px since the ARP effect came on, at x 0) */
     if (thru || k == FP_KCK)
@@ -1377,9 +1380,10 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
         fx_px_t o = {from + u, -1, 9, FX_MID, 0, 0, 256u, 0u, {0u}};
         uint32_t a;
         switch (k) {
+        case FP_BAR: o.c = b0 + x; break;   /* (LB_VIS: below, as it plays) */
+#if LB_FX2
         case FP_RUSH: a = (uint32_t)(u < n / 2 ? n / 8 : u < n * 3 / 4 ? n / 16 : n / 32), o.c = from + (int32_t)((uint32_t)u % (a > 3u ? a : 3u)); break;   /* (shorter and shorter) */
         case FP_UP: o.y = 98 - up; break;
-        case FP_BAR: o.c = b0 + x; break;   /* (LB_VIS: below, as it plays) */
         case FP_DBL: {                   /* (the loop's eighths, 30 px, as many in a beat as dsp/ovl.c dbl_n says and from dbl_at, each cut where the next begins) */
             const int32_t j = x / 60 * 4, h = (int32_t)dbl_n((uint32_t)j), i = x % 60 * h / 30;
             u = x % 60 - i * 30 / h, u = p == 3 ? u % 15 : u;
@@ -1409,6 +1413,7 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
             break;
         case FP_CLIMB: o.kick = x % 60, o.y = p < 0 ? 24 + up : 84 - up; break;
         case FP_FALL: o.kick = x % 60, o.y = p < 0 ? 98 - bow : 24 + bow; break;
+#endif
         default: break;
         }
 #if LB_VIS
@@ -1459,8 +1464,10 @@ static __attribute__((noinline)) uint32_t fx_bar(uint32_t k, int32_t p, int pad,
 }
 static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 drawn, 0 not one of these */
 {
+#if LB_FX2
     static const uint8_t K2[16] = {FP_REP, FP_RUSH, FP_UP, FP_DBL, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_FOL, FP_SWAP, FP_THROW, FP_RTAIL,
         FP_TCUT, FP_CLIMB, FP_FALL};
+#endif
     const char *n, *w = 0;
     uint32_t e, k;
     int32_t p;
@@ -1480,26 +1487,30 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
         n = OVL_NAME[e], w = ov_k3t(e), k = FP_OV + e, p = 0;
         if (e == OV_OCT)
             int_text(-12 * (int32_t)set.ovl_amt[e] / 100, t), text_cat(t, " ST"), w = t;
+#if LB_FX2
         if (e > 15u)
             k = K2[e - 16u], p = KP_48[o2_get(e, 2u)] * 5 / 4;   /* (its piece, 15 px a 16th) */
+#endif
         if (!fx_wh && !arpk_on(arpk_focus()))      /* (LATCH, pressed off: the bar as it plays) */
             k = FP_BAR;
+#if LB_FX2
         else
+#endif
 #else
         e = pad == BKF_ARP ? arpk_fx(arpk_focus()) : 0u;
         if (e < 16u)
             return 0;
         n = OVL_NAME[e], w = o2_four(e, 0u), k = K2[e - 16u], p = KP_48[o2_get(e, 2u)] * 5 / 4;
 #endif
+#if LB_FX2
         if ((LB_VIS || arpk_on(arpk_focus())) && k != FP_BAR && o2_hush() >> e & 1u)
             k = FP_BAR, w = OV_OVER;     /* (it has ended: the bar as it plays) */
         else if (k == FP_DBL || k == FP_FOL)
             p = (int32_t)o2_get(e, 2u);
         else if (k == FP_CLIMB || k == FP_FALL)
             p = o2_get(e, 2u) > (k == FP_FALL ? 3u : 1u) ? -1 : 0;
-    }
-#if LB_VIS
 #endif
+    }
     fx_bar(k, p, pad, st);
     if (cv_oy)                           /* (the second band: no words there) */
         return 1;
@@ -1525,7 +1536,7 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
     float cpx = fx_cpx(), spx = 15.0f / cpx;   /* (pixels a 16th) */
     int wave = pad <= PAD_FREEZE || pad == PAD_HALF || pad == PAD_DUB;
     cv_new(FX_PB);
-#if LB_FX2
+#if LB_FX2 || LB_VIS
     cv_oy = -top;
     if (fx_bar_of(pad, st)) {
         cv_oy = 0;

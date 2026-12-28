@@ -519,7 +519,7 @@ wait 200
 at DIST 6
 expect chip 6
 expect chips 7
-expect_text THE FINAL CLIP
+expect_text THE VERY END. CLIP'S PUSH: IN MORE
 wait 1200
 cards
 pix lit DIST_6
@@ -629,7 +629,7 @@ turn ALGO 1
 wait 200
 at EQ 1
 expect chip 1
-expect chips 3
+expect chips 4
 expect_text BETWEEN DRIVE AND DISTO
 wait 1200
 cards
@@ -639,36 +639,52 @@ turn ALGO 1
 wait 200
 at EQ 2
 expect chip 2
-expect chips 3
-expect_text AFTER THE DIRT
+expect chips 4
+expect_text WHAT EACH BAND OF THE MID EQ DOES
 wait 1200
 cards
 pix lit EQ_2
 texts
 turn ALGO 1
 wait 200
+at EQ 3
+expect chip 3
+expect chips 4
+expect_text AFTER THE DIRT
+wait 1200
+cards
+pix lit EQ_3
+texts
+turn ALGO 1
+wait 200
 at EQ 0
 expect chip 0
-expect chips 3
+expect chips 4
 expect_text BEFORE THE DIRT: IT SHAPES IT
+texts
+turn ALGO -1
+wait 200
+at EQ 3
+expect chip 3
+expect chips 4
 texts
 turn ALGO -1
 wait 200
 at EQ 2
 expect chip 2
-expect chips 3
+expect chips 4
 texts
 turn ALGO -1
 wait 200
 at EQ 1
 expect chip 1
-expect chips 3
+expect chips 4
 texts
 turn ALGO -1
 wait 200
 at EQ 0
 expect chip 0
-expect chips 3
+expect chips 4
 press SEL
 turn SELECT 7
 turn ALGO 1
@@ -1019,7 +1035,7 @@ wait 200
 at DIST 6
 expect chip 6
 expect chips 9
-expect_text THE FINAL CLIP
+expect_text THE VERY END. CLIP'S PUSH: IN MORE
 wait 1200
 cards
 pix lit DIST_6

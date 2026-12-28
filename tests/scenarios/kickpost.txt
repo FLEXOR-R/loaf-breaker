@@ -46,9 +46,9 @@ wait 300
 expect ksect 5
 at EQ 0
 shot kickpost_pre.png
-turn ALGO 2 10
+turn ALGO 3 10
 wait 300
-at EQ 2
+at EQ 3
 expect keqlo 50
 turn K1 10 10
 wait 200
