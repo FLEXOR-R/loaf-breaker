@@ -3487,7 +3487,7 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         }
         kr_age += n;                     /* (MOTEUR 2: dirt) */
 #endif
-        kv.last = ks_last = st_dc = 0.0f;
+        kv.last = ks_last = 0.0f;
         ks_on = 0u;
 #if LB_KM2
         tn_on = TN_OFF;                  /* MOTEUR 2: subtorn: (nothing to fade: the next hit's mode from its start) */
