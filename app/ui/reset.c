@@ -347,8 +347,7 @@ static void reset_all(void)
     pat_apply();
     split_push();
     break_ask(set.brk);
-    (void)store_all();
-    set_dirty = 0u;
+    (void)save_now();                    /* (refused by the flash: still to save) */
     app_say("ALL CLEARED", "");
     ui.lobo_t = plat_ms() | 1u;          /* the lobotomy screen (app_frame) */
     draw_lobotomy();
