@@ -94,3 +94,5 @@ arplayer                 # (an ARP key with SEL: its LATCH; a plain one under it
 latchfree                # (KILL BREAK, the drums' switches: they let go when no key does them any more; DRV on SEL + OCT- alone)
 heldkicks                # (a white key held from another page starts nothing on KICKS)
 rolltwo                  # (two rolls held, THRU KICK or BOTH: the one left has the kick back)
+heldkey                  # (a white key held from another page is not PERFORM's slice in hand)
+myhand                   # (MY KEYS: a function latched on a key that changes; ONE KICK on PERFORM's part; keys held into other pages; the CUSTOM BLACK alone)

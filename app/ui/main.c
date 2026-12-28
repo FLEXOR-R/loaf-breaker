@@ -1032,7 +1032,7 @@ static void input(void)
         ui.key_focus = -1;               /* let go: the lowest key still held loops (as in the engine), or none */
         if (slices_page())
             for (i = 16u; i-- > 0u;)
-                if (keys >> WK[i] & 1u) {
+                if (keys >> WK[i] & 1u && !ui.pgw[i]) {   /* (28 Dec 2026: a slice's; one held from EFFECTS, MY KEYS .. is that page's) */
                     ui.key_focus = (int8_t)i;
                     ui.key_since = now;
                 }
