@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **MY KEYS: TWO MORE REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone; scenario myhand):
+  - *A black key's function latched on a white key, the key then changed or emptied*: it stayed on with nothing to stop it. `my_put` lets go of what is latched (`bk_release_all`, as ARP's KEYS at each change) when no key at all does that function any more; one that
+    another black key still does, on any layer, stays.
+  - *ONE KICK held on PERFORM's part* took K1, K2 and K4 (TIMING, REPEAT, PITCH, saved with KICKS): `held_nth` gives them on KICKS, ASSIGN and SETTINGS alone.
 - **MY KEYS, TRICKS: REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone):
   - *A key of MY KEYS once a rhythm* went on playing a kick rhythm, the pattern's kicks out, when pressed as an effect, a slice or a trick; and on LATCH, on the press that puts it off while the finger was
     down: `my_up` lets `my_kr` go. Scenario mykeysghost.

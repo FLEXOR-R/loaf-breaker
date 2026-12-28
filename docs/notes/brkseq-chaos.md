@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A BRK SEQ PATTERN PICKED IN THE LAST BAR BEFORE A PATTERN CHANGE IS THE PATTERN'S IT WAS PICKED ON** (28 Dec 2026, both editions, in the simulator): asked for the bar's end (`pl_next`), it came in with the next pattern and was written over that one's own,
+  with no word; the P row's K3 and LINK put back to PATTERN did the same. `pl_leave`, first thing in `pat_go` (the wheel, a chain, a drop, the Studio): the pick becomes the leaving pattern's own, then `pbp_poll` brings the new one's, or the pick plays on if it
+  has none. LINK on FREE and a BRK CHAIN: as before. Scenario pickown.
 - **LINK: BRK SEQ TIED TO THE PATTERNS, OR FREE** (27 Dec 2026, VERSION 25, every firmware; FLEXOR: "J'aurais besoin que les patterns de break puissent être liés ou non, au patterns et aux chaînes de pattern, afin de pouvoir par exemple
   changer en live le pattern de break sur une chaîne de pattern sans que le pattern de break change a chaque fois"). BRK SEQ's MIX, K4: PATTERN (to start, as ever) or FREE; app.c `pl_free`, set2.pl_off bit 2, saved.
   - *FREE*: `pbp_poll` brings no pattern's own in; a pick (PRESETS, REC + ALGORITHM, a build's drop) plays on and is written in no pattern (`pl_assign`); the P row's K3 turns the pattern's own, NOT HEARD (NH_FREE). SAVE and a power-on keep what was in, THE

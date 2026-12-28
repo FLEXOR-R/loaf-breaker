@@ -2,6 +2,15 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **WHAT A KEY LATCHES CAN ALWAYS BE UNDONE** (28 Dec 2026, in the simulator; both editions but where said). app.c `bk_does(j, f)`: key j (11 OCT-, 12 OCT+) does f, alone or on a layer in use (REC's with REC MODE on BLACK KEYS, the
+  BLACK's fourth); `bk_has`, the NTE keys (`ntk_is` before) and the ARP keys ask it.
+  - *An ARP key on SEL +, REC + or SEL + REC* never latched: its effect stopped with the finger, every other press was silent; a plain one latched went out under its own SEL function. `arpk_on`. Its light is still the layer's in sight, as an NTE key's. Scenario arplayer.
+  - *KILL BREAK or the drums' switches latched, then no key left to undo them* (FUNCTION, LAYOUT): out for good, on SAVE too. `bk_release_all`, now called once the keys are written, lets KILL BREAK go as it does KIL (any FUNCTION turned
+    brings a latched one back), and each drum that neither KDR nor its own key can switch. A save already stuck stays so until a FUNCTION or LAYOUT is turned. Scenario latchfree.
+  - *DST, DRV, HRM .. on SEL or REC + OCT- / OCT+ and on no other key* said ON at each press and switched nothing: `bk_has` counted the eleven. The same scenario.
+  - *Two rolls held, ROLLS on KICK or BOTH*: the second let go stopped the kick's roll. `roll_dn`, the rolls down: the fastest left takes the kick back, as the engine does the break. Scenario rolltwo.
+  - *A white key held from EFFECTS, MY KEYS ..* became the slice in hand on PERFORM once a slice was let go (K1-K4 its loop, saved): only a key no door took (`ui.pgw` 0) can. Scenario heldkey.
+  - *SEL + REC with REC first, REC MODE on RECORD* (the BLACK): the record had begun with REC's press and stayed on: SEL puts it back as it was before that press (rk_mod 3). Scenario row4rec.
 - **TO DO LATER: ARP STANDS OUT IN THE CHOICE OF A BLACK KEY** (27 Dec 2026, FLEXOR: "Il faudrait faire ressortir ARP dans les sélections de touche noire (fais le plus tard) car
   ce n'est pas un simple effet, c'est 32 effets différents"): ARP › KEYS' grid (ui/ovl.c KY_FN, ky_cell), where ARP is one cell like the others.
 - **A black key's function on a white key of MY KEYS** (27 Dec 2026, VERSION 29, the BLACK): custom.md, first entry. `bkf_mask`, `bk_has`, `bk_knobs_held` and `held_nth` know of them.

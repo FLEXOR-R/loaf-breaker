@@ -12,3 +12,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **CHANCE on 1:2**: PLAY always begins with the loop that has the step; one PLAY in two began without it.
 - **FREEZE or HALF SPEED on when you press PLAY**: the break plays with it at once; it stayed silent until you let go of the key.
 - **BREAK TIME on HALF with a MIDI clock coming in**: the breaks and the kicks sit on the clock, as on NORMAL. They were up to 19 ms late, never by the same amount.
+- **ARP keys with SEL or REC**: LATCH works on them, it stopped with your finger and one press in two was silent.
+- **KILL BREAK or a drum switched off by a black key**: it comes back when you give that key another function or change LAYOUT. It stayed out for good, even after SAVE.
+- **A kick's switch (DST, DRV, HRM ..) on SEL or REC + OCT- / OCT+** works there too, with no other key needed.
+- **ROLLS on KICK or BOTH**: tap a faster roll over one you hold, the kick goes back to the first one, as the break does.
+- **A white key you hold while you change page** no longer starts a kick rhythm on KICKS, nor takes K1-K4 on PERFORM.
+- **BRK SEQ**: a break pattern picked just before the next pattern comes in stays with the pattern you picked it on. It replaced the next one's own.
