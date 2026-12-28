@@ -336,3 +336,4 @@ undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings no
 splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)
 drumheld                 # (KDR, KSN with LATCH OFF: SAVE pressed with the key down keeps no drum out)
 midisame                 # (a white key and a MIDI note on the same slice: the note's end leaves the finger's slice playing)
+buildroll                # (ENV, DROP, ROLLS: a build's own break roll and the player's key of the same one: neither ends the other's)

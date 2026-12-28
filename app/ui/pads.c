@@ -181,14 +181,18 @@ static int ovl_pad_on(void);
 static const char *const ROLL_THRU_NAME[3] = {"BREAK", "KICK", "BOTH"};
 static uint8_t roll_held = 0xFFu;        /* the roll pad held (0xFF none) */
 static uint8_t roll_dn;                  /* (those down, a bit each) */
+static int8_t build_stut = -1;           /* (a build's break roll: the roll pad it holds, -1 none) */
+static void roll_put(int32_t pad)        /* (28 Dec 2026: the engine has one bit a pad: on while a finger rolls the break with it, or a build does: neither ends the other's) */
+{
+    brk_pad(pad, pad == build_stut || (roll_dn >> pad & 1u && (MFX_NOROLLTHRU || set.pads.rsv[0] % 3u != 1u)));
+}
 static void roll_thru_now(void)          /* (THRU turned while a roll pad is held: at once) */
 {
     uint32_t th = set.pads.rsv[0] % 3u, p;
     if (roll_held > PAD_ROLL32)
         return;
     for (p = 0; p <= PAD_ROLL32; p++)
-        if (roll_dn >> p & 1u)
-            brk_pad((int)p, th != 1u);
+        roll_put((int32_t)p);
     kroll = (uint8_t)(th ? roll_held + 1u : 0u);
 }
 static void roll_thru_turn(int32_t d)
@@ -204,8 +208,6 @@ static void roll_thru_turn(int32_t d)
 static void roll_key(uint32_t pad, int down)   /* a roll pad down or up, through its THRU */
 {
     uint32_t th = MFX_NOROLLTHRU ? 0u : set.pads.rsv[0] % 3u;
-    if (!down || th != 1u)
-        brk_pad((int)pad, down);
     if (down) {
         roll_dn |= (uint8_t)(1u << pad);
         roll_held = (uint8_t)pad;
@@ -214,6 +216,7 @@ static void roll_key(uint32_t pad, int down)   /* a roll pad down or up, through
         if (roll_held == pad)            /* (28 Dec 2026: the fastest of those still held takes the kick back, as the break) */
             roll_held = (uint8_t)(roll_dn > 3u ? PAD_ROLL32 : roll_dn ? roll_dn >> 1 : 0xFFu);
     }
+    roll_put((int32_t)pad);
     kroll = (uint8_t)(th && roll_dn ? roll_held + 1u : 0u);
 }
 /* (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler quand le roll s'active ... next grid (le

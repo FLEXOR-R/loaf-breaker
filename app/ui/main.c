@@ -490,6 +490,8 @@ static void ctl_enter(void)
             brk_key((int)i, 0);
     for (i = 0; i < BRK_NPADS; i++)
         brk_pad((int)i, 0);
+    roll_dn = kroll = 0u;                /* (28 Dec 2026: a roll key held: its release will be the computer's) */
+    roll_held = 0xFFu;
     memset(&ctl, 0, sizeof ctl);
     ctl.msent = 0xFFFFu;                 /* (MASTER sent at once) */
     ctl.seen = plat_ms();
@@ -2005,7 +2007,6 @@ static void knob_value(int i, char *t)  /* the page's knob i (0..3), as shown un
 
 /* the tab bar under the header: the button's name, then the page's parts as tabs (the one you are on lit: the
  * button again, or ALGORITHM, goes to the next); EDIT and FX also name the part edited, "< SUB FX >" */
-static int8_t build_stut = -1;          /* (a build's break roll: the roll pad it holds, -1 none) */
 #if LB_BIG
 /* (LOAF BREAKER's VST, 24 Nov 2026, FLEXOR: "des contrôles contextuels qui affichent ce qu'ils modifient": the tabs and
  * the part as the screen draws them, noted for the VST's own interface: lbcore.c) */
@@ -2656,11 +2657,12 @@ void app_frame(void)
         int want = build_p >= f && build_len && ((!MS_NOSTYLES && b_style == DS_STUTTER) || b_stut || br & 1u)
                    ? (q < 0.5f ? PAD_ROLL8 : q < 0.8f ? PAD_ROLL16 : PAD_ROLL32) : -1;
         if (want != build_stut) {
-            if (build_stut >= 0)
-                brk_pad(build_stut, 0);
-            if (want >= 0)
-                brk_pad(want, 1);
+            int was = build_stut;
             build_stut = (int8_t)want;
+            if (was >= 0)
+                roll_put(was);           /* (a finger on that roll key too: it rolls on) */
+            if (want >= 0)
+                roll_put(want);
         }
     }
     home_frame(now);                     /* (PERFORM's and KICKS' views that scroll) */

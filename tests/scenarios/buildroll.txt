@@ -1,48 +1,99 @@
-# LOAF BREAKER (0.9.50, FLEXOR): the break in the build, PLAYS ON (as before) or ROLLS (it rolls on shorter and shorter,
-# R8, R16, R32, to the drop), over any ROLL of the drums; from the build's start, half way (ROLLS 1/2) or its last quarter.
-# ENV › DROP, BUILD K3 BREAK (24 Dec 2026; SONG's BREAK tab, K1 and K2, until then). Here ROLLS 1/2, a 4-bar build (SEL +
-# ENV): still, then rolled, let go at the drop.
-#   app/build/host/loaf-breaker_host tests/scenarios/buildroll.txt app/build/scenarios
-wait 4200
+# #97 (28 Dec 2026, both editions): a build's own break roll (ENV, DROP: ROLLS) and the player's key of that same roll. Held from the build to past the drop, it
+# rolls on; tapped in the build, the build's goes on. Each ended the other.
+master 4096
+wait 4500
+bkput 1 R8
+bkput 2 R16
+bkput 3 R32
 tap ENV
 wait 300
 at DROP 0
-expect broll 0
 turn K3 1 10
 wait 200
 expect broll 1
-turn K3 1 10
-wait 200
-expect broll 5
-shot t_break.png
 tap PLAY
 wait 500
 press SEL
 tap ENV
 release SEL
-wait 2500
-expect building 1
-expect stut -1
-wait 2600
-expect building 1
-expect stut 0
-wait 1500
+wait 5200
 expect stut 1
-wait 700
-expect stut 2
-shot t_break_roll.png
-wait 1500
+key b1 down
+wait 200
+expect pads 2
+wait 3500
 expect building 0
 expect stut -1
+expect pads 2
+key b1 up
+wait 300
+expect pads 0
+# tapped in the build: the build's roll goes on, and ends with it
+tap PLAY
+wait 300
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 5200
+expect stut 1
+expect pads 2
+tapkey b1
+wait 100
+expect building 1
+expect stut 1
+expect pads 2
+wait 3500
+expect building 0
+expect pads 0
+# held as the roll goes on to its next speed: 16ths and 32nds, then the finger's alone, stopped too
+tap PLAY
+wait 300
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 5200
+key b1 down
+wait 200
+expect pads 2
+wait 1700
+expect stut 2
+wait 60
+expect pads 6
+key b1 up
+wait 60
+expect pads 4
+key b1 down
+wait 60
+expect pads 6
+# stopped in the middle of it, the key still down, then let go
 tap PLAY
 wait 200
-turn K3 1 10
-wait 100
-expect broll 9
-turn K3 -3 10
-wait 100
-expect broll 0
-turn ALGO 1 10
-wait 200
-tap HOME
-wait 200
+expect stut -1
+expect pads 2
+key b1 up
+wait 60
+expect pads 0
+# THRU to KICK with the key down in the build: the break's roll is the build's alone, then nobody's
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 5200
+expect stut 1
+key b1 down
+wait 60
+rollthru 1
+wait 60
+expect rthru 1
+expect pads 2
+wait 3500
+expect building 0
+expect pads 0
+key b1 up
+wait 60
+expect pads 0
