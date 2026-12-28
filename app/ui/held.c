@@ -406,7 +406,10 @@ static const char *pad_mute_why(int f)
         return LB_CUT_DRUMS || (set.perc.volume > 0.005f && v > 0.005f) ? 0 : WY_DRUMS;
     }
 #if LB_FX2
-    case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_why(e);
+    case BKF_ARP: {
+        const char *w = ov_why(e);
+        return set.ovl_pad & 32u ? WY_ARP : w == WY_ARP0 ? WY_ARP2 : w;
+    }
 #else
     case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_amt(e) ? 0 : WY_ARP2;
 #endif

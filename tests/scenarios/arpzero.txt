@@ -1,0 +1,53 @@
+# EFFECTS, EFFECTS 2, MY KEYS (28 Dec 2026; app/ui/ovl.c ov_why): an effect whose AMOUNT is at 0, pressed: the foot says so and names no knob, AMOUNT is K1 there, K3 or K1 on
+# MY KEYS; an ARP black key, whose AMOUNT is K2, says K2. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/arpzero.txt app/build/scenarios
+master 4096
+wait 4500
+bkput 5 ARP
+tap PLAY
+wait 600
+go ARP
+wait 300
+tapkey w1
+turn K1 -70 5
+wait 100
+key w1 down
+wait 100
+foot ITS AMOUNT IS AT 0
+shot arpzero.png
+key w1 up
+wait 1700
+go ARP2
+wait 300
+tapkey w0
+turn K1 -70 5
+wait 100
+key w0 down
+wait 100
+foot ITS AMOUNT IS AT 0
+key w0 up
+wait 1700
+go MY_KEYS
+wait 300
+tapkey w8
+turn K3 -70 5
+wait 100
+key w8 down
+wait 100
+foot ITS AMOUNT IS AT 0
+key w8 up
+wait 1700
+arpfx 5 RADIO
+go PERFORM
+wait 300
+key b4 down
+wait 200
+turn K2 -70 5
+wait 100
+hcard K2 AMOUNT=0%
+key b4 up
+wait 1700
+key b4 down
+wait 60
+foot AMOUNT IS AT 0: K2
+key b4 up

@@ -63,7 +63,7 @@ static const char *ov_why(uint32_t e)    /* effect e, just pressed, does nothing
 {
     uint32_t r = arp_route(e);
     if (!ov_amt(e) && !(OVL_AT0 >> e & 1u))
-        return WY_ARP2;
+        return WY_ARP0;
     if (r == 2u)
         return kick_hold && kil_what() != KIL_DRUMS ? WY_KIL : e == OV_FOLLOW ? 0 : no_kick_why();   /* (FOLLOW: the break's own, whatever the pattern has) */
     return r && kbrk_hold ? WY_KBR : 0;
