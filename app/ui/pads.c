@@ -1442,11 +1442,14 @@ static void vn_circle(int32_t r, float off, int32_t step, uint16_t c, int32_t to
     }
 }
 static __attribute__((noinline)) void face_decode(uint8_t *face)   /* VINYL BREAK's face, two pixels a byte
-                                          * (its own frame, out of the drawing's: 2.6 KB of stack while it runs) */
+                                          * (27 Dec 2026: its probabilities, 2.6 KB, in the canvas before the strip is
+                                          * begun: on the stack they were the deepest of all, fm1.toml main_stack) */
 {
-    uint16_t pr[AC_CTX];
+    uint16_t *pr = cv_px;
     ac_t a;
     uint32_t i, left = 0u;
+    _Static_assert(AC_CTX <= CV_MAX, "the probabilities in the canvas");
+    lcd_sync();
     ac_open(&a, pr, FACE_AC, sizeof FACE_AC);
     for (i = 0; i < FACE_N * FACE_N; i++) {
         uint32_t up = i >= FACE_N ? (face[(i - FACE_N) >> 1] >> (i & 1u ? 0 : 4)) & 15u : 0u;
@@ -1461,6 +1464,8 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     int32_t r, x, y;
     char t[16];
     uint8_t face[FACE_N * FACE_N / 2u];
+    if (VN_CY + 32 > top && VN_CY - 32 < top + FX_BAND)
+        face_decode(face);               /* (its pixels decoded here, FACE_AC, 783 B: before the canvas is this strip's) */
     cv_begin(240, FX_BAND, C_BLACK);
     cv_oy = -top;
     fx_disc(VN_CX, VN_CY, VN_R + 2, C_BLOCK);
@@ -1471,8 +1476,6 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     for (r = VN_R - 25; r > 40; r -= 5)
         vn_circle(r, 0.0f, 3, C_LINE, top, 1);
     fx_disc(VN_CX, VN_CY, 36, C_HI);     /* the label: the face, turning with the record */
-    if (VN_CY + 32 > top && VN_CY - 32 < top + FX_BAND)
-        face_decode(face);               /* (its pixels decoded here: FACE_AC, 783 B) */
     for (y = VN_CY - 32; y < VN_CY + 32; y++) {
         if (y < top || y >= top + FX_BAND)
             continue;
