@@ -472,12 +472,7 @@ static int ts_white(uint32_t i, uint32_t down)
 static uint8_t tkk_last;                 /* (the one pressed last) */
 static uint32_t tkk_foc(void)            /* the one its knobs turn: pressed last, or another still held once that one is let go */
 {
-    uint32_t j;
-    if (!(ui.keys >> BK[tkk_last] & 1u))
-        for (j = 0; j < 11u; j++)
-            if (ui.keys >> BK[j] & 1u && bk_fn(j) == BKF_TRK)
-                return j;
-    return tkk_last;
+    return bk_down(tkk_last, BKF_TRK);
 }
 static uint32_t tkk_c(uint32_t j) { return ts_cfg(TS_BK + j % 11u); }
 static uint32_t tkk_fx(uint32_t j) { return tkk_c(j) & 31u; }

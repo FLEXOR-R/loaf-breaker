@@ -327,3 +327,4 @@ recmodeoff               # (REC MODE to RECORD: what REC + a black key had latch
 resetovl                 # (RESET, EVERYTHING lets go of an effect latched on ARP, EFFECTS)
 arpwhite                 # (an ARP key latched goes on with its effect while another is tried on EFFECTS)
 reclockreset             # (RESET frees REC when it is locked)
+twoheld                  # (two ARP, two NTE keys: the second let go, the knobs are the first's again)

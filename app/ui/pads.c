@@ -90,7 +90,16 @@ static uint32_t arpk_count(void)         /* (the ARP keys in the layout) */
         n += bk_fn(j) == BKF_ARP;
     return n;
 }
-static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet, or no longer ARP: the layout's first) */
+static uint32_t bk_down(uint32_t j, uint32_t f)   /* (28 Dec 2026: key j, function f's touched last; let go while another key of f is held: that one) */
+{
+    uint32_t i;
+    if (!(ui.keys >> BK[j] & 1u))
+        for (i = 0; i < 11u; i++)
+            if (ui.keys >> BK[i] & 1u && bk_fn(i) == f)
+                return i;
+    return j;
+}
+static uint32_t arpk_focus(void)         /* (the ARP key its knobs turn: bk_down; none yet, or no longer ARP: the layout's first) */
 {
     uint32_t j;
     if (bk_fn(arp_foc % 11u) != BKF_ARP)
@@ -99,7 +108,7 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
                 arp_foc = (uint8_t)j;
                 break;
             }
-    return arp_foc % 11u;
+    return bk_down(arp_foc % 11u, BKF_ARP);
 }
 /* (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur des notes pour jouer une autre note,
  * donc avec un latch ou pas, et avec des notes assignables ... plusieurs black keys avec ... plusieurs notes différentes.
@@ -108,7 +117,8 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
  * same key again off, another latched key takes over. Several at once: the one pressed last sounds (a key held over a
  * latched one, then the latched one again when let go) */
 static uint16_t nte_held, nte_lat;       /* (bit j: NTE key j held without LATCH; the one latched on) */
-static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs); the one sounding (0xFF none) */
+static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs: ntk_focus); the one sounding (0xFF none) */
+static uint32_t ntk_focus(void) { return bk_down(nte_foc, BKF_NTE); }
 static uint32_t nte_ord[11], nte_cnt;    /* (the presses' order: the last held sounds) */
 static void nte_text(uint32_t j, char *t)   /* (its NOTE: +7 ST) */
 {
@@ -714,12 +724,14 @@ static void pad_knob_value(int pad, int k, char *t)
             text_cat(t, arpk_latch(arpk_focus()) ? "ON" : "OFF");
         break;
     }
-    case BKF_NTE:                        /* (8 Dec 2026: the NTE key touched last's) */
+    case BKF_NTE: {                      /* (8 Dec 2026: the NTE key touched last's) */
+        uint32_t j = ntk_focus();
         if (k == 0)
-            nte_text(nte_foc, t);
+            nte_text(j, t);
         else
-            text_cat(t, k == 1 ? NT_NAME[ntk_tgt(nte_foc)] : ntk_latch(nte_foc) ? "ON" : "OFF");
+            text_cat(t, k == 1 ? NT_NAME[ntk_tgt(j)] : ntk_latch(j) ? "ON" : "OFF");
         break;
+    }
     case BKF_KIL:                        /* (0.9.80: K1 LATCH: on, the kicks stay out at a press; 0.9.85: K2 MUTES) */
         if (k == 2)                      /* (5 Dec 2026: K3 LINK FX) */
             text_cat(t, set2.kil_link & KIL_LON ? "ON" : "OFF");
@@ -915,24 +927,26 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         ui.redraw |= RG_FOOT;
         ui.redraw |= RG_BLOCKS;
         break;
-    case BKF_NTE:                        /* (8 Dec 2026: K1 NOTE a semitone a detent, K2 TARGET, K4 LATCH right on, left
+    case BKF_NTE: {                      /* (8 Dec 2026: K1 NOTE a semitone a detent, K2 TARGET, K4 LATCH right on, left
                                           * off) */
+        uint32_t j = ntk_focus();
         if (k == 0)
-            ntk_set(nte_foc, ntk_note(nte_foc) + (d > 0 ? 1 : -1), ntk_tgt(nte_foc));
+            ntk_set(j, ntk_note(j) + (d > 0 ? 1 : -1), ntk_tgt(j));
         else if (k == 1)
-            ntk_set(nte_foc, ntk_note(nte_foc), (uint32_t)clamp((int32_t)ntk_tgt(nte_foc) + (d > 0 ? 1 : -1), 0, NT_N - 1));
+            ntk_set(j, ntk_note(j), (uint32_t)clamp((int32_t)ntk_tgt(j) + (d > 0 ? 1 : -1), 0, NT_N - 1));
         else {
-            ntk_set_latch(nte_foc, d > 0);
+            ntk_set_latch(j, d > 0);
             if (d < 0)
-                nte_lat &= (uint16_t)~(1u << nte_foc);
-            else if (nte_held >> nte_foc & 1u) {   /* (held now: latched on as it is let go) */
-                nte_held &= (uint16_t)~(1u << nte_foc);
-                nte_lat = (uint16_t)(1u << nte_foc);
+                nte_lat &= (uint16_t)~(1u << j);
+            else if (nte_held >> j & 1u) {   /* (held now: latched on as it is let go) */
+                nte_held &= (uint16_t)~(1u << j);
+                nte_lat = (uint16_t)(1u << j);
             }
         }
         set_dirty = 1u;
         ui.redraw |= RG_FOOT;
         break;
+    }
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
                                           * held.c's kil_focus) */
         if (k == 2) {                    /* (5 Dec 2026: K3 LINK FX) */
