@@ -173,6 +173,7 @@ static inline float soft(float x) { return x / (1.0f + brk_fabsf(x)); }
 #if LB_K4_MOVE
 typedef struct {                         /* MOVE (mv_over): the lows, twice; the height followed; the dirt's share, the clip's drive; */
     float l1, l2, h, d, g, e1, e2, r;    /* what the clip adds, its top closed twice; the offset it leaves; */
+    float sd, sg;                        /* the share's and the drive's steps a sample, for this piece; */
     uint32_t n;                          /* 3+3+2: the last of its places */
 } mv_t;
 #endif
@@ -2909,21 +2910,25 @@ BRK_COLD static void tp_seg(kv_t *v, const kc_t *c)
  * than a beat, again. kick_src_t mov, dsp/kick.h KMV_*:
  * SLAM    the kick's own dirt back at once at 1/2 or 3/4 of the beat, 18 dB further into the clip
  * STROKES that dirt in strokes, 3 or 4 a beat (the hit is the first), each driven further than the last, to 27 dB
- * CLIMB   from 1/2 on the SUB into the clip, 30 dB further and further, its own dirt back with it: it breaks up into the next kick
+ * CLIMB   the SUB alone, into the clip further and further up to the next kick, 36 dB: it breaks up by itself (the kick's own dirt doesn't
+ *         come back: with it, and from 1/2 on, it was SLAM 3/4 on half of the kicks)
  * 3+3+2   two blows: the SUB falls onto its note once more, 0.6 of its DROP and faster (25 ms: the whole of it dug the SUB by 12 dB, and read as a
  *         wah), so the drive, DISTO, SCREAM make the blow's dirt as they made the hit's, 14 dB further into the clip at first; between them the dirt
  *         dies away, 18 dB */
 BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /* (n samples, all in one piece of TP_N since the hit) */
 {
     float q = (float)((v->t - 1u) | (TP_N - 1u)) * c->mvk, D = 1.0f, G = 0.0f, x = 0.0f, y = 0.0f;
-    uint32_t i, k = c->mvt;
+    uint32_t i = (v->t - n) & (TP_N - 1u), k = c->mvt;
     mv_t b = v->mv;                      /* (in registers) */
     if (!v->mvo) {                       /* (from the kick as it is) */
         b.l1 = b.l2 = b.h = b.e1 = b.e2 = b.r = 0.0f;
         b.d = b.g = 1.0f;
         b.n = 3u;                        /* (turned on in the middle of a kick: no blow for it) */
+        i = 0u;
     }
     v->mvo = 1u;
+    if (i && v->t & (TP_N - 1u))
+        goto go;                         /* (GLIDE, a sample at a time: where it goes, once a piece) */
     if (LB_K4_332 && k == KMV_332) {
         q -= (float)(uint32_t)q;
         q *= 8.0f / 3.0f;
@@ -2953,27 +2958,26 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
                 D = 1.0f;
                 G = x * (4.5f / (y - 1.0f));
             }
-        } else if (LB_K4_CLIMB && k == KMV_CLIMB) {
-            if (q > 0.5f) {
-                D = 2.0f * q - 1.0f;
-                D *= D;
-                G = 5.0f * D;
-            }
-        } else if (LB_K4_SLAM && q > (k == KMV_SLAM ? 0.5f : 0.75f)) {
+        } else if (LB_K4_CLIMB && k == KMV_CLIMB)
+            G = 6.0f * q;
+        else if (LB_K4_SLAM && q > (k == KMV_SLAM ? 0.5f : 0.75f)) {
             D = 1.0f;
             G = 3.0f;
         }
     }
+    if (i)
+        goto go;
     y = 0.25f / (float)TP_N;             /* (a quarter of the way in a piece: in 5 ms, no click, turned by a hand either) */
-    G = (brk_exp2f_c(G) - b.g) * y;
-    D = (D - b.d) * y;
+    b.sg = (brk_exp2f_c(G) - b.g) * y;
+    b.sd = (D - b.d) * y;
+go:
     for (i = 0; i < n; i++) {
         float l, a, z;
         x = out[i];
         b.l1 += (x - b.l1) * 0.02707f;   /* (190 Hz) */
         l = b.l2 += (b.l1 - b.l2) * 0.02707f;
-        b.d += D;
-        b.g += G;
+        b.d += b.sd;
+        b.g += b.sg;
         a = l + (x - l) * b.d;
         z = brk_fabsf(a);
         b.h = z > b.h ? z : b.h * 0.9997f;
@@ -3063,7 +3067,9 @@ BRK_COLD __attribute__((noinline)) static float la_out_of(float *st, float e, fl
  * left of it */
 BRK_COLD static void last_chr(float *x, uint32_t n, float *st, float vol, uint32_t ch, const uint16_t *at, uint32_t nat)
 {
-    const uint32_t tear = LB_K4_TEAR && ch != KLC_PULSE;
+    const uint32_t tear = LB_K4_TEAR && ch != KLC_PULSE, torn = LB_K4_TORN && ch == KLC_TORN;   /* (TORN's wave feeds itself: its height goes
+                                          * down as fast as a kick stops, or it rings on; it begins at 20 ms, when it is first heard: the same tear
+                                          * at every hit) */
     float a = (float)p_src.last * 0.01f, k = brk_clampf(a * (tear ? 4.0f : 1.0f / 0.15f), 0.0f, 1.0f), p, c = !tear ? 0.34f : LB_K4_RIPS && ch == KLC_RIPS ? 0.15f : 0.18f, g, q, b, iv;
     float lp = st[0], h = st[1], of = st[2], l2 = st[3], r1 = st[4], r2 = st[5], u, w, z, e;
     uint32_t i, t = nat ? *at : n;
@@ -3091,16 +3097,17 @@ BRK_COLD static void last_chr(float *x, uint32_t n, float *st, float vol, uint32
         lp += (u - lp) * 0.0142f;
         e = lp - l2;                     /* (the lows' way up or down) */
         z = brk_fabsf(tear ? u : e);
-        h += (z - h) * (z > h ? 0.02f : 0.0006f);
+        h += (z - h) * (z > h ? 0.02f : torn ? 0.0024f : 0.0006f);
 #if LB_K4_TEAR
         if (tear) {
-            if (st[7] == 0.0f) {
+            if (st[7] == 0.0f)
                 st[12] += st[11];
+            if (st[7] < (torn ? 900.0f : 1.0f)) {
                 l2 = st[10] = 0.0f;
                 st[9] = 0.61f;
             }
             w = 0.5f + st[9];
-            if (LB_K4_TORN && (!LB_K4_RIPS || ch == KLC_TORN)) {
+            if (torn) {
                 st[10] *= 0.994f;
                 e = brk_fabsf(u - l2) - st[10] * h;
                 if (e > 0.0f) {
