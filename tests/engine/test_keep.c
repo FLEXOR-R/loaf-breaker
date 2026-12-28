@@ -225,6 +225,20 @@ int main(void)
             w = most(w, held((float)k, (float)k - 10.0f, KP_SCRATCH, 50u, KP_1_4, 0.3f, 6.0f));
         say("SCRATCH, 10 BPM down under it: the largest step", w, 0.1f);
     }
+    {   /* REV TAIL pressed late, just after another effect: that one's old line isn't what the way back ends on; TAKES turned alone, it begins at once (#69) */
+        static const uint32_t B[] = {KP_SCRATCH, KP_THROW};
+        float w = 0.0f;
+        for (k = 0u; k < 2u; k++) {
+            run(&(run_t){.bpm = 170.0f, .kind = KP_MIRROR, .amt = 100u, .div = KP_1_4, .at = 0.12f, .hold = 2.4f, .play = SINE, .before = B[k], .gap = 0.06f});
+            w = most(w, step_of(t0 + 200, n - 1));
+        }
+        say("REV TAIL just after SCRATCH, DUB ALL: the largest step", w, 0.1f);
+        run(&(run_t){.bpm = 170.0f, .kind = KP_MIRROR, .amt = 100u, .div = KP_1_4, .at = 0.12f, .hold = 2.4f, .play = SINE, .takes = 1u});
+        w = 0.0f;
+        for (k = (uint32_t)beat[8] + 8500u; k < (uint32_t)beat[8] + 15000u; k++)
+            w = most(w, fabsf(out[k] - in[k]));
+        say("REV TAIL, TAKES turned as it is pressed: not begun", w > 0.3f ? 0.0f : 1.0f, 0.0f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;

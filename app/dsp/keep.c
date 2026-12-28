@@ -46,6 +46,7 @@ static struct {
     uint8_t thr;                         /* THROW: 1 what plays goes in, 2 let go, dying away */
     float hp, z1, z2;                    /* RUSH's high-pass (z1: REVERSE's rounding too) */
     float yl, df;                        /* REV TAIL, SCRATCH: the last sample out; what is left of the jump K3 turned under the finger made */
+    uint8_t old;                         /* TAKES was turned with some of the line written: no gap in it since */
     uint8_t jump;                        /* .. there is one now */
     float sat, env;                      /* what gives back the level the lows took with them (RUSH, HALF); THROW: how loud what plays is */
 } s;
@@ -72,6 +73,7 @@ BRK_COLD uint32_t keep_block(void)
 {
     if (!s.key && s.g <= 0.0f && p_takes != takes) {
         takes = p_takes;
+        s.old = s.ok >= (int32_t)BRK_SR * 7 / 100;
         s.ok = 0;
     }
     return takes;
@@ -498,8 +500,8 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
         need = g.q;
     if (kind == KP_HALF)
         need = e / 2 + 4;                /* (it is read from half as far) */
-    if (kind == KP_MIRROR && s.ok < e && e < (int32_t)BRK_SR * 7 / 100)
-        s.ok = e + 4;                    /* (a little late: the piece's first moments are in the line, whatever it was hearing) */
+    if (kind == KP_MIRROR && s.old && s.ok < e && e < (int32_t)BRK_SR * 7 / 100)
+        s.ok = e + 4;                    /* (a little late: the piece's first moments are in the line, whatever it was hearing; not if another effect had it) */
     if (RP(kind) && s.ok < need + 4 && now)
         need = -4;                       /* (it has heard nothing yet: the piece that begins on this 16th) */
     else if (RP(kind) && !loop && (float)b > 0.84f * spb)
@@ -812,7 +814,9 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
             s.left -= m;
             s.xf = s.xf > m ? s.xf - m : 0;
         }
-        s.ok = deaf & 1u || (s.key && !s.rec) ? 0 : s.ok + m > N ? N : s.ok + m;
+        s.ok = s.ok + m > N ? N : s.ok + m;
+        if (deaf & 1u || (s.key && !s.rec))
+            s.ok = s.old = 0;
     }
 }
 #endif
