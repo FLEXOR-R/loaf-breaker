@@ -2,6 +2,12 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE NAME IN LOAF LORD'S OWN FACE** (28 Dec 2026, FLEXOR, with the link of the font: "voici la police d'écriture de loaf lord (l'image de base) il va falloir mettre a jour loaf breaker avec de vraies polices et pas celles que tu a imaginé"; then "propose moi plusieurs
+  rendus avec les différents types de lettrage"; of six, "Le 1 comme LOAF LORD"). BREAKER, KICKER and BREAK were letters imagined after LOAF LORD's; the site's header was Pirata One. All are Violent Brave (Alit Design) now, set as FLEXOR set LOAF LORD, measured on it: tools/make_lettering.py
+  (its first lines: the recipe, how to run it, what it writes). The face under it didn't change by a pixel (loaf_breaker.webp is lossless since).
+  - *On the FM-1*: app/splash_data.h 227 x 228 (196 before: the name is wider), 4,980 B (4,771), the image +216 B; SPLASH_LOGO_ROW 162 (KICKER 159, BREAK 157: the two scripts print them). The BLACK has the same picture.
+  - **The font's file never goes in the repository**: free for personal use alone, not to be handed out. Its licence before a release is FLEXOR's to settle (told them 28 Dec).
+  - *The five not taken*: all tall letters; fangs everywhere; a horned B; two lines on the chin, plain or horned. The screens' own text is Barlow, a real face: untouched.
 - **A WHITE KEY'S PICTURE HAS ALL OF THE PAGE'S ROWS** (28 Dec 2026, both editions, in the simulator): what was wiped before it was rows 86 to 191; ARP KEYS, SYNC, SETUP, RESET, DROP, CHAIN start higher, BRK MIX ends lower: cut pieces of them stayed around it. main.c wipes `pg_top()` to
   `pic_end()` for every held picture and card. The simulator's copy of the screen (`lc_fb`: expect_ink, pix) now sees what is wiped. Scenario keyover.
 - **The scrolling wave fills its room** (27 Dec 2026, FLEXOR, with a photo of PERFORM where it took half of its height: "les waveform sont toutes petites je sais pas pourquoi"). It was drawn at the mix's real level, so a mix some 6 dB under full scale took half

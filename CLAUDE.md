@@ -74,6 +74,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   functions leave the public firmware only with FLEXOR's yes, each with what it frees and what replaces it.
 - **A knob always turns** (FLEXOR, 25 Dec 2026: "J'aime pas trop le délire des paramètres grisés"): its value moves, shows and is saved whatever is off, the header says what isn't heard and why; grey only
   where nothing can move (another setting or the mode in play decides). A turn never switches anything on or off by itself (ui.md, *A knob turns*).
+- **The name is set in LOAF LORD's own face**, Violent Brave, never in letters made up (FLEXOR, 28 Dec 2026: "de vraies polices et pas celles que tu a imaginé"): tools/make_lettering.py. The font's file never goes in the repository (ui.md, *THE NAME*).
 - **No BEGINNER mode** (FLEXOR, 25 Dec 2026, the for and against weighed: "Ok on laisse sans mode débutant"): one firmware for everybody, the first start's window
   (TUTORIAL / JUST PLAY) and each button's first page do its work. Not to propose again (evolution.md).
 - Pick with knobs, never with unnumbered white keys. A held black key leaves K3 to the page when it can. SEL must be held to

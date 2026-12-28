@@ -55,3 +55,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **A new FM-1 starts with the break at 80 %, the kick and the drums at 100 %** (so does RESET › FX AND MIX). An FM-1 you already play keeps its levels.
 - **BRK SEQ starts with four patterns of yours, BP1 to BP4**: write three and all sixteen are on PRESETS. Until now only the first empty one was there.
 - **CROSS takes the drums' snare too**: LFO › CROSS, WHEN: DRUM SN, or BOTH SN with the break's.
+- **LOAF BREAKER's name in its real lettering**, bigger on the start screens: LOAF LORD's own typeface.

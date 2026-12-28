@@ -30,7 +30,7 @@ GOATCOUNTER = "loafbreaker"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800'
-         '&family=Barlow:wght@400;500;600&family=Pirata+One&family=JetBrains+Mono:wght@400;500&display=swap">\n')
+         '&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">\n')
 
 # Look A (27 Nov 2026, FLEXOR: "une identité visuelle un petit peu plus marquée ... des onglets un peu plus digestes"):
 # the site in five entries, each its pages (a row of tabs under the header): (entry, its first page, its pages)
@@ -53,7 +53,7 @@ TOP_CSS = """<style>
 .lbtop a { color: inherit; text-decoration: none; }
 .lbtop .lbhome { display: flex; align-items: center; gap: 10px; margin-right: auto; }
 .lbtop .lbhome img { width: 36px; height: 36px; border-radius: 2px; display: block; }
-.lbtop .lbhome span { font: 400 26px/1 "Pirata One", "Times New Roman", serif; letter-spacing: .01em; }
+.lbtop .lbhome img.lbname { width: auto; height: 36px; border-radius: 0; }
 .lbtop .lbmenu { display: flex; gap: 2px; flex-wrap: wrap; }
 .lbtop .lbmenu a { font: 600 15px/1 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase;
   color: #8f897e; padding: 10px 12px; border-radius: 2px; }
@@ -72,12 +72,12 @@ TOP_CSS = """<style>
   .lbtop { position: static; }
   .lbtop .lbmenu { order: 3; width: 100%; }
   .lbtop .lbmenu a { padding: 9px 8px; font-size: 14px; letter-spacing: .1em; }
-  .lbtop .lbhome span { font-size: 22px; }
+  .lbtop .lbhome img.lbname { height: 32px; }
 }
 </style>
 """
 TOP_FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700'
-             '&family=Pirata+One&display=swap">\n')
+             '&display=swap">\n')
 
 
 def top(page, up="../", fonts=True):
@@ -92,7 +92,7 @@ def top(page, up="../", fonts=True):
                "".join(f'<a href="{up}{h}"' + (' aria-current="page"' if h == page else "") + f">{t}</a>"
                        for h, t in entry[2]) + "</nav>")
     return ((TOP_FONTS if fonts else "") + TOP_CSS + '<div class="lbtop"><div class="lbin"><div class="lbbar">'
-            f'<a class="lbhome" href="{up or "./"}"><img src="{up}img/favicon.png" alt=""><span>Loaf Breaker</span></a>'
+            f'<a class="lbhome" href="{up or "./"}"><img src="{up}img/favicon.png" alt=""><img class="lbname" src="{up}img/lb_name.png" alt="Loaf Breaker" width="420" height="122"></a>'
             f'<nav class="lbmenu" aria-label="Site">{menu}</nav><a class="lbinst" href="{up}install/">Install</a></div>'
             f"{sub}</div></div>\n")
 
@@ -535,7 +535,7 @@ def home(site):
     v += " (beta)" if v.startswith("0.") else ""      # (26 Dec 2026: the firmware goes to 1.0.0; the hub's card has its beta tag by the same rule)
     s = s.replace("<!--FOOT-->", FOOT.replace("{up}", ""), 1).replace("{{VERSION}}", v)
     page.write_text(s, encoding="utf-8")
-    for f in ("lb_title.png", "lord_face.png"):
+    for f in ("lb_title.png", "lb_name.png", "lord_face.png"):   # (the name in LOAF LORD's own face: tools/make_lettering.py)
         src = APP / "site" / "img" / f
         if src.exists():
             (site / "img").mkdir(parents=True, exist_ok=True)

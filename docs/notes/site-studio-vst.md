@@ -237,14 +237,14 @@
   "Three steps" a white button to it (.btn.p); fmhub.json's `cheat` link to it. Keep its steps true when a control moves.
 - The site in look A (27 Nov 2026, 0.9.88, FLEXOR: "une identité visuelle un petit peu plus marquée, un petit peu plus
   LOAF BREAKER, avec des onglets un peu plus digestes"; "des choses plus claires et plus simples"; "publie le site"):
-  the VST's LOAF LORD look (app/site/site.css: near black, bone, a halftone grain; Barlow Condensed, Barlow, Pirata One
-  for the name, JetBrains Mono; CHOPPAH's variable names kept, --amber the bone accent). tools/site_style.py `top`: every
+  the VST's LOAF LORD look (app/site/site.css: near black, bone, a halftone grain; Barlow Condensed, Barlow, JetBrains Mono, the
+  name a picture in LOAF LORD's own face since 28 Dec 2026, img/lb_name.png, tools/make_lettering.py; CHOPPAH's variable names kept, --amber the bone accent). tools/site_style.py `top`: every
   page's header, the LOAF LORD and the name, five entries (`SECTIONS`: VST; Firmware: Install · Update, Try it (emu/),
   Backup; Sounds: Breaks, Drum samples (import/); Tools: tools/, Studio, Live, Mirror, App; Manual: Start in 5 minutes,
   The manual, Control map), INSTALL, the entry's pages as tabs under it; `FOOT` the footer; its own CSS (TOP_CSS) so it
   holds on fm1-base's backup/ and mirror/ (`fm1_page`: their colours over theirs, a plain title) and the Studio (compact).
   The front page is app/site/home.html (`home`: make_site.py's replaced, its version read from it): the LOAF LORD's
-  title and face (app/site/img/lord_title.png, lord_face.png, the VST's), "Hardcore kicks and breakbeats on your FM-1",
+  title and face (app/site/img/lb_title.png, made by tools/make_lettering.py, lord_face.png, the VST's), "Hardcore kicks and breakbeats on your FM-1",
   three things you do, three steps, the VST, the genres; the machine's own words (DISTO, PRE EQ, R8 ...) stay in the
   manual. Every page opens on a plain sentence (`.intro-lb`, `.steps-lb`: install, emu, backup, mirror, breaks, import,
   vst, tools). app/site/tools.html (tools/): the four tools, the VST "far better" for editing. Still to come (FLEXOR's

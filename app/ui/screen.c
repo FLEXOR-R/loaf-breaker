@@ -359,10 +359,12 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
     return (int32_t)((h >> 8) % (uint32_t)(2 * gl_amt + 1)) - gl_amt;
 }
 #if CH_LOGO
-#if LB_BREAK
-#define SPLASH_LOGO_ROW 162           /* (BREAK's: LOAF BREAKER and BREAK, 66 rows: the start screen's 116..189) */
+#if LB_BREAK                          /* (tools/make_lettering.py and make_edition_splash.py say them) */
+#define SPLASH_LOGO_ROW 157           /* (BREAK's: LOAF BREAKER and BREAK, 71 rows: the start screen's 116..189) */
+#elif LB_KICKER
+#define SPLASH_LOGO_ROW 159           /* (KICKER's, 69 rows) */
 #else
-#define SPLASH_LOGO_ROW 164           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
+#define SPLASH_LOGO_ROW 162           /* (the splash's first row of its lettering, LOAF BREAKER, under the face) */
 #endif
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the

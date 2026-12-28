@@ -191,7 +191,7 @@
   and each band's in / out curve gone): 550,028 B, ~31.5 KB left; the fonts packed (A2): 548,832 B. Candidates he turned down: the Studio's SysEx, the
   splash, FONT_B, MOTION.
 - Room (29 Nov 2026, FLEXOR: "comment gagner de la place"): the start screen's lettering is the splash's own last rows
-  (screen.c grey_draw's r0, SPLASH_LOGO_ROW 164): app/title_data.h (6.2 KB) gone. Image 574,292 B (~7.2 KB left).
+  (screen.c grey_draw's r0, SPLASH_LOGO_ROW, 162 since 28 Dec 2026): app/title_data.h (6.2 KB) gone. Image 574,292 B (~7.2 KB left).
   The splash range coded (5 Dec 2026, FLEXOR: "on optimise le firmware en terme de place", "grapiller un peu de mémoire
   partout ... sans enlever les fonctionnalités"): each pixel's grey (4 bits, MSB first, a 16-node tree) by LZMA's binary
   range coder, 12-bit probabilities adapting by 1/16, in 80 contexts: the grey on the left x 5 + the step to the grey
