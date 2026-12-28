@@ -741,8 +741,8 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
                 s.ix = x;
                 s.since = 0;
             }
-            if ((s.left < 64 && !IN(B(KP_ECHO) | B(KP_THROW) | B(KP_HOLD))) || ((RP(kind) || s.loop) && !(x & 15u) && !s.xf))
-                s.left = 0;              /* (the pattern's 16ths, to the sample; a bar begins the loop again) */
+            if (!(RP(kind) && s.de > 0.0f) && ((s.left < 64 && !IN(B(KP_ECHO) | B(KP_THROW) | B(KP_HOLD))) || ((RP(kind) || s.loop) && !(x & 15u) && !s.xf)))
+                s.left = 0;              /* (the pattern's 16ths, to the sample; a bar begins the loop again; a rise out of the silence goes to its end) */
         }
         if (e < ne && (int32_t)at[e] - i < m)
             m = (int32_t)at[e] - i;

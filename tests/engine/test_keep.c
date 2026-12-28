@@ -10,7 +10,7 @@
 #define SR 44100
 #define MAXN (SR * 12)
 #define LINE 24224                       /* (the echo's line, in samples) */
-enum { HITS, ONE, SINE, LATEDC };        /* what plays: a hit a beat, one hit at beat 8, 60 Hz, a level that begins 0.9 of a beat before the press */
+enum { HITS, ONE, SINE, LATEDC, OLD };   /* what plays: a hit a beat, one hit at beat 8, 60 Hz, a level that begins 0.9 of a beat before the press, 400 Hz that ends 2.3 beats before it */
 typedef struct {
     float bpm, to;                       /* the tempo; where it is turned to, 1 BPM each 30 ms from a beat and a fifth after the press (0: it stays) */
     uint32_t kind, amt, div, stay;
@@ -18,18 +18,21 @@ typedef struct {
     uint32_t div2;                       /* K3 turned there under the finger .. (0: no) */
     float at2;                           /* .. so many beats after the press */
     int play;
+    uint32_t before;                     /* another effect held just before it: from 2.2 beats before the press .. */
+    float gap;                           /* .. to so many beats before it */
+    uint32_t takes;                      /* TAKES, as it is from the press on */
 } run_t;
 static int16_t line[LINE];
-static float out[MAXN];
+static float in[MAXN], out[MAXN];
 static int beat[64], beats, n, t0, still, fails;   /* (still: the tempo there, and a beat more) */
 static void run(const run_t *r)
 {
-    static float in[MAXN];
     float bpm = r->bpm, to_next = 0.0f, spb = (float)SR * 60.0f / bpm;
     uint32_t steps = 0u, cnt = 1u;
     int i, j, t1, t2, hit = 1 << 28, ch = 1;
     memset(line, 0, sizeof line);
     keep_key(0u, 0u, 0u, 0u);
+    keep_takes(0u);
     keep_buffer(line, LINE);
     beats = 0;
     t0 = (int)((8.0f + r->at) * spb);
@@ -46,7 +49,9 @@ static void run(const run_t *r)
         if (i >= t1)
             keep_key(0u, 0u, 0u, 0u);
         else if (i >= t0)
-            keep_key(r->kind, r->amt, (r->div2 && i >= t2 ? r->div2 : r->div) | r->stay, cnt);
+            keep_takes(r->takes), keep_key(r->kind, r->amt, (r->div2 && i >= t2 ? r->div2 : r->div) | r->stay, cnt);
+        else if (r->before && i >= t0 - (int)(2.2f * spb))
+            keep_key(i < t0 - (int)(r->gap * spb) ? r->before : 0u, 50u, KP_1_4 | KP_STAY, cnt + 1u);
         for (j = 0; j < 256; j++, hit++) {
             to_next -= 1.0f;
             if (to_next <= 0.0f) {
@@ -61,6 +66,7 @@ static void run(const run_t *r)
                 steps++;
             }
             in[i + j] = r->play == SINE ? 0.8f * sinf(6.2831853f * 60.0f * (float)(i + j) / (float)SR) : r->play == LATEDC ? (i + j > t0 - (int)(0.9f * spb) ? 0.5f : 0.0f)
+                      : r->play == OLD ? (i + j < t0 - (int)(2.3f * spb) ? 0.5f * sinf(6.2831853f * 400.0f * (float)(i + j) / (float)SR) : 0.0f)
                       : hit < 3000 ? 0.8f * sinf(6.2831853f * 400.0f * (float)hit / (float)SR) * expf(-(float)hit / 700.0f) : 0.0f;
             l[j] = rr[j] = in[i + j];
         }
@@ -98,6 +104,13 @@ static float step_of(int a, int b)
         w = fabsf(out[a + 1] - out[a]) > w ? fabsf(out[a + 1] - out[a]) : w;
     return w;
 }
+/* an effect held, 60 Hz going through: the largest step of the wave, the tempo turned to `to` (0: it stays) */
+static float held(float bpm, float to, uint32_t kind, uint32_t amt, uint32_t div, float at, float hold)
+{
+    run(&(run_t){.bpm = bpm, .to = to, .kind = kind, .amt = amt, .div = div, .stay = KP_STAY, .at = at, .hold = hold, .play = SINE});
+    return step_of(t0 + 200, t0 + (int)((hold - 0.05f) * (float)SR * 60.0f / bpm));
+}
+static float most(float a, float b) { return a > b ? a : b; }
 int main(void)
 {
     uint32_t k;
@@ -193,6 +206,12 @@ int main(void)
                 w = 0.0f;
             }
         }
+    }
+    {   /* ROLL UP at 1/4, 3/16, at every tempo: the rise out of its silence isn't cut by the pattern's 16th, a sample or two later (28 Dec 2026, #66) */
+        float w = 0.0f;
+        for (k = 160u; k <= 230u; k++)
+            w = most(w, most(held((float)k, 0.0f, KP_RUP, 50u, KP_1_4, 0.02f, 3.4f), held((float)k, 0.0f, KP_RUP, 50u, KP_3_16, 0.02f, 3.4f)));
+        say("ROLL UP at 1/4, 3/16, 160 to 230 BPM: the largest step", w, 0.1f);
     }
     if (fails)
         printf("%d FAIL\n", fails);
