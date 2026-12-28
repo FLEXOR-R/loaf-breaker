@@ -44,6 +44,7 @@ none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either bu
 first: those that pack best for each byte they take (packing, worth), laid in the order of the alphabet: -6,064 B of the BLACK's image. RAM_TABLES has six more.
 RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
 flash, a text's 0.43. No table of functions: a wild write there would be a jump. The unity's and the engine's; a name no longer there does nothing.
+tools/ram_tables.py says which others would pay, on a build.
 
   size_pass.py IN.ll OUT.ll [UNIT]
 """
@@ -197,6 +198,8 @@ def ram_texts(lines, fns, room):
     same side by side: LZMA says it in fewer bits). One that ends another is read inside it (the linker does that for the flash's, not for
     .data's), if nothing takes it but by its address."""
     early = before_unpack(lines, fns)
+    if RAM_TABLES & early:
+        raise SystemExit(f"size_pass: read before the RAM is unpacked: {', '.join(sorted(RAM_TABLES & early))} (RAM_TABLES)")
     texts, at = {}, {}
     for i, ln in enumerate(lines):
         m = TEXT.match(ln)
