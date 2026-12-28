@@ -5993,7 +5993,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #if LB_FX2
     kp_t = keep_block();
     kick_dry |= ovl_live(OV_SWAP, LV_ANY) || sw_g[0] != 1.0f || sw_g[1] != 1.0f;
-    brk_fx_line_lend(keep_on());
+    brk_fx_line_lend(keep_on(), !kp_off);
 #endif
          /* the kick apart from the chain (as the ARP's THRU BREAK or KICK was) */
     float gain = muted ? 0.0f : (float)master_q12 * (1.0f / 4096.0f) * 8300000.0f *

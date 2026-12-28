@@ -1010,6 +1010,10 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "fxmute"))
         return *got = fx_mute, 1;
 #if LB_FX2
+#if LB_FX2
+    if (!strcmp(what, "keepg"))          /* (28 Dec 2026: how much of what is heard is a live effect's on the echo's line, REPEAT .. ECHO OUT, %) */
+        return *got = (int)(keep_share() * 100.0f + 0.5f), 1;
+#endif
     if (!strcmp(what, "ov_heard"))       /* (27 Dec 2026: the ARP effects heard, a bit each: the lights, the tiles; ovl_on, arp_bits: those pressed) */
         return *got = (int)ov_heard(), 1;
 #endif

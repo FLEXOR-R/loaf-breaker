@@ -381,6 +381,7 @@ typedef struct { float time, fb, tone, ret, lc, width, duck; } dl_c_t;
 #if LB_FX2
 static volatile uint32_t dl_lent;        /* (26 Dec 2026, keep.c on the same line while the delay sleeps) 1 its last block, fading; 2 keep.c plays on
                                           * it: the delay hears nothing, says nothing */
+static uint32_t dub_low;                 /* (28 Dec 2026: samples it has been under -60 dB, nothing thrown in) */
 static uint32_t dl_dirty;                /* (keep.c has heard on it since: emptied before the delay wakes) */
 static float dl_rg = 1.0f;               /* (that fade) */
 BRK_INL void dl_empty(void)              /* the delay wakes: nothing of what keep.c heard there (once: 24,224 zeros, a few hundredths of a block) */
@@ -613,14 +614,17 @@ BRK_COLD uint32_t brk_fx_line_busy(void)
     dl_dirty |= !on;
     return on;
 }
-BRK_COLD void brk_fx_line_lend(uint32_t on)   /* (the render, first thing in a block) */
+/* (the render, first thing in a block.) low: playing, an echo nobody hears any more sleeps after one length of the line: keep.c heard nothing for some
+ * 8 s after a DUB, so SCRATCH, RUSH, ECHO OUT began up to two beats late */
+BRK_COLD void brk_fx_line_lend(uint32_t on, uint32_t low)
 {
     if (on)
         dl_lent = brk_fx_line_busy() && !dl_lent ? 1u : 2u;
     else if (dl_lent) {                  /* (back: empty, asleep till something is thrown into it) */
         dl_lent = 0u;
         dub_idle = 4u * dub_n;
-    }
+    } else if (low && dub_low > dub_n)
+        dub_idle = 4u * dub_n;
 }
 #endif
 BRK_COLD void brk_fx_delay_buffer(int16_t *buf, uint32_t n)
@@ -1740,6 +1744,9 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
 #endif
                 dl_run(&q->dub_c, thr, &el, &er);
                 dub_idle = thr != 0.0f || brk_fabsf(el) + brk_fabsf(er) > 1e-5f ? 0u : dub_idle + 1u;
+#if LB_FX2
+                dub_low = thr != 0.0f || brk_fabsf(el) + brk_fabsf(er) > 2e-3f ? 0u : dub_low + 1u;
+#endif
                 el *= q->dub_c.ret;
                 er *= q->dub_c.ret;
 #if LB_CPU2K

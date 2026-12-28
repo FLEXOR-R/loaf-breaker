@@ -131,3 +131,4 @@ keystrip                 # (ARP, KEYS: a short SEL leaves the names over the car
 undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings nothing back from before)
 hitgone                  # (a SNARE out of a break that has none, or that is gone: its page says NONE, GONE; the CUSTOM BLACK alone)
 splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)
+dubthen                  # (ECHO OUT, SCRATCH, RUSH once a DUB's echo has died away: at once; the CUSTOM BLACK alone)

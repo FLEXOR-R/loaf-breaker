@@ -221,7 +221,7 @@ void brk_fx_set(const brk_fx_t *p);
 /* the dub delay's line: 16-bit mono in the caller's RAM (the app's pool), and the tempo it follows */
 void brk_fx_delay_buffer(int16_t *buf, uint32_t n);
 uint32_t brk_fx_line_busy(void);         /* (LB_FX2, 26 Dec 2026: keep.c on the delay's line while it sleeps) an echo sounds, or a DELAY slot is on */
-void brk_fx_line_lend(uint32_t on);
+void brk_fx_line_lend(uint32_t on, uint32_t low);   /* keep.c plays on it; low: playing, an echo too low to be heard gives it back */
 void brk_fx_tempo(float bpm);
 float brk_fx_dj_now(void);               /* where the DJ filter is right now, -1..1 (for the screen) */
 void brk_fx_add_dry(float *l, float *r, const float *xl, const float *xr, uint32_t n);   /* LOAF BREAKER: xl, xr
