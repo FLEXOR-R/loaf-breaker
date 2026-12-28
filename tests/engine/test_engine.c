@@ -1523,6 +1523,45 @@ static void test_clock(void)
         }
         CHECK(d > -48 && d < 48, "clock in: the loop's steps land on the clock's (%d samples off, was %u)", d, ext0);
     }
+    /* (28 Dec 2026) BREAK TIME: handed each 8th as the app does, the tempo exact or 0.5 % off, with swing: HALF's 16ths (the kick's) fall where NORMAL's do */
+    {
+        static float w[260];
+        uint32_t c, h;
+        for (c = 0; c < 6u; c++)
+            for (h = 0; h < 4u; h++) {
+                double T = (double)RATE * 15.0 / 170.0;
+                uint32_t n8 = 0u;
+                float far_ = 0.0f;
+                fresh(1);
+                brk_tempo(c & 1u ? 170.85f : 170.0f);
+                brk_swing(c < 2u ? 0.5f : c < 4u ? 0.6f : 0.75f);
+                brk_half_time((int)h);
+                brk_play(1);
+                for (t = 0; t < (uint32_t)(T * 258.0); t += 256u) {
+                    uint16_t at[8];
+                    uint8_t ix[8];
+                    uint32_t ne;
+                    if ((double)n8 * 2.0 * T < (double)t) {
+                        brk_sync(n8 * 2u, (float)((double)t - (double)n8 * 2.0 * T));
+                        n8++;
+                    }
+                    brk_render(buf, 256u);
+                    ne = brk_step_events(at, ix, 8u);
+                    for (k = 0; k < ne; k++) {
+                        uint32_t s = brk_step_abs(k);
+                        float d = (float)((double)t + (double)at[k] - (double)s * T);
+                        if (s >= 260u)
+                            continue;
+                        if (!h)
+                            w[s] = d;
+                        else if (s > 64u && fabsf(d - w[s]) > far_)
+                            far_ = fabsf(d - w[s]);
+                    }
+                }
+                CHECK(far_ < 9.0f, "clock in, BREAK TIME %u, case %u: the 16ths %.0f samples from NORMAL's at most", h, c, (double)far_);
+            }
+        brk_half_time(0);
+    }
     /* far off: it jumps to where the clock is */
     {
         brk_status_t st;

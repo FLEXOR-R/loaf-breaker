@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **CLOCK IN WITH BREAK TIME ON HALF** (28 Dec 2026, everybody; in the simulator): brk_sync read HALF's place in its 16th on two 16ths' length (step_in_len), so the loop, kick included, was held 3 to
+  19 ms late and moved from a 16th to the next. It takes `tempo_16`, the 16th's own swung length (brk_status's phase16 too): HALF and HALF FAST follow the clock as NORMAL does, to the sample; NORMAL and
+  DOUBLE as before. test_engine (*clock in, BREAK TIME*). Left as it is: key_snap reads the same length for a key whose SNAP is under a 16th at HALF.
 - BACKUP (24 Nov 2026, FLEXOR: "de quoi envoyer ce que j'ai fait sur le VST sur la machine ... un système de traduction
   et de synchronisation"): fm1-base's backup and restore over USB, fm1.toml `backup = true` (device/backup.c; the site's
   backup/ page, tools/fm1_backup.py; the VST sends and fetches through it). app.h APP_BACKUP_OBJS (every saved object

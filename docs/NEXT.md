@@ -11,3 +11,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **SAVE pressed during a DROP's build** keeps the kick you play, no more the BUILD KICK.
 - **CHANCE on 1:2**: PLAY always begins with the loop that has the step; one PLAY in two began without it.
 - **FREEZE or HALF SPEED on when you press PLAY**: the break plays with it at once; it stayed silent until you let go of the key.
+- **BREAK TIME on HALF with a MIDI clock coming in**: the breaks and the kicks sit on the clock, as on NORMAL. They were up to 19 ms late, never by the same amount.
