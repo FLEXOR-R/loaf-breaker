@@ -162,6 +162,9 @@ static uint32_t ts_word(uint32_t i)      /* key i's word, as the engine wants it
 static uint32_t ts_hot;                  /* (until then the strip shows the key in hand's place in white: a knob or ALGORITHM just turned) */
 static uint32_t ts_msg, ts_msgk;         /* (the message that says a key pressed: until when, the key) */
 static uint8_t ts_one, ts_had, ts_kept;   /* (the word the engine was given plays once; it has been heard; ts_back's) */
+#ifdef PLAT_HOST
+static int32_t ts_seen, ts_miss;         /* (ts_watch's; a press with the word of the one before: the engine would not see it) */
+#endif
 static void ts_send(int32_t i)           /* key i to the engine; -1: let go; -2: let go, and nothing waits any more */
 {
     uint32_t w = i < 0 ? 0u : ts_word((uint32_t)i);
@@ -176,7 +179,14 @@ static void ts_send(int32_t i)           /* key i to the engine; -1: let go; -2:
         w |= ((uint32_t)i & 15u) << 20 | (uint32_t)i >> 4 << 31 | (uint32_t)i >> 5 << 30;   /* (its key: bits 20-23; 31 a TRK black key, 30 MY KEYS') */
     }
     if (i != -1)
-        ts_n++, w |= (ts_n & 63u) << 24 | (ts_n & 63u ? 0u : 1u << 24);   /* (never the same word twice, never 0) */
+        ts_n = (uint8_t)(ts_n % 63u + 1u), w |= (uint32_t)ts_n << 24;   /* (1..63: never the same word twice, never 0) */
+#ifdef PLAT_HOST
+    {
+        static uint32_t was;
+        ts_miss += i >= 0 && w == was;
+        was = w;
+    }
+#endif
     brk_trick(w);
 }
 static int32_t ts_who(uint32_t w) { return w ? (int32_t)((w >> 20 & 15u) | w >> 31 << 4 | (w >> 30 & 1u) << 5) : -1; }
@@ -198,8 +208,8 @@ static void ts_back(int32_t none)        /* another let go or taken back: the on
 {
     int32_t n, h = ts_on(&n), o = ts_else();
     if (o >= 0 && o == h && ts_start(ts_cfg((uint32_t)o)) < 4u) {
-        ts_n++;
-        brk_trick((ts_n & 63u ? ts_n & 63u : 1u) << 24 | 1u << 19);
+        ts_n = (uint8_t)(ts_n % 63u + 1u);
+        brk_trick((uint32_t)ts_n << 24 | 1u << 19);
         ts_sent = (int8_t)o;
         ts_one = 0u;
         ts_kept = 1u;
@@ -541,7 +551,6 @@ static void ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N, int32_t *pa
  * end, two rules over the place of the key in hand; a knob turned, that place in white with its sign. It comes: from the line to its place in the skin's
  * amber, a block a beat, its place solid; heard, that same block lit, dark behind the line; the whole strip if it goes on */
 #ifdef PLAT_HOST
-static int32_t ts_seen, ts_miss;
 static void ts_watch(void)               /* (each pass, whatever the page) does the one waiting begin, the one heard end, on the 16th ts_place says, never past the
                                           * loop's end? Probes tkseen, those seen to come, tkmiss, those elsewhere */
 {
