@@ -13,7 +13,7 @@ static uint8_t bh_d[(BH_SN + BH_HH) / 2u];
 static struct {
     uint16_t key[2], want;               /* (the hit in bh_d: 1 + its break << 8 | which; the one on its way) */
     uint8_t n[2];                        /* (how many its break has) */
-    uint8_t v, bar, bars, off, cnt;      /* (the one on its way: its drum, the bar read, what was found so far) */
+    uint8_t v, bar, bars, off, cnt;      /* (the one on its way: its drum, the bar read, what was found so far; off 1: the drum let go, 2: nothing read yet) */
     uint32_t mark, at, tot;              /* (of its samples coded so far, of how many) */
     adpcm_state_t st;
     uint8_t six;
@@ -47,7 +47,7 @@ static int bh_bar(const bank_slot_t *s, const int16_t *p)   /* the bar bh.bar of
     static const uint8_t ROLE[2] = {1u << BRK_ROLE_SNARE, 1u << BRK_ROLE_HAT};
     brk_break_t t;
     uint32_t f = bar_from(s, bh.bar), lb = s->len / s->bars, j, j0 = s->nslices * bh.bar / s->bars, on = bh.tot;
-    if (!bh.off) {                       /* (what may still play from there let go, a block or two before it is written over) */
+    if (bh.off != 1u) {                     /* (what may still play from there let go, a block or two before it is written over) */
         perc_set_sample(PERC_VOICES + bh.v, 0, 0u, 0u);
         bh.mark = brk_renders();
         bh.off = 1u;
@@ -98,20 +98,17 @@ static void bh_done(const bank_slot_t *s)
     pw_sig = 1u;                         /* (its picture again) */
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static void bh_read(const bank_slot_t *s, const uint8_t *bk)   /* (its next bar, over pcm_a's second half) */
-{
-    bar_set(&bar_a, bk, s, bar_from(s, bh.bar), s->len / s->bars, pcm_a + SP_MID, 1);
-}
 static void bh_step(void)                /* gl.stage 4, a frame: a bar in, then the next, then the break's own second bar again */
 {
     const uint8_t *bk = 0;
     const bank_slot_t *s = bh_slot(bh.want, &bk);
-    if (bar_a.i < bar_a.end)
+    if (bar_a.i < bar_a.end || brk_renders() - bh.mark < 2u)
+        return;                          /* (28 Dec 2026: nothing written there before two renders have seen wr: perc.c lets go of what still sounds from it) */
+    if (s && bh.off < 2u && !bh_bar(s, pcm_a + SP_MID))
         return;
-    if (s && !bh_bar(s, pcm_a + SP_MID))
-        return;
-    if (s && bh.bar < s->bars) {
-        bh_read(s, bk);
+    bh.off &= 1u;
+    if (s && bh.bar < s->bars) {         /* (its next bar, over pcm_a's second half) */
+        bar_set(&bar_a, bk, s, bar_from(s, bh.bar), s->len / s->bars, pcm_a + SP_MID, 1);
         return;
     }
     if (s)
@@ -170,7 +167,9 @@ static void bh_poll(void)                /* (main.c break_poll, nothing on its w
     gl.left = GL_CHUNK;
     gl.d->wr = glide_wr(gl.mid);
     brk_guard(0, (int32_t)gl.mid);
-    bh_read(s, bk);
+    bh.mark = brk_renders();
+    bh.off = 2u;
+    bar_a.i = bar_a.end;
     gl.stage = 4u;
 }
 /* its page, BREAK, after SOUND: the break (OFF: the drum as it was), which of its snares, DECAY, LEVEL */

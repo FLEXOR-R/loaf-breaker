@@ -551,6 +551,16 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
 #if DRF_BRK
     {
         const brk_break_t *b = brk_get_break();
+#if LB_BHIT                              /* (28 Dec 2026: and a hit that would read past what is written of its second bar, written over by a drum's hit read
+                                          * there (ui/perchit.c) or by a change: it played the other break) */
+        const int16_t *end = b != hb ? 0 : b && b->wr ? b->pcm + ((uint32_t)b->wr << BRK_WR_SH) : (const int16_t *)~(uintptr_t)1u;
+        hb = b;
+        for (k = 0; k < 3u; k++)
+            if (pv[k].pcm && pv[k].on && pv[k].pcm + pv[k].spos + (uint32_t)((float)m * pv[k].sstep) + 2u > end) {
+                pv[k].declick = pv[k].last;
+                pv[k].on = 0u;
+            }
+#else
         if (b != hb) {                   /* (another break: the old one's hits let go, its samples being written over) */
             hb = b;
             for (k = 0; k < 3u; k++)
@@ -559,6 +569,7 @@ void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who,
                     pv[k].on = 0u;
                 }
         }
+#endif
     }
 #endif
     for (k = 0; k < 3u; k++) {

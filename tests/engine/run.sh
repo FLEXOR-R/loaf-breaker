@@ -53,4 +53,10 @@ for f in keep brk_math; do
     "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_FX2=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/kp_$f.o"
 done
 "$CC" -std=c99 -O2 -Wall -DLB_FX2=1 -Iapp/dsp tests/engine/test_keep.c "$OUT"/kp_keep.o "$OUT"/kp_brk_math.o -lm -o "$OUT/test_keep"
+# a drum on the break's own hit while the break's second bar is written over (28 Dec 2026), the CUSTOM BLACK's alone (app/lb_custom.h LB_BHIT)
+for f in perc brk_math adpcm; do
+    "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -DLB_CUSTOM=1 -DLB_CUSTOM_DRUMS=1 -DLB_FX2=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/bh_$f.o"
+done
+"$CC" -std=c99 -O2 -Wall -DLB_CUSTOM=1 -DLB_CUSTOM_DRUMS=1 -DLB_FX2=1 -Iapp/dsp tests/engine/test_brkhit.c "$OUT"/bh_perc.o "$OUT"/bh_brk_math.o "$OUT"/bh_adpcm.o -lm -o "$OUT/test_brkhit"
+"$OUT/test_brkhit"
 "$OUT/test_keep"
