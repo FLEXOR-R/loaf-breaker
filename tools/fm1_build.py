@@ -33,14 +33,14 @@ def head(b):
     return struct.unpack_from("<HIIBBH16s", b, 2)
 
 
-def check(pkg, img):
-    """the package's flash.bin: the application's area whole, up to 0x93000 and no further, each file where its head says and right"""
+def check(pkg, img, app_hi=pk.FLASH_SIZE):
+    """the package's flash.bin: the application's area whole, up to app_hi and no further, each file where its head says and right"""
     raw = b"".join(pkg[i * 0x30:i * 0x30 + 0x2F] for i in range(20)) + pkg[20 * 0x30:]
     e = bytearray(raw[0x40:0x90])
     pk.enc(e, 0, 0x50)
     typ, _, crc, _, off, size, _ = struct.unpack_from("<HHHHIII", e)
     fl = bytearray(raw[off:off + size])
-    if typ or size != pk.FLASH_SIZE or pk.crc16(fl) != crc:
+    if typ or size != app_hi or pk.crc16(fl) != crc:
         raise SystemExit("fm1_build: the package's flash.bin")
     area = fl[0x4000:]
     end = 0x4000 + pk.APP_HEAD + app_slot(size) + 0x40 + sum(len(pk.sdk_file(f)) for f in FILES)
@@ -59,7 +59,7 @@ def check(pkg, img):
     crc, at, size, *_ = head(area[n:])
     if pk.crc16(area[n + at:n + size]) != crc or area[n + size - len(pk.sdk_file(FILES[1])):n + size] != pk.sdk_file(FILES[1]):
         raise SystemExit("fm1_build: eq_cfg_hw.bin")
-    print(f"  ok    the application's area, read back: a slot of {app_slot(pk.FLASH_SIZE)} B, {app_slot(pk.FLASH_SIZE) - len(img)} B of it free")
+    print(f"  ok    the application's area, read back: a slot of {app_slot(app_hi)} B, {app_slot(app_hi) - len(img)} B of it free")
 
 
 if __name__ == "__main__":
@@ -67,13 +67,13 @@ if __name__ == "__main__":
     image, ufw = pk.flash_image, pk.ufw
     apps = []
 
-    def flash_image(app, *a):
-        apps.append(app)
-        return image(app, *a)
+    def flash_image(app, key, app_hi=pk.FLASH_SIZE):
+        apps.append((app, app_hi))
+        return image(app, key, app_hi)
 
     def package(*a, **k):
         pkg = ufw(*a, **k)
-        check(pkg, apps[-1])     # (before build.py writes it: a doubt leaves no package)
+        check(pkg, *apps[-1])     # (before build.py writes it: a doubt leaves no package)
         return pkg
 
     pk.flash_image, pk.ufw = flash_image, package
