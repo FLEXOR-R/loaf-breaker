@@ -178,6 +178,15 @@
       - *ECHO OUT at 3/16* goes round on its own (it was put back on the beat each time: the rate of 1/4). Its first round, quieter, ends on the sample, not at the end of the block.
       - *K3 turned under REV TAIL, SCRATCH*: no step at the next piece, what is left of the jump goes away in 2 ms (`s.df`); nothing if K3 wasn't turned.
       - *Left*: K3 turned under ECHO OUT, DUB ALL (a step at the next round for a detent in two or so) and, seldom, ROLL UP at 1/4, 3/16: repaired and tried too, some 150 B more of flash, put aside for its cost.
+      - *A second pass* (28 Dec 2026, #66 to #73; sines through keep.c alone and the simulator; at a steady tempo with nothing pressed just before, only what clicked has changed; +200 B in all):
+        - A seam (`go`) begun inside another one leaves a jump: `s.jump`, carried away in 2 ms, whatever the effect. With the two below, REPEAT and ROLL UP have no step left with the tempo turned either way.
+        - ROLL UP, REPEAT at 1/4, 3/16: the rise out of the silence (24 samples, `s.de` > 0) isn't cut by the pattern's 16th; the fade at the end begins from the level it has. It clicked at 29 tempos of 71 at 1/4, more at 3/16.
+        - ROLL UP two octaves up reads its seam four times as fast: four seams' room behind what is kept, not one (a tick a repeat from AMOUNT 70).
+        - REV TAIL's way back lasts what its way there heard (`s.ok`), however the beat moves; SCRATCH's next stroke leaves from where the head is when that is over 24 samples off.
+        - Another effect let go, then: `s.old` says whether the line is whole behind a TAKES just turned, the one case where REV TAIL may begin on what it hasn't counted; else it waits for the next unit.
+          ECHO OUT takes the beat's first piece only if it was heard, else what came just before the press.
+        - ECHO OUT, DUB ALL: a round whose time moves by less than an eighth is the tempo, not K3: the same round, its end fading into silence.
+        - *Left*: REV TAIL let go while the tempo goes down (its fade can pass the hit, once in eight or so), a small step a round under ECHO OUT, DUB ALL while the tempo turns (0.36 of a 0.8 sine at most).
   - **SWAP, TAIL CUT, CLIMB, SUB DROP, as they were tuned** (27 Dec 2026, dsp/fx2_hits.h and fx2_kick.h; measured in the simulator, not heard on an FM-1 yet). *What ends on a 1* counts the 1s that go by (`kx_land_t`), not the time: the kick of that 1 is
     the pattern's, whole; over, it stays over until pressed again, whatever a knob does; latched, it doesn't end by itself. **CLIMB** goes two octaves up, one down (AMOUNT 100); let go, the kick that sounds goes home in some 25 ms (`kick_bend`), the next is in tune; pressed
     up to a fifth of a beat late, the kick that sounds takes the first step. **SWAP**: the kicks not heard don't push the break down (`kx_duck`, `pu.hush`, render_duck.inc `DK_T`, 1.0 in the public build); on its turn the break comes up near the kick's level, 6 dB at most; TAKES

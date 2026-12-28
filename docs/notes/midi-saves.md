@@ -4,6 +4,7 @@
 
 - **A SAVE THAT FAILED IS NO SAVE** (28 Dec 2026, both editions, in the simulator): `save_now` (app.c) for SAVE, AUTO SAVE, the Studio's SAVE and RESET EVERYTHING's: refused by the flash, `set_dirty` stays (SAVE lit) and AUTO SAVE, if on, tries again a minute
   later, once stopped 20 s; it says FAILED each time. After WIPE MEMORY nothing is left to save, as before. Scenario savefail.
+  A backup's own save too (`app_backup_flush`, the same day): SAVE stayed lit after it and AUTO SAVE wrote it all a second time. Scenario backupdirty.
 - **RESET, EVERYTHING leaves nothing of the patterns' scene** (28 Dec 2026, both editions): `kfxm.sck`, `scb`, `cth` (each pattern's own KICK and BREAK, the chains' THEN) outlived it: from sck to kfxm's end, all at 0 (the CUSTOM BLACK's fourth row and EFFECTS 2's
   K3 with them; MY KEYS set again after). A field added there goes too. Scenarios resetscene, resetwhat (`rsw play` gives the three a value).
 - **CLOCK IN WITH BREAK TIME ON HALF** (28 Dec 2026, everybody; in the simulator): brk_sync read HALF's place in its 16th on two 16ths' length (step_in_len), so the loop, kick included, was held 3 to
