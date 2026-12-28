@@ -447,9 +447,6 @@ static void rec_toggle(void)
 }
 
 #include "kkeys.c"                       /* (HOME's KICKS: KICK KEYS) */
-#if LB_TRICKS
-#include "tricks.c"                      /* (HOME's TRICKS) */
-#endif
 #if LB_MYK
 #include "mykeys.c"                      /* (HOME's MY KEYS) */
 #endif
@@ -1059,11 +1056,8 @@ static void input(void)
     my_poll(keys);
 #endif
     kick_keys_poll(keys);
-#if LB_TRICKS
-    ts_poll(keys);
 #if LB_FX2
     ov_poll();
-#endif
 #endif
     if (ui.key_focus >= 0 && (!slices_page() || !(keys >> WK[ui.key_focus] & 1u))) {
         ui.key_focus = -1;               /* let go: the lowest key still held loops (as in the engine), or none */
@@ -1175,13 +1169,6 @@ static void input(void)
         } else if ((kup & kb) && !(keys & kb))
             ntk_key(i, 0);
     }
-#if LB_TRK
-    for (i = 0; i < 11u; i++)            /* (27 Dec 2026) the TRK keys, each its own of TRICKS' (let go: ts_poll) */
-        if (kdn >> BK[i] & 1u && bk_fn(i) == BKF_TRK) {
-            tkk_key(i);
-            key_foc(BKF_TRK);
-        }
-#endif
     nte_poll();
     if (key_dn(BKF_SUB)) {        /* LOAF BREAKER (0.9.43, FLEXOR): SUB, a switch: the kick's SUB FX (the SUB
                                           * layer's effect, whichever EDIT set) used or not, its settings never touched
@@ -2068,9 +2055,6 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
         if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && (i == r || pg_there(i))) {
             on = i == r ? (int32_t)n : on;
             lit |= (uint32_t)(i == R_PL && poly_heard()) << n;   /* (26 Dec 2026: BRK SEQ plays: its tab says it, from HOME's others) */
-#if LB_TRICKS
-            lit |= (uint32_t)(i == R_TS && ts_alive()) << n;
-#endif
 #if LB_MYK
             lit |= (uint32_t)(i == R_MY && my_alive()) << n;
 #endif
@@ -2730,8 +2714,8 @@ void app_frame(void)
         foot_dirty = 0u;
         ui.redraw |= RG_FOOT;
     }
-#if LB_TRICKS
-    static uint8_t turn = RG_WAVE;       /* (TRICKS: the keys, the cards, the strip: one a frame, turn about: together too dear) */
+#if LB_MYK
+    static uint8_t turn = RG_WAVE;       /* (MY KEYS: the keys, the cards, the strip: one a frame, turn about: together too dear) */
 #endif
     {                                    /* the strip: a held key's loop, a held pad's animation, or the blocks */
         int16_t want = -1;
@@ -2762,8 +2746,8 @@ void app_frame(void)
                 ui.redraw |= RG_WAVE;    /* (the platter gone: the wave back) */
             ui.shown = want;
             ui.redraw |= RG_FOOT | (want != -1 ? RG_FX : RG_BLOCKS);
-#if LB_TRICKS
-            turn = RG_WAVE;              /* (27 Dec 2026: TRICKS and MY KEYS, a picture gone: the keys first, not a frame of black) */
+#if LB_MYK
+            turn = RG_WAVE;              /* (27 Dec 2026: MY KEYS, a picture gone: the keys first, not a frame of black) */
 #endif
         }
     }
@@ -2886,8 +2870,8 @@ void app_frame(void)
         ui.redraw &= ~(uint8_t)RG_BLOCKS;
     if (!ui.redraw)
         return;
-#if LB_TRICKS
-    uint8_t late = TS_STAGE && ui.shown == -1 ? ui.redraw & (RG_BLOCKS | RG_FOOT | RG_WAVE) : 0u;
+#if LB_MYK
+    uint8_t late = MY_STAGE && ui.shown == -1 ? ui.redraw & (RG_BLOCKS | RG_FOOT | RG_WAVE) : 0u;
     if (late) {
         do
             turn = turn == RG_BLOCKS ? RG_FOOT : turn == RG_FOOT ? RG_WAVE : RG_BLOCKS;
@@ -2906,16 +2890,6 @@ void app_frame(void)
 #endif
     if (ui.redraw & RG_WAVE && pg_lay() & (LY_W44 | LY_W20) &&
         ui.shown != PAD_TAPESTOP) {      /* (0.9.30: VINYL BREAK's platter over it) */
-#if LB_TRICKS
-        if (pg_row() == R_TS)
-            ts_strip(&st, ts_last);
-        else
-#endif
-#if LB_MYK
-        if (pg_row() == R_MY && my_strip())
-            ts_strip(&st, my_src(my_hand) == MY_TRICK ? 32 + my_hand : 16);
-        else
-#endif
         draw_wave(&st, b);
     }
     if (ui.redraw & RG_FX) {
@@ -2934,7 +2908,7 @@ void app_frame(void)
     }
     if (ui.redraw & RG_FOOT)
         draw_foot(&st);
-#if LB_TRICKS
+#if LB_MYK
     ui.redraw = late;
 #else
     ui.redraw = 0u;

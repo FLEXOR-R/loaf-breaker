@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TRICKS: refused in the end, out of the CUSTOM BLACK** (28 Dec 2026, FLEXOR: "Supprime complètement tricks, on ne gardera pas cette page / fonctionnalité"). Not to propose again, under another name neither.
 - **A TAB AFTER KICKS WHERE THE WHITE KEYS PLAY THE LITTLE EFFECTS, CUSTOM ONLY: done, TRICKS (custom.md)** (26 Dec 2026, FLEXOR: "à la place de cette page de roles, j'aimerais une page avec le même principe, mais avec ... les effets de fil ... tout ce qui est pitch dive, gate chop ... les avoir sur un
   menu où je peux les jouer avec les touches blanches. Et aussi ... comme ARP, c'est-à-dire choisir que sur telle touche j'ai un fill et sur telle touche je peux mettre un tape stop, sur l'autre un drill burst"; "que je puisse les jouer avec les touches blanches et les régler individuellement"; "pour
   l'instant, tu vas la mettre seulement dans la custom"; the name is Claude's to find, FILL says too little).

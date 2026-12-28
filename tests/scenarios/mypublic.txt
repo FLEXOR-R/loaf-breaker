@@ -1,0 +1,193 @@
+# LOAF BREAKER, the public firmware (28 Dec 2026, FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une
+# petite option cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"): GLO, SETUP, PRESETS: MY KEYS OFF, TAB (HOME has the
+# tab MY KEYS), ALL (the white keys are MY KEYS' wherever they were the slices). OFF, a new FM-1's: nothing of it in sight (ui/mykeys.c, LB_MYOPT)
+#   app/build/host/loaf-breaker_host tests/scenarios/mypublic.txt app/build/scenarios
+master 4096
+wait 4500
+go PERFORM
+wait 300
+shot myp_home_off.png
+expect myall 0
+# OFF: HOME's row goes from KICKS to SPLIT
+tap HOME
+wait 400
+at KICKS
+tap HOME
+wait 400
+at SPLIT
+# and KEYS has no MYK among its functions: K3 all the way round from the one before it
+go BLACK
+wait 200
+bkput 1 NTE
+wait 100
+turn K2 -9 20
+wait 100
+turn K3 1 30
+wait 100
+texts
+expect_no_text MYK
+shot myp_keys_off.png
+go SETUP
+wait 300
+shot myp_setup_off.png
+# TAB
+turn PRESET 1
+wait 100
+expect_msg MY KEYS / A TAB OF HOME
+expect myall 0
+wait 1500
+shot myp_setup_tab.png
+go KICKS
+wait 200
+tap HOME
+wait 500
+at MY_KEYS
+wait 1500
+shot myp_page.png
+tap PLAY
+wait 600
+# a rhythm, a black key's function, an effect, a slice: the sixteen as they start
+key w0 down
+wait 60
+expect krhy >0
+key w0 up
+wait 60
+expect krhy 0
+key w6 down
+wait 100
+expect mybk 3
+expect pads 8
+key w6 up
+wait 100
+expect pads 0
+key w8 down
+wait 60
+expect mysrc 3
+expect myfx 1
+shot myp_held.png
+key w8 up
+wait 60
+expect myfx 0
+key w13 down
+wait 60
+expect mysrc 5
+expect myitem 5
+key w13 up
+wait 60
+expect mydn 0
+# K1 PAGE: EMPTY, SLICES, KICKS, EFFECTS, BLACK KEYS, and no more
+turn K1 -9 20
+expect mysrc 0
+turn K1 1
+expect mysrc 5
+turn K1 1
+expect mysrc 1
+turn K1 1
+expect mysrc 3
+turn K1 1
+expect mysrc 6
+turn K1 3 20
+expect mysrc 6
+turn K1 -9 20
+turn K1 1
+# an effect latched; its settings
+key w9 down
+wait 40
+key w9 up
+turn K4 1
+key w9 down
+wait 40
+key w9 up
+wait 60
+expect mylat 512
+expect myfx >0
+go MY_SET
+wait 300
+turn K1 -3 5
+shot myp_set.png
+# PERFORM still plays the slices
+go PERFORM
+wait 300
+key w1 down
+wait 100
+expect mydn 0
+key w1 up
+wait 100
+expect mylat 512
+# OFF: what it held goes with it
+go SETUP
+wait 200
+turn PRESET -1
+wait 100
+expect_msg MY KEYS / OFF
+expect mylat 0
+expect myfx 0
+# ALL
+turn PRESET 1
+turn PRESET 1
+wait 100
+expect_msg MY KEYS / ALL WHITE KEYS
+expect myall 1
+wait 1500
+shot myp_setup_all.png
+go PERFORM
+wait 300
+expect_text WHITE KEYS MY KEYS, BLACK KEYS EFFECTS
+key w1 down
+wait 100
+expect mydn 2
+expect krhy >0
+key w1 up
+wait 100
+# the black key MYK, there now: the slices again, the tab stays
+bkput 6 MYK
+wait 100
+tapkey b5
+wait 200
+expect myall 0
+key w1 down
+wait 100
+expect mydn 0
+key w1 up
+wait 100
+go KICKS
+wait 200
+tap HOME
+wait 500
+at MY_KEYS
+go PERFORM
+tapkey b5
+wait 200
+expect myall 1
+# kept by a SAVE and a restart
+tap PLAY
+wait 300
+tap SAVE
+wait 1500
+reboot
+wait 4300
+expect myall 1
+go KICKS
+wait 200
+tap HOME
+wait 500
+at MY_KEYS
+tapkey w13
+wait 60
+expect mysrc 5
+# RESET, KEYS AND KNOBS: OFF, as a new FM-1's
+go RESET
+wait 300
+turn K1 -9 20
+turn K1 4 20
+turn K4 5 40
+tap GLO
+wait 300
+expect_msg KEYS AND KNOBS / DONE
+wait 3000
+expect myall 0
+go KICKS
+wait 200
+tap HOME
+wait 500
+at SPLIT

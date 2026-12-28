@@ -28,14 +28,15 @@ expect myfx 1
 key w8 up
 wait 60
 expect myfx 0
-# a trick: its own number, past the page's and the black keys'
-key w5 down
-wait 130
-expect tkon 38
-key w5 up
-wait 3000
-expect tkon 0
-expect tkmiss 0
+# keys 5 to 8 as they start: ROLL 1/16, ROLL 1/32, REVERSE, VINYL BREAK (28 Dec 2026: four TRICKS before)
+key w6 down
+wait 100
+expect mysrc 6
+expect mybk 3
+expect pads 8
+key w6 up
+wait 100
+expect pads 0
 # K1 PAGE: what it was lets go, the next begins, the key still down
 key w8 down
 wait 60
@@ -47,17 +48,17 @@ expect mysrc 4
 expect myfx >1
 turn K1 -2 5
 wait 130
-expect mysrc 2
+expect mysrc 1
 expect myfx 0
-expect tkon 41
+expect krhy >0
 key w8 up
-wait 3500
-expect tkon 0
+wait 100
+expect krhy 0
 # a slice
 key w9 down
 wait 40
 key w9 up
-turn K1 -3 30
+turn K1 -2 30
 expect mysrc 5
 expect mydn 0
 turn K2 -3
@@ -144,18 +145,18 @@ wait 60
 expect krhy 0
 shot mykeys_empty.png
 key w0 up
-# SETTINGS: a trick's KICK OUT, that key's alone
-key w4 down
+# SETTINGS: a rhythm's PATTERN PLAYS ON, that key's alone
+key w3 down
 wait 40
-key w4 up
+key w3 up
 go MY_SET
 wait 300
-turn K2 1
+turn K1 1
 wait 100
 shot mykeys_set.png
 tap PLAY
 wait 300
-# kept by a SAVE and a restart: the empty key, the slice, the trick and its KICK, the latches' setting (never what was latched)
+# kept by a SAVE and a restart: the empty key, the slice, the rhythm and its PATTERN, the latches' setting (never what was latched)
 tap SAVE
 wait 1500
 reboot
@@ -171,15 +172,15 @@ tapkey w9
 wait 60
 expect mysrc 5
 expect myitem 7
-tapkey w4
+tapkey w3
 wait 60
-expect mysrc 2
-expect myitem 1
+expect mysrc 1
+expect myitem 4
 release SEL
 wait 60
 go MY_SET
 wait 100
-card K2 KICK=OUT
+card K1 PATTERN=PLAYS_ON
 go MY_KEYS
 expect mylat 0
 # RESET, KEYS AND KNOBS: the sixteen as they start
@@ -200,7 +201,6 @@ expect mysrc 3
 tapkey w0
 wait 60
 expect mysrc 1
-expect tkmiss 0
 # every page's every one, in both parts: their names, their cards (tools/layout_check.sh)
 tapkey w3
 turn K1 -9 30
@@ -221,22 +221,6 @@ turn K2 -20 10
 expect myitem 1
 turn K2 20 60
 expect myitem 16
-turn K2 -20 60
-# the tricks
-turn K1 1 30
-expect mysrc 2
-turn K2 -20 10
-expect myitem 1
-turn K2 20 60
-expect myitem 18
-go MY_SET
-turn K3 9 40
-turn K3 -9 40
-turn K1 9 40
-turn K1 -9 40
-turn K4 9 40
-turn K4 -9 40
-go MY_KEYS
 turn K2 -20 60
 # the effects
 turn K1 1 30
@@ -270,7 +254,7 @@ turn K4 9 40
 turn K4 -9 40
 go MY_KEYS
 turn K2 -20 60
-turn K1 -3 30
+turn K1 -2 30
 expect mysrc 1
 turn K2 20 10
 expect myitem 16

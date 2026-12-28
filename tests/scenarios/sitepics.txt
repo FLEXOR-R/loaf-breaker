@@ -485,6 +485,19 @@ pg SETUP
 wait 3300
 card K4 TUTORIAL=OFF
 shot man_sys-setup.png
+# MY KEYS, put on there for its picture, then off again
+turn PRESET 1
+wait 200
+go MY_KEYS
+wait 300
+tapkey w8
+wait 4500
+card K1 PAGE=EFFECTS
+shot man_home-mykeys.png
+pg SETUP
+wait 300
+turn PRESET -1
+wait 300
 pg SCREEN
 wait 4500
 card K2 WAVES=RGB

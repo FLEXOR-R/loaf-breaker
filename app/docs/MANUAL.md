@@ -183,7 +183,7 @@ on OFF.
 
 ## 4. HOME: playing the break
 
-**HOME** is where you play. **HOME** again goes through its tabs: PERFORM, KICKS, SPLIT, BRK SEQ, CHAOS.
+**HOME** is where you play. **HOME** again goes through its tabs: PERFORM, KICKS, SPLIT, BRK SEQ, CHAOS (and MY KEYS, once GLO › SETUP has it on).
 **SELECT** is the tempo, 1 BPM a click. On PERFORM, KICKS and SPLIT, **ALGORITHM** is the break and **PRESETS** the pattern.
 
 ### PERFORM
@@ -259,6 +259,37 @@ fill. **Key 16** is one kick, by hand; stopped, every key is.
 
 **Key 16 held** has its own: K1 TIMING (FREE, or on the next 1/16, 1/8, BEAT), K2 REPEAT, K4 PITCH. **SEL + HOME** turns the
 view: tiles, tiles under the scrolling mix, the mix alone. The rhythms are yours to write on SEQ › KICK KEYS (§7).
+
+### MY KEYS
+
+![MY KEYS: the sixteen white keys, a colour for each page they come from](img/home-mykeys.png "MY KEYS")
+
+**Your own layout on the white keys.** It is off on a new FM-1. **GLO › SETUP**, turn **PRESETS**:
+
+| MY KEYS | |
+| --- | --- |
+| OFF | Nothing of it anywhere |
+| TAB | HOME has one more tab, MY KEYS, after KICKS |
+| ALL | The tab, and your sixteen keys in place of the slices on PERFORM and on every page whose white keys have no job of their own |
+
+**ASSIGN**: press a white key, it plays and it is the one in hand. K1 PAGE says where it comes from, K2 which one.
+
+| K1 PAGE | K2 |
+| --- | --- |
+| EMPTY | Nothing |
+| SLICES | One of the sixteen slices |
+| KICKS | One of the fifteen rhythms of KICKS, or one kick |
+| EFFECTS | One of the sixteen effects of ARP (§6) |
+| BLACK KEYS | What a black key does (§5): a roll, REVERSE, KIL .. |
+
+K3 is its main setting, K4 PLAYS: HELD, or LATCH until its next press. ALGORITHM one further, **SETTINGS**: all that key has. An effect or a
+slice has here the settings of its own page: turned here, they change there. SEL held + a white key: in hand, without a sound.
+
+ALGORITHM once more, **PERFORM**: your sixteen keys with PERFORM's four knobs. Stay a second and it holds: ALGORITHM is the break again, and HOME
+leaves it.
+
+SAVE keeps it all. On ALL, notes from a keyboard still play the slices, and so do the steps of a pattern being written. The black key **MYK**
+(ARP › KEYS, there while MY KEYS is on) goes from TAB to ALL and back while you play.
 
 ### SPLIT
 
@@ -942,6 +973,7 @@ the chain picked if there is one. Notes: 48–63 the slices, 36 the kick, 38 the
 | K3 AUTO SAVE | ON: saved for you twenty seconds after you stop, never while it plays |
 | K4 TUTORIAL | The tutorial (§2), from its first step, or off |
 | ALGORITHM: REC MODE | RECORD: REC records, nothing else. BLACK KEYS: held, REC is a second SEL for the wheels, the knobs and the black keys (§3) |
+| PRESETS: MY KEYS | OFF; TAB, its page in HOME; ALL, your sixteen keys in place of the slices too (§4) |
 
 A light off does nothing here; a glow, it does something; brighter, it is assigned, or where the pattern is; full, it is on.
 

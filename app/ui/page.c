@@ -7,9 +7,6 @@
 static const row_t ROW[ROWS + 1u] = {
     [R_PF] = {T_PERFORM, B_HOME, 0, D_PF, 0, 1, LY_WAVE, 200},   /* (the views that scroll: 33 ms, home.c home_frame) */
     [R_KK] = {T_KICKS, B_HOME, 0, D_KK, 0, 1, LY_WAVE, 200},
-#if LB_TRICKS
-    [R_TS] = {T_TRICKS, LB_FX2 ? B_ARP : B_HOME, 0, D_TS, 0, 1, LY_WAVE, 200},
-#endif
 #if LB_MYK
     [R_MY] = {T_MYKEYS, B_HOME, 0, D_MY, 0, 3, LY_WAVE, 200},   /* ASSIGN SETTINGS PERFORM */
 #endif
@@ -65,9 +62,6 @@ static const page_t *const DOOR[DOORS] = {
     [D_KP] = &KP_DOOR, [D_DR] = &DR_DOOR, [D_BP] = &BP_DOOR,
     [D_FX] = &FX_DOOR, [D_SP] = &SP_DOOR, [D_MIX] = &MIX_DOOR,
     [D_ST] = &ST_DOOR, [D_CH] = &CH_DOOR, [D_OV] = &OV_DOOR, [D_KY] = &KY_DOOR, [D_KN] = &KN_DOOR, [D_MO] = &MO_DOOR, [D_GL] = &GL_DOOR,
-#if LB_TRICKS
-    [D_TS] = &TS_DOOR,
-#endif
 #if LB_MYK
     [D_MY] = &MY_DOOR,
 #endif
@@ -103,9 +97,6 @@ enum { AT2_NO, AT2_ppage, AT2_dp_part, AT2_fx_focus };
 static const struct { uint32_t row : 6, part : 6, page : 4, b1 : 6, v1 : 4, b2 : 2, v2 : 4; } AT[] = {
     {R_PF, 0, PG_HOME, AT_(hkick), 0, AT2_NO, 0},
     {R_KK, 0, PG_HOME, AT_(hkick), 1, AT2_NO, 0},
-#if LB_TRICKS
-    {R_TS, 0, PG_HOME, AT_(hkick), 2, AT2_NO, 0},
-#endif
 #if LB_MYK
     {R_MY, 0, PG_HOME, AT_(hkick), 3, AT2_NO, 0},
     {R_MY, 1, PG_HOME, AT_(hkick), 4, AT2_NO, 0},

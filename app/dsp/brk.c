@@ -163,7 +163,7 @@ static uint16_t hs_off[EV_MAX];          /* (5 Dec 2026, FLEXOR: crossbreed, the
                                           * on the last render's steps: their offsets and roles (brk_hit_events) */
 static uint8_t hs_role[EV_MAX], hs_cnt, hs_new;
 #if LB_FX2
-static uint8_t fo_tok, fo_mid, fo_due;   /* (FOLLOW: this step is BRK SEQ's, SHRED's or a trick's KICK; the steps to a kick in the middle of the slice; now) */
+static uint8_t fo_tok, fo_mid, fo_due;   /* (FOLLOW: this step is BRK SEQ's, SHRED's KICK; the steps to a kick in the middle of the slice; now) */
 BRK_COLD static void hs_put(const brk_break_t *b, uint32_t at)   /* the slice begun, noted; or, FOLLOW on, the kick in the middle of the one that goes on */
 {
     uint32_t go = hs_new, r = (hs_new & 0x7Fu) | (uint32_t)fo_tok << 4;
@@ -193,12 +193,6 @@ static uint8_t dt_on, dt_j;              /* which of its steps in this 16th */
 static uint32_t dt_at, dt_c, dt_own, dt_len;   /* the break's 16th it plays from; the loop's place against the pattern's; the loop's own, in half steps; this 16th, samples */
 static int32_t dt_home;                  /* .. the last step it would have begun in this 16th */
 static float dt_f, dt_cut;               /* a step of it in 16ths; how much of a slice sounds (LENGTH) */
-#if LB_TRICKS
-static uint32_t dt_tk;                   /* the steps a trick held through it has gone further than it would have by itself (on_step_tk) */
-#define DT_TK(n) dt_tk += (n)
-#else
-#define DT_TK(n) (void)0
-#endif
 #define DT_ON dt_on
 #define DT_F (dt_on ? dt_f : 1.0f)
 #define DBL_LEFT ((float)step_in_len * (float)dbl_p)
@@ -1027,7 +1021,7 @@ static uint8_t bc_mv;
 static float sr_dp, sr_acc = 1.0f, sr_min;
 BRK_COLD void brk_bcore(uint32_t packed) { p_bc = packed; }
 BRK_COLD void brk_bcore_fire(void) { p_bc_fire++; }
-BRK_COLD uint32_t brk_bcore_moving(void) { return LB_TRICKS ? bc_mv == 1u : bc_mv; }
+BRK_COLD uint32_t brk_bcore_moving(void) { return bc_mv; }
 BRK_COLD static uint32_t bc_sch(uint32_t sc, uint32_t pos)   /* scheme sc's 16th at pos, round */
 {
     uint32_t o;
@@ -1269,142 +1263,6 @@ BRK_COLD static void roll_catch(const brk_break_t *b)
     if (roll_gain > 1.0f)
         roll_gain = 1.0f;
 }
-#if LB_TRICKS
-/* THE TRICKS (brk.h). Their hits, a byte a 16th as BRKCORE's (BC_SEG); the first byte their length, + 128: one hit held over any length */
-static const uint8_t TK_SEQ[] = {
-    0x84, 0x5A,   /* SNARE RUSH */
-    0x84, 0x59,   /* KICK RUSH */
-    0x08, 0x4B, 0x00, 0x4A, 0x00, 0x4B, 0x00, 0x52, 0x00,   /* DRILL BURST */
-    0x08, 0x41, 0x00, 0x00, 0x00, 0x52, 0x00, 0x00, 0x00,   /* SLICE LOOP */
-    0x88, 0x52,   /* PITCH RISE */
-    0x88, 0x62,   /* PITCH DIVE */
-    0x04, 0x6D, 0x00, 0x75, 0x00,   /* OCTAVES (in 8ths) */
-    0x88, 0x07,   /* TAPE STOP */
-    0x08, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x00,   /* GATE CHOP */
-    0x04, 0x79, 0x06, 0x7A, 0x06,   /* STABS */
-    0x84, 0x82,   /* REV SNARE */
-    0x0E, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00,   /* 7/8 BAR */
-};
-static const uint8_t TK_AT[BRK_TK_SHUF] = {0, 0, 2, 4, 13, 22, 24, 26, 31, 33, 42, 47, 49};
-static volatile uint32_t p_tk;
-static uint32_t tk_seen, tk_w, tk_wait, tk_q, tk_pad;   /* (the word read; the one playing, its 16th; the one waiting; its black key's bit) */
-static uint8_t tk_tap;                   /* (1 let go while it waited, 2 its one step playing, 4 it has had its turn and waits for the next end) */
-BRK_COLD void brk_trick(uint32_t w) { p_tk = w; }
-BRK_COLD uint32_t brk_trick_on(uint32_t *next)
-{
-    *next = tk_wait;
-    return tk_w;
-}
-static void pads_changed(const brk_break_t *b, uint32_t now, float sl);
-BRK_COLD static void tk_end(void)        /* (its black key's effect: let go by the render's pads_changed, or on_step's) */
-{
-    if ((tk_w & 255u) && (tk_w & 255u) < BRK_TK_SHUF)
-        sr_slice = -1;                   /* (its roll) */
-    tk_w = tk_pad = tk_tap = 0u;
-}
-#define TK_END(w) (((w) >> 14 & 31u) >= BRK_TK_BAREND)
-BRK_COLD static void tk_poll(void)       /* (once a render) a key pressed, or let go */
-{
-    uint32_t w = p_tk;
-    if (!p_playing) {                    /* (STOP: nothing goes on; held, it begins with PLAY) */
-        tk_end();
-        tk_wait = w & 255u ? w : 0u;
-        tk_seen = w;
-        return;
-    }
-    if (w == tk_seen)
-        return;
-    tk_seen = w;
-    if (w & 255u) {
-        tk_wait = w;
-        tk_tap = (uint8_t)(tk_tap & 2u);
-        return;
-    }
-    if (w || (tk_wait && tk_tap & 4u))   /* (taken back; or it has had its turn, and is let go) */
-        tk_wait = 0u, tk_tap = (uint8_t)(tk_tap & 2u);
-    if (tk_wait && TK_END(tk_wait))
-        tk_wait |= 1u << 19;             /* (it waits for the end: once) */
-    else if (tk_wait && !(tk_wait >> 19 & 1u) && !tk_w)
-        tk_tap = 1u;                     /* (a short press: one step of it) */
-    else if (tk_wait && !(tk_wait >> 19 & 1u))
-        tk_wait = 0u;
-    if (tk_w && !((tk_w | w) >> 19 & 1u))   /* (w its bit alone: only the one waiting is taken back) */
-        tk_end();
-}
-BRK_COLD static uint32_t tk_len(uint32_t w)   /* the 16ths before it begins again */
-{
-    uint32_t e = w & 255u, l = w >> 8 & 63u;
-    return l ? l : e >= BRK_TK_REV && TK_END(w) ? 4u : e >= BRK_TK_SHUF ? 16u : TK_SEQ[TK_AT[e]] & 31u;
-}
-BRK_COLD static uint32_t tk_tok(void)    /* its 16th now, as bc_step reads it */
-{
-    const uint8_t *m = &TK_SEQ[TK_AT[tk_w & 255u]];
-    uint32_t n = m[0] & 31u, q = (tk_w & 255u) == BRK_TK_STOP ? tk_q : tk_q % tk_len(tk_w);
-    return m[0] >> 7 ? (q ? 0u : m[1]) : m[1u + q % n];
-}
-static void on_step_in(const brk_break_t *b);
-BRK_COLD static int tk_now(const brk_break_t *b, uint32_t s)   /* the one waiting begins on the break's 16th s */
-{
-    uint32_t g = tk_wait >> 14 & 31u, n = g == BRK_TK_LOOPEND ? loop_steps(b) : 16u, l = tk_len(tk_wait);
-    if (!TK_END(tk_wait))
-        return !(s % (g ? g : 1u));
-    s %= n;
-    if (s < (l < n ? n - l : 0u) || (n - s < l && n - s < 2u))   /* (less than 1/8 of it left: the finger is early for the next one) */
-        return 0;
-    if (n - s < l)                       /* (pressed inside its place: what is left of it, over on the same 1; ui/tricks.c ts_place, the same rule) */
-        tk_wait = (tk_wait & ~(63u << 8)) | (n - s) << 8;
-    return 1;
-}
-BRK_COLD uint32_t brk_trick_len(uint32_t w, uint32_t *q)   /* (the page's strip) */
-{
-    *q = tk_q;
-    return tk_len(w);
-}
-BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick over, the next one in, then the step's own work */
-{
-    static const uint8_t PAD[BRK_TK_N - BRK_TK_REV] = {PAD_REVERSE, PAD_FREEZE, PAD_HALF, PAD_RANDOM, PAD_DUB};
-    uint32_t g = (uint32_t)(step + 1) % loop_steps(b), e, after = 0u;   /* (the break's own 16th, what the strip shows: at BREAK TIME HALF or DOUBLE the tempo's
-                                          * bars are others, 27 Dec 2026) */
-    if (tk_w) {
-        tk_q++;
-#if LB_FX2
-        DT_TK(dt_on);
-#endif
-        if (tk_tap == 2u || ((tk_w >> 19 & 1u || TK_END(tk_w)) && ((tk_w & 255u) < BRK_TK_REV || TK_END(tk_w) ? tk_q >= tk_len(tk_w) : !(g & 15u)))) {
-            e = TK_END(tk_w) && !(tk_w >> 19 & 1u) && !tk_wait ? p_tk : 0u;   /* (HELD or LATCH with an end: over with it, and again at the next one) */
-            tk_end();
-            if (e)
-                tk_wait = e, tk_tap = 4u;
-        }
-    }
-    if (tk_wait && tk_now(b, g)) {
-        uint32_t tap = tk_tap == 1u;
-        if (tk_w)
-            tk_end();
-        tk_w = tk_wait;
-        tk_tap = (uint8_t)(tap ? 2u : 0u);
-        tk_wait = tk_q = 0u;
-#if LB_FX2
-        dt_tk = 0u;
-#endif
-        e = tk_w & 255u;
-        if (e >= BRK_TK_REV && e < BRK_TK_N)
-            tk_pad = 1u << PAD[e - BRK_TK_REV];
-        after = tk_pad & (1u << PAD_FREEZE | 1u << PAD_HALF);   /* (these take the hit of this step) */
-    }
-    if ((p_pads | (tk_pad & ~after)) != pads_now)
-        pads_changed(b, p_pads | (tk_pad & ~after), step_len());
-    on_step_in(b);
-    if (after)
-        pads_changed(b, p_pads | tk_pad, step_len());
-}
-#define ON_STEP_IN on_step_tk
-#define TK_TOK (tk_w && (tk_w & 255u) < BRK_TK_SHUF)
-#define TK_FAC (p_bhalf && TK_TOK ? 2.0f : bfac())   /* (HALF FAST: a trick's rolls and its stop over the break's 16ths) */
-#else
-#define TK_FAC bfac()
-#define ON_STEP_IN on_step_in
-#endif
 BRK_COLD static void on_step(const brk_break_t *b)
 {
 #if LB_FX2
@@ -1420,13 +1278,13 @@ BRK_COLD static void on_step(const brk_break_t *b)
         if (rs == BRK_RS_8TH ? (nx & 1u) != 0u : rs == BRK_RS_BEAT && (nx & 3u) != 0u) {
             roll_arm = 0u;
             roll_hold = 1u;
-            ON_STEP_IN(b);
+            on_step_in(b);
             roll_hold = 0u;
             roll_arm = 1u;
             return;
         }
     }
-    ON_STEP_IN(b);
+    on_step_in(b);
     if (roll_arm)                        /* (no hit of its own on this step: the roll from what sounds) */
         roll_catch(b);
 }
@@ -1453,31 +1311,6 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
         return;
     p = &pat[step];
     bc_mv = bc_shuf = 0u;
-#if LB_TRICKS
-    if ((tk_w & 255u) == BRK_TK_SHUF)
-        bc_shuf = 1u;
-    if (TK_TOK) {                        /* (a trick's own hits, before SHRED's and BRK SEQ's) */
-        static brk_step_t tq;
-        uint32_t t = tk_tok(), k = t & 7u, e;
-        FO_TOK(k);
-        bc_step(b, t, &tq);
-        for (e = 0; k == 2u && e < b->nslices && e < BRK_MAX_SLICES; e++)   /* (a snare that isn't a kick too: SNARE RUSH was KICK RUSH) */
-            if ((b->roles[e] & (1u << BRK_ROLE_SNARE | 1u << BRK_ROLE_KICK)) == 1u << BRK_ROLE_SNARE) {
-                tq.slice = (int8_t)e;
-                break;
-            }
-        p = &tq;
-        bc_mv = 2u;
-        if (k && k != 7u)
-            bc_tape = 1.0f, bc_tdec = 0.0f;
-        if (k == 6u) {
-            v[cur].gate_left = 0.0f;
-            return;
-        }
-        if (k == 7u)
-            bc_tdec = 1.0f / ((float)tk_len(tk_w) * step_len() * TK_FAC);
-    } else
-#endif
     if (p_bc) {                          /* (BRKCORE: its scheme or move in the pattern's place) */
         static brk_step_t bq;
         uint32_t t, w = bc_at(BC_POS, 1, &t);
@@ -1605,19 +1438,12 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
         if (p->rsv[0] && p->rsv[0] < BRK_SROLL_N && s >= 0 && !(((PN >> PAD_RANDOM) & 1u))) {   /* (its ROLL) */
             static const float SR_16[BRK_SROLL_N] = {0.0f, 4.0f, 3.0f, 2.0f, 1.5f, 4.0f / 3.0f, 1.0f, 2.0f / 3.0f,
                                                      0.5f, 0.25f};
-            float bl = step_len() * TK_FAC;   /* (2 Dec 2026: a roll in the break's 16ths: twice
+            float bl = step_len() * bfac();   /* (2 Dec 2026: a roll in the break's 16ths: twice
                                           * as long at half time, as its steps) */
             sr_len = bl * SR_16[p->rsv[0]];
             sr_min = bl * 0.25f;
             sr_dp = p->rsv[1] == 10u ? 1.0f : p->rsv[1] == 11u ? 0.7f : p->rsv[1] == 12u ? -1.5f : 0.0f;
             sr_acc = p->rsv[1] == 11u ? 0.8f : 1.0f;
-#if LB_TRICKS
-            if (TK_TOK && TK_SEQ[TK_AT[tk_w & 255u]] >> 7) {   /* (RUSH, RISE, DIVE: the whole way over any length) */
-                float r = (float)(TK_SEQ[TK_AT[tk_w & 255u]] & 31u) / (float)tk_len(tk_w);
-                sr_dp *= r;
-                sr_acc = 1.0f - (1.0f - sr_acc) * r;
-            }
-#endif
             sr_left = sr_len;
             sr_slice = s;
             sr_rev = rev;
@@ -1970,7 +1796,6 @@ BRK_COLD static void dt_16th(const brk_break_t *b, float len)
     bar += dt_own >= n2 || step < 0;     /* (the loop begins, once more or for the first time) */
     dt_own %= n2;
     dt_home = (int32_t)((dt_own + u - 1u) >> 1);
-    DT_TK(((dt_own + 1u) >> 1) - (uint32_t)dt_home - 1u);   /* (less the loop's own steps in this 16th) */
     dt_c = (dt_own + n2 - u * q % n2) >> 1;
     dt_at = dbl_at(q) * u >> 1;
     dt_f = 2.0f / (float)(k * u);
@@ -2095,10 +1920,6 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             }
         }
     }
-#if LB_TRICKS
-    tk_poll();
-    pads |= tk_pad;
-#endif
     if (pads != pads_now)
         pads_changed(b, pads, sl);
     if (roll_pad >= 0 && roll_slice >= 0)    /* the settings, followed while the pads are held */
@@ -2130,12 +1951,6 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 if (dt_on) {             /* (DOUBLE: the loop as if it had gone on by itself, held on or let go) */
                     dt_on = 0u;
                     step = dt_home;
-#if LB_TRICKS
-                    if (!ovl_live(OV_DOUBLE, LV_BREAK)) {
-                        tk_q -= dt_tk;   /* (let go: a trick still held too, where it would have got to by itself) */
-                        dt_tk = 0u;
-                    }
-#endif
                 }
 #endif
                 if (p_rewind != rewind_seen) {   /* LOAF BREAKER: a new pattern: this step is its first */
@@ -2373,8 +2188,8 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             }
         }
     }
-#if LB_TRICKS
-    {                                    /* (27 Dec 2026: HALF SPEED, a trick's or its key's, in or out in the middle of a slice: the pitch kept, the voices are read
+#if LB_FX2
+    {                                    /* (27 Dec 2026: HALF SPEED, its key's, in or out in the middle of a slice: the pitch kept, the voices are read
                                           * elsewhere from there on, a click up to twelve times the break's own steps: the jump taken out, faded in 5 ms) */
         static float was = 1.0f, y, df;
         if (hmt != was)
@@ -2474,9 +2289,6 @@ BRK_COLD void brk_init(void)
         }
     }
     bar = held_mask = pads_now = p_pads = 0u;
-#if LB_TRICKS
-    p_tk = tk_seen = tk_w = tk_wait = tk_pad = tk_tap = 0u;
-#endif
     frz_set = 0u;
     p_playing = 0;
     to_next = 0.0f;

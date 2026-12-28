@@ -184,7 +184,7 @@ static int ov_white(uint32_t i, uint32_t down)
 }
 #if LB_FX2
 /* (27 Dec 2026, FLEXOR: "appliquer le même traitement des White keys allumées pour différencier les effets sur les touches blanches pour effets 1 et 2")
- * TRICKS' lights: 2 4 .. 16 lit, 1 3 .. 15 dark, the GLOW too, an empty place always; those heard blink fast, those latched that wait (another has the
+ * its lights: 2 4 .. 16 lit, 1 3 .. 15 dark, the GLOW too, an empty place always; those heard blink fast, those latched that wait (another has the
  * echo's line) on the beat */
 static uint32_t kk_ref;                  /* (kkeys.c's, as leds() left them: the probes') */
 static int8_t kk_act;
@@ -219,9 +219,6 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
     half_lat = 0u;
     pad_latched = 0u;
     arp_held = arp_lat = 0u;
-#if LB_TRK
-    tkk_off();
-#endif
     ovl_push();
     kick_hold = 0u;
     ui.pad_focus = -1;
@@ -284,9 +281,9 @@ static int ky_yours(int loaf, uint32_t n)   /* YOURS's first n layers play LOAF'
     uint32_t p, j, own, f;
     for (p = 0; p < n; p++)
         for (j = 0; j < (loaf ? 13u : 11u); j++) {
-            own = j > 10u ? 0u : 1u + (set.bkeys.bk[2u + j] < BKF_N ? set.bkeys.bk[2u + j] : BK_LAY[0][j]);
+            own = j > 10u ? 0u : 1u + (BK_THERE(set.bkeys.bk[2u + j]) ? set.bkeys.bk[2u + j] : BK_LAY[0][j]);
             f = !p || (p == 2u && j < 11u && !rl_ok()) ? 0u : *ky_at(p, j);   /* (rl_at tags its bytes: never on a look) */
-            f = f && f <= BKF_N ? f : own;
+            f = f && BK_THERE1(f) ? f : own;
 #if KY_LOAFS
             own = !loaf ? 1u + BK_LAY[0][j] : KY_FACT[p][j] ? KY_FACT[p][j] : j > 10u ? 0u : KY_FACT[0][j];   /* (0: its own) */
 #else
@@ -437,11 +434,8 @@ static const uint8_t KY_FN[] = {0u,
     1u + BKF_BMX,
 #endif
     1u + BKF_ARP, 1u + BKF_NTE,
-#if LB_TRK
-    1u + BKF_TRK,                        /* (BREAK's, its cell the first left after KICK's: its two rows are full) */
-#endif
 #if LB_MYK
-    1u + BKF_MYK,                        /* (the next cell) */
+    1u + BKF_MYK,
 #endif
 #if !LB_NOKICK
     1u + BKF_KIL, 1u + BKF_X2, 1u + BKF_X4, 1u + BKF_TRI,
@@ -454,7 +448,7 @@ static const uint8_t KY_FN[] = {0u,
     1u + BKF_SNR, 1u + BKF_HAT, 1u + BKF_CLP, 1u + BKF_KDR, 1u + BKF_KSN, 1u + BKF_KHH, 1u + BKF_KCP,
 #endif
 };
-enum { KY_N = sizeof KY_FN, KY_T = LB_TRK ? 21 : 0, KY_B = LB_NOBRK ? 2 : LB_TRK ? 21 + LB_MYK : 20, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
+enum { KY_N = sizeof KY_FN, KY_T = LB_MYK ? 21 : 0, KY_B = LB_NOBRK ? 2 : 20 + LB_MYK, KY_K = LB_NOKICK ? 0 : LB_KM2 ? 17 : 13, KY_R = LB_CUT_DRUMS ? 4 : 5,
        KY_OWN = 10 * KY_R - 3, KY_DY = 65 / KY_R };   /* (its rows; ITS OWN's cell, three wide; a row's height) */
 _Static_assert(KY_N == 1 + KY_B + KY_K + (LB_CUT_DRUMS ? 0 : 7), "the grid's three families");
 static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
@@ -462,27 +456,22 @@ static const char *const KY_FAM[KY_R] = {"BREAK", "", "KICK", ""
     , "DRUMS"
 #endif
     };                                   /* (a row's: the Studio's table 6) */
-#define KY_ODD(i) (KY_T && (i) - KY_T <= (uint32_t)LB_MYK)   /* (BREAK's TRK and MYK, after KICK's) */
+#define KY_ODD(i) (KY_T && (i) == KY_T)   /* (BREAK's MYK: its two rows are full, the first cell left after KICK's) */
 static uint32_t ky_cell(uint32_t i)      /* (KY_FN[i]'s: BREAK rows 0 and 1, KICK 2 and 3, DRUMS 4) */
 {
-    return !i ? KY_OWN : KY_ODD(i) ? 37u + i - KY_T : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
+    return !i ? KY_OWN : KY_ODD(i) ? 37u : i <= KY_B ? i - 1u : i <= KY_B + KY_K ? 19u + i - KY_B : 39u + i - KY_B - KY_K;
 }
-static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c - 37u <= (uint32_t)LB_MYK) ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
+static uint16_t ky_col(uint32_t c) { return DR_COL[c < 20u || (KY_T && c == 37u) ? 1 : c < 40u ? 0 : 2]; }   /* (a cell's family's colour) */
 #define O2_LAB(id, name, lab, ...) , lab
 #if LB_FX2                                /* (27 Dec 2026: three letters, no key's own: tools/words_check.py. The public's sixteen as they were) */
 static const char *const OV_A[OVL_N] = {"DIV", "RIS", "RAD", "CRU", "LFI", "DIS", "RIN", "CHP", "GTE", "DUK", "PAN", "BOM", "JET", "OCT", "SMA", "LCT"
                                      OVL2_LIST(O2_LAB)};
+#else
+static const char *const OV_A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
+                                         "OCT", "SMSH", "LCUT" OVL2_LIST(O2_LAB)};
 #endif
 static const char *bk_nm(uint32_t f, uint32_t j)   /* function f's short name, on key j: an ARP key says its effect (24 Dec 2026) */
 {
-#if !LB_FX2
-    static const char *const OV_A[OVL_N] = {"DIVE", "RISE", "RAD", "CRSH", "LOFI", "DIST", "RING", "CHOP", "GATE", "DUCK", "PAN", "BOOM", "JET",
-                                         "OCT", "SMSH", "LCUT" OVL2_LIST(O2_LAB)};
-#endif
-#if LB_TRK
-    if (f == BKF_TRK && j < 11u)         /* (a TRK key its trick) */
-        return TK_LAB[tkk_fx(j) - 1u];
-#endif
     return f == BKF_ARP && j < 11u ? OV_A[arpk_fx(j)] : BKF_NAME[f];
 }
 static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint16_t c)   /* (it in a key's box, 20 wide; the public's four letters a pixel from its sides) */
@@ -503,16 +492,11 @@ static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a fu
     return j < 11u && (!LB_BK4 || p < 3u) && b != BKP_CUSTOM && (!p || n == 3u) && !ky_yours(0, n) && !ky_yours(1, n);
 }
 static const char *ky_wait(uint32_t p, uint32_t k) { return k == 2u && ky_keep(p, ky_j(p)) ? KY_FIRST : 0; }
-#if LB_TRK
-#define KY_TRK(f) ((f) == 1u + BKF_TRK)
-#else
-#define KY_TRK(f) 0
-#endif
 static const char *ky_name(uint32_t p, uint32_t k)
 {
     static const char *const N[3] = {"LAYOUT", "KEY", "FUNCTION"};
     uint32_t j = ky_j(p), f = ky_fn(p, j);
-    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : j > 10u ? 0 : f == 1u + BKF_ARP || KY_TRK(f) ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
+    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : j > 10u ? 0 : f == 1u + BKF_ARP ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
 }
 static void ky_value(uint32_t p, uint32_t k, char *t)
 {
@@ -525,12 +509,6 @@ static void ky_value(uint32_t p, uint32_t k, char *t)
         nte_text(j, t);
         return;
     }
-#if LB_TRK
-    if (k == 3u && KY_TRK(ky_fn(p, j))) {
-        tkk_value(j, 0u, t);
-        return;
-    }
-#endif
     text_cat(t, !k ? (ky_loaf() ? KY_LOAF : BKP_NAME[bk_preset()]) : k == 1u ? CARD_OCT[j - 11u] :
              k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
 }
@@ -548,6 +526,11 @@ static int32_t ky_wat(void)              /* (where it is; -1: off it) */
         ;
     return i;
 }
+#if LB_MYOPT
+#define KY_OFF(v) ((v) == 1u + BKF_MYK && !MY_THERE)   /* (MY KEYS off in GLO: its black key isn't in sight) */
+#else
+#define KY_OFF(v) 0
+#endif
 static void ky_turn(uint32_t p, uint32_t k, int32_t d)
 {
     uint32_t j = ky_j(p), f = ky_raw(p, j), v = f;
@@ -561,16 +544,12 @@ static void ky_turn(uint32_t p, uint32_t k, int32_t d)
         do {                             /* (round; an ARP or an NTE key is one of the eleven) */
             w = wheel_step(v, d, l, n);
             v = w != v ? w : l[d > 0 ? 0u : n - 1u];
-        } while (j > 10u && (v == 1u + BKF_ARP || v == 1u + BKF_NTE || KY_TRK(v)));
+        } while ((j > 10u && (v == 1u + BKF_ARP || v == 1u + BKF_NTE)) || KY_OFF(v));
         ky_put(p, j, v);
     } else if ((f = ky_fn(p, j)) <= 1u + PAD_ROLL32)
         roll_thru_turn(d);
     else if (f == 1u + BKF_NTE)
         ntk_set(j, ntk_note(j) + d, ntk_tgt(j));
-#if LB_TRK
-    else if (KY_TRK(f))
-        tkk_turn(j, 0u, d);
-#endif
     else {                               /* (0.9.45, FLEXOR: an ARP key's own effect, one for its three layers) */
         f = ovl_next(arpk_fx(j), d);
         arpk_set_fx(j, f);
@@ -590,8 +569,8 @@ static int ky_black(uint32_t i)          /* (a black key pressed picks itself an
 /* the picture (4 Dec 2026, FLEXOR: "une vue globale ... garder les touches noires en visuel"): the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), what
  * each does on this layer, the one in hand lit (grey: its own there); that function in full, and OCT-'s and OCT+'s; then every function by
  * family, the key's lit, those on another key of the layer white */
-/* (28 Dec 2026, FLEXOR: "faire ressortir ARP ... ce n'est pas un simple effet, c'est 32 effets différents": the cells that hold many, ARP's and the CUSTOM
- * BLACK's TRICK, on a colour of their own, and which of how many at the right of the line) */
+/* (28 Dec 2026, FLEXOR: "faire ressortir ARP ... ce n'est pas un simple effet, c'est 32 effets différents": ARP's cell on a
+ * colour of its own, and which of how many at the right of the line) */
 static void ky_of(int32_t x, uint32_t n, uint32_t of, const char *w)   /* (x: where the line ends; no room for the word: the figures alone, or none) */
 {
     char t[20] = "";
@@ -648,24 +627,16 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             if (f == 1u + BKF_ARP && s < 11u) {
                 cat_two(t, " ", OVL_NAME[arpk_fx(s)]);
             }
-#if LB_TRK
-            if (KY_TRK(f) && s < 11u) {
-                text_cat(t, " ");
-                tkk_value(s, 0u, t);
-            }
-#endif
             x = cv_xs(x, 29, t, C_HI);
             if (f == 1u + BKF_ARP && s < 11u)
                 ky_of(x, arpk_fx(s) + 1u, OVL_N, " EFFECTS");
-#if LB_TRK
-            if (KY_TRK(f) && s < 11u)
-                ky_of(x, tkk_fx(s), BRK_TK_N - 1u, " TRICKS");
-#endif
         }
         for (i = !p; i < KY_N; i++) {
             uint32_t c = ky_cell(i), v = KY_FN[i];
             int32_t x = 2 + (int32_t)(c % 10u) * 23, y = 45 + (int32_t)(c / 10u) * KY_DY, w = v ? 22 : 68;
-            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u, many = v == 1u + BKF_ARP || KY_TRK(v);
+            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u, many = v == 1u + BKF_ARP;
+            if (KY_OFF(v) && !on)
+                continue;
             cv_rect(x, y, w, KY_DY - 1, on ? C_HI : many ? RGB(96, 48, 160) : C_BLOCK);
             cv_rect(x, y, 2, KY_DY - 1, v ? ky_col(c) : C_GRAY);
             text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : many ? RGB(208, 176, 255) : C_GRAY, 0, 0);
@@ -754,7 +725,7 @@ static void ov_turn(uint32_t p, uint32_t k, int32_t d)
     ovl_push();
 }
 /* the picture: sixteen tiles in key order, four by four: the effect's name, under it what it takes when it isn't ALL and its key's number,
- * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white. (EFFECTS 2's firmware: 2 4 .. 16 on a lighter ground, as TRICKS) */
+ * its amount along the bottom. Sounding lit, latched amber round it, the one in hand white. (EFFECTS 2's firmware: 2 4 .. 16 on a lighter ground) */
 #if LB_FX2
 #define OV_ON ov_heard()
 #define OV_UP(e, i) (((i) & 1u) && ov_there(e))
@@ -871,5 +842,5 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
 /* (27 Dec 2026, for room: written out at four places) the black key i lit, its function being f */
 static __attribute__((noinline)) int key_lit(uint32_t f, uint32_t i, const brk_status_t *st)
 {
-    return f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, st);
+    return f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : bkf_lit(f, st);
 }

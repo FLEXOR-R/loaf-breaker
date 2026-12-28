@@ -3,7 +3,7 @@
 # 1 ARP's first sixteen: at once; the picture moves with AMOUNT. LATCH: a tap shows none, held 300 ms it does; pressed off, the bar as it plays.
 # 2 the kick's (X2 X4 TRI AIR), 3 the break's (SPL CHS BSQ SHR BTM KBR): 300 ms after the press, only while on and doing something; the break's not
 # over their own page. GAT, RND: at once; with LATCH, a switch. 4 the ones that have none: a switch, a drum, NTE, KBR's CUT, SHR and KBR stopped.
-# 5 a key held keeps its picture through another's tap, and comes back at once after one that has its own. 6 TRICKS and MY KEYS, a picture gone: no black.
+# 5 a key held keeps its picture through another's tap, and comes back at once after one that has its own. 6 MY KEYS, a picture gone: no black.
 #   app/build/host/loaf-breaker_host tests/scenarios/keypics2.txt app/build/scenarios
 wait 4300
 pg PERFORM
@@ -848,15 +848,6 @@ expect shown -1
 # 6 (stopped: the page the same as before the press, a frame after the key is let go)
 tap PLAY
 wait 600
-pg TRICKS
-wait 600
-pix keep
-key b0 down
-wait 600
-expect shown 16
-key b0 up
-wait 34
-pix same TRICKS
 pg MY_KEYS
 wait 600
 pix keep

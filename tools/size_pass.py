@@ -89,7 +89,7 @@ LEFT_IN = {"chain_land", "co_poll", "co_turn", "draw_mset", "draw_pe", "edx_mode
 OUT_CUSTOM = {"break_poll", "dr_hear", "ed_sysex", "glide_begin", "held_key", "hq_put", "kfx_picture", "klab_send", "lay_fx", "mk_make", "nh",
               "poly_strip", "un_swap", "xl_of"}
 IN_CUSTOM = {"bk_more_turn", "bmx_turn", "edx_bank", "fact_break", "intro_leds", "kit_sysex", "kk_tile", "kv_sig_now", "play_why", "poly_turn",
-             "sv_kk_picture", "tempo_turn", "tkk_put", "ts_put"}
+             "sv_kk_picture", "tempo_turn"}
 
 
 def app_names():

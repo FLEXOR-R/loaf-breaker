@@ -56,9 +56,4 @@ for t in eqband eqkinds; do
     cmp "$OUT/${t}0.txt" "$OUT/${t}1.txt" || { echo "FAIL test_$t: another kick than without LB_KEQ"; exit 1; }
     "$OUT/test_${t}1"
 done
-# HOME's TRICKS (26 Dec 2026), the CUSTOMs' alone (app/lb_custom.h LB_TRICKS)
-for f in brk brk_math; do
-    "$CC" -std=c99 -O2 -Wall -Wextra -Werror -Wdouble-promotion -Wfloat-conversion -Wno-unused-parameter -DLB_CUSTOM=1 -Iapp/dsp -c app/dsp/$f.c -o "$OUT/tk_$f.o"
-done
-"$CC" -std=c99 -O2 -Wall -DLB_CUSTOM=1 -Iapp/dsp tests/engine/test_tricks.c "$OUT"/tk_brk.o "$OUT"/tk_brk_math.o $FX2 -lm -o "$OUT/test_tricks"
 "$OUT/test_tricks"

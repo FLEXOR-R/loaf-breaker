@@ -855,7 +855,7 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
                                           * 3 the layout turned c */
         if (op == 1u && a < 13u) {
             ui.bk_sel = (uint8_t)a;
-        } else if (op == 2u && a < 13u && b < 3u && c >= -2 && c < (int32_t)BKF_N && !(b == 0u && (a >= 11u || c < 0))) {
+        } else if (op == 2u && a < 13u && b < 3u && c >= -2 && (c < 0 || BK_THERE(c)) && !(b == 0u && (a >= 11u || c < 0))) {
             if (ky_keep(b, a)) {         /* (as K3 there) */
                 foot_say(KY_FIRST);
                 return 0;
@@ -980,7 +980,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         o[k++] = (uint8_t)(m >> 8);
         memset(o + k, 255, KY_R * 10u);  /* (its rows: as many as the families' names, table 6) */
         for (j = 0; j < KY_N; j++)
-            o[k + ky_cell(j)] = j ? (uint8_t)(KY_FN[j] - 1u) : 254u;
+            o[k + ky_cell(j)] = !j ? 254u : KY_OFF(KY_FN[j]) ? 255u : (uint8_t)(KY_FN[j] - 1u);
         k += KY_R * 10u;
         for (j = 0; j < 11u; j++)
             o[k++] = (uint8_t)arpk_fx(j);

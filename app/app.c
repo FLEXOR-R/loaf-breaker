@@ -276,11 +276,9 @@ enum { BKF_ARP = BRK_NPADS, BKF_KIL, BKF_DST, BKF_SUB, BKF_DRV, BKF_X2, BKF_X4, 
        BKF_MOD, BKF_AIR, BKF_CRK, BKF_RSB,   /* (22 Dec 2026, MOTEUR 2: the kick's modes, its 909 back or them; AIR, held; CRACK; 23 Dec
                                           * 2026, FLEXOR: "une touche pour activer ou désactiver le roll sub") */
 #endif
-#if LB_TRK
-       BKF_TRK,                          /* (27 Dec 2026, the CUSTOM BLACK's: a black key that plays one of TRICKS' eighteen, ui/tricks.c. Saved: dev's next
-                                          * function takes the number after it) */
-#endif
 #if LB_MYK
+       BKF_GONE,                         /* (TRICK, the CUSTOM BLACK's of 27 Dec 2026, out for good the next day: its number stays its own, a key saved with it
+                                          * has none: BK_THERE) */
        BKF_MYK,                          /* (27 Dec 2026, the CUSTOM BLACK's, FLEXOR: "une black key qui s'appelle my keys, qui sert a changer les White
                                           * keys en slice ou my keys en on off": GLO, SETUP's WHITE KEYS) */
 #endif
@@ -473,10 +471,17 @@ static uint32_t bk_preset(void)          /* the preset in use (0.9.23, FLEXOR: B
         return BKP_CHOPPAH;
     return set.bkeys.bk[1];
 }
+#if LB_MYK
+#define BK_THERE(f) ((f) < BKF_N && (f) != BKF_GONE)
+#define BK_THERE1(f) ((f) <= BKF_N && (f) != 1u + BKF_GONE)   /* (1 + BKF_*, 0 none) */
+#else
+#define BK_THERE(f) ((f) < BKF_N)
+#define BK_THERE1(f) ((f) <= BKF_N)
+#endif
 static uint32_t bk_plain(uint32_t j)     /* key j's own in the layout in use, no layer (0..10) */
 {
     uint32_t p = bk_preset(), f = set.bkeys.bk[2u + j];
-    return p != BKP_CUSTOM ? bk_lay(p)[j] : f < BKF_N ? f : BK_LAY[0][j];
+    return p != BKP_CUSTOM ? bk_lay(p)[j] : BK_THERE(f) ? f : BK_LAY[0][j];
 }
 static uint32_t selb_fn(uint32_t j);     /* (0.9.49: its SEL layer's, below) */
 static uint16_t bk_sel_dn;               /* (0.9.49: the black keys pressed with SEL, their SEL function: bit j) */
@@ -1080,10 +1085,6 @@ typedef struct {
 #define K16_RSV 29u                      /* (rsv[29..31]: HOME › KICKS's key 16, 18 Dec 2026; below its comment) */
 #define K16_TAG 0xB6u
 static kx2_t kx2 PLAT_POOL;
-#if LB_TRICKS
-#define TS_KRSV 27u                      /* (rsv[27..28]: HOME > TRICKS, a bit a white key: the kick is OUT under its trick) */
-static uint32_t ts_kick(uint32_t k) { return kx2.rsv[TS_KRSV + (k >> 3 & 1u)] >> (k & 7u) & 1u; }
-#endif
 #if LB_BIG
 /* (the VST: kx2 over several store objects, PLAT_STORE_MAX bytes each, the last one shorter) */
 static const int KX2_OBJ[] = {OBJ_KX2, OBJ_KX2B, OBJ_KX2C, OBJ_KX2D};
@@ -1663,12 +1664,12 @@ static uint32_t recb_fn(uint32_t j)      /* (black key j's REC function, 1 + BKF
 {
     uint32_t f = j < 11u && rl_ok() ? kx2.rsv[RL_RSV + 1u + j] : 0u;
     if (j == 11u || j == 12u)
-        return set2.oct[2u + j - 11u] <= BKF_N ? set2.oct[2u + j - 11u] : 0u;
+        return BK_THERE1(set2.oct[2u + j - 11u]) ? set2.oct[2u + j - 11u] : 0u;
     if (bk_preset() == BKP_FLEXOR)       /* (0.9.93: FLEXOR LAYOUT's own REC layer) */
         f = j < 11u ? FLX_RL[j] : 0u;
     if (bk_preset() == BKP_FLEX2 && j < 11u)   /* (FLEXOR: the plain keys alone) */
         f = 0u;
-    return f <= BKF_N ? f : 0u;
+    return BK_THERE1(f) ? f : 0u;
 }
 static uint32_t reck_fn(uint32_t k)      /* (REC + K(k + 1)'s function, 1 + SK_*; 0: none) */
 {
@@ -1731,12 +1732,12 @@ static uint32_t selb_fn(uint32_t j)      /* (black key j's SEL function, 1 + BKF
 {
     uint32_t f = j < 11u ? kx2.selk[j] : 0u;   /* (the REC key's, 11, 0.9.70-0.9.92: gone, 0.9.93) */
     if (j == 11u || j == 12u)
-        return set2.oct[j - 11u] <= BKF_N ? set2.oct[j - 11u] : 0u;
+        return BK_THERE1(set2.oct[j - 11u]) ? set2.oct[j - 11u] : 0u;
     if (bk_preset() == BKP_FLEXOR)       /* (0.9.78: FLEXOR LAYOUT's own SEL layer) */
         f = j < 11u ? FLX_SEL[j] : 0u;
     if (bk_preset() == BKP_FLEX2)
         return 0u;
-    return f <= BKF_N ? f : 0u;
+    return BK_THERE1(f) ? f : 0u;
 }
 static void klab_defaults(void)
 {
@@ -2565,9 +2566,6 @@ static void perc_apply(void)             /* all the drums' voices for the engine
         perc_set_lab(k, lab_cur(k));
 #endif
 }
-#if LB_TRICKS
-static void ts_padset(void);           /* (ui/tricks.c) */
-#endif
 static void settings_apply(void)
 {
     brk_tempo((float)set.tempo_x10 * 0.1f);
@@ -2577,11 +2575,7 @@ static void settings_apply(void)
     brk_gen(&set.gen);
     fx_apply();
     set.pads.roll_pitch = 0.0f;          /* LOAF BREAKER: the rolls' pitch gone (an older save's: off) */
-#if LB_TRICKS
-    ts_padset();                         /* (HOME's TRICKS: its own over the black keys' settings) */
-#else
     brk_padset(&set.pads);
-#endif
     brk_pitch_mode(pitch_keeps(), (float)(set.grain_ms ? set.grain_ms : 30u));
     brk_half_master(!(set.half_mt_off & 1u));
     brk_vinyl((set.vinyl & 3u) != 2u);
@@ -3158,8 +3152,12 @@ typedef struct {
 #define KFXM_ME offsetof(kfxm_t, kme)
 #if LB_MYK
 #define MY_TAG 0x4D59u
+#if LB_MYOPT
+#define MY_THERE (kfxm.myk[17] >> 1 & 3u)   /* (GLO, SETUP: bit 1 the slices' place everywhere, bit 2 HOME's tab alone; none: not in sight) */
+#else
+#define MY_THERE 1u
+#endif
 #define KFXM_END offsetof(kfxm_t, myk)
-static uint32_t my_kick(uint32_t i);
 #else
 #define KFXM_END sizeof(kfxm_t)
 #endif
@@ -3169,14 +3167,14 @@ static kfxm_t kfxm PLAT_POOL;
 static int my_has(uint32_t f)
 {
     uint32_t i;
-    for (i = 0; i < 16u; i++)
+    for (i = 0; i < 16u && MY_THERE; i++)
         if ((kfxm.myk[i] & 0x3FFu) == ((f + 1u) << 3 | MY_B))
             return 1;
     return 0;
 }
 #endif
 #if LB_BK4
-static uint32_t b4_fn(uint32_t j) { return j < 13u && kfxm.bk4[j] <= BKF_N ? kfxm.bk4[j] : 0u; }
+static uint32_t b4_fn(uint32_t j) { return j < 13u && BK_THERE1(kfxm.bk4[j]) ? kfxm.bk4[j] : 0u; }
 #endif
                                          /* (in the pool, for the RAM; in RAM 0.9.99-0.9.103, the dub line longer) */
 #if LB_BIG
@@ -5377,7 +5375,7 @@ void app_init(void)
                 memset(kfxm.kme, 0, sizeof kfxm.kme);
 #endif
 #if LB_MYK
-            if (kn2 < (int)offsetof(kfxm_t, bk4))
+            if (kn2 < (int)(KFXM_END + sizeof kfxm.myk))
                 memset(kfxm.myk, 0, sizeof kfxm.myk);
 #endif
 #if LB_BK4

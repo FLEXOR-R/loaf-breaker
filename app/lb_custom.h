@@ -76,18 +76,11 @@
                                           * samples bit for bit. Since 23 Dec 2026 the public firmware's too (never the
                                           * VST's core, nor KICKER and BREAK): the drums first, then the DUCK, the GAP's
                                           * break share and the chain's first pass, app.c pub_job */
-#if LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_GABBER
-#define LB_TRICKS 1                      /* (26 Dec 2026, FLEXOR: "pour l'instant, tu vas la mettre seulement dans la custom") HOME's
-                                          * TRICKS: a little effect on the break on each white key (ui/tricks.c, dsp brk_trick) */
-#else
-#define LB_TRICKS 0
-#endif
 #ifndef LB_FX2                           /* (26 Dec 2026, FLEXOR: "Et pourquoi pas faire une deuxième page de [ARP FX] si on trouve des trucs qui sont
                                           * pertinents") ARP's second sixteen, tab EFFECTS 2: the list dsp/ovl2.h, a line an effect. The CUSTOM BLACK's
                                           * alone (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
 #define LB_FX2 0
 #endif
-#define LB_TRK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) TRK: a black key plays one of TRICKS' eighteen (app.c BKF_TRK, ui/tricks.c tkk_*) */
 #ifndef LB_VIS                           /* (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent") a picture for
                                           * the black keys held that had none (ui/pads.c fx_bar). The CUSTOM BLACK's alone (tools/custom_commit.py), with
                                           * LB_FX2; at 0 the image is byte for byte the one without them */
@@ -124,8 +117,25 @@
 #define LB_K4_RIPS LB_KM4                /* .. it cracks closer and closer up to the next kick */
 #define LB_K4_MOVE (LB_K4_SLAM || LB_K4_STROKES || LB_K4_SWELL || LB_K4_332)
 #define LB_K4_TEAR (LB_K4_TORN || LB_K4_RIPS)
-#define LB_MYK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c) */
-#define LB_BK4 (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
+#if LB_FX2 && LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_GABBER
+#define LB_BLACK 1                       /* (the CUSTOM BLACK, whole) */
+#else
+#define LB_BLACK 0
+#endif
+/* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c). The CUSTOM BLACK's, always there; since 28 Dec 2026 the public
+ * firmware's too, behind an option (FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une petite option
+ * cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"): LB_MYOPT, GLO, SETUP, PRESETS: OFF, TAB, ALL. Not the VST's core */
+#if !LB_CUSTOM && !LB_BIG && !LB_FX2
+#define LB_MYOPT 1
+#else
+#define LB_MYOPT 0
+#endif
+#if LB_BLACK || LB_MYOPT
+#define LB_MYK 1
+#else
+#define LB_MYK 0
+#endif
+#define LB_BK4 LB_BLACK                  /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
 #define LB_BHIT (LB_FX2 && LB_CUSTOM_DRUMS)   /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum
                                           * lab") the snare and the hat, any of any break's, whatever break plays (ui/perchit.c) */
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

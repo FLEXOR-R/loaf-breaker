@@ -6,7 +6,6 @@
 static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO", "ARP", "GLO"};
 #define T_PERFORM "PERFORM"
 #define T_KICKS "KICKS"
-#define T_TRICKS "TRICKS"
 #define T_MYKEYS "MY KEYS"
 #define T_KICK "KICK"
 #define T_SPLIT "SPLIT"
@@ -50,19 +49,17 @@ static const char *const BTN_NAME[8] = {"HOME", "EDIT", "SEQ", "ENV", "FX", "LFO
 
 /* HOME, SEQ, ENV: S1b, S1c, S1d */
 static const char *const PF_SAY[1] = {"WHITE KEYS SLICES, BLACK KEYS EFFECTS"};
-#if LB_TRICKS
-static const char *const TS_SAY[1] = {"PRESS A KEY: A TRICK ON THE BREAK"};
 #if LB_MYK
 static const char *const MY_SAY[3] = {"EACH WHITE KEY WHAT YOU WANT", "THE KEY IN HAND, ALL IT HAS", "YOUR KEYS, PERFORM'S KNOBS"},
     *const MY_PART[3] = {"ASSIGN", "SETTINGS", "PERFORM"}, *const MY_LK[2] = {"PERFORM", "HOME: OUT"};
 #define MY_OVER "WHITE KEYS MY KEYS, BLACK KEYS EFFECTS"
+#if LB_MYOPT
+#define GL_MYO "PRESETS: MY KEYS"
+static const char *const MY_OPTB[3] = {"OFF", "TAB", "ALL"}, *const MY_OPTS[3] = {"OFF", "A TAB OF HOME", "ALL WHITE KEYS"};
+#else
 #define GL_WHK "PRESETS: WHITE KEYS"
-static const char *const WHK_NAME[2] = {"SLICES", "MY KEYS"};
 #endif
-/* a TRK black key's name on the strip, by its trick (dsp/brk.h BRK_TK_*, from 1): three letters, none an ARP effect's (ui/ovl.c bk_nm) nor a key's own
- * function's (ui/common.c BKF_NAME: the REV key and the REVERSE trick are two things) */
-static const char *const TK_LAB[BRK_TK_N - 1u] = {"SRS", "KRS", "DRI", "LOP", "PUP", "PDN", "OCS", "STO", "CUT", "STA", "RSN", "7/8", "SHU", "RVS", "FZE", "SLO",
-    "RDM", "DLY"};
+static const char *const WHK_NAME[2] = {"SLICES", "MY KEYS"};
 #endif
 static const char *const KK_SAY[1] = {"HOLD A KEY: KICKS IN A RHYTHM"};
 #define KK_KEEPS "CHAIN KEEPS ITS KEYS"   /* (LATCH, KICK KEYS on CHAIN) */

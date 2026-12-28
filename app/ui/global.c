@@ -199,7 +199,11 @@ static void gl_two(int32_t y, const char *what, const char *const *nm, uint32_t 
 static int gl_presets(int32_t d)
 {
     if (pg_part() == 1u)
+#if LB_MYOPT
+        my_opt_put((uint32_t)by_one(my_all() ? 2 : MY_THERE ? 1 : 0, d, 2));
+#else
         my_all_put(d > 0);
+#endif
     else
         foot_say(pg_part() ? GL_KNOBS : GL_NOTES);
     return 1;
@@ -327,7 +331,17 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
 #if LB_MYK
             cv_xs(4, 105, t, C_GRAY);
             gl_two(116, GL_RECM, RM_NAME, rec_bk());
+#if LB_MYOPT
+            if (s == 2u) {
+                cv_xs(4, 134, GL_MYO, C_GRAY);
+                for (j = 0; j < 3u; j++) {
+                    int on = j == (my_all() ? 2u : MY_THERE ? 1u : 0u);
+                    box_in(121 + (int32_t)j * 39, 131, 38, GL_TWH, MY_OPTB[j], on ? C_HI : C_BLOCK, on ? C_BLACK : C_GRAY, 0u);
+                }
+            }
+#else
             gl_two(131, GL_WHK, WHK_NAME, (uint32_t)my_all());
+#endif
 #else
             cv_xs(4, 118, t, C_GRAY);
             gl_two(131, GL_RECM, RM_NAME, rec_bk());

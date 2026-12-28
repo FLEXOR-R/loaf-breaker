@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MPL-2.0
 """Every text of app/ui/words.c in its place, by the FM-1's own fonts (24 Dec 2026): a sentence, a hint, a message of the header 212 px in
 FONT_XS, why a card turned isn't heard (NH_*, and NH below) behind its NOT HEARD: ; a line of the foot 232, a chip 50 in FONT_T; WHAT'S NEW 182 beside a button's box, 212 alone; each line of what a RESET puts back (a /
-between two) 144. A black key's label (27 Dec 2026: three letters; ARP's thirty-two effects, the eighteen TRICKS): three characters, 18 px in FONT_T (its box holds
+between two) 144. A black key's label (27 Dec 2026: three letters; ARP's thirty-two effects): three characters, 18 px in FONT_T (its box holds
 them unsqueezed), no two alike, none a function's own (ui/common.c BKF_NAME). A word changed, a line added: run it
 (tools/layout_check.sh does). Exit 1: one too wide; 2: no simulator, nothing found.   tools/words_check.py [SIMULATOR]"""
 import os, re, subprocess, sys, tempfile
@@ -23,7 +23,7 @@ for n, body in re.findall(r'(\w+)(?:\[[^\]]*\])+ = \{(.*?)\};', src, re.S):
     if n == 'NEWS':
         found += [(n, 'news' if b else 'head', s) for b, s in re.findall(r'\{' + STR + ', ' + STR + r'\}', body)]
         continue
-    k = 'head' if n.endswith('_SAY') or n in ('HINT', 'NEWS_SAVE') else 'key' if n == 'TK_LAB' else 'chip' if n.endswith('_PART') or n in ('BTN_NAME', 'WORD_NEW') else 'foot'
+    k = 'head' if n.endswith('_SAY') or n in ('HINT', 'NEWS_SAVE') else 'chip' if n.endswith('_PART') or n in ('BTN_NAME', 'WORD_NEW') else 'foot'
     found += [(n, k, s) for s in re.findall(STR, body)]
 found = [(n, 'tell', l) for n, k, s in found if n in ('RS_TELL', 'RS_WIPED') for l in s.split('/')] + \
         [f for f in found if f[0] not in ('RS_TELL', 'RS_WIPED')]

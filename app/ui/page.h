@@ -25,8 +25,6 @@
 /* the lines of ROW[], in the buttons' order: 42 tabs and MOTION's */
 #if LB_MYK
 enum { R_PF, R_KK, R_MY, R_ST,
-#elif LB_TRICKS && !LB_FX2
-enum { R_PF, R_KK, R_TS, R_ST,
 #else
 enum { R_PF, R_KK, R_ST,
 #endif
@@ -38,9 +36,6 @@ enum { R_PF, R_KK, R_ST,
        R_OV,
 #if LB_FX2
        R_OV2,                                                    /* (the CUSTOM BLACK: EFFECTS 2, the same door's second part) */
-#if LB_TRICKS
-       R_TS,                                                     /* (there since 27 Dec 2026, FLEXOR: "range tricks dans ARP après effect 2") */
-#endif
 #endif
        R_KY, R_KN, R_MO,                                         /* ARP: EFFECTS KEYS KNOBS MOTION */
        R_SY, R_SU, R_SC, R_RS, ROWS };                           /* GLO: SYNC SETUP SCREEN RESET */
@@ -49,9 +44,6 @@ enum { D_PF, D_KK, D_PL, D_SQ, D_KQ, D_DP, D_CN,                 /* S1: PERFORM,
        D_KP, D_DR, D_BP,                                         /* S2 the KICK; S3 SNARE HAT CLAP, BREAK */
        D_FX, D_SP, D_MIX,                                        /* S4: the four slots, SPACE, LFO's five */
        D_ST, D_CH, D_OV, D_KY, D_KN, D_MO, D_GL, D_RS,           /* S5: SPLIT, CHAOS, ARP's four, SYNC SETUP SCREEN, RESET */
-#if LB_TRICKS
-       D_TS,
-#endif
 #if LB_MYK
        D_MY,
 #endif
@@ -154,6 +146,9 @@ static uint32_t my_fxbits(uint32_t lat);
 static void my_once(uint32_t m), my_clear(void);
 static int my_rhy(void), my_k16(void), my_wave(void), my_free(void), my_all(void), my_over(void);
 static void my_all_put(int on);
+#if LB_MYOPT
+static void my_opt_put(uint32_t v);
+#endif
 static uint32_t my_bkm(uint32_t f);
 #define MY_K16 || my_k16()
 #define MY_WAVE || my_wave()
@@ -170,12 +165,11 @@ static int pg_probe(const char *name, int *v);
 
 static const page_t PF_DOOR, KK_DOOR, PL_DOOR, SQ_DOOR, KQ_DOOR, DP_DOOR, CN_DOOR, KP_DOOR, DR_DOOR, BP_DOOR, FX_DOOR, SP_DOOR, MIX_DOOR,
     ST_DOOR, CH_DOOR, OV_DOOR, KY_DOOR, KN_DOOR, MO_DOOR, GL_DOOR, RS_DOOR, KO_DOOR;   /* (each written where its page is: grep _DOOR) */
-#if LB_TRICKS
-static const page_t TS_DOOR;
 #if LB_MYK
 static const page_t MY_DOOR;
-#endif
-#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, TRICKS 2, MY KEYS 3, its SETTINGS 4, its PERFORM 5) */
+#define MY_STAGE (pg_row() == R_MY)
+#define ON_HKICK (ui.hkick == 1u)        /* (ui.hkick: KICKS 1, MY KEYS 3, its SETTINGS 4, its PERFORM 5; 2 was TRICKS', of 26 to 28 Dec 2026) */
 #else
+#define MY_STAGE 0
 #define ON_HKICK (ui.hkick)
 #endif

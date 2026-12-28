@@ -407,9 +407,6 @@ static const char *pad_mute_why(int f)
 #else
     case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_amt(e) ? 0 : WY_ARP2;
 #endif
-#if LB_TRK
-    case BKF_TRK: return kbrk_hold ? WY_KBR : 0;
-#endif
     case BKF_MOT: return !LB_CUT_MOTION && mo_of() ? 0 : WY_MOT;
     default: return 0;
     }

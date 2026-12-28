@@ -5,6 +5,12 @@
 wait 4300
 go ARP2
 wait 200
+# (SCRATCH on the break alone: for KBR, at the end)
+tapkey w6
+wait 60
+turn K2 -9 10
+wait 60
+card K2 TAKES=BREAK
 turn K4 1 10
 wait 60
 card K4 LATCH=ON
@@ -207,7 +213,8 @@ key b0 up
 wait 200
 bkput 2 KIL
 bkput 3 KBR
-bkput 4 TRK
+bkput 4 ARP
+arpfx 4 SCRATCH
 arpfx 1 SUB_DROP
 key b1 down
 wait 300

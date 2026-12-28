@@ -2,6 +2,18 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **MY KEYS in the public firmware too, behind an option** (28 Dec 2026, VERSION 34, in the simulator; FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une petite option cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"). GLO › SETUP, the PRESETS wheel, `LB_MYOPT`:
+  - *OFF*, a new FM-1's and RESET's (KEYS AND KNOBS, EVERYTHING): nothing of it anywhere: no tab in HOME, no MYK in ARP › KEYS. Turned off while something is held or latched there, that lets go.
+  - *TAB*: HOME has the tab MY KEYS after KICKS, as the BLACK. *ALL*: the sixteen also take the slices' place on every page with no white keys of its own (the BLACK's WHITE KEYS). The black key MYK goes from one to the other.
+  - Its pages, K1 PAGE: SLICES, KICKS, EFFECTS (the sixteen of ARP), BLACK KEYS; EFFECTS 2 is the BLACK's alone. To start: keys 1 to 4 four rhythms, 5 to 8 ROLL 1/16, ROLL 1/32, REVERSE, VINYL BREAK, 9 to 12 RISE CHOP LO-FI LOW CUT, 13 to 16
+    slices 1 5 9 13. SETTINGS and PERFORM as in the BLACK.
+  - *Saved*: in the BLACK's own place, `kfxm.myk[17]` bit 1 ALL, bit 2 TAB (`MY_THERE`); a BLACK's save read here keeps its sixteen, those of EFFECTS 2 EMPTY; the tab there only if one of the bits is. The BLACK's tab is always there (`MY_THERE` 1).
+  - Scenario mypublic (tests/ci_list.txt).
+- **TRICKS IS OUT, FOR GOOD** (28 Dec 2026, VERSION 34; FLEXOR: "Supprime complètement tricks, on ne gardera pas cette page / fonctionnalité"). The page of ARP, the black key TRICK (TRK), MY KEYS' tricks, their engine (brk.c tk_*), app/ui/tricks.c, their tests and `LB_TRICKS`, `LB_TRK` are gone; every entry
+  below that speaks of them is history. **Not to propose again.**
+  - A save's TRK black key reads as none, a MY KEYS key with a trick as EMPTY (`BKF_GONE` keeps the number, never to be given to another function; `BK_THERE`). TRICKS' old bytes in kx2 are read by nobody.
+  - MY KEYS starts with ROLL 1/16, ROLL 1/32, REVERSE, VINYL BREAK where the four tricks were. HALF SPEED's click repair (brk.c) stays, it serves EFFECTS 2.
+  - Room: the BLACK 9,112 B lighter (575,412 -> 566,300).
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
   les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
   neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.

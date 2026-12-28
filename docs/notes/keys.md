@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The black key TRICK (TRK) is out, with TRICKS** (28 Dec 2026, VERSION 34; custom.md): its number stays reserved (`BKF_GONE`), a saved one reads as none. MYK is in the public firmware too, listed on ARP › KEYS only while GLO › SETUP has MY KEYS on (`KY_OFF`, ovl.c).
 - **ARP STANDS OUT IN THE CHOICE OF A BLACK KEY** (28 Dec 2026, VERSION 32, both editions; FLEXOR, 27 Dec: "Il faudrait faire ressortir ARP dans les sélections de touche noire (fais le plus tard) car
   ce n'est pas un simple effet, c'est 32 effets différents"): ARP › KEYS' grid (ui/ovl.c ky_draw): ARP's cell on violet, and the BLACK's TRICK's; at the right of the line, which of how many (`ky_of`): "1 OF 32 EFFECTS", "3 OF 18 TRICKS", the public's of 16.
 - **A black key's function on a white key of MY KEYS** (27 Dec 2026, VERSION 29, the BLACK): custom.md, first entry. `bkf_mask`, `bk_has`, `bk_knobs_held` and `held_nth` know of them.
