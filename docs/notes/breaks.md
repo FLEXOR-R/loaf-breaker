@@ -3,7 +3,7 @@
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
 - **A BUILD'S ROLL AND A FINGER'S** (28 Dec 2026, both editions, in the simulator, #97): the engine has one bit a roll pad, and ENV › DROP's ROLLS (and STUTTER) used the same as R8 R16 R32: a key held past the drop went silent at the drop, one tapped in
-  the build stopped the build's roll until its next speed. pads.c `roll_put` alone sets it: on while the build holds that roll (`build_stut`) or a finger does with THRU not KICK (`roll_dn`). CONTROLLER clears `roll_dn` as it begins. Scenario buildroll.
+  the build stopped the build's roll until its next speed. pads.c `roll_put` alone sets it: on while the build holds that roll (`build_stut`) or a finger does with THRU not KICK (`roll_dn`). CONTROLLER clears `roll_dn` as it begins. Scenario buildtwo.
   *Left*: the layout changed in the middle of a build (ARP › KEYS, RESET) still stops the build's roll until its next speed (`bk_release_all` lets every pad go).
 - **BREAK TIME DOUBLE and the knobs** (28 Dec 2026, everybody; in the simulator): `settings_apply` says BREAK TIME again at every turn, and `brk_half_time` dropped the 16th's second step each time: with DOUBLE a step of the break was lost and the break stood half a
   16th behind from there (a break change came in late, 44 ms at the tempo measured). Dropped only as DOUBLE comes or goes now; the BLACK's DOUBLE effect keeps its steps the same way. test_engine (*double time, said again*).
