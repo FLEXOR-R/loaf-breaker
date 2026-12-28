@@ -806,8 +806,9 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
             }
             if (s.rec && (s.loop || (B(KP_REPEAT) | B(KP_RUP) | B(KP_RUSH)) >> (s.key & 255u) & 1u)) {   /* (a beat of it or its piece, and a seam two octaves up, no more;
                                           * 28 Dec 2026: never over the 4 ms before it, which the seams of what goes backwards read) */
-                int32_t need = (s.len > (int32_t)spb ? s.len : (int32_t)spb) + 4 * FD + 4;
-                need = (need < N - 8 - 2 * FD ? need : N - 8 - 2 * FD) - wr(s.w - s.from);
+                int32_t need = (s.len > (int32_t)spb ? s.len : (int32_t)spb) + 4 * FD + 4, j = wr(s.w - s.from);
+                need = need > j + s.xf ? need : j + s.xf;   /* (the tempo turned up, a beat is shorter: a seam begun goes to its end) */
+                need = (need < N - 8 - 2 * FD ? need : N - 8 - 2 * FD) - j;
                 if (need <= 0)
                     s.rec = 0u;
                 else

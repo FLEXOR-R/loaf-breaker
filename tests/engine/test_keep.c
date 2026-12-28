@@ -21,6 +21,7 @@ typedef struct {
     uint32_t before;                     /* another effect held just before it: from 2.2 beats before the press .. */
     float gap;                           /* .. to so many beats before it */
     uint32_t takes;                      /* TAKES, as it is from the press on */
+    float soon;                          /* the tempo turned from so many beats after the press rather (0: a beat and a fifth) */
 } run_t;
 static int16_t line[LINE];
 static float in[MAXN], out[MAXN];
@@ -44,7 +45,7 @@ static void run(const run_t *r)
         uint16_t at[8];
         uint8_t ix[8];
         uint32_t ne = 0u;
-        if (r->to > 0.0f && i >= t0 + (int)(1.2f * spb) + ch * SR * 3 / 100 && bpm != r->to)
+        if (r->to > 0.0f && i >= t0 + (int)((r->soon > 0.0f ? r->soon : 1.2f) * spb) + ch * SR * 3 / 100 && bpm != r->to)
             bpm += r->to > bpm ? 1.0f : -1.0f, ch++, still = i + (int)(1.5f * spb);
         if (i >= t1)
             keep_key(0u, 0u, 0u, 0u);
@@ -293,6 +294,16 @@ int main(void)
             w = most(w, step_of(t0 + 200, n - 1));
         }
         say("REV TAIL let go anywhere: the largest step", w, 0.05f);
+    }
+    {   /* RUSH, REPEAT, ROLL UP, the tempo turned up inside the first beat: the seam at the next is read to its end, all of it kept (#94) */
+        static const uint32_t K[] = {KP_RUSH, KP_REPEAT, KP_RUP}, A[] = {0u, 100u, 0u}, D[] = {KP_1_1, KP_1_4, KP_1_4};
+        float w = 0.0f;
+        for (k = 0u; k < 36u; k++) {
+            const float b = k < 18u ? 170.0f : 100.0f + (float)(k / 6u) * 4.0f;
+            run(&(run_t){.bpm = b, .to = b + (float)(k / 3u % 6u) + 5.0f, .kind = K[k % 3u], .amt = A[k % 3u], .div = D[k % 3u], .at = 0.02f, .hold = 2.4f, .play = SINE, .soon = 0.1f});
+            w = most(w, step_of(t0 + 200, t0 + (int)(1.4f * (float)SR * 60.0f / b)));
+        }
+        say("RUSH, REPEAT, ROLL UP, 5 to 10 BPM up: the largest step", w, 0.05f);
     }
     if (fails)
         printf("%d FAIL\n", fails);
