@@ -1,4 +1,4 @@
-# TWO ARP KEYS, TWO NTE KEYS (28 Dec 2026; app/ui/pads.c bk_down): one held, the other tapped over it: K1-K4 are the one still held's again, as TRICKS' keys; they turned the one let go,
+# TWO ARP KEYS, TWO NTE KEYS (28 Dec 2026; app/ui/pads.c bk_down): one held, the other tapped over it: K1-K4 are the one still held's again; they turned the one let go,
 # unheard. Nothing held: the one touched last (ARP, EFFECTS writes to it). Both editions.
 #   app/build/host/loaf-breaker_host tests/scenarios/twoheld.txt app/build/scenarios
 master 4096

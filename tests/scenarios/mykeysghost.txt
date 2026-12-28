@@ -1,4 +1,4 @@
-# HOME, MY KEYS (28 Dec 2026; app/ui/mykeys.c my_kr): a key that was a rhythm and is now an effect, a slice or a trick plays that alone; a rhythm on LATCH is off on the press that puts it off, the
+# HOME, MY KEYS (28 Dec 2026; app/ui/mykeys.c my_kr): a key that was a rhythm and is now an effect or a slice plays that alone; a rhythm on LATCH is off on the press that puts it off, the
 # finger still down. The CUSTOM BLACK alone.
 #   app/build/host/loaf-breaker_host tests/scenarios/mykeysghost.txt app/build/scenarios
 master 4096
@@ -10,10 +10,10 @@ wait 600
 tapkey w0
 wait 300
 expect krhy 0
-# K1 PAGE: SLICES, TRICKS, EFFECTS ..
+# K1 PAGE: SLICES, KICKS, EFFECTS, EFFECTS 2
 turn K1 1
 wait 100
-expect mysrc 2
+expect mysrc 3
 key w0 down
 wait 200
 expect krhy 0
@@ -22,13 +22,21 @@ wait 200
 expect krhy 0
 turn K1 1
 wait 100
-expect mysrc 3
+expect mysrc 4
 expect khits >-1
 key w0 down
 wait 200
 expect krhy 0
 wait 1500
 expect khits 0
+key w0 up
+wait 200
+turn K1 -3 30
+wait 100
+expect mysrc 5
+key w0 down
+wait 200
+expect krhy 0
 key w0 up
 wait 200
 # two rhythms held: the one pressed last, let go the other again

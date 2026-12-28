@@ -1,5 +1,5 @@
 # HOME, MY KEYS (28 Dec 2026), the CUSTOM BLACK alone. A black key's function latched on a white key, then the key changed or emptied: it lets go, unless another key does it (mykeys.c my_put);
-# PERFORM's part: ONE KICK held leaves K1-K4 to PERFORM (held.c held_nth); a key held from there or from TRICKS starts nothing on KICKS, nor is PERFORM's slice in hand
+# PERFORM's part: ONE KICK held leaves K1-K4 to PERFORM (held.c held_nth); a key held from there starts nothing on KICKS, nor is PERFORM's slice in hand
 #   app/build/host/loaf-breaker_host tests/scenarios/myhand.txt app/build/scenarios
 master 4096
 wait 4200
@@ -14,16 +14,16 @@ wait 200
 turn K1 6 60
 wait 200
 expect mysrc 6
-turn K2 3 60
+turn K2 4 60
 wait 200
-expect mybk 3
+expect mybk 4
 key w0 down
 wait 100
 turn K4 1
 wait 100
 key w0 up
 wait 300
-expect pads 8
+expect pads 16
 turn K1 -1
 wait 300
 expect mysrc 4
@@ -89,7 +89,7 @@ wait 200
 expect hgate 85
 key w0 up
 wait 100
-# key 9, an effect, held into KICKS; a trick too; into PERFORM, a slice played and let go
+# key 9, an effect, held into KICKS; into PERFORM, a slice played and let go
 key w8 down
 wait 200
 expect myfx >=0
@@ -106,14 +106,3 @@ wait 300
 hcard K1 -
 key w8 up
 wait 200
-go TRICKS
-wait 200
-key w2 down
-wait 200
-expect tkon >0
-go KICKS
-wait 200
-expect krhy 0
-expect tkon >0
-key w2 up
-wait 100
