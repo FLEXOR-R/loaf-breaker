@@ -2759,13 +2759,9 @@ void app_frame(void)
         else if (ui.pad_focus >= 0 && !foot_pad_hidden())
             want = ui.pad_focus;
         if (want != ui.shown) {
-            int a = want >= 0 && want < 100, b0 = ui.shown >= 0 && ui.shown < 100;   /* (a black key's picture, and the one before it) */
-            if (a != b0 || (a && (want == PAD_TAPESTOP || ui.shown == PAD_TAPESTOP)))
-                lcd_fill(0, pg_top(), 240, pic_end() - pg_top(), C_BLACK);
-            else if (want < -1 || ui.shown < -1)
-                lcd_fill(0, pg_top(), 240, 192u - pg_top(), C_BLACK);
-            else if ((want >= 0) != (ui.shown >= 0))
-                lcd_fill(0, 86, 240, 106, C_BLACK);
+            if (want < 0 || ui.shown < 0 || (want >= 100) != (ui.shown >= 100) || want == PAD_TAPESTOP || ui.shown == PAD_TAPESTOP)
+                lcd_fill(0, pg_top(), 240, pic_end() - pg_top(), C_BLACK);   /* (28 Dec 2026: the page's whole picture for a white key too: pieces of
+                                          * what starts above row 86 or ends below 192 stayed around it) */
             if (ui.shown == PAD_TAPESTOP)
                 ui.redraw |= RG_WAVE;    /* (the platter gone: the wave back) */
             ui.shown = want;

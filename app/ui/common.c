@@ -487,6 +487,14 @@ static void lc_keep(uint32_t x, uint32_t y)
         memcpy(lc_fb + (y + r) * 240u + x, cv_px + r * cv_w, (x + cv_w > 240u ? 240u - x : cv_w) * 2u);
 }
 #define LC_KEEP(x, y) lc_keep(x, y)
+static void lc_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)   /* (28 Dec 2026: and what is wiped, scr_fill) */
+{
+    uint32_t r, i;
+    for (r = y; r < y + h && r < 240u; r++)
+        for (i = x; i < x + w && i < 240u; i++)
+            lc_fb[r * 240u + i] = swap16(c);
+}
+#define LC_FILL(x, y, w, h, c) lc_fill(x, y, w, h, c)
 static void lc_said(const char *s, void *ra)   /* (app_say's line, whole) */
 {
     if (s && strlen(s) > 23u && lc_enabled()) {
@@ -508,6 +516,7 @@ static void lc_said(const char *s, void *ra)   /* (app_say's line, whole) */
 #define LC_CHECK(sy) ((void)0)
 #define LC_DROP() ((void)0)
 #define LC_KEEP(x, y) ((void)0)
+#define LC_FILL(x, y, w, h, c) ((void)0)
 #define LC_SAID(s) ((void)0)
 #endif
 #if defined(__GNUC__)                    /* (the canvas's pixels two at a time: the fills below, rows_send's sums) */
@@ -634,6 +643,7 @@ static void crt_blit(uint32_t x, uint32_t y)   /* (the effects on, in this order
 static void scr_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t c)
 {
     rows_forget(y, h);                   /* (the rows it covers no longer known) */
+    LC_FILL(x, y, w, h, c);
     lcd_fill(x, y, w, h, c);
 }
 #define lcd_fill scr_fill

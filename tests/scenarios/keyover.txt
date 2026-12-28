@@ -1,0 +1,43 @@
+# A WHITE KEY HELD OVER A PAGE WHOSE PICTURE STARTS HIGH (28 Dec 2026; app/ui/main.c ui.shown): nothing of the page is left around the key's picture, and all of it is back after. RESET kept
+# half a line of text, CHAIN half its boxes, BRK MIX the feet of its faders under it. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/keyover.txt app/build/scenarios
+master 4096
+wait 4500
+go RESET
+wait 1000
+expect_ink 4 50 KEEP
+pix keep
+key w5 down
+wait 700
+expect_ink 4 50 BLACK
+shot keyover_reset.png
+key w5 up
+wait 300
+pix same RESET
+go CHAIN
+wait 1000
+pix keep
+key w5 down
+wait 700
+expect_ink 10 49 BLACK
+expect_ink 29 64 BLACK
+key w5 up
+wait 300
+pix same CHAIN
+go BRK_MIX
+wait 1000
+key w5 down
+wait 700
+expect_ink 20 199 BLACK
+expect_ink 21 199 BLACK
+expect_ink 235 203 BLACK
+shot keyover_mix.png
+# from a white key to a black one and back
+key b0 down
+wait 100
+key b0 up
+wait 300
+expect_ink 20 199 BLACK
+key w5 up
+wait 300
+shot keyover_back.png
