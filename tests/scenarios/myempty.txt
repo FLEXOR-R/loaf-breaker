@@ -1,0 +1,28 @@
+# HOME, MY KEYS (28 Dec 2026; app/ui/mykeys.c my_white): an empty key pressed says where its page is given, ASSIGN's K1, on ASSIGN and on SETTINGS, where K1 gives none; there the
+# header no longer said K1 alone. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/myempty.txt app/build/scenarios
+master 4096
+wait 4500
+go MY_KEYS
+wait 300
+tapkey w5
+wait 1500
+turn K1 -12 20
+wait 300
+expect mysrc 0
+wait 1500
+go MY_SET
+wait 1500
+tapkey w5
+wait 100
+expect_msg AN EMPTY KEY / ASSIGN K1: ITS PAGE
+shot myempty.png
+wait 1500
+go MY_KEYS
+wait 300
+tapkey w5
+wait 100
+expect_msg AN EMPTY KEY / ASSIGN K1: ITS PAGE
+turn K1 1 20
+wait 100
+expect mysrc 5

@@ -479,7 +479,7 @@ static int my_white(uint32_t i, uint32_t down)
     } else if (my_src(i))
         my_down(i);
     else
-        app_say("AN EMPTY KEY", pg_row() != R_MY || my_pf() ? "" : "K1: ITS PAGE");
+        app_say("AN EMPTY KEY", pg_row() != R_MY || my_pf() ? "" : "ASSIGN K1: ITS PAGE");
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
     return 1;
 }

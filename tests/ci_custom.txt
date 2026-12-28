@@ -112,3 +112,4 @@ arpzero                  # (an effect's key, its AMOUNT at 0: no knob named but 
 pictempo                 # (the KICK's picture follows the tempo when its SUB does)
 trickstop                # (TRICKS, MY KEYS stopped: no line on the strip; the CUSTOM BLACK alone)
 trickkbr                 # (a trick's white key while KBR holds the break out says why; the CUSTOM BLACK alone)
+myempty                  # (MY KEYS, an empty key: ASSIGN K1 gives its page; the CUSTOM BLACK alone)
