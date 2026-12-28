@@ -3712,6 +3712,8 @@ static volatile uint32_t kscope_hit;
 static volatile uint8_t drum_mute;       /* LOAF BREAKER (0.9.96, FLEXOR): the KDR KSN KHH KCP keys' switches, a bit a drum
                                           * (1u << PV_SNARE, PV_HAT, PV_CLAP): its hits quiet, the sequencer's, the MIDI
                                           * notes' and the KCK..CLP keys' alike; kept with SAVE since 2 Dec 2026 (set2.sw) */
+static uint8_t drum_lat, drum_was, drum_dn;   /* (28 Dec 2026: drum_mute is what is out; of it, what the switches keep out, the rest a key down with LATCH OFF, a bit
+                                          * a key in drum_dn (ovl.c drum_out); drum_was: the switches before the last press) */
 /* (0.9.85, FLEXOR, from issue #5: "mute the entire drum section"): KIL's K2 MUTES, what it quiets: KICKS (0: as before,
  * older saves), DRUMS (snare, hat, clap), ALL; set.half_mt_off bits 6-7 (3 read as KICKS) */
 enum { KIL_KICKS, KIL_DRUMS, KIL_ALL };
@@ -3832,13 +3834,12 @@ static void x2_solo(uint32_t q)
  * and as they were at power-on: KIL, KBR, X2 X4 TRI (each with its LATCH on: one held is never kept), the drums KDR
  * KSN KHH KCP switched off */
 #define SW_TAG 0x80u
-static uint32_t drum_held(void);        /* (ui/main.c: the drums out only while a key is down) */
 static void sw_put(void)
 {
     uint8_t x = (uint8_t)(kick_x2 & 7u & ~(set.half_mt_off >> 3 & 7u));   /* (half_mt_off bits 3-5: X2 X4 TRI's LATCH OFF) */
     set2.sw[0] = (uint8_t)(SW_TAG | (kick_hold && set.half_mt_off & 4u ? 1u : 0u) | (kbrk_hold && kb_latch() ? 2u : 0u) |
                            (uint32_t)x << 2);
-    set2.sw[1] = (uint8_t)(drum_mute & ~drum_held());   /* (28 Dec 2026: held, they stayed out for good after a power-on) */
+    set2.sw[1] = drum_lat;               /* (28 Dec 2026: what a key held keeps out stayed out for good after a power-on) */
     set2.pl_off = (uint8_t)((set2.pl_off & ~2u) | (pl_in() == PL_THEBREAK ? 2u : 0u));
 }
 static void sw_get(void)                 /* (at power-on, set2 read) */
@@ -3848,7 +3849,7 @@ static void sw_get(void)                 /* (at power-on, set2 read) */
     kick_hold = (uint8_t)(set2.sw[0] & 1u);
     kbrk_hold = (uint8_t)(set2.sw[0] >> 1 & 1u);
     kick_x2 = (uint8_t)(set2.sw[0] >> 2 & 7u);
-    drum_mute = set2.sw[1];
+    drum_mute = drum_lat = set2.sw[1];
 }
 #define LIM_LA 64u                       /* LOAF BREAKER: the output limiter's look-ahead, samples (1.5 ms) */
 static inline __attribute__((always_inline)) float lim_soft(float x)   /* over 0.95: rounded off, never reaching 1
@@ -4598,7 +4599,7 @@ static void un_load(void)                /* (a power-on, a restore: what the sav
             for (i = 0; i < n_user && d + i < WK_NB; i++)
                 un_swap(d + i - 1u, d + i);
         set2.un_base = (uint8_t)own_at();
-        drum_mute = 0u;                  /* (and it had no drums: their switch, off since before, on: no key of the layers there to do it) */
+        drum_mute = drum_lat = 0u;       /* (and it had no drums: their switch, off since before, on: no key of the layers there to do it) */
     }
 #endif
     if (set.brk >= n_breaks) {           /* (the break it was on gone: the first, with its own keys) */

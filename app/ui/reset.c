@@ -183,7 +183,7 @@ static void reset_do(uint32_t w)
         uint8_t *b = set.bkeys.bk, h = b[BK_BHALF], q = b[BK_BROLL];
         bk_release_all();                /* (what a key had latched lets go: it may have no key any more) */
         rec_layer_off();                 /* (28 Dec 2026: REC locked: REC MODE may be RECORD again, REC frees nothing then) */
-        drum_mute = 0u;
+        drum_lat = 0u;
         ovl_latched = 0u;
         def_keys();
         b[BK_BHALF] = h;                 /* (BREAK TIME, a drop's break: among the keys' bytes, not theirs) */
@@ -280,7 +280,7 @@ static void reset_all(void)
                                           * key gone with the layout, kept the kicks doubled, and the save made here keeps
                                           * it over a power-off) */
     rec_layer_off();                     /* (as KEYS AND KNOBS) */
-    drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
+    drum_lat = 0u;                       /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */

@@ -209,12 +209,28 @@ static uint32_t ov_lit(const brk_status_t *st) { (void)st; return ovl_held | ovl
 /* ARP, KEYS (24 Dec 2026: one tab for the three pages of before, its parts): what each black key does alone (PLAIN), with SEL (SEL +) and with REC
  * (REC +). Its bytes, 0.9.138's: the plain ones set.bkeys.bk[2..12] (1 + them here), SEL's kx2.selk, REC's rl_at, OCT-'s and OCT+'s set2.oct; a
  * 0 on SEL + and REC +: the key's own */
+static uint32_t drum_bits(uint32_t d) { return d ? KDR_BIT[d - 1u] : KDR_ALL; }   /* (KDR KSN KHH KCP, 0 to 3) */
+static void drum_out(void)               /* (28 Dec 2026: out: what the switches say, and what the keys down with LATCH OFF hold) */
+{
+    uint32_t d, m = drum_lat;
+    for (d = 0; d < 4u; d++)
+        if (drum_dn >> d & 1u)
+            m |= drum_bits(d);
+    drum_mute = (uint8_t)m;
+}
+static void drum_reach(void)             /* (28 Dec 2026: a drum switched off that no key switches any more, LATCH OFF or no key: it stayed out for good, on SAVE too) */
+{
+    uint32_t d, m = 0u;
+    for (d = 0; d < 4u; d++)
+        if (!KDR_LAT_OFF(d) && bk_has(BKF_KDR + d))
+            m |= drum_bits(d);
+    drum_lat &= (uint8_t)m;
+}
 static void bk_release_all(void)         /* (the layout has changed: whatever a key had on lets go) */
 {
     uint32_t i;
-    for (i = 0; i < 3u; i++)             /* (28 Dec 2026: a drum no key can switch any more, KILL BREAK below: they stayed out for good, on SAVE too) */
-        if (!bk_has(BKF_KDR) && !bk_has(BKF_KSN + i))
-            drum_mute &= (uint8_t)~KDR_BIT[i];
+    drum_dn = 0u;
+    drum_reach();
     kbrk_hold = 0u;
     for (i = 0; i < BRK_NPADS; i++)
         brk_pad((int)i, 0);

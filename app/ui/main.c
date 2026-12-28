@@ -775,13 +775,18 @@ static uint32_t in_kdn, in_kup, in_keys, in_now;
 KNOB_FN int key_dn(uint32_t f) { return (in_kdn & PAD_BIT(f)) != 0u; }
 KNOB_FN int key_up(uint32_t f) { uint32_t b = PAD_BIT(f); return in_kup & b && !(in_keys & b); }
 KNOB_FN int key_in(uint32_t f) { return (in_keys & PAD_BIT(f)) != 0u; }
-static uint32_t drum_held(void)          /* (28 Dec 2026, sw_put: the drums that KDR KSN KHH KCP, LATCH OFF, keep out while they are down) */
+static void drum_latch(uint32_t d)       /* (28 Dec 2026: K1 LATCH turned with its key down: what the press took out is the key's, or the switch's, no drum moves) */
 {
-    uint32_t d, m = 0u;
-    for (d = 0; d < 4u; d++)
-        if (KDR_LAT_OFF(d) && key_in(BKF_KDR + d))
-            m |= d ? KDR_BIT[d - 1u] : KDR_ALL;
-    return m;
+    uint32_t b = drum_bits(d), m = 1u << d;
+    if (KDR_LAT_OFF(d)) {
+        if (!(drum_dn & m) && key_in(BKF_KDR + d) && (drum_lat & b) == b) {
+            drum_lat = (uint8_t)((drum_lat & ~b) | (drum_was & b));   /* (KSN's own, there before KDR: still) */
+            drum_dn |= (uint8_t)m;
+        }
+    } else if (drum_dn & m) {
+        drum_dn &= (uint8_t)~m;
+        drum_lat |= (uint8_t)b;
+    }
 }
 static int chs_held(void) { return set2.ch[4] & 1u && key_in(BKF_CHS); }   /* (store_all: CHS, LATCH OFF, down: let go, CHAOS is off) */
 KNOB_FN void key_foc(uint32_t f)
@@ -1354,17 +1359,24 @@ static void input(void)
         static const char *const KN[4] = {"DRUMS", "SNARE", "HAT", "CLAP"};
         uint32_t d;
         for (d = 0; d < 4u; d++) {
-            uint8_t b = d ? KDR_BIT[d - 1u] : KDR_ALL, held = KDR_LAT_OFF(d);
+            uint8_t b = (uint8_t)drum_bits(d), held = KDR_LAT_OFF(d);
             if (key_dn(BKF_KDR + d)) {
-                drum_mute = (uint8_t)(!held && (drum_mute & b) == b ? drum_mute & ~b : drum_mute | b);
-                key_said(KN[d], held ? "OFF WHILE HELD" : on_off(!(drum_mute & b)));
+                if (held) {
+                    drum_dn |= (uint8_t)(1u << d);
+                    drum_reach();        /* (.. what no switch can bring back comes back as it is let go) */
+                } else {
+                    drum_was = drum_lat;
+                    drum_lat = (uint8_t)((drum_lat & b) == b ? drum_lat & ~b : drum_lat | b);
+                }
+                key_said(KN[d], held ? "OFF WHILE HELD" : on_off(!(drum_lat & b)));
                 set_dirty = 1u;          /* (2 Dec 2026: the switches kept with SAVE, set2.sw) */
                 key_foc(BKF_KDR + d);    /* (held: K1 LATCH) */
-            } else if (held && key_up(BKF_KDR + d)) {
-                drum_mute &= (uint8_t)~b;   /* (let go, the drums back) */
+            } else if (drum_dn >> d & 1u && !key_in(BKF_KDR + d)) {
+                drum_dn &= (uint8_t)~(1u << d);   /* (let go: its drums back, but those a switch or another key keeps out) */
                 redraw_bf();
             }
         }
+        drum_out();
     }
     if (key_dn(BKF_SPL)) {        /* LOAF BREAKER (0.9.78, FLEXOR: "rajoute une touche noire split on / off"): SPL,
                                           * a switch: the break playing's SPLIT (HOME › SPLIT K1) on or off, its B and

@@ -178,6 +178,7 @@ static int ovl_pad_on(void);
 /* LOAF BREAKER: the three roll pads' THRU (MIX › SENDS K4 since 0.9.40, FLEXOR: their K2 the break's filter, to roll
  * and filter at once; K2 0.245-0.9.39; set.pads.rsv[0]): 0 BREAK (the roll as ever), 1 KICK (the kick rolled
  * at the pad's rate, the break left alone), 2 BOTH. kroll: the pad rolling the kick (app.c's render) */
+static void drum_latch(uint32_t d);      /* (main.c) */
 static const char *const ROLL_THRU_NAME[3] = {"BREAK", "KICK", "BOTH"};
 static uint8_t roll_held = 0xFFu;        /* the roll pad held (0xFF none) */
 static uint8_t roll_dn;                  /* (those down, a bit each) */
@@ -984,6 +985,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         if (k == 0) {
             uint32_t b = 4u << ((uint32_t)pad - BKF_KDR);
             u8_bit(&set2.ch[4], b, d <= 0);
+            drum_latch((uint32_t)pad - BKF_KDR);
             dirty();
             ui.redraw |= RG_FOOT;
         }

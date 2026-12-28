@@ -142,3 +142,4 @@ eqkinds LB_CLEAR1=1      # (.. EQ, MID TYPE: a band of the MID EQ a CLIP or a PH
 myslicego                # (a slice held by a MY KEYS key goes on when PERFORM is left; the CUSTOM BLACK alone)
 buildroll                # (ENV, DROP, ROLLS: a build's own break roll and the player's key of the same one: neither ends the other's)
 chaosheld                # (CHS with LATCH OFF: SAVE pressed with the key down leaves CHAOS off at power-on)
+drumtwo                  # (KDR KSN KHH KCP, one with LATCH OFF over another's switch: let go, what the other switched off stays off)
