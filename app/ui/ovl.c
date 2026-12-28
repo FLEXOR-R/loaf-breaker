@@ -218,7 +218,7 @@ static void bk_release_all(void)         /* (the layout has changed: whatever a 
     for (i = 0; i < BRK_NPADS; i++)
         brk_pad((int)i, 0);
     roll_held = 0xFFu;
-    roll_sel = 0u;
+    roll_dn = 0u;
     kroll = 0u;
     half_lat = 0u;
     pad_latched = 0u;

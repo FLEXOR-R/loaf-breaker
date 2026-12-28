@@ -1072,13 +1072,13 @@ static void input(void)
                                           * BREAKER: on the keys the layout gives them, app.c bk_fn) */
         if (i <= PAD_ROLL32) {           /* LOAF BREAKER: the rolls, through their THRU (the break, the kick, both) */
             if ((kdn & PAD_BIT(i))) {
-                roll_key(i, 1, 0);       /* (0.9.56, FLEXOR: SEL + a roll with nothing assigned: the roll as without SEL;
+                roll_key(i, 1);          /* (0.9.56, FLEXOR: SEL + a roll with nothing assigned: the roll as without SEL;
                                           * the kick alone with SEL until 0.9.55) */
                 ui.pad_focus = (int8_t)i;
                 ui.pad_since = now;
             }
             if ((kup & PAD_BIT(i)) && !(keys & PAD_BIT(i)))
-                roll_key(i, 0, 0);
+                roll_key(i, 0);
             continue;
         }
         if (lat_bit(i) >= 0 && bk_lat() >> lat_bit(i) & 1u) {   /* (0.9.26, FLEXOR: REVERSE, FREEZE, GATE, RANDOM's

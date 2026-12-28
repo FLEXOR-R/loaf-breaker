@@ -170,13 +170,15 @@ static int ovl_pad_on(void);
  * at the pad's rate, the break left alone), 2 BOTH. kroll: the pad rolling the kick (app.c's render) */
 static const char *const ROLL_THRU_NAME[3] = {"BREAK", "KICK", "BOTH"};
 static uint8_t roll_held = 0xFFu;        /* the roll pad held (0xFF none) */
-static uint8_t roll_sel;                 /* (pressed with SEL held: the kick alone, whatever THRU says) */
+static uint8_t roll_dn;                  /* (those down, a bit each) */
 static void roll_thru_now(void)          /* (THRU turned while a roll pad is held: at once) */
 {
-    uint32_t th = set.pads.rsv[0] % 3u;
-    if (roll_held > PAD_ROLL32 || roll_sel)
+    uint32_t th = set.pads.rsv[0] % 3u, p;
+    if (roll_held > PAD_ROLL32)
         return;
-    brk_pad((int)roll_held, th != 1u);
+    for (p = 0; p <= PAD_ROLL32; p++)
+        if (roll_dn >> p & 1u)
+            brk_pad((int)p, th != 1u);
     kroll = (uint8_t)(th ? roll_held + 1u : 0u);
 }
 static void roll_thru_turn(int32_t d)
@@ -189,24 +191,20 @@ static void roll_thru_turn(int32_t d)
     roll_thru_now();
     app_say("ROLL", ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
 }
-static void roll_key(uint32_t pad, int down, int sel)   /* a roll pad down or up, through its THRU (SEL held as it
-                                          * went down: the kick alone, for that press) */
+static void roll_key(uint32_t pad, int down)   /* a roll pad down or up, through its THRU */
 {
-    uint32_t th = MFX_NOROLLTHRU ? 0u : sel ? 1u : set.pads.rsv[0] % 3u;
+    uint32_t th = MFX_NOROLLTHRU ? 0u : set.pads.rsv[0] % 3u;
+    if (!down || th != 1u)
+        brk_pad((int)pad, down);
     if (down) {
+        roll_dn |= (uint8_t)(1u << pad);
         roll_held = (uint8_t)pad;
-        roll_sel = (uint8_t)(sel != 0);
-        if (th != 1u)
-            brk_pad((int)pad, 1);
-        kroll = (uint8_t)(th ? pad + 1u : 0u);
     } else {
-        brk_pad((int)pad, 0);
-        if (roll_held == pad) {
-            roll_held = 0xFFu;
-            roll_sel = 0u;
-            kroll = 0u;
-        }
+        roll_dn &= (uint8_t)~(1u << pad);
+        if (roll_held == pad)            /* (28 Dec 2026: the fastest of those still held takes the kick back, as the break) */
+            roll_held = (uint8_t)(roll_dn > 3u ? PAD_ROLL32 : roll_dn ? roll_dn >> 1 : 0xFFu);
     }
+    kroll = (uint8_t)(th && roll_dn ? roll_held + 1u : 0u);
 }
 /* (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler quand le roll s'active ... next grid (le
  * roll sera effectif sur le prochain step)") each roll key's START, its K2 (BRK FLT there 0.9.40-0.9.126): turned in
@@ -1248,8 +1246,8 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
 #endif
     cv_oy = (wave ? 0 : 4) - top;        /* (this band's rows of the picture) */
     t[0] = 0;
-    if (pad <= PAD_ROLL32 && (roll_sel || set.pads.rsv[0] % 3u))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */
-        text_cat(t, roll_sel || set.pads.rsv[0] % 3u == 1u ? "KICK " : "ALL ");
+    if (pad <= PAD_ROLL32 && set.pads.rsv[0] % 3u)   /* (LOAF BREAKER: THRU KICK or BOTH) */
+        text_cat(t, set.pads.rsv[0] % 3u == 1u ? "KICK " : "ALL ");
     text_cat(t, pad <= PAD_ROLL32 ? "ROLL" : BKF_LONG[pad]);
     if (pad <= PAD_ROLL32) {
         text_cat(t, " ");
