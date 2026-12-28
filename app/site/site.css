@@ -1,7 +1,7 @@
 /* LOAF BREAKER's site (tools/site_style.py puts this in place of fm1-base's paper-and-ink style). Look A (27 Nov 2026,
    FLEXOR: "une identité visuelle un petit peu plus marquée, un petit peu plus LOAF BREAKER"), the VST's LOAF LORD skin:
    near black, bone white for type and for what you press, a halftone grain; Barlow Condensed for titles and labels
-   (upper case), Barlow for the text, Pirata One for the name, JetBrains Mono for code and numbers. The variables keep
+   (upper case), Barlow for the text, JetBrains Mono for code and numbers. The variables keep
    CHOPPAH's names (--amber is the accent, bone now) so every page follows. The manual reads in a column with its
    contents beside it on wide screens. */
 :root {
@@ -12,7 +12,6 @@
   --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --f-name: "Pirata One", "Times New Roman", serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
