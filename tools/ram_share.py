@@ -67,12 +67,19 @@ def check(lines, fns, hot):
         for ln in b:
             for r in set(REF.findall(ln)) & store - set(CALL.findall(ln)):
                 bad.append(f"{f} hands over {r}, that may read or write an object")
-    if bad:
-        raise SystemExit("ram_share: buffers that must not share any more (tools/ram_share.py):\n  " + "\n  ".join(sorted(set(bad))))
+    return ["buffers that must not share any more (tools/ram_share.py):", *sorted(set(bad))] if bad else []
+
+
+def ready(lines, fns, hot):
+    """room_on.py SHARE at False: would it hold, the day it is wanted"""
+    bad = check(lines, fns, hot)
+    print("  ok    ram_share: off, " + ("and it would not hold: " + "; ".join(bad) if bad else "and it would hold"))
 
 
 def share(lines, fns, hot):
-    check(lines, fns, hot)
+    bad = check(lines, fns, hot)
+    if bad:
+        raise SystemExit("ram_share: " + "\n  ".join(bad))
     at = {m[1]: (i, int(m[2]) * (1 + (m[3] == "i16")), m[2], m[3]) for i, ln in enumerate(lines) for m in (GLOBAL.match(ln),) if m}
     put, saved = {}, 0
     for g, size, h, off, room in SHARES:

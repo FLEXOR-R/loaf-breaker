@@ -40,10 +40,9 @@ images (fm1.toml boot_pack), and no code changes. 0 in the public firmware: noth
 (RAM_TEXTS_CUSTOM, by app/lb_custom.h's LB_CUSTOM) 5,640 B and RAM_TABLES' 2,360, the BLACK's image 570,416 -> 565,572 B, its SRAM 8,064 less; the
 public one keeps its 0 until an FM-1 has started one of them so. A text read before the start has unpacked them stays in the flash (before_unpack:
 none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either build (0: as before). The table: docs/notes/room-cores.md.
-27 Dec 2026, in the CUSTOMs: 14,500 B, in SRAM that nothing else could use (the main stack 3,840 B smaller, RAM_SHARE's 5,376), and no longer the longest
-first: those that pack best for each byte they take (packing, worth), laid in the order of the alphabet: -6,064 B of the BLACK's image. RAM_TABLES has six more.
-28 Dec 2026: with the texts coded in the flash (tools/text_pass.py: half their size, which takes less than the packed ones did), none of them in the RAM: their 14,500 B are for the
-day room_on.py TEXTS is False. RAM_TABLES stay there.
+28 Dec 2026: 0 in the CUSTOMs too: tools/text_pass.py keeps the texts coded in the flash, half their size, which takes less than the packed ones did.
+The day tools/room_on.py says TEXTS = False: 5,640 B again, or 14,500 with SHARE's SRAM, and no longer the longest first: those that pack best for each byte they take
+(packing, worth), laid in the order of the alphabet. RAM_TABLES stay there, six more of them.
 RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
 flash, a text's 0.43. No table of functions: a wild write there would be a jump. The unity's and the engine's; a name no longer there does nothing.
 tools/ram_tables.py says which others would pay, on a build.
@@ -69,7 +68,7 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 0 if room_on.TEXTS and os.environ.get("TEXTS", "1") != "0" else 14500
+RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 0 if room_on.TEXTS and os.environ.get("TEXTS", "1") != "0" else 14500 if room_on.SHARE else 5640
 RAM_SHARE, RAM_SHARE_CUSTOM = 0, int(room_on.SHARE)   # (tools/ram_share.py: buffers never in use together in one place)
 RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI", "XL_LO",
               "PL_PRE", "PRESET_X", "K2_SAY", "K2_MODE", "XL_STYLE_NAME"}
@@ -289,6 +288,8 @@ def main():
     if int(os.environ.get("SIZE_PASS_RAM_SHARE", RAM_SHARE_CUSTOM if custom() else RAM_SHARE)):
         ram_share.share(lines, fns, hot)
         lines[:] = "\n".join(lines).split("\n")   # (it puts lines in)
+    elif custom():
+        ram_share.ready(lines, fns, hot)
     k, big, small = tab_pass.tabs(lines, Path(dst).parent / "tabs.json")
     print(f"  ok    tab_pass: {k} tables coded, {big} B as {small} B")
     d, e = door_pass.doors(lines, Path(dst).parent / "doors.json")
