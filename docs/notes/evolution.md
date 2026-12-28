@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 40** (28 Dec 2026, FLEXOR: "POUSSE la modification du lettrage partout"): the name in LOAF LORD's own face, everywhere it is a picture (ui.md, *THE NAME*). Everybody's and the BLACK's.
 - **VERSION 39** (28 Dec 2026): CROSS takes the drums' snare, WHEN DRUM SN and BOTH SN (mix-fx.md).
 - **VERSION 38** (28 Dec 2026): BRK SEQ shows BP1-BP4, all sixteen once three are written (brkseq-chaos.md).
 - **VERSION 37** (28 Dec 2026): a new FM-1's LEVELS, BREAK 80, KICK 100, DRUMS 100; its FX were empty already (mix-fx.md); BRK SEQ's sixteen BP all on the wheel (brkseq-chaos.md).
