@@ -814,6 +814,12 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
                     m = need < m ? need : m;
             }
         }
+        if (s.key && s.end && s.dir == 2 && s.v < 0.0f && !s.dv) {   /* (28 Dec 2026: REV TAIL let go as its way back ends: it stays on that sample) */
+            if (s.left > 0)
+                m = s.left < m ? s.left : m;
+            else
+                s.v = 0.0f;
+        }
         if (s.key || s.g > 0.0f)
             seg(l + i, r + i, m);
         else if (!(deaf & 1u))           /* (an echo has the line: the clock alone) */

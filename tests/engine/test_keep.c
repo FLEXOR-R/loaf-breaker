@@ -285,6 +285,15 @@ int main(void)
         }
         say("REV TAIL over REPEAT, 86 to 121 BPM: the largest step", w, 0.05f);
     }
+    {   /* REV TAIL let go just as its way back ends, on the beat: it goes no further than the hit's first sample while it fades (#93) */
+        static const uint32_t D[] = {KP_1_16, KP_1_12, KP_1_32};
+        float w = 0.0f;
+        for (k = 0u; k < 120u; k++) {
+            run(&(run_t){.bpm = 170.0f, .kind = KP_MIRROR, .amt = 100u, .div = D[k % 3u], .at = 0.12f, .hold = 1.0f + (float)k * 0.0163f, .play = SINE});
+            w = most(w, step_of(t0 + 200, n - 1));
+        }
+        say("REV TAIL let go anywhere: the largest step", w, 0.05f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
