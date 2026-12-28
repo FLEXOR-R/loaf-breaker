@@ -1745,7 +1745,7 @@ static void input(void)
         lu_stop_say(lus - 1u);           /* (MATCH ALL stopped by a press or a turn that left LEVEL: said last, over the
                                           * page's name, as when the page is left otherwise: lu_run) */
     for (i = 0; sp && !slices_page() && i < 16u; i++)   /* (white keys held into a page where they play no slices: the engine's loops go) */
-        if (keys >> WK[i] & 1u)
+        if (keys >> WK[i] & 1u && !ui.pgw[i])   /* (28 Dec 2026: but not one held from another page: MY KEYS' slice is its own till let go) */
             brk_key((int)i, 0);
     ui.keys = raw;                       /* (0.9.50: as pressed: SEL WHITE's keys not pressed again next pass) */
     ui.btn = btn;
