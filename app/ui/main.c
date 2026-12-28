@@ -1314,41 +1314,27 @@ static void input(void)
         app_say("BREAK TIME", BT_NAME[bt_mode()]);
         ui.redraw |= RG_HEAD | RG_FOOT;
     }
-    if (kdn & PAD_BIT(BKF_KDR)) {        /* LOAF BREAKER (0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare,
+    {                                    /* LOAF BREAKER (0.9.96, FLEXOR: "une touche noire pour kill all drum, kill snare,
                                           * kill clap, kill hh pour pouvoir les activer ou désactiver"): KDR, a switch: the
-                                          * snare, the hat and the clap off (any on: all off), the next press all back;
-                                          * (1 Dec 2026, FLEXOR: "un latch contextuel") its K1 LATCH OFF: off while held */
-        drum_mute = KDR_LAT_OFF(0) ? KDR_ALL : drum_mute == KDR_ALL ? 0u : KDR_ALL;
-        app_say("DRUMS", KDR_LAT_OFF(0) ? "OFF WHILE HELD" : drum_mute ? "OFF" : "ON");
-        set_dirty = 1u;                  /* (2 Dec 2026: the switches kept with SAVE, set2.sw) */
-        ui.pad_focus = (int8_t)BKF_KDR;  /* (held: K1 LATCH) */
-        ui.pad_since = now;
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
-    }
-    if (KDR_LAT_OFF(0) && kup & PAD_BIT(BKF_KDR) && !(keys & PAD_BIT(BKF_KDR))) {
-        drum_mute = 0u;                  /* (LATCH OFF: let go, the drums back) */
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
-    }
-    {                                    /* (0.9.96: KSN KHH KCP, a drum each, a press off, the next back; their K1 LATCH
-                                          * OFF: off while held) */
-        static const char *const KN[3] = {"SNARE", "HAT", "CLAP"};
+                                          * snare, the hat and the clap off (any on: all off), the next press all back; KSN KHH
+                                          * KCP a drum each; (1 Dec 2026, FLEXOR: "un latch contextuel") their K1 LATCH OFF: off
+                                          * while held. (28 Dec 2026: one loop for the four) */
+        static const char *const KN[4] = {"DRUMS", "SNARE", "HAT", "CLAP"};
         uint32_t d;
-        for (d = 0; d < 3u; d++) {
-            if (kdn & PAD_BIT(BKF_KSN + d)) {
-                if (KDR_LAT_OFF(d + 1u))
-                    drum_mute |= KDR_BIT[d];
-                else
-                    drum_mute ^= KDR_BIT[d];
-                app_say(KN[d], KDR_LAT_OFF(d + 1u) ? "OFF WHILE HELD" : drum_mute & KDR_BIT[d] ? "OFF" : "ON");
-                set_dirty = 1u;
-                ui.pad_focus = (int8_t)(BKF_KSN + d);
+        for (d = 0; d < 4u; d++) {
+            uint8_t b = d ? KDR_BIT[d - 1u] : KDR_ALL, held = KDR_LAT_OFF(d);
+            uint32_t kb = PAD_BIT(BKF_KDR + d);
+            if (kdn & kb) {
+                drum_mute = (uint8_t)(!held && (drum_mute & b) == b ? drum_mute & ~b : drum_mute | b);
+                app_say(KN[d], held ? "OFF WHILE HELD" : drum_mute & b ? "OFF" : "ON");
+                set_dirty = 1u;          /* (2 Dec 2026: the switches kept with SAVE, set2.sw) */
+                ui.pad_focus = (int8_t)(BKF_KDR + d);   /* (held: K1 LATCH) */
                 ui.pad_since = now;
-                ui.redraw |= RG_FOOT | RG_BLOCKS;
-            }
-            if (KDR_LAT_OFF(d + 1u) && kup & PAD_BIT(BKF_KSN + d) && !(keys & PAD_BIT(BKF_KSN + d))) {
-                drum_mute &= ~KDR_BIT[d];
-                ui.redraw |= RG_FOOT | RG_BLOCKS;
-            }
+            } else if (held && kup & kb && !(keys & kb))
+                drum_mute &= (uint8_t)~b;   /* (let go, the drums back) */
+            else
+                continue;
+            ui.redraw |= RG_FOOT | RG_BLOCKS;
         }
     }
     if (kdn & PAD_BIT(BKF_XSB)) {        /* LOAF BREAKER (0.9.86, FLEXOR: "une touche noire assignable pour le ON/OFF xsub
