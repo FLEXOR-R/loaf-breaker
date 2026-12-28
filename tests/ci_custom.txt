@@ -114,6 +114,7 @@ myquiet                  # (MY KEYS, SETTINGS, nothing held: a turn switches not
 orderkick                # (the breaks' order written from the site saves the order alone, not half of a kick turned)
 keyover                  # (a white key held over a page whose picture starts high: nothing of the page left around it)
 keystrip                 # (ARP, KEYS: a short SEL leaves the names over the cards those of the part shown)
+myreset                  # (RESET, EVERYTHING with a key of MY KEYS held: it lets go of what it was; the CUSTOM BLACK alone)
 undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings nothing back from before)
 hitgone                  # (a SNARE out of a break that has none, or that is gone: its page says NONE, GONE; the CUSTOM BLACK alone)
 splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)
