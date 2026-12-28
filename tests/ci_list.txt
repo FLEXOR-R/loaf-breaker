@@ -324,3 +324,4 @@ headback                 # (stopped, a knob's message leaves the header when a b
 backupdirty              # (a backup saves everything first: nothing left to save after it)
 keycards                 # (a white key held, the break changed under it: its cards are the new break's at once)
 recmodeoff               # (REC MODE to RECORD: what REC + a black key had latched lets go)
+resetovl                 # (RESET, EVERYTHING lets go of an effect latched on ARP, EFFECTS)

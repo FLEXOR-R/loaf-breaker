@@ -276,6 +276,7 @@ static void reset_all(void)
     uint8_t ble_was_off = set.ble_off;
     if (playing_now())
         transport(0, 0);                 /* (stopped first: a save stops the sound) */
+    ovl_latched = 0u;                    /* (28 Dec 2026: EFFECTS' too, told to the engine by the next line) */
     bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
                                           * key gone with the layout, kept the kicks doubled, and the save made here keeps
                                           * it over a power-off) */

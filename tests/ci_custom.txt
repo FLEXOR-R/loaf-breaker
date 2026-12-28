@@ -119,3 +119,4 @@ headback                 # (stopped, a knob's message leaves the header when a b
 trickdouble              # (TRICKS' strip under DOUBLE tells no place; the CUSTOM BLACK alone)
 keycards                 # (a white key held, the break changed under it: its cards are the new break's at once)
 recmodeoff               # (REC MODE to RECORD: what REC + a black key had latched lets go)
+resetovl                 # (RESET, EVERYTHING lets go of an effect latched on ARP, EFFECTS)

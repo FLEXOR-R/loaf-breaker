@@ -1,0 +1,36 @@
+# RESET, EVERYTHING lets go of an effect latched on ARP, EFFECTS (28 Dec 2026; app/ui/reset.c reset_all): it stayed over everything, LATCH shown OFF, its white key doing nothing. Both
+# editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/resetovl.txt app/build/scenarios
+master 4096
+wait 4500
+go ARP
+wait 200
+tapkey w6
+wait 100
+turn K4 1
+wait 100
+tapkey w6
+wait 200
+expect ovl_on >0
+go RESET
+wait 200
+turn K1 20 10
+wait 100
+turn K4 5 10
+wait 100
+tap GLO
+wait 5500
+turn K1 1
+wait 100
+tap PLAY
+wait 500
+expect ovl_latch 0
+expect ovl_on 0
+go ARP
+wait 200
+key w6 down
+wait 100
+expect ovl_on >0
+key w6 up
+wait 200
+expect ovl_on 0
