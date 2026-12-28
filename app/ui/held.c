@@ -127,7 +127,11 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
             set_dirty = 1u;
         }
         v[0] = 0;
+#if LB_MYK                               /* (28 Dec 2026: the amount, its key off or not: 0% while the knob moved it) */
+        pct_text((float)(s->roll ? s->roll : dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u) * 0.01f, d ? v : t);
+#else
         pct_text((float)k2_roll() * 0.01f, d ? v : t);
+#endif
         if (d)
             app_say("ROLL SUB", v);
         return 1;
@@ -522,9 +526,16 @@ static int held_turn(int k, int32_t d)   /* (knob k turned: 1 a key held had it;
         return 0;
 #if LB_MYK
     if (!bk_knobs_held() && my_hset()) {   /* (MY KEYS, SETTINGS, nothing down: a LATCH put on there holds nothing by itself) */
-        uint8_t h = kick_hold, x = kick_x2, b = kbrk_hold;
-        held_at(f)->turn(f, k - EN_K1, d);
-        kick_hold = h, kick_x2 = x, kbrk_hold = b;
+        uint8_t h = kick_hold, x = kick_x2, b = kbrk_hold, rs = dx.rs, *o = &kpx_at(set.kslot)->xoff2, m = *o;
+        uint32_t c = bk_card(f, k - EN_K1);
+        if (c)                           /* (28 Dec 2026: nor does a turn switch on what its key has off, as it does with a finger on it: CHAOS, BRK SEQ, their
+                                          * page's own turn; the kick's modes and ROLL SUB, put back) */
+            (void)on_page(c, d);
+        else
+            held_at(f)->turn(f, k - EN_K1, d);
+        kick_hold = h, kick_x2 = x, kbrk_hold = b, *o = m;
+        if (dx.rs == RS_ON)
+            dx.rs = rs;
         return 1;
     }
 #endif

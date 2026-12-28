@@ -123,3 +123,4 @@ resetovl                 # (RESET, EVERYTHING lets go of an effect latched on AR
 arpwhite                 # (an ARP key latched goes on with its effect while another is tried on EFFECTS)
 reclockreset             # (RESET frees REC when it is locked)
 twoheld                  # (two ARP, two NTE keys: the second let go, the knobs are the first's again)
+myquiet                  # (MY KEYS, SETTINGS, nothing held: a turn switches nothing on; the CUSTOM BLACK alone)
