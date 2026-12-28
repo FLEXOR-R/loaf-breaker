@@ -45,6 +45,8 @@ static struct {
     float e, de;                         /* MIRROR's level, how it moves a sample: down on the way there, up on the way back */
     uint8_t thr;                         /* THROW: 1 what plays goes in, 2 let go, dying away */
     float hp, z1, z2;                    /* RUSH's high-pass (z1: REVERSE's rounding too) */
+    float yl, df;                        /* REV TAIL, SCRATCH: the last sample out; what is left of the jump K3 turned under the finger made */
+    uint8_t jump;                        /* .. there is one now */
     float sat, env;                      /* what gives back the level the lows took with them (RUSH, HALF); THROW: how loud what plays is */
 } s;
 typedef struct { int32_t q, unit, d, n; } grid_t;   /* a piece, the unit it is counted in, where in that unit now; the unit's 16ths (0: anywhere) */
@@ -218,6 +220,10 @@ BRK_COLD static void piece(float spb)
         e = 0;
     j = d / q;                           /* (which piece of its unit) */
     s.left = q - e + sh;
+    if (IN(B(KP_MIRROR) | B(KP_SCRATCH))) {
+        s.jump = !first && q != s.len;   /* (K3 turned: its next piece begins elsewhere) */
+        s.len = q;
+    }
     switch (kind) {
     case KP_REPEAT:
     case KP_RUP:
@@ -303,9 +309,10 @@ BRK_COLD static void piece(float spb)
                 s.b = (float)wr((int32_t)s.b + 1);
                 s.bv = 0.0f;             /* (the way back ends on the first sample of the way there: held, no further) */
             }
+            s.jump |= s.live;            /* (the way there, twice on end) */
             s.live = s.rec = 1u;
             s.de = -2.0f * amt / (float)q;
-            s.e = 1.0f + s.de * (float)(e < q / 2 ? e : 0);
+            s.e = 1.0f + s.de * (float)(e < q / 2 - 32 ? e : 0);
             s.left = (e < q / 2 - 32 ? q / 2 : q) - e + sh;
         } else {
             go(s.w - 1 - (e > q / 2 ? 2 * (e - q / 2) : 0), -1.0f);
@@ -501,7 +508,7 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
     s.de = 0.0f;
     s.dir = 2;
     s.turn = 0;
-    s.dv = s.hp = s.z1 = s.z2 = s.env = 0.0f;
+    s.dv = s.hp = s.z1 = s.z2 = s.env = s.df = 0.0f;
     s.sat = kind == KP_HALF ? 1.0f : 0.0f;   /* (an octave down, half of it is under what is heard: it bites instead) */
     s.loop = loop && IN(B(KP_REVERSE) | B(KP_HALF) | B(KP_MIRROR)) ? s.len : 0;
     if (!loop) {
@@ -587,7 +594,8 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
         const float hp = s.hp, bv = s.bv, xd = s.xf ? 1.0f / (float)FD : 0.0f, dv = s.dv;
         float z1 = s.z1, z2 = s.z2, p = s.a, v = s.v, b = s.b, xs = (float)s.xf * (1.0f / (float)FD);
         const float de = s.de, sat = s.sat;
-        float en = s.e;
+        float en = s.e, df = s.df, yl = s.yl;
+        uint32_t jump = s.jump;
         const uint32_t rec = s.rec, live = s.live, spin = s.spin;
         for (i = 0; i < n; i++) {
             float x = (l[i] + r[i]) * 8192.0f, y;
@@ -636,11 +644,20 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
                 x = brk_clampf(y, -1.0f, 1.0f);
                 y = brk_clampf(y + sat * ((1.425f - 0.475f * x * x) * x - y), -0.95f, 0.95f);   /* (never over what the limiter lets by) */
             }
+            if (jump)
+                df = yl - y;
+            jump = 0u;
+            y += df;                     /* (from the last sample out to where it is now, in 2 ms) */
+            df *= 0.96f;
+            yl = y;
             if (g != top)
                 g = g < top - st ? g + st : g > top + st ? g - st : top;
             l[i] += (y - l[i]) * g;
             r[i] += (y - r[i]) * g;
         }
+        s.jump = 0u;
+        s.df = brk_fabsf(df) < 0.0001f ? 0.0f : df;
+        s.yl = yl;
         s.e = en;
         s.z1 = z1;
         s.z2 = z2;

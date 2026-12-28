@@ -175,6 +175,25 @@ int main(void)
         }
         say("ECHO OUT, after its first round: the largest step", w, 0.1f);
     }
+    {   /* K3 turned a place under the finger: the next piece begins with no step, for the two that go backwards */
+        static const struct { uint32_t kind, amt, a, b; float at, at2; } T[] = {
+            {KP_SCRATCH, 50u, KP_1_12, KP_1_16, 1.18f, 2.41f}, {KP_SCRATCH, 50u, KP_1_16, KP_1_12, 0.96f, 1.23f}, {KP_SCRATCH, 50u, KP_1_4, KP_1_8, 0.3f, 1.7f},
+            {KP_MIRROR, 100u, KP_1_8, KP_1_16, 2.19f, 2.16f}, {KP_MIRROR, 100u, KP_1_4, KP_1_8, 0.3f, 1.3f}, {KP_MIRROR, 100u, KP_1_2, KP_1_4, 1.6f, 1.3f}};
+        static const char *const NM[] = {"SCRATCH", "REV TAIL"};
+        char what[64];
+        float w = 0.0f, x;
+        for (k = 0u; k < sizeof T / sizeof T[0]; k++) {
+            const int from = (int)((8.0f + T[k].at + T[k].at2) * (float)SR * 60.0f / 170.0f);
+            run(&(run_t){.bpm = 170.0f, .kind = T[k].kind, .amt = T[k].amt, .div = T[k].a, .stay = KP_STAY, .at = T[k].at, .hold = 4.5f, .div2 = T[k].b, .at2 = T[k].at2, .play = SINE});
+            x = step_of(from, from + 22000);
+            w = x > w ? x : w;
+            if (k % 3u == 2u) {
+                snprintf(what, sizeof what, "%s, K3 turned under it: the largest step", NM[k / 3u]);
+                say(what, w, 0.12f);
+                w = 0.0f;
+            }
+        }
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
