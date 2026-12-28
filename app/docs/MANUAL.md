@@ -928,8 +928,9 @@ SNARE (the break, its snares whole), or the break's lows alone, LOW 400 down to 
 
 ![CROSS: the kick's attack under the snare](img/mix-cross.png "CROSS")
 
-Where a kick falls with a snare of the break, the kick's attack makes room for the snare and its tail comes back whole. K1 **AMOUNT**, K2
-**LENGTH**, K3 **RETURN**, K4 **WHEN**: SNARE, SN+GHOST, ANY HIT, or BRK MIX (only the snares it raises). Start around 70 %, 30 ms, 20 ms.
+Where a kick falls with a snare of the break or of the drums, the kick's attack makes room for the snare and its tail comes back
+whole. K1 **AMOUNT**, K2 **LENGTH**, K3 **RETURN**, K4 **WHEN**: the break's SNARE, SN+GHOST, ANY HIT or BRK MIX (only the snares
+it raises); DRUM SN, the drums' snare; BOTH SN, the two. Start around 70 %, 30 ms, 20 ms.
 
 ### MASTER
 

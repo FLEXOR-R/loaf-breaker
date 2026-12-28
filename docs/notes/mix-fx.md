@@ -96,6 +96,9 @@
   Stored in set2.ptest[0..4] (the 30 Nov TEST's unread bytes): XB_TAG 0xC8, AMOUNT 0..20, LENGTH, RETURN, ON (`xb_tag`,
   set2_defaults). ui/fx.c `xb_value` / `xb_turn` / `xb_norm`, `XB_KNOB`; mixer.c's picture. Probes xbamt xbhits;
   scenario xbreed.
+- **CROSS TAKES THE DRUMS' SNARE** (28 Dec 2026, VERSION 39, FLEXOR: "il faudrait aussi que les snares ddes drums puissent passer par le cross comme les snares du break"): WHEN's two more, at the end (a saved WHEN sounds as it did): DRUM SN (4), the
+  drums' snare alone (SEQ, a key, a roll, MIDI: `who[]` after the drums' mutes; DRUMS at 0 % takes nothing), BOTH SN (5), it and the break's SNARE. `XB_ONS` 4 where the drums are cut. An older firmware reads the two as SNARE. CRACK still takes the break's snare
+  only. The VST and VST-X: after the release. Scenarios crossdrum, mixtabs.
 - The reverb at 11.025 kHz (28 Nov 2026, 0.9.99, FLEXOR: "garder une reverb quand même même si elle est simplifiée",
   his choice A): brk_fx.c's plate (Dattorro) runs every fourth sample, `RV_SR` 11025 (RV() its lengths, RV_PRE 662,
   RV_EXC 6), `rv_step` (the input through a one-pole at ~7 kHz, summed over four, the outputs between two ticks

@@ -156,7 +156,12 @@ card K4 WHEN=ANY_HIT
 turn K4 1 60
 card K4 WHEN=BRK_MIX
 turn K4 1 60
-card K4 WHEN=BRK_MIX
+card K4 WHEN=DRUM_SN
+turn K4 1 60
+card K4 WHEN=BOTH_SN
+turn K4 1 60
+card K4 WHEN=BOTH_SN
+shot mixtabs_bothsn.png
 
 # MASTER: COMP, MAX OUT, FILTERS, RESO: none waits
 texts

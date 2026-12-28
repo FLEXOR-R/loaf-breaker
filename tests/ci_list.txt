@@ -12,6 +12,7 @@ kickstudio
 kickmotion
 whatsnew
 chaincore
+crossdrum LOAF_FRESH=1
 xbreed
 btmkey
 hometabs

@@ -1,0 +1,91 @@
+# LOAF BREAKER (28 Dec 2026, FLEXOR: "il faudrait aussi que les snares des drums puissent passer par le cross comme les
+# snares du break"): LFO › CROSS, WHEN's DRUM SN (the drums' snare alone) and BOTH SN (it and the break's). The kick on
+# 1, 5, 9, 13, the drums' snare on 1 and 9 where the break has none of its own; at 0 % of DRUMS it takes nothing.
+#   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/crossdrum.txt app/build/scenarios
+wait 4200
+tapkey w1
+wait 300
+tap SEQ
+wait 200
+go K1
+wait 200
+key w0 down
+wait 30
+key w0 up
+wait 30
+key w4 down
+wait 30
+key w4 up
+wait 30
+key w8 down
+wait 30
+key w8 up
+wait 30
+key w12 down
+wait 30
+key w12 up
+wait 30
+expect bar_K1 4369
+go S1
+wait 200
+key w0 down
+wait 30
+key w0 up
+wait 30
+key w8 down
+wait 30
+key w8 up
+wait 30
+expect bar_S1 257
+tap LFO
+wait 200
+go CROSS
+wait 300
+turn K1 -30 60
+turn K1 16 60
+turn K4 -9 60
+wait 200
+expect xbamt 80
+# the break silent, its own snares with it: only the drums' snare can take a kick
+go LEVELS
+turn K1 -60 10
+wait 200
+go CROSS
+wait 200
+card K4 WHEN=SNARE
+tap PLAY
+wait 4000
+expect xbhits 0
+turn K4 4 60
+card K4 WHEN=DRUM_SN
+wait 4000
+expect xbhits 5
+shot crossdrum.png
+go LEVELS
+turn K1 60 10
+go CROSS
+wait 4000
+expect xbhits 12
+turn K4 1 60
+card K4 WHEN=BOTH_SN
+wait 4000
+expect xbhits 24
+turn K4 -1 60
+go LEVELS
+turn K3 -60 10
+go CROSS
+wait 1000
+expect xbhits 24
+wait 4000
+expect xbhits 24
+tap PLAY
+wait 200
+tap SAVE
+wait 600
+reboot
+wait 4200
+expect xbamt 80
+tap LFO
+go CROSS
+wait 200
+card K4 WHEN=DRUM_SN

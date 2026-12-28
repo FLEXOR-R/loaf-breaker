@@ -888,11 +888,13 @@ static void bmx_tag(void)
  * snare slice of the break has its attack lowered by AMOUNT over LENGTH, back over RETURN, its tail as it was. In
  * ptest's first bytes (the 30 Nov TEST's, unread): [0] XB_TAG, [1] AMOUNT 0..20 (x 5 %, 0 OFF), [2] LENGTH, [3] RETURN
  * (XB_MS's places), [4] ON 0 SNARE, 1 SNARE + GHOST (the PERC role too), 2 ANY HIT (any slice the sequencer begins),
- * 3 BRK MIX (a snare slice while BREAK MIX is heard and its SNARE above 0 dB: ON KICK's snares on the kick's steps) */
+ * 3 BRK MIX (a snare slice while BREAK MIX is heard and its SNARE above 0 dB: ON KICK's snares on the kick's steps),
+ * (28 Dec 2026, FLEXOR: "il faudrait aussi que les snares des drums puissent passer par le cross comme les snares du
+ * break") 4 DRUM SN, the drums' snare, 5 BOTH SN, it and the break's */
 #define XB_TAG 0xC8u
 #define XB_N 15u
 static const uint8_t XB_MS[XB_N] = {2u, 5u, 10u, 15u, 20u, 25u, 30u, 40u, 50u, 60u, 80u, 100u, 120u, 150u, 200u};
-#define XB_ONS 4u                        /* (5 Dec 2026, FLEXOR: "que le cross fonctionne avec le break mix ... sur les
+#define XB_ONS (LB_CUT_DRUMS ? 4u : 6u)  /* (5 Dec 2026, FLEXOR: "que le cross fonctionne avec le break mix ... sur les
                                           * snares concernés par le break mix"): 3 BRK MIX, a snare slice BREAK MIX raises */
 static void xb_tag(void)
 {
@@ -6789,7 +6791,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 uint16_t ho[8];
                 uint8_t hr[8];
                 uint32_t a, h = 0u, nh = brk_hit_events(ho, hr, 8u), amt = xb_amt(), on = xb_on();
-                int32_t sn[9], ns = 0, L = (int32_t)XB_MS[xb_len()] * (BRK_SR / 1000), R = (int32_t)XB_MS[xb_ret()] *
+                int32_t sn[17], ns = 0, L = (int32_t)XB_MS[xb_len()] * (BRK_SR / 1000), R = (int32_t)XB_MS[xb_ret()] *
                         (BRK_SR / 1000), D = BRK_SR / 1000;
                 float g0 = bmx_gain(0u), g1 = bmx_gain(1u), g2 = bmx_gain(2u);
                 int heard = set.brk_level && kbrk_g > 0.5f && !gap_now;
@@ -6799,11 +6801,19 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     uint32_t r = hr[a];
                     float g = r >> BRK_ROLE_SNARE & 1u ? g1 : r >> BRK_ROLE_KICK & 1u ? g0 : r >> BRK_ROLE_HAT & 1u ? g2
                               : 1.0f;
-                    int take = on == 2u ? 1 : on == 3u ? (r >> BRK_ROLE_SNARE & 1u) && g1 > 1.01f :
+                    int take = on == 2u ? 1 : on == 4u ? 0 : on == 3u ? (r >> BRK_ROLE_SNARE & 1u) && g1 > 1.01f :
                                (r >> BRK_ROLE_SNARE & 1u) || (on == 1u && r >> BRK_ROLE_PERC & 1u);
                     if (take && g > 0.06f)
                         sn[ns++] = xb_sn = (int32_t)ho[a];
                 }
+#if !LB_CUT_DRUMS
+                if (on >= 4u && set.perc.volume > 0.0f)   /* (28 Dec 2026: the drums' snare, whoever plays it: SEQ, a key, a roll) */
+                    for (a = 0; a < np && ns < 17; a++)
+                        if (who[a] >> PV_SNARE & 1u) {
+                            sn[ns++] = (int32_t)pa[a];
+                            xb_sn = (int32_t)pa[a] > xb_sn ? (int32_t)pa[a] : xb_sn;
+                        }
+#endif
                 static uint8_t xb_first;  /* (5 Dec 2026, FLEXOR: "si je joue avec le kill kick ... à la première
                                           * activation et au premier kick, le kick passe avant le snare et même
                                           * l'attaque": the kicks back from KIL, their first hit never lowered) */
