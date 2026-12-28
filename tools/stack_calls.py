@@ -8,6 +8,10 @@ where the build said 4.7. Here each such call is given its name back (the target
 number), then the same analysis is run on the same files. Over a stack's size, or under its margin (25 %, 1 KB at least),
 or a call that leads nowhere: the build fails (build.sh).
 
+(28 Dec 2026) So does a 64-bit product worked out among loads: the FM-1 now and then leaves a register one bit off there (felucca-bsp
+docs/CPU.md) and nothing in the simulator shows it. base/tools/build.py finds it and only says it, on a line that begins with "ok".
+The remedy: the product in a small noinline function of its own.
+
   tools/stack_calls.py app/build [NAME.elf ...]"""
 import pathlib
 import re
@@ -15,6 +19,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "base/tools"))
+import build as fm1_base                           # noqa: E402
 import stack_depth                                 # noqa: E402
 try:
     import tomllib
@@ -161,7 +166,9 @@ def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "app/build")
     conf = tomllib.loads((HERE / "app/fm1.toml").read_text())
     elf = out / (conf.get("name", "loaf-breaker").lower() + ".elf")
-    dis, n, lost = named(elf.with_suffix(".dis").read_text(errors="replace"))
+    dis = elf.with_suffix(".dis").read_text(errors="replace")
+    mul = fm1_base.mul64_near_loads(dis)
+    dis, n, lost = named(dis)
     dis, on = joined(dis)
     irs = [p.read_text(errors="replace") for p in sorted(out.rglob("*.opt.ll"))]
     if not irs:
@@ -171,6 +178,7 @@ def main():
     r = stack_depth.analyse(dis, words, irs, bounds)
     r["notes"]["recursion"] = free_cycles(dis, words, irs, bounds)
     bad = [f"a call that leads nowhere: {', '.join(lost[:6])}"] if lost else []
+    bad += [f"a 64-bit product among loads (the FM-1's fault, felucca-bsp docs/CPU.md; a noinline function of its own): {', '.join(mul[:8])}"] if mul else []
     bad += [f"{k}: {', '.join(v[:8])}" for k, v in r["notes"].items()
             if v and k in ("recursion", "var", "indirect, all taken")]
     for what, d, path, size in (("main", r["main"][0], r["main"][1], conf["main_stack"]),

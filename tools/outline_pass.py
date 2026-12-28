@@ -1212,6 +1212,8 @@ class Block:
                    and f.sec not in gone and f.sec.startswith(".text.")}
         names = {base.fns[sec].name for sec in self.ui}
         room = {m[1]: (int(m[2]), int(m[3] or 1), None) for ln in base.lines for m in [re.match(r"\s*\.comm\s+([\w.$]+),(\d+)(?:,(\d+))?", ln)] if m} | unit.alone
+        # (what the crash's screen draws with stays in the flash, where a wild write can't reach it: the faces' records)
+        early = size_pass.before_unpack(unit.ir.split("\n"), unit.fns)
         named, number = collections.Counter(), collections.Counter()
         for sec in self.ui:
             for x in base.fns[sec].toks:
@@ -1219,7 +1221,7 @@ class Block:
                     named.update(m[2] for m in [self.ADDRESS.match(x.text)] if m)
                     number.update(int(m[2]) & 0xffffffff for m in [self.NUMBER.match(x.text)] if m)
         for v, (z, al, held, sec, _, _) in objects(base.lines).items():
-            if sec == ".data" or sec.startswith(".rodata") and self.TABLE * named[v] >= z and "L.str" not in "".join(held):
+            if sec == ".data" or sec.startswith(".rodata") and v not in early and self.TABLE * named[v] >= z and "L.str" not in "".join(held):
                 room[v] = z, al, held
         uses, first, self.room, wish = collections.Counter(), collections.Counter(), room, []
         for sec in self.ui:
