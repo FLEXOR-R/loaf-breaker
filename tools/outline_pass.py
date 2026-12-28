@@ -4,7 +4,8 @@
 unit's LLVM IR before the unit's code is made from it). The unity unit's turn comes first, the engine's units (app/dsp, o2)
 are there already as IR: all of them are done in that one turn, the others then find theirs ready. Three steps:
 
-1. tools/size_pass.py, as before (functions kept out of their callers).
+1. tools/size_pass.py, as before (functions kept out of their callers); then, all units optimised, tools/text_pass.py (27 Dec 2026: the screens'
+   texts coded, and read through app/ui/tx_open.c).
 2. The best of several codes for each cold function. The middle end runs once; the code is then generated CODEGENS times
    from that same IR with other switches, and each cold function is taken from the smallest. A hot one (HOT, LOOPS,
    EVERY_BLOCK, everything of the unity that the audio interrupt, the second core or a function pointer may run, whatever
@@ -36,7 +37,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import door_pass
+import room_on
 import size_pass
+import text_pass
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent / "app"
@@ -63,7 +66,7 @@ if CUSTOM:
 HOT = set("""glyph face_gl gt_mix lb_rect plat_ms plat_enc playing_now bk_preset selb_fn rl_ok recb_fn bk_fn ex_plat_enc
  arp_route ac_row ac_bit bkf_mask drum_hear_key arpk_on kk_mode_of kick_keys_page kkb_sel lat_bit vnl_lat bk_lat
  k2_hold ws_style cv_pset wave_col bk_plain pg_at pg_row pg_door pg_on slices_page rec_mod ex_plat_buttons""".split())
-LOOPS = set("""text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_hash wave_step arp_mask meter app_render
+LOOPS = set("""tx_open text_w gt_long gt_decode cv_text2 key_tok gt_text cv_text_pr grp_hash wave_step arp_mask meter app_render
  ac_open lb_begin crt_blit grey_draw ovl_pad_bits pl_empty input cv_line cdj_picture kp_here text_ink sig_of wk_bits pg_parts of_has
  edx_sysex crc32_of split_tail_step pat_scan""".split())
 # The engine's BRK_COLD functions that run about once a block all the same (0.3 a block and more, same measure): left whole.
@@ -770,12 +773,17 @@ class Unit:
 
     def middle(self, work):
         """size_pass.py, then the middle end once; its functions visible (a second optimiser may not change what they take)"""
-        sized, mid, seen = (work / f"{self.name}{e}" for e in (".sized.ll", ".mid.ll", ".seen.ll"))
+        sized, mid = (work / f"{self.name}{e}" for e in (".sized.ll", ".mid.ll"))
         said = sh(sys.executable, HERE / "size_pass.py", self.src, sized,
                   *([] if self.name == "unity" else [self.name.replace("_", "/", 1) + ".c"]))
         sh(CC, *BASE, self.level, *[z for f in self.midflags for z in ("-mllvm", f)],
            *([] if CODEGENS[0] is not None else ["-Xclang", "-emit-llvm-uselists"]), "-S", "-emit-llvm", sized, "-o", mid)
         self.ir = mid.read_text()
+        return said
+
+    def ready(self, work):
+        """the code as the texts' pass left it, for the compiler and for the stack's count"""
+        seen = work / f"{self.name}.seen.ll"
         self.fns = functions(self.ir)
         self.internal = {f for f, (d, _) in self.fns.items() if d.startswith("define internal ")}
         seen.write_text(re.sub(r"^define internal ", "define ", self.ir, flags=re.M) if CODEGENS[0] is not None else
@@ -783,7 +791,6 @@ class Unit:
         doors = work / "doors.json"                              # (door_pass.py, the unity's: what each place of a door may reach)
         (work / f"{self.name}_ir.opt.ll").write_text(door_pass.seen(self.ir, json.loads(doors.read_text()))
                                                      if self.name == "unity" and doors.exists() else self.ir)    # (fm1.toml stack_check reads every *.opt.ll of the build)
-        return said
 
     def jobs(self, work):
         for n, more in enumerate(CODEGENS):
@@ -877,6 +884,14 @@ def main():
     with ThreadPoolExecutor(int(os.environ.get("OUTLINE_JOBS", "0")) or min(4, os.cpu_count() or 1)) as ex:
         for said in ex.map(lambda u: u.middle(work), units):
             sys.stdout.write(said)
+        if os.environ.get("TEXTS", "1") != "0" and (room_on.TEXTS if CUSTOM else room_on.TEXTS_PUBLIC) and CODEGENS[0] is not None:
+            irs = {u.name: u.ir for u in units}
+            asm = {x for p in (HERE.parent / "base/bsp/chip").glob("*.S") for x in re.findall(r"\w+", p.read_text())}
+            sys.stdout.write(text_pass.run(irs, CC, [*BASE, "-Oz"], APP / "ui/tx_open.c", asm))
+            for u in units:
+                u.ir = irs[u.name]
+        for u in units:
+            u.ready(work)
         list(ex.map(lambda c: sh(*c), [c for u in units for c in u.jobs(work)]))
     for u in units:
         u.read(work)

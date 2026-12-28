@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "base" / "tools"))
 import fm1pkg_make as pk  # noqa: E402
+import room_on            # noqa: E402
 
 FILES = ("cfg_tool.bin", "cfg/eq_cfg_hw.bin")
 
@@ -63,19 +64,20 @@ def check(pkg, img, app_hi=pk.FLASH_SIZE):
 
 
 if __name__ == "__main__":
-    pk.app_slot = app_slot
-    image, ufw = pk.flash_image, pk.ufw
-    apps = []
+    if room_on.TAIL:             # (False: base/tools/build.py as it is, the slot of 581,564 B)
+        pk.app_slot = app_slot
+        image, ufw = pk.flash_image, pk.ufw
+        apps = []
 
-    def flash_image(app, key, app_hi=pk.FLASH_SIZE):
-        apps.append((app, app_hi))
-        return image(app, key, app_hi)
+        def flash_image(app, key, app_hi=pk.FLASH_SIZE):
+            apps.append((app, app_hi))
+            return image(app, key, app_hi)
 
-    def package(*a, **k):
-        pkg = ufw(*a, **k)
-        check(pkg, *apps[-1])     # (before build.py writes it: a doubt leaves no package)
-        return pkg
+        def package(*a, **k):
+            pkg = ufw(*a, **k)
+            check(pkg, *apps[-1])     # (before build.py writes it: a doubt leaves no package)
+            return pkg
 
-    pk.flash_image, pk.ufw = flash_image, package
+        pk.flash_image, pk.ufw = flash_image, package
     sys.argv[0] = str(ROOT / "base" / "tools" / "build.py")
     runpy.run_path(sys.argv[0], run_name="__main__")

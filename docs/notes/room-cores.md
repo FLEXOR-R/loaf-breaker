@@ -2,6 +2,26 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The screens' texts coded in the flash: BLACK 580,360 -> 568,160 B (-12,200) and 5,360 B of SRAM back (6,600 -> 11,960 free); public 547,180 -> 533,440 B (-13,740), 416 B of SRAM more** (28 Dec 2026, on VERSION 31, branch
+  kl2/rm-text; in the simulator, not started on an FM-1 yet). No C file of the firmware changes; tools/text_pass.py works on the FM-1's build alone (called by outline_pass.py once every unit is optimised, ir_read.py and
+  ir_points.py with it), the simulator, the VST and the site have the texts as they are.
+  - *What it does*: 1,834 texts (20,030 B; public 1,630, 18,068) go into one block of 9,848 B (8,912): a byte is a sign, or one of 192 pairs of two such bytes (384 B). A text's address becomes a number under 65,536, which no
+    address is; compared, kept or handed about, it stays that number. Where a function begins to read letters (39 places in 37 functions), a call to `tx_open` (app/ui/tx_open.c, compiled by the pass) lays the text out in a ring of
+    384 B; any other pointer comes back as it is. The 238 tables that hold only such texts take 2 bytes a text instead of 4 (4,840 B of the gain). So the texts leave the SRAM: `RAM_TEXTS_CUSTOM` is 0, `RAM_TABLES` stay there.
+  - *Who reads what is worked out, not listed*: ir_points.py follows every pointer of the unity. A text that goes to the platform, the engine, the audio, the crash and update screens, or that can't be followed, stays as it was
+    (56). Read again at each build: every coded text gives its letters back; no number reaches a read, a sum or another unit but through tx_open (`seen_to`); no letters are read once others may be laid out over them (`after`, but
+    for the functions of `KEPT` and `HANDED`, looked at one by one); in the linked image, no way from an interrupt, the audio or the second core to tx_open (stack_calls.py `openers`; a call put into kick_render: seen).
+  - **If a build stops with "text_pass: a text's letters held too long"**: a function reads a text, calls something that draws another, then reads the first again. Read it before, copy it on the stack, or, if what lies between
+    lays out less than 144 letters, name it in `KEPT` (`HANDED` for letters handed to another function).
+  - *Proof*: a simulator whose unit went through this same pass, with the FM-1's ring and the functions the FM-1 keeps apart kept apart: a reader missed would stop it dead. All 359 scenarios in both editions: 340,806 pictures, 3,508,614 blocks of
+    sound, lights, MIDI, the Studio's answers and the saves the same as the plain one's, random play too (10 minutes a seed, 12 seeds on the BLACK, 8 on the public). With other inlining it did show a wrong word (ALL KICKS), in a function the build's check had named.
+  - *Time*: +0.26 % of the main loop's instructions over a tour of the pages; the audio never opens one. Stacks as before. A build takes some 15 s more.
+  - *Only an FM-1 can say* that it runs there: at worst wrong words or a restart in the menus; the start, the safe mode, the crash and update screens keep their texts plain, so the update mode is reached as before.
+  - *To hold it back*: outline_pass.py `TEXTS_PUBLIC = False` (the public image as before, 547,180 B); `TEXTS=0 ./build.sh` for one build (a CUSTOM then wants `RAM_TEXTS_CUSTOM` at 5640 again to fit).
+  - *With the other room branches* (built, the images' checks passed; not played in the simulator together): with rm-code and rm-bank 551,320 B; with the black keys' pictures, k3 and rm-data 570,236 B. ir_points.py knows
+    rm-data's `pg_place` (without that, 153 tables fewer and 5,600 B lost, no fault). Merging rm-data, outline_pass.py is in conflict twice: `HOT` rm-data's with `TEXTS_PUBLIC` above it, `ready` rm-data's lines without `return said`.
+  - *Tried, nothing*: tables without any number, their texts one after the other (679 B at best, less its code: the same texts serve several tables, and ends are shared); Huffman over the pairs (9,919 B with its table and the bits
+    lost at each text, for 9,744); a longer search for the 192 pairs (16 B in 80 s). What is left of pointers in the read-only data: 222 to functions, some 170 to data.
 - **SRAM that pays flash: the BLACK 6,064 B lighter for the SRAM it had: 580,360 -> 574,296 B, 7,268 free; SRAM 6,600 -> 6,216 free with 3,072 kept** (28 Dec 2026, on VERSION 31; branch kl2/rm-sram, not
   started on an FM-1). 9,216 B of SRAM found, no page, sound nor save changed, then spent on texts. The public: 547,180 -> 547,196 B, SRAM 22,440 -> 26,280 free.
   - *The main stack 10,240 -> 6,400 B, both editions* (fm1.toml): its deepest path was VINYL BREAK's face, 2.6 KB of probabilities on the stack; pads.c `face_decode` has them in the canvas (`lcd_sync` first: the

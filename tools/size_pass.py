@@ -42,6 +42,8 @@ public one keeps its 0 until an FM-1 has started one of them so. A text read bef
 none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either build (0: as before). The table: docs/notes/room-cores.md.
 27 Dec 2026, in the CUSTOMs: 14,500 B, in SRAM that nothing else could use (the main stack 3,840 B smaller, RAM_SHARE's 5,376), and no longer the longest
 first: those that pack best for each byte they take (packing, worth), laid in the order of the alphabet: -6,064 B of the BLACK's image. RAM_TABLES has six more.
+28 Dec 2026: with the texts coded in the flash (tools/text_pass.py: half their size, which takes less than the packed ones did), none of them in the RAM: their 14,500 B are for the
+day room_on.py TEXTS is False. RAM_TABLES stay there.
 RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
 flash, a text's 0.43. No table of functions: a wild write there would be a jump. The unity's and the engine's; a name no longer there does nothing.
 tools/ram_tables.py says which others would pay, on a build.
@@ -57,6 +59,7 @@ from pathlib import Path
 
 import door_pass
 import ram_share
+import room_on
 import tab_pass
 
 ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|(?!\w*default)\w*fault\w*)$")
@@ -66,8 +69,8 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 14500
-RAM_SHARE, RAM_SHARE_CUSTOM = 0, 1               # (tools/ram_share.py: buffers never in use together in one place)
+RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 0 if room_on.TEXTS and os.environ.get("TEXTS", "1") != "0" else 14500
+RAM_SHARE, RAM_SHARE_CUSTOM = 0, int(room_on.SHARE)   # (tools/ram_share.py: buffers never in use together in one place)
 RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI", "XL_LO",
               "PL_PRE", "PRESET_X", "K2_SAY", "K2_MODE", "XL_STYLE_NAME"}
 TABLE = re.compile(r"^@([\w.$]+) = internal constant .*(, align \d+)$")
@@ -242,7 +245,7 @@ def main():
     unit = sys.argv[3] if len(sys.argv) > 3 else None
     lines = open(src).read().split("\n")
     room = int(os.environ.get("SIZE_PASS_RAM_TEXTS", RAM_TEXTS_CUSTOM if custom() else RAM_TEXTS))
-    for i, ln in enumerate(lines if room else ()):
+    for i, ln in enumerate(lines if room or custom() else ()):
         m = TABLE.match(ln)
         if m and m[1] in RAM_TABLES:
             lines[i] = ln[:m.start(2)] + ', section ".data.texts"' + m[2]
