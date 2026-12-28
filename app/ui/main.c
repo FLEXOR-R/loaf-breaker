@@ -820,6 +820,8 @@ static void input(void)
                 help_was = ui.help;
                 ui.help = sel_card = 0u;   /* (SEL tapped just before: its card doesn't open over REC's, nor the other way round below) */
                 if (rk_mod == 2u) {      /* (REC MODE RECORD: at the press, on any page, no layer) */
+                    rm_was = ui.rec;
+                    rm_step = rec_step;
                     if (ui.sel_lock) {   /* (a clear wants SEL under a finger) */
                         ui.sel_lock = ui.tap_pend = 0u;
                         btn &= ~(1u << B_SEL);
@@ -847,6 +849,15 @@ static void input(void)
                 }
                 rm_hold = rk_mod == 1u;
             }
+#if LB_BK4
+            if (b4_two && rk_mod == 2u) {   /* (28 Dec 2026: SEL after it: the fourth row, no record: as it was before the press) */
+                ui.rec = rm_was;
+                rec_step = rm_step;
+                rk_mod = 3u;
+                ui.msg_until = 0u;
+                ui.redraw |= RG_HEAD | RG_BLOCKS;
+            }
+#endif
             if (rk_mod || LB_BK4)
                 btn &= ~(1u << B_REC);
         } else {
