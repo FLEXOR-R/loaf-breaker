@@ -1055,7 +1055,6 @@ BRK_COLD static uint32_t tt_at(void) { uint32_t g = p_src.tmp; return g <= KICK_
 BRK_COLD static void tt_fat(kc_t *c, float sb)   /* (src_make's last word on SAW, DEEP and REESE) */
 {
     uint32_t g = tt_at();
-    c->ft = 0.0f;
     if (!g || c->sm != KSM_REESE)
         return;
     c->ft = 2.0f * (float)TT_N[g - 1u] / brk_clampf(sb, 2000.0f, 60000.0f);
@@ -1164,6 +1163,9 @@ BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn, float sb)
     c->sm = x.sub < KSM_N ? x.sub : 0u;
     c->s1 = c->s2 = c->s3 = c->s4 = 0.0f;
     c->fat = 0u;                         /* MOTEUR 2: subfat */
+#if LB_KM3
+    c->ft = 0.0f;                        /* (whatever the SUB: kc_cost reads it) */
+#endif
     if (c->sm && c->sm < KSM_GROWL)      /* (TONE's knob is the mode's COLOUR: SHAPE alone saturates) */
         c->sub_sat = brk_exp2f_c(brk_clampf((float)syn[KS_SHAPE], -50.0f, 50.0f) * 0.06f);
     switch (c->sm) {

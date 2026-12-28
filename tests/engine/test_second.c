@@ -252,6 +252,17 @@ int main(void)
         CHECK(u > -30.0, "CRACK and the vinyl: heard, %.1f dB", u);
         kick_set_ck(0u, 50u);
     }
+    for (i = 0; i < KSM_N; i++) {        /* (SYSTEM's figures: the stages' weights are the kick's, not what the stack held: VOICE's took REESE's place in the tempo from it) */
+        uint16_t c0[KICK_CO_N], c1[KICK_CO_N];
+        kit(&w, 0.4f, 0, 0, 0);
+        w.src.sub = (uint8_t)i;
+        put(&w);
+        fill(0.0f);
+        kick_cost(c0);
+        fill(0.5f);
+        kick_cost(c1);
+        CHECK(!memcmp(c0, c1, sizeof c0), "SUB %u: VOICE weighs %u, then %u", i, c0[KICK_CO_VOICE], c1[KICK_CO_VOICE]);
+    }
     printf("test_second: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }
