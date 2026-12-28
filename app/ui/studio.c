@@ -255,8 +255,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
 #endif
         }
         else if (u[0] == 3u) {
-            int ok = store_all();
-            set_dirty = 0u;
+            int ok = save_now();
             app_say("SAVE", ok ? "DONE" : "FAILED");
         } else if (u[0] == 4u) {
             transport(!playing_now(), 0);   /* (as PLAY) */

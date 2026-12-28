@@ -1671,11 +1671,10 @@ static void input(void)
         else if (btn & 1u << B_SEL)      /* SEL + SAVE: undo (again: redo) */
             undo_swap();
         else {
-            int ok = store_all();
+            int ok = save_now();
             if (ok)
                 ab_take();               /* (TOOLS' A/B: B is the kick as now saved) */
             app_say("SAVE", ok ? "DONE" : wiped ? SAVE_WIPED : "FAILED");   /* (0.263: wiped, nothing saved until a restart) */
-            set_dirty = 0u;
             ui.redraw |= RG_BLOCKS;
         }
     }
@@ -2620,8 +2619,7 @@ void app_frame(void)
             dirty_t = now | 1u;
         else if (now - dirty_t >= 60000u && !st.playing && now - stop_t >= AS_REST && !ui.lobo_t &&
                  !LUALL_R) {              /* (18 Dec 2026: nor during KICK › MORE › LEVEL's MATCH ALL: its end first) */
-            int ok = store_all();
-            set_dirty = 0u;
+            int ok = save_now();
             dirty_t = 0u;
             app_say("AUTO SAVE", ok ? "DONE" : "FAILED");
         }

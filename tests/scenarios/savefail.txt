@@ -1,0 +1,30 @@
+# A SAVE THAT FAILED IS NO SAVE (28 Dec 2026; app/app.c save_now): the flash refuses one: FAILED, SAVE stays lit (dirty), AUTO SAVE tries again a minute later, and again after its own FAILED
+#   app/build/host/loaf-breaker_host tests/scenarios/savefail.txt app/build/scenarios
+wait 4200
+tap GLO
+wait 100
+turn SELECT 1 10
+wait 200
+turn K3 1 10
+wait 100
+expect dirty 1
+flash_fail 1
+tap SAVE
+wait 300
+expect_msg SAVE / FAILED
+expect dirty 1
+flash_fail 0
+wait 62000
+expect_msg AUTO SAVE / DONE
+expect dirty 0
+turn K1 1 10
+wait 100
+expect dirty 1
+flash_fail 1
+wait 61000
+expect_msg AUTO SAVE / FAILED
+expect dirty 1
+flash_fail 0
+wait 61500
+expect_msg AUTO SAVE / DONE
+expect dirty 0

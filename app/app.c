@@ -3463,6 +3463,12 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
         kick_mem_go(bk);
     return r;
 }
+static int save_now(void)                /* (SAVE, AUTO SAVE, the Studio's: store_all; 28 Dec 2026: refused, SAVE stays lit and AUTO SAVE tries again) */
+{
+    int r = store_all();
+    set_dirty = !(r || wiped);
+    return r;
+}
 /* LOAF BREAKER (24 Nov 2026): fm1-base's backup and restore (app.h APP_BACKUP_*; the VST sends and fetches through it) */
 static int playing_now(void);          /* (seq.c) */
 static int park_save(void);

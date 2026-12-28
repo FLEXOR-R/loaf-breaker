@@ -317,3 +317,4 @@ droppickown              # (a BRK SEQ pattern picked in a build: the drop's patt
 loadreset                # (REC + PRESETS after a RESET: AS IT WAS is what is there now)
 resetscene               # (RESET, EVERYTHING: the patterns' own kick and break, the chains' THEN)
 hk4keep                  # (HOME K4 leaves the mark of the CUSTOM BLACK's TRICKS in the save)
+savefail                 # (a SAVE refused by the flash: still to save, AUTO SAVE tries again)
