@@ -1968,6 +1968,7 @@ static struct {
     uint8_t roll, back, hits, moved, dirty;   /* heard in silence: the kick on it + 1, 0 none; the one to come back to; its
                                           * hits so far; other kicks than that one; set_dirty before */
     int8_t z;                            /* (THIS KICK: which way it came to 0) */
+    uint16_t tx;                         /* (ui/kick.c kv_tx: the KICK's picture's tempo; here, where a hole was) */
 } ag;
 static volatile uint8_t ag_gen, ag_want, ag_hush, ag_at;   /* the kick's state, one on at each change; hear it; its bus
                                           * silent (1 the kicks heard in silence, 2 until the next hit); the kick's gain at

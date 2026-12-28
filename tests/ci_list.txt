@@ -319,3 +319,4 @@ resetscene               # (RESET, EVERYTHING: the patterns' own kick and break,
 hk4keep                  # (HOME K4 leaves the mark of the CUSTOM BLACK's TRICKS in the save)
 savefail                 # (a SAVE refused by the flash: still to save, AUTO SAVE tries again)
 mixcard                  # (SEL's card on BRK SEQ's MIX: REC clears the PATTERN)
+pictempo                 # (the KICK's picture follows the tempo when its SUB does)

@@ -1,0 +1,27 @@
+# THE KICK'S PICTURE AND THE TEMPO (28 Dec 2026; app/ui/kick.c kv_sig_now): a SUB in the tempo (MOTOR, 1/16): the tempo turned, the picture is made again at once; the tempo of
+# before gives the picture of before.
+#   app/build/host/loaf-breaker_host tests/scenarios/pictempo.txt app/build/scenarios
+wait 4500
+kick_part 32
+wait 300
+turn K2 -20 10
+wait 200
+turn K2 5 10
+wait 400
+kick_part 1
+wait 1500
+expect tempo10 1700
+pic keep
+press SEL
+turn SELECT -80 5
+release SEL
+wait 2500
+expect tempo10 900
+pic other
+shot pictempo.png
+press SEL
+turn SELECT 80 5
+release SEL
+wait 2500
+expect tempo10 1700
+pic same
