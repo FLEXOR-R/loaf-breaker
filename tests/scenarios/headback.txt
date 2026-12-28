@@ -1,0 +1,42 @@
+# LOAF BREAKER, stopped: a knob turned with a black key held says its value in the header; a black key that isn't heard, pressed while it shows, says why in the foot and
+# the header is the usual one again (28 Dec 2026; app/ui/held.c held_press). It stayed there until PLAY. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/headback.txt app/build/scenarios
+master 4096
+wait 4500
+go PERFORM
+bkput 1 GAT
+bkput 4 XSB
+bkput 5 KIL
+wait 4000
+# (10,12): the stop square
+expect_ink 10 12 KEEP
+expect_no_text RATE
+key b0 down
+wait 60
+turn K1 1 10
+key b0 up
+wait 100
+expect_msg RATE
+shot headback_msg.png
+key b3 down
+wait 200
+foot X FREQ IS OFF: EDIT, DIST
+expect_ink 10 12 SAME
+key b3 up
+wait 3000
+expect_ink 10 12 SAME
+shot headback.png
+# KIL twice (a message of its own), then the same key
+key b4 down
+wait 60
+key b4 up
+wait 100
+key b4 down
+wait 60
+key b4 up
+wait 100
+key b3 down
+wait 200
+key b3 up
+wait 3000
+expect_ink 10 12 SAME

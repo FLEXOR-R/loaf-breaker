@@ -511,6 +511,7 @@ static void held_press(uint32_t kdn, uint32_t now)   /* (the keys just pressed: 
             if (w) {
                 foot_say(w);
                 ui.msg_until = 0u;       /* (and no DRIVE ON over it: what it switched isn't heard) */
+                ui.redraw |= RG_HEAD;    /* (28 Dec 2026: stopped, nothing else took away what a knob had just said there) */
             }
         }
 }

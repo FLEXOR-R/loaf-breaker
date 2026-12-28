@@ -320,3 +320,4 @@ hk4keep                  # (HOME K4 leaves the mark of the CUSTOM BLACK's TRICKS
 savefail                 # (a SAVE refused by the flash: still to save, AUTO SAVE tries again)
 mixcard                  # (SEL's card on BRK SEQ's MIX: REC clears the PATTERN)
 pictempo                 # (the KICK's picture follows the tempo when its SUB does)
+headback                 # (stopped, a knob's message leaves the header when a black key says why it isn't heard)
