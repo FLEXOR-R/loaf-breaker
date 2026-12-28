@@ -135,6 +135,10 @@ static void rand_src(void)
         s.tmp = (uint8_t)(chance(40) ? ri(1, KICK_TMP_N + 1) : 0);   /* (REESE, GRAVEL in the tempo; one nobody knows) */
         s.mov = (uint8_t)(chance(50) ? ri(-128, 127) : 0);   /* (MOVE, LAST's EVOLVE, the numbers past their ends too) */
         s.evo = (uint8_t)(chance(50) ? ri(-128, 127) : 0);
+#if LB_KM4
+        if (s.mov)
+            s.mov = (uint8_t)(KICK_MV + s.mov % (KMV_N + 1u));   /* (MOVE's own numbers mostly) */
+#endif
 #endif
     }
     kick_set_src(&s);
