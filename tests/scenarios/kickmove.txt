@@ -1,66 +1,77 @@
-# NOT IN THE LISTS while app/lb_custom.h LB_KMV is 0 (27 Dec 2026: FLEXOR wants SWELL done again); back in tests/ci_custom.txt with it
-# LOAF BREAKER, the CUSTOM BLACK's kick, second round (27 Dec 2026; app/lb_custom.h LB_KM3): MOVE, TAIL's END K4 (kick_src_t mov; dsp/kick.c
-# mv_make, mv_over). Right SWELL, the dirt leaves and returns before the next beat, from 42 on the lows too; left KNOCKS, the growl opens into
-# knocks; OFF in the middle, where a turn stops. The kick changes with it and is back, bit for bit, at OFF; the byte is found by a card (kreach).
-# The CUSTOM BLACK's CI alone.
+# LOAF BREAKER, the CUSTOM BLACK's kick, third round (28 Dec 2026; app/lb_custom.h LB_KM4): MOVE, TAIL's END K4 (kick_src_t mov, KICK_MV + KMV_*;
+# dsp/kick.c mv_make, mv_over): what the dirt does up to the next kick. A list: OFF, SLAM 1/2 and 3/4, STROKES 3 and 4, CLIMB, 3+3+2, each saying what
+# it plays. The kick heard (ear) changes with each and is back, bit for bit, at OFF; a number no knob makes (the second round's SWELL and KNOCKS were -100..100)
+# plays nothing and is kept; a card reaches the byte (kreach). The CUSTOM BLACK's CI alone.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickmove.txt app/build/scenarios
 wait 4500
 tap EDIT
 wait 100
 pg TAIL 1
 wait 200
-khash keep
+kset src.mov 0
+wait 1500
+ear keep
 card K4 MOVE=OFF
-expect kmid3 1050
-turn K4 1 40
-wait 200
-expect k2mov 2
-expect_msg SWELL 2 / DIRT LEAVES, RETURNS
-turn K4 19 40
-wait 200
-card K4 MOVE=SWELL_40
-expect k2mov 40
-expect kmid3 1070
-shot kmv_swell.png
-khash other
-turn K4 5 40
-wait 200
-expect k2mov 50
-expect_msg THE LOWS GO TOO
-turn K4 60 20
-wait 300
-expect k2mov 100
-card K4 MOVE=SWELL_100
-shot kmv_all.png
+turn K4 1
+wait 100
+expect k2mov 101
+expect_msg SLAM 1/2 / DIRT GONE, THEN BACK
+wait 1500
+card K4 MOVE=SLAM_1/2
+ear other
 kreach
-# down: it stops at OFF, the kick back as it was
-turn K4 -60 20
+shot kmv_slam.png
+turn K4 1
+wait 100
+expect k2mov 102
+expect_msg DIRT GONE, BACK LATER
+card K4 MOVE=SLAM_3/4
+turn K4 1
+wait 100
+expect k2mov 103
+expect_msg STROKES 3 / THREE HITS OF DIRT
+turn K4 1
+wait 100
+expect k2mov 104
+expect_msg FOUR HITS OF DIRT
+card K4 MOVE=STROKES_4
+wait 1500
+ear other
+shot kmv_strokes.png
+turn K4 1
+wait 100
+expect k2mov 105
+expect_msg CLIMB / THE SUB BREAKS UP
+wait 1500
+ear other
+# its end: 3+3+2
+turn K4 9 20
+wait 100
+expect k2mov 106
+expect_msg 3+3+2 / TWO BLOWS, UNEVEN
+card K4 MOVE=3+3+2
+wait 1500
+ear other
+shot kmv_332.png
+kreach
+# down to OFF: the kick as it was
+turn K4 -20 20
 wait 100
 expect k2mov 0
 expect_msg OFF / THE KICK AS IT WAS
 card K4 MOVE=OFF
-khash same
 wait 1500
-turn K4 -30 40
-wait 300
-expect k2mov 196
-card K4 MOVE=KNOCKS_60
-expect_msg KNOCKS 60 / KNOCKS, FURTHER APART
-expect kmid3 1020
-shot kmv_knocks.png
-khash other
-turn K4 -60 20
-wait 100
-expect k2mov 156
-card K4 MOVE=KNOCKS_100
-turn K4 51 20
-wait 100
-expect k2mov 0
-khash same
-# a byte no knob makes: nothing, and the knob starts from OFF
-kset src.mov 120
+ear same
+# a number no knob makes: nothing, kept, and the first detent is the list's
+kset src.mov 40
 wait 1500
 card K4 MOVE=OFF
-turn K4 -1 40
+ear same
+expect k2mov 40
+kset src.mov 107
+wait 1500
+card K4 MOVE=OFF
+ear same
+turn K4 1
 wait 100
-expect k2mov 254
+expect k2mov 101

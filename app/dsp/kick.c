@@ -2911,7 +2911,7 @@ BRK_COLD static void tp_seg(kv_t *v, const kc_t *c)
  * STROKES that dirt in strokes, 3 or 4 a beat (the hit is the first), each driven further than the last, to 27 dB
  * CLIMB   from 1/2 on the SUB into the clip, 30 dB further and further, its own dirt back with it: it breaks up into the next kick
  * 3+3+2   two blows: the SUB falls onto its note once more, 0.6 of its DROP and faster (25 ms: the whole of it dug the SUB by 12 dB, and read as a
- *         wah), so the drive, DISTO, SCREAM make the blow's dirt as they made the hit's, 18 dB further into the clip at first; between them the dirt
+ *         wah), so the drive, DISTO, SCREAM make the blow's dirt as they made the hit's, 14 dB further into the clip at first; between them the dirt
  *         dies away, 18 dB */
 BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /* (n samples, all in one piece of TP_N since the hit) */
 {
@@ -2932,7 +2932,7 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
         D = brk_exp2f_c(1.0f - 4.0f * q);
         D = D > 1.0f ? 1.0f : D;         /* (whole for a quarter of a step) */
         if (i)
-            G = 3.0f - 3.0f * q;
+            G = 2.4f - 2.4f * q;
         if (!(v->t & (TP_N - 1u))) {
             if (i > b.n)
                 v->pe = v->pl = 0.6f;
@@ -2978,8 +2978,8 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
         a = l + (x - l) * b.d;
         z = brk_fabsf(a);
         b.h = z > b.h ? z : b.h * 0.9997f;
-        b.e1 += (brk_clampf(a * b.g, -b.h, b.h) - a - b.e1) * 0.35f;   /* (what the clip adds, its top closed: never shrill) */
-        b.e2 += (b.e1 - b.e2) * 0.35f;
+        b.e1 += (brk_clampf(a * b.g, -b.h, b.h) - a - b.e1) * 0.28f;   /* (what the clip adds, its top closed: never shrill) */
+        b.e2 += (b.e1 - b.e2) * 0.28f;
         y = a + b.e2;
         b.r += (y - x - b.r) * 0.0005f;
         out[i] = y -= b.r;
@@ -3065,7 +3065,7 @@ BRK_COLD __attribute__((noinline)) static float la_out_of(float *st, float e, fl
 BRK_COLD static void last_chr(float *x, uint32_t n, float *st, float vol, uint32_t ch, const uint16_t *at, uint32_t nat)
 {
     const uint32_t tear = LB_K4_TEAR && ch != KLC_PULSE;
-    float a = (float)p_src.last * 0.01f, k = brk_clampf(a * (tear ? 4.0f : 1.0f / 0.15f), 0.0f, 1.0f), p, c = tear ? 0.18f : 0.34f, g, q, b, iv;
+    float a = (float)p_src.last * 0.01f, k = brk_clampf(a * (tear ? 4.0f : 1.0f / 0.15f), 0.0f, 1.0f), p, c = !tear ? 0.34f : LB_K4_RIPS && ch == KLC_RIPS ? 0.15f : 0.18f, g, q, b, iv;
     float lp = st[0], h = st[1], of = st[2], l2 = st[3], r1 = st[4], r2 = st[5], u, w, z, e;
     uint32_t i, t = nat ? *at : n;
     LA_EVO;

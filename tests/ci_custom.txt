@@ -7,6 +7,7 @@ kickmake
 kickmod
 kickfour                 # (the kick's second round, app/lb_custom.h LB_KM3; the CUSTOM BLACK alone)
 lasttype                 # (DIST, LAST: its TYPE and its EVOLVE, LB_KM3)
+kickmove                 # (TAIL, END: MOVE, app/lb_custom.h LB_KM4; the CUSTOM BLACK alone)
 kicktempo                # (REESE and GRAVEL in the tempo, LB_KM3; the CUSTOM BLACK alone)
 kickcrack
 kickkeep
