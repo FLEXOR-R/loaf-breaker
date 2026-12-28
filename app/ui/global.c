@@ -1972,6 +1972,7 @@ static void pl_load(void)                /* (power-on, a restore, RESET: what is
     uint32_t b = pl_own_get(pat_cur());
     pl_bare = pl_free || b == PL_SAME ? (set2.pl_off & 2u) != 0u : b == PL_THEBREAK;
     clip_bp = -1;
+    pl_ld_at = 0xFFu;                    /* (28 Dec 2026: REC + PRESETS' copy is of before) */
     poly_push();
 }
 static void pl_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now; draw_poly(); }
