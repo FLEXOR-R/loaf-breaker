@@ -717,14 +717,14 @@ static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, a ready one's name, THE 
         int_text((int32_t)c + 1, t + 2);
 }
 /* PRESETS' wheel by places: 0 THE BREAK, then the codes, then the chains, w in all. The one after `at`, round, past the empty chains; bare, on BRK
- * SEQ's own page: every one of the sixteen BP, written or not (28 Dec 2026, FLEXOR: "dans le séquenceur de break, je ne vois que BP1 ... Il faut 16
- * patterns de break"; the empty ones but the first were passed over since the 26th). bare 0, REC + ALGORITHM on another page: past those, made live, and
+ * SEQ's own page: BP1-BP4, the written ones, and all sixteen once three are written (28 Dec 2026, FLEXOR: "mets au moins 4 bp et si y'en a les trois
+ * quarts qui sont utilisés ça débloque le reste"; the empty ones but the first were passed over since the 26th). bare 0, REC + ALGORITHM on another page: past those, made live, and
  * never THE BREAK (a detent too many never puts BRK SEQ to sleep) */
 static uint32_t pl_place(uint32_t c) { return c == PL_THEBREAK ? 0u : 1u + pl_pos(c); }
 static uint32_t pl_at(uint32_t at) { return at ? pl_ord(at - 1u) : PL_THEBREAK; }
 static int pl_past(uint32_t at, int bare)
 {
-    uint32_t i, n;
+    uint32_t i, n, c;
     if (at > PL_WHEEL) {
         for (i = 0; i < 8u; i++)
             if (kfxm.bchn[(at - 1u - PL_WHEEL) & 7u][i])
@@ -732,8 +732,13 @@ static int pl_past(uint32_t at, int bare)
         return 1;
     }
     n = pl_at(at);
-    if (bare || n >= PL_PATS || !pl_empty(&set2.pl[n], &set2.plx[n]))
+    if (n >= PL_PATS || !pl_empty(&set2.pl[n], &set2.plx[n]))
         return 0;
+    if (bare) {
+        for (i = c = 0; i < PL_PATS; i++)
+            c += !pl_empty(&set2.pl[i], &set2.plx[i]);
+        return n >= 4u && c < 3u;
+    }
     for (i = 0; i < n && !pl_empty(&set2.pl[i], &set2.plx[i]); i++)
         ;
     return i < n;

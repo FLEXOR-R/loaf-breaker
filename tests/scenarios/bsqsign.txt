@@ -1,6 +1,6 @@
 # LOAF BREAKER (26 Dec 2026, FLEXOR: "quand on tourne certains potards, on arrive d'abord sur les patterns déjà préétablis ... et ensuite qu'on arrive sur les
 # patterns en eux-mêmes", "l'utilisateur doit avoir un moyen de savoir qu'il y a un pattern de break allumé"): BRK SEQ's wheel, THE BREAK, the ready ones,
-# then BP1 .. BP16 (written or not, 28 Dec 2026), then the chains; while one plays BSQ is in the header of every page, HOME's
+# then BP1-BP4 (the sixteen once three are written, 28 Dec 2026), then the chains; while one plays BSQ is in the header of every page, HOME's
 # tab is lit, the page says how to put it off; back on THE BREAK none of it.
 #   LOAF_FRESH=1 app/build/host/loaf-breaker_host tests/scenarios/bsqsign.txt app/build/scenarios
 wait 4500
@@ -19,25 +19,35 @@ expect_msg AMEN
 turnto PRESET DRILL
 turn PRESET 40 20
 wait 200
-# (round: every ready one, the sixteen BP, no chain, THE BREAK, and on)
+# (round: every ready one, BP1-BP4, no chain, THE BREAK, and on)
+turnto PRESET THE_BREAK
+turn PRESET -1
+wait 200
+expect plcur 3
+expect_msg BRK SEQ EMPTY / BP4
+# (28 Dec 2026, FLEXOR: "mets au moins 4 bp et si y'en a les trois quarts qui sont utilisés ça débloque le reste") BP1-BP4 on a new FM-1, a detent each
+shot bsqsign_bp4.png
+turn PRESET -1
+wait 200
+expect plcur 2
+turn PRESET -2 60
+wait 200
+expect plcur 0
+# (two written: four still; three: the sixteen)
+bpfill 2
+turnto PRESET THE_BREAK
+turn PRESET -1
+wait 200
+expect plcur 3
+bpfill 3
 turnto PRESET THE_BREAK
 turn PRESET -1
 wait 200
 expect plcur 15
 expect_msg BRK SEQ EMPTY / BP16
-# (28 Dec 2026, FLEXOR: "dans le séquenceur de break, je ne vois que BP1 ... Il faut 16 patterns de break") every one, written or not, a detent each
-turn PRESET -14 60
-wait 200
-expect plcur 1
-expect_msg BRK SEQ EMPTY / BP2
-turn PRESET -1
+turn PRESET -15 60
 wait 200
 expect plcur 0
-turn PRESET 6 60
-wait 200
-expect plcur 6
-shot bsqsign_bp7.png
-turn PRESET -6 60
 texts
 turnto PRESET AMEN
 wait 2500

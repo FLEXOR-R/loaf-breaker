@@ -53,4 +53,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **The drums' LABs**: ROOM, CRACK, BODY, NOISE, METAL, GATE .. after SHAPE, and MAKE to throw a new drum in a style. The open hat's DECAY is on ROOM.
 - **Hold an effect and see it**: ARP's sixteen, on the white keys and on a black key, KILL BREAK, BREAK TIME, GATE and RANDOM draw what they do to the break. A tap leaves the page as it is.
 - **A new FM-1 starts with the break at 80 %, the kick and the drums at 100 %** (so does RESET › FX AND MIX). An FM-1 you already play keeps its levels.
-- **BRK SEQ shows its sixteen patterns, BP1 to BP16**, written or not: PRESETS goes through them one by one. Until now it went past the empty ones.
+- **BRK SEQ starts with four patterns of yours, BP1 to BP4**: write three and all sixteen are on PRESETS. Until now only the first empty one was there.
