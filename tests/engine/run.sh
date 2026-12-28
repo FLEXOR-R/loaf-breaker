@@ -56,4 +56,3 @@ for t in eqband eqkinds; do
     cmp "$OUT/${t}0.txt" "$OUT/${t}1.txt" || { echo "FAIL test_$t: another kick than without LB_KEQ"; exit 1; }
     "$OUT/test_${t}1"
 done
-"$OUT/test_tricks"

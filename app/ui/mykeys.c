@@ -176,6 +176,9 @@ static uint32_t my_kicks(void)           /* the keys that are KICKS' */
 static void my_up(uint32_t i)            /* key i let go */
 {
     uint32_t j, s = my_src(i), n = my_item(i);
+#if LB_VIS
+    vw_k[i] = 0u;
+#endif
     if (!(my_dn >> i & 1u))
         return;
     my_dn &= (uint16_t)~(1u << i);
@@ -219,6 +222,9 @@ static void my_down(uint32_t i)          /* key i does its job */
             if (!(my_lat & b && ov_again(e)))
                 my_lat ^= (uint16_t)b;
         }
+#if LB_VIS
+        vw_press(i, e);
+#endif
         ovl_push();
         app_say(OVL_NAME[e], !lat || e == OV_RISE ? "" : my_lat & b ? "LATCHED" : "OFF");
     }

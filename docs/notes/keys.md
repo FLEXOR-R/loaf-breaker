@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A white key held has its effect's picture too** (28 Dec 2026, VERSION 34, the CUSTOM BLACK's alone, `LB_VIS`; FLEXOR: "Pourquoi il n'y a pas d'effets visuels pour les effets 2 de ARP ? Il me faudrait la même chose pour ceux la"). The black
+  keys had all thirty-two already; the white keys of ARP had none, on EFFECTS nor EFFECTS 2. Held 300 ms (a tap leaves the sixteen tiles), on EFFECTS, EFFECTS 2 and an effect's key of MY KEYS, over PERFORM and the others too when MY KEYS takes
+  the slices' place: the same picture (`fx_bar_of`), in the tiles' place; let go, the tiles at once. The cards stay the page's (AMOUNT TAKES RATE LATCH). Of several down the last pressed, then one still down. LATCH: while the finger is down and the
+  effect on. A black key's picture comes over it. Another page opened while it is down: that page. Code: pads.c `VIS_WH` (ui.shown 99), `vw_press`; ovl.c `vw_on`; scenario whitepics.
 - **The black key TRICK (TRK) is out, with TRICKS** (28 Dec 2026, VERSION 34; custom.md): its number stays reserved (`BKF_GONE`), a saved one reads as none. MYK is in the public firmware too, listed on ARP › KEYS only while GLO › SETUP has MY KEYS on (`KY_OFF`, ovl.c).
 - **ARP STANDS OUT IN THE CHOICE OF A BLACK KEY** (28 Dec 2026, VERSION 32, both editions; FLEXOR, 27 Dec: "Il faudrait faire ressortir ARP dans les sélections de touche noire (fais le plus tard) car
   ce n'est pas un simple effet, c'est 32 effets différents"): ARP › KEYS' grid (ui/ovl.c ky_draw): ARP's cell on violet, and the BLACK's TRICK's; at the right of the line, which of how many (`ky_of`): "1 OF 32 EFFECTS", "3 OF 18 TRICKS", the public's of 16.

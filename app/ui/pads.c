@@ -1054,6 +1054,13 @@ enum { VP_SEQ = 1, VP_CHS, VP_SPL, VP_FILL, VP_BTM, VP_KBR, VP_PAD, VP_KCK, VP_A
 static const uint8_t VIS_K[VIS_N][3] = {{BKF_KBR, VP_KBR, 255u}, {BKF_SPL, VP_SPL, R_ST}, {BKF_CHS, VP_CHS, R_CH}, {BKF_BRC, VP_FILL, R_CH}, {BKF_SCH, VP_SEQ, R_PL},
     {BKF_PLY, VP_SEQ, R_PL}, {BKF_BTM, VP_BTM, 255u}, {BKF_X2, VP_KCK, 255u}, {BKF_X4, VP_KCK, 255u}, {BKF_TRI, VP_KCK, 255u}, {BKF_AIR, VP_KCK, 255u},
     {PAD_GATE, VP_PAD, 255u}, {PAD_RANDOM, VP_PAD, 255u}, {BKF_ARP, VP_ARP, 255u}};
+/* A WHITE key held that plays one of ARP's thirty-two (EFFECTS, EFFECTS 2, MY KEYS) has the picture a black key's has (28 Dec 2026, FLEXOR: "Pourquoi il n'y a pas
+ * d'effets visuels pour les effets 2 de ARP ? Il me faudrait la même chose pour ceux la"): after 300 ms, a tap leaves the page; the cards stay the page's */
+#define VIS_WH 99                        /* (ui.shown: that picture, no black key's) */
+static uint8_t vw_k[16], vw_i;           /* (1 + the effect each white key down plays; the one pressed last) */
+static uint32_t vw_t;
+static uint8_t fx_wh;                    /* (the picture being drawn: 1 + a white key's effect, 0 a black key's) */
+static void vw_press(uint32_t i, uint32_t e) { vw_k[i & 15u] = (uint8_t)(e + 1u), vw_i = i & 15u, vw_t = plat_ms(); }
 static uint32_t vis_t[VIS_N];            /* (when each went down: another key tapped meanwhile moves ui.pad_since) */
 static int8_t fx_rnd[16];                /* (RANDOM: the slice heard at each step, -1 none yet) */
 BRK_COLD static void vis_press(uint32_t kdn, uint32_t now)
@@ -1442,8 +1449,8 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
     } else
 #endif
     {
-        e = pad == BKF_ARP ? arpk_fx(arpk_focus()) : 0u;
 #if LB_VIS
+        e = fx_wh ? fx_wh - 1u : arpk_fx(arpk_focus());
         if (pad != BKF_ARP)
             return 0;
         n = OVL_NAME[e], w = ov_k3t(e), k = FP_OV + e, p = 0;
@@ -1451,15 +1458,16 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
             int_text(-12 * (int32_t)set.ovl_amt[e] / 100, t), text_cat(t, " ST"), w = t;
         if (e > 15u)
             k = K2[e - 16u], p = KP_48[o2_get(e, 2u)] * 5 / 4;   /* (its piece, 15 px a 16th) */
-        if (!arpk_on(arpk_focus()))      /* (LATCH, pressed off: the bar as it plays) */
+        if (!fx_wh && !arpk_on(arpk_focus()))      /* (LATCH, pressed off: the bar as it plays) */
             k = FP_BAR;
         else
 #else
+        e = pad == BKF_ARP ? arpk_fx(arpk_focus()) : 0u;
         if (e < 16u)
             return 0;
         n = OVL_NAME[e], w = o2_four(e, 0u), k = K2[e - 16u], p = KP_48[o2_get(e, 2u)] * 5 / 4;
 #endif
-        if (arpk_on(arpk_focus()) && o2_hush() >> e & 1u)
+        if ((LB_VIS || arpk_on(arpk_focus())) && k != FP_BAR && o2_hush() >> e & 1u)
             k = FP_BAR, w = OV_OVER;     /* (it has ended: the bar as it plays) */
         else if (k == FP_DBL || k == FP_FOL)
             p = (int32_t)o2_get(e, 2u);
@@ -1783,8 +1791,18 @@ static void draw_fx(int pad, const brk_status_t *st, uint32_t now)
         draw_vinyl(st, now);
         return;
     }
+#if LB_VIS
+    if (pad == VIS_WH) {
+        fx_wh = vw_k[vw_i], pad = BKF_ARP;
+        if (!fx_wh)                      /* (let go since) */
+            return;
+    }
+#endif
     draw_pic_band(pad, st, now, 0);
     draw_pic_band(pad, st, now, FX_PB);
+#if LB_VIS
+    fx_wh = 0u;
+#endif
 }
 
 /* GLOUPI BREAKS: the ARP black key (BKF_ARP; LOAF BREAKER, 11 Nov 2026: DUB back beside it): an OVERLAY effect, held

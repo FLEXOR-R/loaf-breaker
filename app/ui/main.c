@@ -2153,7 +2153,12 @@ static int foot_pad_hidden(void)          /* (25 Dec 2026: the keys that have a 
     return ui.pad_focus >= 0 && (!pad_pic(ui.pad_focus) || pg_row() == R_KY);
 }
 /* (LB_VIS: a picture stays while its key is down, another without one tapped meanwhile: K1-K4 are that one's) */
-static int32_t foot_pad(void) { return ui.shown >= 0 && !(LB_VIS && ui.shown < 100 && foot_pad_hidden()) ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
+#if LB_VIS
+#define SHOWN_BK (ui.shown >= 0 && ui.shown != VIS_WH)   /* (a white key's picture: the cards stay the page's) */
+#else
+#define SHOWN_BK (ui.shown >= 0)
+#endif
+static int32_t foot_pad(void) { return SHOWN_BK && !(LB_VIS && ui.shown < 100 && foot_pad_hidden()) ? ui.shown : foot_pad_hidden() ? ui.pad_focus : -1; }
 static uint8_t fc_mask;                  /* (the cards framed at the last draw, a bit each: the probe fctx) */
 static uint8_t fc_ctx;                   /* (1 Dec 2026, FLEXOR: "ok pour le cadre") the card's context: 0 the page's, 1 a key
                                           * held (black or white), 2 SEL, 3 REC: its frame in the skin's white, secondary,
@@ -2729,9 +2734,11 @@ void app_frame(void)
 #if LB_VIS
         else if (ui.pad_focus < 0 && ui.x2_focus && pg_row() != R_KY && pad_pic((int)BKF_X2 - 1 + ui.x2_focus))
             want = (int16_t)((int)BKF_X2 - 1 + ui.x2_focus);   /* (27 Dec 2026: X2 X4 TRI, no pad's focus) */
-        else if (ui.shown >= 0 && ui.shown < 100 && ui.keys & PAD_BIT(ui.shown) && pg_row() != R_KY && pad_pic(ui.shown))
+        else if (vw_on(now))
+            want = VIS_WH;               /* (28 Dec 2026: a white key's effect) */
+        else if (ui.shown >= 0 && ui.shown < VIS_WH && ui.keys & PAD_BIT(ui.shown) && pg_row() != R_KY && pad_pic(ui.shown))
             want = ui.shown;             /* (a key held keeps its picture through a tap of one that has none, or none yet: no flash of the page on each beat) */
-        if (now - ui.pad_since < 50u)
+        if (now - ui.pad_since < 50u || now - vw_t < 50u)
             fx_from = fx_scol(st.slice);
 #endif
         if (want != ui.shown) {
