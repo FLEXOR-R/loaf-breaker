@@ -240,15 +240,17 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         return 1;
     }
     if (!strcmp(cmd, "pix")) {           /* pix keep: the picture between the tabs and what is under it (pg_top .. pg_end) as the screen
-                                          * has it; pix same WHAT, pix other WHAT: the same pixels since, or not; pix lit WHAT: 200 not black */
+                                          * has it; pix same WHAT, pix other WHAT: the same pixels since, or not; pix lit WHAT: 200 not black; pix page
+                                          * WHAT: same, but where LB_VIS gave the key held at pix keep a picture (27 Dec 2026): other */
         static uint16_t was[240 * 240];
         static uint32_t y0, y1;
+        static int pic;
         char m[16] = "", w[40] = "";
         uint32_t i, n = 0u;
         sscanf(plat_host_line, " %*s %15s %39s", m, w);
         if (!strcmp(m, "keep")) {
             memcpy(was, lc_fb, sizeof was);
-            y0 = pg_top(), y1 = pg_end();
+            y0 = pg_top(), y1 = pg_end(), pic = LB_VIS && ui.shown >= 0;
             return 1;
         }
         if (!strcmp(m, "lit")) {         /* pix lit WHAT: the picture shown isn't empty */
@@ -258,6 +260,8 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             printf("%s pix lit %s: %u pixels\n", n < 200u ? "FAIL" : "  ok", w, n);
             return 1;
         }
+        if (m[0] == 'p')
+            m[0] = pic ? 'o' : 's';
         for (i = y0 * 240u; i < y1 * 240u; i++)
             n += was[i] != lc_fb[i];
         host_fails += (n != 0u) != (m[0] == 'o');

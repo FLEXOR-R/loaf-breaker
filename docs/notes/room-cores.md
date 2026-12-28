@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **VERSION 32 (28 Dec 2026): the plain part of the room below, and the black keys' pictures (`LB_VIS`) on it.** `R15`, `NEAR` and `TEXTS` are False in tools/room_on.py: only an FM-1 can prove them, and nothing needs them yet. BLACK 572,004 B,
+  9,560 free, SRAM 9,944 free; public 536,920 B, 44,644 free, SRAM 26,456. What VERSION 32 does ask an FM-1 to prove: the main stack of 6,400 B (4,520 used at most, static) and the shorter code and data. The figures below are with the three on.
 - **ROOM: the BLACK 32,452 B lighter, 580,360 -> 547,908 B, 33,656 free of 581,564; SRAM 6,600 -> 15,344 free. The public 10,260 lighter, 547,180 -> 536,920 B, 44,644 free; SRAM 22,440 -> 26,456** (27 and 28 Dec 2026, on
   VERSION 31, branch kl2/room; SRAM with 3,072 kept spare). No page, sound, light nor save changed; real FM-1 builds, played in the simulator; **nothing of it has started on an FM-1 yet**. Several seekers' work, brought together, then attacked:
 
@@ -80,6 +82,8 @@
   - *Four functions the audio or the pass runs once: -440* (outline_pass.py `ONCE`: input, kx_hits, dbl_hits, edx_sysex): the smallest code too, their loops left alone. The interrupt's stack as deep
     as before (4,836 B), the main's 208 less.
   - An FM-1's build of a CUSTOM takes some 20 s more (seven codes to make for each unit).
+  - On VERSION 28 (EFFECTS 2's times in): 577,960 -> 574,976 B; with the black keys' pictures (`LB_VIS`, 3,612 B: keys.md) **578,588 B, 2,976 free**. **Merged with VERSION 30 (kl2/mykeys c5afd65a, 580,016 B by itself): 583,720 B, 2,156 over
+    the slot**: the pictures went in with VERSION 32, on the room above.
   - **Reserve, one number** (taken 28 Dec, above): `RAM_TEXTS_CUSTOM` 5640 -> 9640: **-2,492 B more for 4,000 of SRAM** (8,816 free then); measured, not taken: the SRAM is the scarcer. The tables that would pack best in their turn: BC_SEG
     (345 B gained of 595), AT (319 of 581), KN_KICK (314 of 624), XL_RANGE (360 of 960), ROW (299 of 564), PL_PRE (191 of 288): no better than the texts.
   - Looked for and not there: BLACK's code nothing reaches (a coverage over all 354 scenarios: what never ran is the Studio's, the saves of before, moments no scenario makes); the middle end's

@@ -324,6 +324,9 @@ void brk_poly_mix(uint32_t packed);
 /* main loop (CHAOS+'s PRINT): step st of the pattern (io as brk_step_set wants it) as CHAOS plays it this loop: its
  * slice written, reversed, ratchet (4 at most), pitch, cut; a step off stays off */
 void brk_chaos_peek(uint32_t st, brk_step_t *io);
+#if LB_VIS
+uint32_t brk_look(uint32_t what, uint32_t at, uint32_t pp, uint32_t tp, brk_step_t *q);   /* (27 Dec 2026: brk.c; a held key's picture) */
+#endif
 void brk_padset_defaults(brk_padset_t *p);
 void brk_padset(const brk_padset_t *p);  /* main loop; the render follows it at once, also while a pad is held */
 void brk_seed(uint32_t seed);

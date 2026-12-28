@@ -114,6 +114,9 @@ BRK_COLD uint32_t dbl_at(uint32_t q)
 }
 #endif
 uint32_t ovl_sounding(void) { return sounding; }
+#if LB_VIS
+uint32_t ovl_since(uint32_t k) { return held[k & 15u]; }
+#endif
 
 static float tap(uint32_t ch, float d)   /* the delay line, d samples back (linear between two) */
 {

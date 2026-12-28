@@ -1,0 +1,868 @@
+# LOAF BREAKER CUSTOM: A BLACK KEY HELD, ITS PICTURE (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent";
+# app/lb_custom.h LB_VIS, the CUSTOM BLACK alone; app/ui/pads.c vis_of which key and when, fx_bar the picture). Let go: the page, each time.
+# 1 ARP's first sixteen: at once; the picture moves with AMOUNT. LATCH: a tap shows none, held 300 ms it does; pressed off, the bar as it plays.
+# 2 the kick's (X2 X4 TRI AIR), 3 the break's (SPL CHS BSQ SHR BTM KBR): 300 ms after the press, only while on and doing something; the break's not
+# over their own page. GAT, RND: at once; with LATCH, a switch. 4 the ones that have none: a switch, a drum, NTE, KBR's CUT, SHR and KBR stopped.
+# 5 a key held keeps its picture through another's tap, and comes back at once after one that has its own. 6 TRICKS and MY KEYS, a picture gone: no black.
+#   app/build/host/loaf-breaker_host tests/scenarios/keypics2.txt app/build/scenarios
+wait 4300
+pg PERFORM
+# 1 (stopped: two pictures compared)
+bkput 1 ARP
+wait 200
+arpfx 1 DIVE
+wait 60
+texts
+key b0 down
+wait 2500
+expect shown 11
+expect_text DIVE
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit DIVE
+pix keep
+turn K2 -30
+wait 100
+pix other DIVE_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 RISE
+wait 60
+texts
+key b0 down
+wait 2500
+expect shown 11
+expect_text RISE
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit RISE
+pix keep
+turn K2 -30
+wait 100
+pix other RISE_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 RADIO
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text RADIO
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit RADIO
+pix keep
+turn K2 -30
+wait 100
+pix other RADIO_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 CRUSH
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text CRUSH
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit CRUSH
+pix keep
+turn K2 -30
+wait 100
+pix other CRUSH_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 LO-FI
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text LO-FI
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit LO-FI
+pix keep
+turn K2 -30
+wait 100
+pix other LO-FI_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 DIST
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text DIST
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit DIST
+pix keep
+turn K2 -30
+wait 100
+pix other DIST_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 RING
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text RING
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit RING
+pix keep
+turn K2 -30
+wait 100
+pix other RING_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 CHOP
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text CHOP
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit CHOP
+pix keep
+turn K2 -30
+wait 100
+pix other CHOP_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 GATE
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text GATE
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit GATE
+pix keep
+turn K2 -30
+wait 100
+pix other GATE_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 DUCK
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text DUCK
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit DUCK
+pix keep
+turn K2 -30
+wait 100
+pix other DUCK_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 PAN
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text PAN
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit PAN
+pix keep
+turn K2 -30
+wait 100
+pix other PAN_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 BOOM
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text BOOM
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit BOOM
+pix keep
+turn K2 -30
+wait 100
+pix other BOOM_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 JET
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text JET
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit JET
+pix keep
+turn K2 -30
+wait 100
+pix other JET_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 OCTAVE
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text OCTAVE
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit OCTAVE
+pix keep
+turn K2 -30
+wait 100
+pix other OCTAVE_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 SMASH
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text SMASH
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit SMASH
+pix keep
+turn K2 -30
+wait 100
+pix other SMASH_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 LOW_CUT
+wait 60
+texts
+key b0 down
+wait 250
+expect shown 11
+expect_text LOW CUT
+expect_no_text ON WHILE HELD
+turn K2 50
+wait 100
+pix lit LOW_CUT
+pix keep
+turn K2 -30
+wait 100
+pix other LOW_CUT_amount
+turn K2 20
+wait 100
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 DIVE
+wait 60
+tap PLAY
+wait 900
+key b0 down
+wait 400
+expect shown 11
+shot keypics2_DIVE.png
+turn K3 -3
+wait 700
+shot keypics2_DIVE_quarter.png
+key b0 up
+wait 150
+expect shown -1
+arpfx 1 CHOP
+wait 60
+key b0 down
+wait 400
+shot keypics2_CHOP.png
+key b0 up
+wait 150
+# over another page
+pg EFFECTS
+wait 300
+key b0 down
+wait 400
+expect shown 11
+shot keypics2_on_EFFECTS.png
+key b0 up
+wait 150
+expect shown -1
+pg PERFORM
+wait 200
+# LATCH: a tap, no picture; held, it comes; pressed off and held, the bar as it plays
+key b0 down
+wait 100
+turn K4 1
+wait 100
+key b0 up
+wait 200
+key b0 down
+wait 150
+expect shown -1
+expect arp_bits 128
+key b0 up
+wait 200
+expect shown -1
+expect arp_bits 128
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 11
+expect arp_bits 0
+shot keypics2_latch_off.png
+key b0 up
+wait 150
+key b0 down
+wait 450
+expect shown 11
+expect arp_bits 128
+shot keypics2_latch_on.png
+key b0 up
+wait 150
+expect shown -1
+tap PLAY
+wait 300
+# 2: the kick on steps 1, 5, 9, 13; KIL holding: 0 HITS
+tap SEQ
+wait 200
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+tap HOME
+wait 300
+go PERFORM
+tap PLAY
+wait 600
+texts
+bkput 1 X2
+wait 60
+key b0 down
+wait 250
+expect shown -1
+wait 150
+expect shown 16
+expect_text 8 HITS
+shot keypics2_X2.png
+turn K1 1
+wait 60
+key b0 up
+wait 150
+expect shown -1
+expect kx2on 1
+# (latched on: the press that turns it off shows none)
+key b0 down
+wait 500
+expect shown -1
+key b0 up
+wait 100
+expect kx2on 0
+bkput 1 X4
+bkput 2 KIL
+wait 60
+key b0 down
+wait 400
+expect_text 16 HITS
+key b1 down
+wait 200
+expect_text 0 HITS
+key b1 up
+wait 60
+tapkey b1
+wait 60
+shot keypics2_X4.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 TRI
+wait 60
+key b0 down
+wait 400
+expect_text 12 HITS
+key b0 up
+wait 150
+bkput 1 NTE
+wait 60
+key b0 down
+wait 400
+expect shown -1
+key b0 up
+wait 150
+expect shown -1
+bkput 1 AIR
+go PERFORM
+wait 200
+key b0 down
+wait 400
+expect_text 60%
+shot keypics2_AIR.png
+key b0 up
+wait 150
+expect shown -1
+bkput 1 DRV
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+go BLACK
+wait 200
+bkput 1 X4
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+go PERFORM
+wait 200
+# 3
+bkput 1 SPL
+wait 60
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 22
+shot keypics2_SPL.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+bkput 1 CHS
+wait 60
+key b0 down
+wait 450
+expect shown -1
+turn K3 10
+wait 100
+expect shown 21
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 60
+key b0 up
+wait 60
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 21
+shot keypics2_CHS.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+bkput 1 BSQ
+wait 60
+key b0 down
+wait 60
+key b0 up
+wait 60
+key b0 down
+wait 450
+expect shown -1
+turn K1 16
+wait 100
+expect shown 36
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 60
+key b0 up
+wait 60
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 36
+shot keypics2_BSQ.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+bkput 1 SHR
+wait 60
+key b0 down
+wait 450
+expect shown -1
+turn K1 1
+wait 100
+expect shown 34
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 34
+shot keypics2_SHR.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+bkput 1 BTM
+wait 60
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 37
+shot keypics2_BTM.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+bkput 1 KBR
+wait 60
+key b0 down
+wait 200
+expect shown -1
+wait 250
+expect shown 20
+shot keypics2_KBR.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+bkput 1 GAT
+wait 60
+key b0 down
+wait 200
+expect shown 7
+wait 250
+expect shown 7
+shot keypics2_GAT.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+bkput 1 RND
+wait 60
+key b0 down
+wait 200
+expect shown 8
+wait 250
+expect shown 8
+shot keypics2_RND.png
+wait 900
+key b0 up
+wait 150
+expect shown -1
+pg KICKS
+bkput 1 SPL
+wait 200
+key b0 down
+wait 450
+expect shown 22
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 60
+key b0 up
+pg SPLIT
+wait 200
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+# 4
+pg PERFORM
+bkput 1 KIL
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 CRK
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 RSB
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 MOD
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 KCK
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 SNR
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 DST
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 MOT
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 KDR
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+pg PERFORM
+bkput 1 KSN
+wait 60
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+# KILL BREAK's CUT is over before a picture would come; stopped, neither it nor FILL
+pg PERFORM
+bkput 1 KBR
+wait 60
+key b0 down
+wait 450
+turn K1 -5 5
+wait 100
+turn K1 1
+wait 400
+expect shown -1
+turn K1 1
+wait 100
+expect shown 20
+key b0 up
+wait 150
+tap PLAY
+wait 300
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+bkput 1 SHR
+wait 60
+key b0 down
+wait 450
+expect shown -1
+key b0 up
+wait 150
+tap PLAY
+wait 300
+# GATE with LATCH: held on, its picture after 300 ms; pressed off, the page
+bkput 1 GAT
+wait 60
+key b0 down
+wait 100
+turn K4 1
+wait 100
+key b0 up
+wait 150
+expect shown -1
+key b0 down
+wait 600
+expect shown -1
+key b0 up
+wait 150
+key b0 down
+wait 150
+expect shown -1
+wait 300
+expect shown 7
+turn K4 -1
+wait 60
+key b0 up
+wait 150
+expect shown -1
+# 5 (X2 held: DST on each beat, the picture there all along, K1-K4 the tapped key's; X4 and let go, X2's again; ARP its own, then X2's at once)
+bkput 1 X2
+bkput 2 DST
+bkput 3 X4
+bkput 4 ARP
+wait 60
+key b0 down
+wait 60
+turn K1 -1
+wait 60
+key b0 up
+wait 200
+key b0 down
+wait 450
+expect shown 16
+key b1 down
+wait 60
+expect shown 16
+key b1 up
+wait 20
+expect shown 16
+wait 200
+key b1 down
+wait 60
+expect shown 16
+key b1 up
+wait 20
+expect shown 16
+wait 200
+key b2 down
+wait 60
+expect shown 16
+key b2 up
+wait 60
+expect shown 16
+key b3 down
+wait 60
+expect shown 11
+key b3 up
+wait 40
+expect shown 16
+key b0 up
+wait 150
+expect shown -1
+# 6 (stopped: the page the same as before the press, a frame after the key is let go)
+tap PLAY
+wait 600
+pg TRICKS
+wait 600
+pix keep
+key b0 down
+wait 600
+expect shown 16
+key b0 up
+wait 34
+pix same TRICKS
+pg MY_KEYS
+wait 600
+pix keep
+key b0 down
+wait 600
+expect shown 16
+key b0 up
+wait 34
+pix same MY_KEYS
