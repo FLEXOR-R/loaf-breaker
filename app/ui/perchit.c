@@ -123,8 +123,8 @@ static void bh_step(void)                /* gl.stage 4, a frame: a bar in, then 
     if (gl.sp)
         split_tail_begin();
     else if ((s = slot_of(set.brk, &bk)) != 0) {
-        uint32_t f = bar_from(s, 1u);
-        bar_set(&bar_a, bk, s, f, s->len - f, pcm_mid(s->len) + f, 0);
+        uint32_t f = s->len / 2u;        /* (27 Dec 2026: from pcm_a's middle, not one sample before when that is odd: its first bar plays) */
+        bar_set(&bar_a, bk, s, f, s->len - f, pcm_a + SP_MID, 0);
     }
 }
 static void bh_poll(void)                /* (main.c break_poll, nothing on its way) */
@@ -159,8 +159,8 @@ static void bh_poll(void)                /* (main.c break_poll, nothing on its w
     if (c->bars != 2u || c->pcm + (c->split ? c->slice[c->split] : c->len / 2u) != pcm_a + SP_MID)
         return;                          /* (a break of another shape plays: once another does) */
     brk_status(&st);
-    if (st.playing && (st.step < 1 || st.step > 9))
-        return;                          /* (its first bar, with time enough before the second) */
+    if (st.playing && (st.step < 1 || st.step > 4))
+        return;                          /* (its first bar, with time enough before the second: five bars to read at most, bar_set. 27 Dec 2026: 9 before) */
     gl.d = (brk_break_t *)c;
     gl.brk = set.brk;
     gl.len = c->len;

@@ -388,7 +388,10 @@ static void break_poll(void)
                 float need = 4.0f * (float)brk_fr_ms + wr +
                              0.5f * (float)brk_ld_ms + 30.0f;   /* (9 Dec 2026: its first bar written GL_CHUNK a frame,
                                           * the frames it takes before the loop's end, and three to spare) */
-                int late = left < (float)brk_fr_ms + wr + 10.0f + (float)brk_ld_ms;   /* (26 Dec 2026: and the time it takes to read) */
+                float once = (float)brk_fr_ms + wr + 10.0f + (float)brk_ld_ms;   /* (26 Dec 2026: and the time it takes to read) */
+                int late = left < once;
+                need = need > once + 2.0f * (float)brk_fr_ms ? need : once + 2.0f * (float)brk_fr_ms;   /* (28 Dec 2026: never begun when it is
+                                          * already late: a split's long read, on a loaded FM-1) */
                 if (st.step < n / 2 || left > (need > step ? need : step))
                     return;              /* (its second bar playing, and only just enough time left to write) */
                 if (glide_begin((uint32_t)brk_next)) {   /* (9 Dec 2026: a split too, CHANGE BY SPLIT's loop too) */

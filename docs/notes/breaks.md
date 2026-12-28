@@ -4,7 +4,20 @@
 
 - **HOME › ROLLS, TRIED AND TAKEN OUT** (VERSION 11, 26 Dec 2026, FLEXOR's ask of the 25th: a roll on each white key, lit the other way round from KICKS; out in VERSION 12: "Tu peux aussi supprimer complètement le nouvel onglet Roles. Je l'ai essayé,
   il n'est pas pertinent, il ne rajoute pas grand-chose"). Not to propose again. Its code: git show d141767c. The repairs of the rolls made on its way stay (PLAY pressed with a roll key held).
-- **The built-in breaks' samples coded shorter, the same samples bit for bit** (26 Dec 2026, room for the live effects; in the simulator, not on an FM-1 yet): 3.1 bits a sample in the public
+- **Coded shorter once more, the same samples bit for bit** (27 and 28 Dec 2026, room for the black keys' pictures; in the simulator, not on an FM-1 yet): 2.7 bits a sample in the public bank, 3 in the BLACK's; the figures:
+  room-cores.md. It replaces the code of 26 Dec (next entry: its slots, who reads them, when and how the keys are read meanwhile are as told there).
+  - *How* (tools/prep_breaks.py, CODED, tells it whole; app/dsp/adpcm.c `rd_coded` and tools/alike.c do the same whole numbers: **a change in one is a change in the three**, and in bank_data.h's `CH_BANK_CODE`):
+    the guess of the next move takes four moves of the earlier place instead of three; the odds are no longer 48 rows counted, but one curve (`ADPCM_CURVE`, 129 numbers) laid on the guess and stretched by the
+    error to expect (two running means, a long one and a short); a cell of it for each of the sixteen moves; the coder in 4096ths. The places (breaks/alike.txt, looked for again by 32 samples, 32 ways side by side)
+    go **across both bars**, 53,000 samples back at most (`ADPCM_FAR`). `CH_BANK_ODDS` and `CH_BANK_MID` are gone.
+  - *A break is read from its start alone, then*: a bar 2 by itself (a split's A or B on BAR 2, a drum's hit taken from a break) has bar 1 written before it, round and round in the half of pcm_a where it goes (`bar_set`:
+    the reader's room, `lo` `hi`), overwritten as it goes. Twice the samples for that bar, as before 10 Dec 2026; `glide_need` counts them, so the change begins that much earlier; a hit is taken in the
+    loop's steps 2 to 5 (2 to 10 before). A break as it is: the same samples read as before.
+  - *What it costs*: 252 instructions a sample for 178 (the FM-1's own code counted), one of them a division, whose length isn't known: 1.4 times, 1.6 if it takes 32 cycles. 45 to 60 ms for a whole break [estimates],
+    in the main loop, by pieces, as before.
+  - *The lead of a long read* (main.c break_poll, `once`): never begun when it is already too late to write it frame by frame (a split's, on a loaded FM-1: written at once each time until then).
+  - *Not taken*: starting weights that aren't 0: 30 B; a fifth and a sixth term in the guess: 100 to 300 B; the bars kept apart: some 5 KB less gained in the BLACK, 9 to 11 in the public version (measured with the code of 26 Dec).
+- **The built-in breaks' samples coded shorter, the same samples bit for bit** (26 Dec 2026; its code replaced on 27 Dec, the entry above; room for the live effects; in the simulator, not on an FM-1 yet): 3.1 bits a sample in the public
   bank, 3.2 in the BLACK's (3.66 with the Huffman code of 17 Dec, 4 plain); the figures: room-cores.md. The player's own breaks, the site's library, the VST's bank: plain, untouched.
   - *How* (told whole in tools/prep_breaks.py, CODED): the IMA ADPCM nibbles are the same; a small predictor that learns as it goes (the last two moves, the level, three moves of a place
     earlier in the same bar where the same hit was played) guesses the next move, the guess picks one of 48 rows of odds, a range coder writes the nibble with them. bank_data.h: `CH_BANK_ODDS`
