@@ -219,6 +219,12 @@ int main(void)
             w = most(w, most(held((float)k, (float)k - 10.0f, KP_MIRROR, 100u, KP_1_4, 2.05f, 6.0f), held((float)k, (float)k - 10.0f, KP_MIRROR, 100u, KP_1_2, 0.6f, 6.0f)));
         say("REV TAIL, 10 BPM down under it: the largest step", w, 0.1f);
     }
+    {   /* SCRATCH, the tempo turned: where a stroke ended is not where the next begins (#68) */
+        float w = 0.0f;
+        for (k = 170u; k <= 220u; k += 5u)
+            w = most(w, held((float)k, (float)k - 10.0f, KP_SCRATCH, 50u, KP_1_4, 0.3f, 6.0f));
+        say("SCRATCH, 10 BPM down under it: the largest step", w, 0.1f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;

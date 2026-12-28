@@ -410,8 +410,12 @@ BRK_COLD static void piece(float spb)
         V = V < x ? V : x;
         s.dv = -2.0f * V / (float)q;
         x = (float)e;
+        t = s.a;
         s.a = (float)s.from + (V + 0.5f * s.dv * x) * x;
         s.a -= s.a >= (float)N ? (float)N : 0.0f;
+        t = brk_fabsf(s.a - t);
+        if (!first && t > 24.0f && t < (float)N - 24.0f)
+            s.jump = 1u;                 /* (the tempo turned: not back on the hit when the beat came) */
         s.v = V + s.dv * x;
         s.live = s.rec = 0u;
         s.spin = 1u;
