@@ -117,3 +117,4 @@ mycard                   # (SEL's card on MY KEYS: REC clears this KEY; the CUST
 trkpic                   # (a TRK black key's picture follows its K2; the CUSTOM BLACK alone)
 headback                 # (stopped, a knob's message leaves the header when a black key says why it isn't heard)
 trickdouble              # (TRICKS' strip under DOUBLE tells no place; the CUSTOM BLACK alone)
+keycards                 # (a white key held, the break changed under it: its cards are the new break's at once)

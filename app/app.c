@@ -1523,9 +1523,11 @@ static int wk_take(void)                 /* (the keys in hand put away, set.brk'
 static void wk_follow(void)              /* (the keys to the break chosen, set.brk: its own, to the engine at once) */
 {
     uint32_t k;
-    if (wk_take())
+    if (wk_take()) {
         for (k = 0; k < BRK_KEYS; k++)
             brk_keyset(k, &set.keys[k]);
+        foot_dirty = 1u;                 /* (28 Dec 2026: a white key held: its cards stayed the break before's) */
+    }
 }
 static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
 static kick_me_t *kme_at(uint32_t k);   /* (19 Dec 2026: its MID EQ and GLUE) */
