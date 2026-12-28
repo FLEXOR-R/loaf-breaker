@@ -188,6 +188,7 @@ chainwheel
 chainboot
 unfix
 splitdispo
+splitbar2
 brkpick
 wavetable
 midistart

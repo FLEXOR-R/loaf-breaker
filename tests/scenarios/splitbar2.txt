@@ -1,0 +1,895 @@
+# (28 Dec 2026) breaks split with A and B on BAR 2, white keys played as they change: a slice called while the new break is written is the old break's.
+# Nothing here hears that: two versions' sounds are compared over it (docs/notes/room-cores.md: a shorter code of the bank changed it, and no scenario said so).
+wait 4200
+go SPLIT
+wait 300
+at SPLIT
+turn K1 1 10
+wait 200
+expect split 1
+turn PRESET 3 10
+wait 100
+turn ALGO 1 10
+wait 300
+turn K1 1 10
+wait 200
+expect split 1
+turn PRESET 3 10
+wait 100
+turn ALGO 1 10
+wait 300
+turn K1 1 10
+wait 200
+expect split 1
+turn PRESET 3 10
+wait 100
+turn ALGO 1 10
+wait 300
+turn K1 1 10
+wait 200
+expect split 1
+turn PRESET 3 10
+wait 100
+turn ALGO 1 10
+wait 300
+turn K1 1 10
+wait 200
+expect split 1
+turn PRESET 3 10
+wait 100
+turn ALGO 1 10
+wait 300
+turn K1 1 10
+wait 200
+expect split 1
+turn PRESET 3 10
+wait 100
+turn ALGO 1 10
+wait 300
+shot splitbar2
+go PERFORM
+wait 300
+tap PLAY
+wait 1500
+expect playing 1
+turn ALGO 2 10
+key w13 down
+wait 70
+key w13 up
+wait 80
+key w12 down
+wait 70
+key w12 up
+wait 40
+key w5 down
+wait 70
+key w5 up
+wait 80
+key w14 down
+wait 40
+key w14 up
+wait 20
+key w2 down
+wait 70
+key w2 up
+wait 80
+key w3 down
+wait 100
+key w3 up
+wait 80
+key w0 down
+wait 100
+key w0 up
+wait 40
+key w2 down
+wait 70
+key w2 up
+wait 20
+key w3 down
+wait 40
+key w3 up
+wait 40
+key w7 down
+wait 100
+key w7 up
+wait 40
+key w5 down
+wait 70
+key w5 up
+wait 40
+key w12 down
+wait 100
+key w12 up
+wait 40
+key w0 down
+wait 70
+key w0 up
+wait 20
+key w11 down
+wait 40
+key w11 up
+wait 80
+key w3 down
+wait 70
+key w3 up
+wait 20
+key w10 down
+wait 70
+key w10 up
+wait 40
+key w9 down
+wait 100
+key w9 up
+wait 80
+key w15 down
+wait 70
+key w15 up
+wait 80
+key w11 down
+wait 100
+key w11 up
+wait 80
+key w1 down
+wait 100
+key w1 up
+wait 40
+key w3 down
+wait 40
+key w3 up
+wait 80
+key w13 down
+wait 40
+key w13 up
+wait 40
+key w9 down
+wait 100
+key w9 up
+wait 20
+key w0 down
+wait 100
+key w0 up
+wait 80
+key w8 down
+wait 70
+key w8 up
+wait 20
+key w4 down
+wait 70
+key w4 up
+wait 20
+key w1 down
+wait 40
+key w1 up
+wait 80
+key w5 down
+wait 70
+key w5 up
+wait 80
+key w9 down
+wait 100
+key w9 up
+wait 40
+turn ALGO 2 10
+key w0 down
+wait 40
+key w0 up
+wait 20
+key w0 down
+wait 100
+key w0 up
+wait 40
+key w6 down
+wait 70
+key w6 up
+wait 40
+key w0 down
+wait 70
+key w0 up
+wait 20
+key w3 down
+wait 70
+key w3 up
+wait 40
+key w3 down
+wait 40
+key w3 up
+wait 40
+key w7 down
+wait 40
+key w7 up
+wait 20
+key w5 down
+wait 40
+key w5 up
+wait 40
+key w2 down
+wait 70
+key w2 up
+wait 20
+key w5 down
+wait 40
+key w5 up
+wait 40
+key w10 down
+wait 40
+key w10 up
+wait 80
+key w5 down
+wait 70
+key w5 up
+wait 40
+key w14 down
+wait 40
+key w14 up
+wait 20
+key w3 down
+wait 40
+key w3 up
+wait 80
+key w13 down
+wait 70
+key w13 up
+wait 40
+key w5 down
+wait 70
+key w5 up
+wait 40
+key w11 down
+wait 100
+key w11 up
+wait 40
+key w6 down
+wait 100
+key w6 up
+wait 40
+key w0 down
+wait 40
+key w0 up
+wait 40
+key w14 down
+wait 70
+key w14 up
+wait 20
+key w15 down
+wait 40
+key w15 up
+wait 20
+key w4 down
+wait 40
+key w4 up
+wait 80
+key w11 down
+wait 40
+key w11 up
+wait 20
+key w13 down
+wait 40
+key w13 up
+wait 40
+key w9 down
+wait 70
+key w9 up
+wait 40
+key w13 down
+wait 70
+key w13 up
+wait 80
+key w3 down
+wait 40
+key w3 up
+wait 20
+key w5 down
+wait 40
+key w5 up
+wait 20
+key w9 down
+wait 40
+key w9 up
+wait 20
+key w13 down
+wait 40
+key w13 up
+wait 20
+key w2 down
+wait 70
+key w2 up
+wait 80
+key w6 down
+wait 70
+key w6 up
+wait 80
+key w15 down
+wait 70
+key w15 up
+wait 80
+key w10 down
+wait 70
+key w10 up
+wait 20
+key w8 down
+wait 100
+key w8 up
+wait 40
+key w8 down
+wait 70
+key w8 up
+wait 80
+turn ALGO -2 10
+key w0 down
+wait 100
+key w0 up
+wait 40
+key w4 down
+wait 100
+key w4 up
+wait 40
+key w0 down
+wait 70
+key w0 up
+wait 80
+key w15 down
+wait 40
+key w15 up
+wait 40
+key w5 down
+wait 40
+key w5 up
+wait 20
+key w15 down
+wait 70
+key w15 up
+wait 80
+key w13 down
+wait 100
+key w13 up
+wait 40
+key w12 down
+wait 40
+key w12 up
+wait 40
+key w9 down
+wait 100
+key w9 up
+wait 80
+key w14 down
+wait 70
+key w14 up
+wait 20
+key w0 down
+wait 70
+key w0 up
+wait 20
+key w4 down
+wait 100
+key w4 up
+wait 20
+key w15 down
+wait 100
+key w15 up
+wait 80
+key w1 down
+wait 40
+key w1 up
+wait 20
+key w7 down
+wait 40
+key w7 up
+wait 20
+key w13 down
+wait 40
+key w13 up
+wait 20
+key w13 down
+wait 70
+key w13 up
+wait 40
+key w4 down
+wait 70
+key w4 up
+wait 40
+key w3 down
+wait 40
+key w3 up
+wait 20
+key w6 down
+wait 40
+key w6 up
+wait 80
+key w7 down
+wait 100
+key w7 up
+wait 40
+key w5 down
+wait 70
+key w5 up
+wait 20
+key w8 down
+wait 70
+key w8 up
+wait 40
+key w6 down
+wait 100
+key w6 up
+wait 80
+key w3 down
+wait 70
+key w3 up
+wait 20
+key w5 down
+wait 40
+key w5 up
+wait 80
+key w2 down
+wait 70
+key w2 up
+wait 40
+key w9 down
+wait 40
+key w9 up
+wait 40
+key w5 down
+wait 100
+key w5 up
+wait 40
+key w12 down
+wait 40
+key w12 up
+wait 40
+key w8 down
+wait 70
+key w8 up
+wait 20
+key w2 down
+wait 40
+key w2 up
+wait 20
+key w9 down
+wait 100
+key w9 up
+wait 20
+key w11 down
+wait 100
+key w11 up
+wait 20
+key w10 down
+wait 70
+key w10 up
+wait 40
+key w12 down
+wait 100
+key w12 up
+wait 40
+key w6 down
+wait 100
+key w6 up
+wait 80
+turn ALGO -1 10
+key w7 down
+wait 40
+key w7 up
+wait 80
+key w10 down
+wait 100
+key w10 up
+wait 40
+key w6 down
+wait 70
+key w6 up
+wait 80
+key w9 down
+wait 70
+key w9 up
+wait 80
+key w2 down
+wait 100
+key w2 up
+wait 80
+key w8 down
+wait 100
+key w8 up
+wait 80
+key w1 down
+wait 70
+key w1 up
+wait 20
+key w10 down
+wait 100
+key w10 up
+wait 40
+key w12 down
+wait 70
+key w12 up
+wait 20
+key w11 down
+wait 70
+key w11 up
+wait 80
+key w0 down
+wait 100
+key w0 up
+wait 80
+key w14 down
+wait 100
+key w14 up
+wait 80
+key w0 down
+wait 100
+key w0 up
+wait 80
+key w5 down
+wait 70
+key w5 up
+wait 20
+key w15 down
+wait 40
+key w15 up
+wait 80
+key w7 down
+wait 40
+key w7 up
+wait 40
+key w13 down
+wait 40
+key w13 up
+wait 80
+key w13 down
+wait 70
+key w13 up
+wait 40
+key w11 down
+wait 70
+key w11 up
+wait 40
+key w5 down
+wait 100
+key w5 up
+wait 80
+key w15 down
+wait 40
+key w15 up
+wait 80
+key w4 down
+wait 70
+key w4 up
+wait 40
+key w3 down
+wait 100
+key w3 up
+wait 80
+key w6 down
+wait 40
+key w6 up
+wait 20
+key w5 down
+wait 40
+key w5 up
+wait 80
+key w6 down
+wait 100
+key w6 up
+wait 40
+key w5 down
+wait 40
+key w5 up
+wait 40
+key w8 down
+wait 100
+key w8 up
+wait 40
+key w9 down
+wait 40
+key w9 up
+wait 80
+key w14 down
+wait 100
+key w14 up
+wait 40
+key w2 down
+wait 40
+key w2 up
+wait 40
+key w9 down
+wait 100
+key w9 up
+wait 20
+key w13 down
+wait 40
+key w13 up
+wait 40
+key w9 down
+wait 100
+key w9 up
+wait 20
+key w1 down
+wait 70
+key w1 up
+wait 40
+turn ALGO 2 10
+key w10 down
+wait 70
+key w10 up
+wait 20
+key w12 down
+wait 100
+key w12 up
+wait 40
+key w14 down
+wait 100
+key w14 up
+wait 80
+key w6 down
+wait 100
+key w6 up
+wait 80
+key w7 down
+wait 100
+key w7 up
+wait 40
+key w6 down
+wait 100
+key w6 up
+wait 20
+key w1 down
+wait 70
+key w1 up
+wait 20
+key w9 down
+wait 40
+key w9 up
+wait 80
+key w9 down
+wait 40
+key w9 up
+wait 40
+key w6 down
+wait 100
+key w6 up
+wait 20
+key w14 down
+wait 40
+key w14 up
+wait 40
+key w10 down
+wait 100
+key w10 up
+wait 80
+key w12 down
+wait 40
+key w12 up
+wait 80
+key w15 down
+wait 70
+key w15 up
+wait 20
+key w0 down
+wait 100
+key w0 up
+wait 40
+key w9 down
+wait 100
+key w9 up
+wait 40
+key w1 down
+wait 100
+key w1 up
+wait 20
+key w0 down
+wait 70
+key w0 up
+wait 40
+key w6 down
+wait 70
+key w6 up
+wait 80
+key w10 down
+wait 40
+key w10 up
+wait 80
+key w1 down
+wait 40
+key w1 up
+wait 80
+key w14 down
+wait 100
+key w14 up
+wait 20
+key w12 down
+wait 70
+key w12 up
+wait 40
+key w7 down
+wait 100
+key w7 up
+wait 40
+key w0 down
+wait 100
+key w0 up
+wait 80
+key w0 down
+wait 40
+key w0 up
+wait 40
+key w13 down
+wait 70
+key w13 up
+wait 80
+key w10 down
+wait 70
+key w10 up
+wait 80
+key w1 down
+wait 100
+key w1 up
+wait 20
+key w13 down
+wait 70
+key w13 up
+wait 80
+key w8 down
+wait 70
+key w8 up
+wait 20
+key w15 down
+wait 70
+key w15 up
+wait 40
+key w14 down
+wait 70
+key w14 up
+wait 80
+key w13 down
+wait 70
+key w13 up
+wait 20
+key w14 down
+wait 40
+key w14 up
+wait 80
+turn ALGO -1 10
+key w2 down
+wait 40
+key w2 up
+wait 40
+key w0 down
+wait 40
+key w0 up
+wait 80
+key w9 down
+wait 70
+key w9 up
+wait 80
+key w9 down
+wait 70
+key w9 up
+wait 40
+key w13 down
+wait 70
+key w13 up
+wait 80
+key w12 down
+wait 70
+key w12 up
+wait 80
+key w4 down
+wait 40
+key w4 up
+wait 40
+key w3 down
+wait 100
+key w3 up
+wait 80
+key w13 down
+wait 100
+key w13 up
+wait 80
+key w1 down
+wait 40
+key w1 up
+wait 40
+key w1 down
+wait 70
+key w1 up
+wait 40
+key w0 down
+wait 70
+key w0 up
+wait 40
+key w13 down
+wait 100
+key w13 up
+wait 20
+key w6 down
+wait 70
+key w6 up
+wait 40
+key w14 down
+wait 70
+key w14 up
+wait 80
+key w15 down
+wait 100
+key w15 up
+wait 20
+key w6 down
+wait 70
+key w6 up
+wait 40
+key w4 down
+wait 70
+key w4 up
+wait 40
+key w15 down
+wait 100
+key w15 up
+wait 40
+key w12 down
+wait 40
+key w12 up
+wait 20
+key w0 down
+wait 40
+key w0 up
+wait 20
+key w13 down
+wait 40
+key w13 up
+wait 80
+key w8 down
+wait 40
+key w8 up
+wait 20
+key w1 down
+wait 70
+key w1 up
+wait 40
+key w1 down
+wait 100
+key w1 up
+wait 40
+key w9 down
+wait 40
+key w9 up
+wait 40
+key w13 down
+wait 40
+key w13 up
+wait 20
+key w0 down
+wait 40
+key w0 up
+wait 20
+key w8 down
+wait 40
+key w8 up
+wait 80
+key w1 down
+wait 100
+key w1 up
+wait 40
+key w14 down
+wait 100
+key w14 up
+wait 20
+key w5 down
+wait 70
+key w5 up
+wait 40
+key w8 down
+wait 70
+key w8 up
+wait 40
+key w8 down
+wait 70
+key w8 up
+wait 20
+key w13 down
+wait 40
+key w13 up
+wait 20
+key w3 down
+wait 40
+key w3 up
+wait 40
+expect playing 1
+tap PLAY
+wait 300
