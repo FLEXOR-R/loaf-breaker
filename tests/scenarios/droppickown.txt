@@ -1,0 +1,50 @@
+# A BRK SEQ PATTERN PICKED IN A BUILD IS THE DROP'S PATTERN'S (28 Dec 2026; app/ui/scene.c drop_ppick_in, pbp_poll): heard from the build's last 16th, it is the own of the pattern the drop brings, no more of the build's too. Stopped before the drop: of the one there is
+#   app/build/host/loaf-breaker_host tests/scenarios/droppickown.txt app/build/scenarios
+wait 4200
+eight
+wait 300
+expect pattern 0
+expect pbp 255
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+go BRK_SEQ
+wait 200
+turnto PRESET ROLLER
+wait 300
+expect dppick 28
+expect pbp 255
+wait 8000
+expect building 0
+expect pattern 1
+expect pbp 28
+tap PLAY
+wait 300
+go PERFORM
+turn PRESET -1 10
+wait 400
+expect pattern 0
+expect pbp 255
+# stopped in the build: P1's from there
+tap PLAY
+wait 500
+press SEL
+tap ENV
+release SEL
+wait 1500
+expect building 1
+go BRK_SEQ
+wait 200
+turnto PRESET JUNGLE
+wait 200
+expect dppick 19
+expect pbp 255
+tap PLAY
+wait 300
+expect pattern 0
+expect ppat 18
+expect pbp 19

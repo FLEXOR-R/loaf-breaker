@@ -100,3 +100,4 @@ row4rec                  # (the fourth row with REC first, REC MODE on RECORD: n
 pickown                  # (a BRK SEQ pattern picked in the last bar before a pattern change stays the pattern's it was picked on)
 linkback                 # (LINK back to PATTERN in the last bar: the next pattern keeps its own BRK SEQ pattern)
 linkfree                 # (LINK to PATTERN and back to FREE in one bar: what plays stays)
+droppickown              # (a BRK SEQ pattern picked in a build: the drop's pattern's own, not the build's)
