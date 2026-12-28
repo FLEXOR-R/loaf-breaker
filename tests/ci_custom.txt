@@ -90,3 +90,4 @@ brkload
 brklink LB_CLEAR1=1
 brklinkchain
 row4                     # (the black keys' fourth row, SEL and REC held; the clear, three presses of the two; the CUSTOM BLACK alone)
+arplayer                 # (an ARP key with SEL: its LATCH; a plain one under its own SEL function)

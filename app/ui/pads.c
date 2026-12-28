@@ -77,10 +77,11 @@ static void arpk_set_latch(uint32_t j, int on)
     m = (uint8_t)(1u << (j < 8u ? j : j - 4u));
     *b = (uint8_t)(on ? *b | m : *b & ~m);
 }
-static int arpk_on(uint32_t j)           /* (ARP key j sounding its effect) */
+static int arpk_on(uint32_t j)           /* (ARP key j sounding its effect; 28 Dec 2026: ARP on whichever layer: bk_fn, the key's plain one once
+                                          * it is up, let go of an effect latched with SEL or REC) */
 {
     j %= 11u;
-    return ((arp_held | arp_lat) >> j & 1u) && !(set.ovl_pad & 32u) && bk_fn(j) == BKF_ARP;   /* (bit 5: K3 OFF) */
+    return ((arp_held | arp_lat) >> j & 1u) && !(set.ovl_pad & 32u) && bk_does(j, BKF_ARP);   /* (bit 5: K3 OFF) */
 }
 static uint32_t arpk_count(void)         /* (the ARP keys in the layout) */
 {
