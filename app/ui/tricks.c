@@ -445,6 +445,10 @@ static void ts_press(uint32_t i)         /* key i pressed, the page's or a TRK b
         app_say(TS_NAME[c & 31u], !go ? "PRESS PLAY" : ts_lat == (int8_t)i ? "LATCHED" : at > 3u ? TS_START[at % 6u] : "");
         ts_msg = ui.msg_until;
         ts_msgk = i;
+#if LB_FX2
+        if (kbrk_hold)                   /* (28 Dec 2026: a white key's too; a TRK black key's: held.c) */
+            foot_say(WY_KBR);
+#endif
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
 }
