@@ -3824,12 +3824,13 @@ static void x2_solo(uint32_t q)
  * and as they were at power-on: KIL, KBR, X2 X4 TRI (each with its LATCH on: one held is never kept), the drums KDR
  * KSN KHH KCP switched off */
 #define SW_TAG 0x80u
+static uint32_t drum_held(void);        /* (ui/main.c: the drums out only while a key is down) */
 static void sw_put(void)
 {
     uint8_t x = (uint8_t)(kick_x2 & 7u & ~(set.half_mt_off >> 3 & 7u));   /* (half_mt_off bits 3-5: X2 X4 TRI's LATCH OFF) */
     set2.sw[0] = (uint8_t)(SW_TAG | (kick_hold && set.half_mt_off & 4u ? 1u : 0u) | (kbrk_hold && kb_latch() ? 2u : 0u) |
                            (uint32_t)x << 2);
-    set2.sw[1] = drum_mute;
+    set2.sw[1] = (uint8_t)(drum_mute & ~drum_held());   /* (28 Dec 2026: held, they stayed out for good after a power-on) */
     set2.pl_off = (uint8_t)((set2.pl_off & ~2u) | (pl_in() == PL_THEBREAK ? 2u : 0u));
 }
 static void sw_get(void)                 /* (at power-on, set2 read) */

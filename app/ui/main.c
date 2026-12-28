@@ -773,6 +773,14 @@ static uint32_t in_kdn, in_kup, in_keys, in_now;
 KNOB_FN int key_dn(uint32_t f) { return (in_kdn & PAD_BIT(f)) != 0u; }
 KNOB_FN int key_up(uint32_t f) { uint32_t b = PAD_BIT(f); return in_kup & b && !(in_keys & b); }
 KNOB_FN int key_in(uint32_t f) { return (in_keys & PAD_BIT(f)) != 0u; }
+static uint32_t drum_held(void)          /* (28 Dec 2026, sw_put: the drums that KDR KSN KHH KCP, LATCH OFF, keep out while they are down) */
+{
+    uint32_t d, m = 0u;
+    for (d = 0; d < 4u; d++)
+        if (KDR_LAT_OFF(d) && key_in(BKF_KDR + d))
+            m |= d ? KDR_BIT[d - 1u] : KDR_ALL;
+    return m;
+}
 KNOB_FN void key_foc(uint32_t f)
 {
     ui.pad_focus = (int8_t)f;
