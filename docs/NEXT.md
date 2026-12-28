@@ -32,3 +32,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **REC MODE turned back to RECORD** lets go of what REC + a black key had latched (KICKS OFF, KILL BREAK, REVERSE): no key could stop it any more, and SAVE kept it.
 - **RESET › EVERYTHING** also stops an effect latched on ARP › EFFECTS, and both EVERYTHING and KEYS AND KNOBS free REC when it was locked.
 - **The breaks' order saved from the site** no longer saves half of a kick you had changed without SAVE.
+- **A white key held on SYNC, SETUP, RESET, DROP, CHAIN, BRK MIX or ARP › KEYS**: its waveform is alone on the screen, no more cut pieces of the page around it.
+- **ARP › KEYS**: a quick SEL or REC with a knob no longer leaves the wrong names over the cards.
+- **RESET › EVERYTHING** also forgets what SEL + SAVE could take back on SEQ › KICK KEYS: an old rhythm could come back into the new bank.
+- **HOME › SPLIT**: its four cards are the new break's as soon as the break changes, in a chain too.

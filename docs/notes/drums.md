@@ -14,6 +14,7 @@
     of the hat (186), 5,120 B. Taken again at power-on.
   - *Limits*: playing, another break's hit comes at the next first bar; with a break of one bar in play (one of the player's), at the next two-bar one; the player's bank written
     again: a break's number may be another's. A firmware without it plays the drum's own sound.
+  - *A break that is gone, or has none* (28 Dec 2026): silent, and the page said nothing or 1. K1 and the title say GONE (app.c `break_name`, wherever the BLACK names a break by a number that isn't there any more), K2 NONE once looked for. Turn K1. Scenario hitgone.
   - *A drum on the break's own hit (SOUND, BREAK n) ringing as another break's hit is fetched* (28 Dec 2026) played some 0.1 s of that other break: perc.c lets go of a hit that would read past `wr` in this block (at a gapless change too), and `bh_step` writes nothing
     before two renders have seen `wr` (`bh.off` 2). The tail ends sooner, in a fade. test_brkhit.c; the hits fetched are the same (breakhits).
   - *Repaired on the way*: `bh.at` cleared before the coder is primed (the same hit was coded two ways).

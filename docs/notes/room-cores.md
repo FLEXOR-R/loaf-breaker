@@ -6,6 +6,7 @@
   -136 B; what else it proposed gave the image nothing, kick_keys_poll made it larger: only the image line says so) and `RAM_TEXTS_CUSTOM` is 6,152 for 5,640: -272 B for 512 of SRAM. BLACK 581,532 -> 581,408 B with the nine in, SRAM free 6,568 -> 6,072. Two more the same day (TRICKS under DOUBLE, the header): 581,488.
   Then the effects' eight repairs (keep.c, +200 B) and the backup's: `RAM_TEXTS_CUSTOM` 6,656, 581,420 B, SRAM free 5,592 (the public 547,964 B as it was). kl2/rm-text makes that number 0: take its own at the merge.
   Then nine more (keys, RESET, a drum on the break's hit, the site's order: +380 B, the most MY KEYS' SETTINGS and the drum's, 108 and 120): `RAM_TEXTS_CUSTOM` 7,168: 581,500 B, 64 free, SRAM free 5,080. The next repair needs room first.
+  Then four (KICK KEYS' undo, GONE and NONE, the strip's names, the white key's wipe: +32 B, the last two smaller than what they replace): 581,532 B, 32 free.
 - **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
   No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
   - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of

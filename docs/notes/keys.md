@@ -13,11 +13,14 @@
   - *SEL + REC with REC first, REC MODE on RECORD* (the BLACK): the record had begun with REC's press and stayed on: SEL puts it back as it was before that press (rk_mod 3). Scenario row4rec.
   - *REC MODE turned to RECORD* (GLO, SETUP) with KIL, KILL BREAK, a REVERSE .. latched by REC + a key: no key stopped them any more, on SAVE too. `gl_algo` lets go of what is latched (`bk_release_all`), as FUNCTION and LAYOUT do, only when the mode really changes. Scenario recmodeoff.
   - *RESET, EVERYTHING* left an effect latched on ARP, EFFECTS over everything, LATCH shown OFF (`ovl_latched`; KEYS AND KNOBS cleared it already). Scenario resetovl. *REC locked, then either RESET*: with REC MODE back on RECORD, REC could not free its layer: `rec_layer_off`. Scenario reclockreset.
+- **THE ELEVEN NAMES OVER THE CARDS ARE `strip_l`'S ALONE** (28 Dec 2026, both editions, in the simulator): on ARP, KEYS with SEL +, REC + or SEL + REC shown, a SEL or REC under 0.3 s with something drawn under it (a knob, a key) left its own names there until the next redraw. They change
+  0.3 s after SEL or REC goes down, as on every page; the fourth row at once. Scenario keystrip.
 - **AN ARP KEY LATCHED KEEPS ITS EFFECT** (28 Dec 2026, both editions, in the simulator): on ARP, EFFECTS the effect touched becomes the ARP key's (0.9.45), but not while that key is latched (`ov_hand`): the white key tapped to hear RISE changed what the latch
   was playing and stayed on, finger off. ALGORITHM there changes nothing heard either. Let go, the key takes the effect touched next, as ever. Scenario arpwhite.
 - **TWO KEYS OF THE SAME FUNCTION** (28 Dec 2026, both editions, in the simulator): two ARP or two NTE keys, one held, the other tapped over it: K1-K4 are the one still held's again (`bk_down`, pads.c, TRICKS' keys too); they turned the one let go, saved, unheard. Nothing held: the one touched
   last, EFFECTS writes to it. Whoever asks for an NTE key's knobs asks `ntk_focus()`, never `nte_foc`. Scenario twoheld.
 - **A WHITE KEY HELD WHILE THE BREAK CHANGES** (28 Dec 2026, both editions, in the simulator): its cards stayed the break before's until the key was let go: `wk_follow` asks for the foot; SPLIT's four cards after a change too. Scenario keycards.
+  *Seen again from SPLIT's side* (its cards the break before's, one pattern late in a chain, BREAK B late under the SPL key): the same repair; scenario splitcards.
 - **TO DO LATER: ARP STANDS OUT IN THE CHOICE OF A BLACK KEY** (27 Dec 2026, FLEXOR: "Il faudrait faire ressortir ARP dans les sélections de touche noire (fais le plus tard) car
   ce n'est pas un simple effet, c'est 32 effets différents"): ARP › KEYS' grid (ui/ovl.c KY_FN, ky_cell), where ARP is one cell like the others.
 - **A black key's function on a white key of MY KEYS** (27 Dec 2026, VERSION 29, the BLACK): custom.md, first entry. `bkf_mask`, `bk_has`, `bk_knobs_held` and `held_nth` know of them.

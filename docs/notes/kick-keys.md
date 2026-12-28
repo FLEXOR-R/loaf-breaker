@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **RESET, EVERYTHING FORGETS THE UNDO** (28 Dec 2026, both editions, in the simulator): SEL + SAVE on SEQ, KICK KEYS put the rhythm of before the RESET (a bank pasted: all of it) back into the new bank. reset.c clears `undo_bn` with the banks; not the page's
+  load, which would lose a good undo at a page change. Scenario undoreset.
 - **A white key held from another page starts nothing here** (28 Dec 2026, both editions, in the simulator): an effect of EFFECTS, a trick or a MY KEYS key held as KICKS came on the screen played the rhythm of its number too, key 16 its REPEAT and its knobs.
   `kick_keys_poll` counts a key pressed on KICKS alone (`ui.pgw` R_KK + 1); one held there stopped, then PLAY, plays as ever. Scenario heldkicks.
 - **The tiles of the lit white keys are a little lighter** (26 Dec 2026, FLEXOR, of TRICKS, then "Fais sur kick aussi": "de la même façon que les white keys sont allumés par intermittence, il faudrait qu'il y ait une légère différence de couleur sur l'écran aussi"):
