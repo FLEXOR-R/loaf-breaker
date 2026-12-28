@@ -3417,15 +3417,20 @@ static int set_save(void)                /* (the settings; the break in them, an
     }
     return r;
 }
+static uint8_t drop_kick_back;           /* (track.c, main.c: + 1, the kick there was before a build's own; 0 none) */
+static void kick_mem_go(uint32_t n);     /* (kick.c) */
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
-#if LB_KM2
     int r;
-#endif
+    uint8_t bk;
     if (wiped || bu_held)                /* (LOAF BREAKER, 0.263: WIPE MEMORY done: nothing saved until a restart) */
         return 0;
     lu_all_stop();                       /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL going on: stopped, its kick
                                           * back, the one saved) */
+    bk = drop_kick_back ? set.kslot : 255u;
+    if (bk < 255u)                       /* (28 Dec 2026: in a build that has a kick of its own: the player's back in hand to be saved, as `sc_b0` the
+                                          * break, then the build's again; the engine hears of neither, apply_flush comes after) */
+        kick_mem_go(drop_kick_back - 1u);
     un_fix();                            /* (a bank of the player's half written: the numbers saved are this one's) */
     dm_put(steps.dm[drop_sel()]);        /* (0.9.58: the drop selected, as set, into its memory) */
     if (set2.ltok[0] < 0x10u) {          /* (3 Dec 2026, issue #6: LOAF BREAKER's mark, made once, then the same) */
@@ -3444,16 +3449,19 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     r = set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
         plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save();
     dx_all = 0u;
-    return r &&
+    r = r &&
 #else
-    return set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
-           plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
+    r = set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
+        plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
 #endif
-           (sw_put(), un_put(), klab_save() == 0) &&
-           km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
-           (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
-           (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
+        (sw_put(), un_put(), klab_save() == 0) &&
+        km2_save() == 0 &&               /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
+        (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
+        (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
                                           * break's white keys, 0.9.71) */
+    if (bk < 255u)
+        kick_mem_go(bk);
+    return r;
 }
 /* LOAF BREAKER (24 Nov 2026): fm1-base's backup and restore (app.h APP_BACKUP_*; the VST sends and fetches through it) */
 static int playing_now(void);          /* (seq.c) */
