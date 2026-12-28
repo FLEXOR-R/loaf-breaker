@@ -38,6 +38,7 @@ trickcount               # (TRICKS: every press a word of its own; the CUSTOM BL
 trickonce                # (TRICKS: ONCE, one press one time, its finger left there; the CUSTOM BLACK alone)
 trickback                # (TRICKS: one latched at an end, another taken back over it; the CUSTOM BLACK alone)
 trickset                 # (TRICKS: the setting of the one heard and of the one that waits; the CUSTOM BLACK alone)
+trickheld                # (TRICKS: one HELD, let go while another waits; the CUSTOM BLACK alone)
 arplights                # (ARP, EFFECTS 1 and 2: one key in two lit, one tile in two lighter; the CUSTOM BLACK alone)
 arpover
 homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, whatever the tab)

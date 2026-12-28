@@ -18,6 +18,7 @@ static brk_break_t bk;
 static float a[LEN], b[LEN];
 static uint32_t on_at, off_at;           /* (samples: when the engine said it began, was over) */
 static uint32_t w2, at2, w3, at3;        /* (two words more, at those samples; 0 none) */
+static uint32_t at_end;                  /* (from there on, the word playing then is ended: brk_trick_end; 0 none) */
 static uint32_t half;                    /* (brk_half_time's: BREAK TIME) */
 static uint32_t own_roles;               /* (mk: the roles given, not heard) */
 static uint32_t ev[16], nev;             /* (each time it began, each time it was over) */
@@ -58,6 +59,8 @@ static void run(float *o, uint32_t w, uint32_t press, uint32_t rel)   /* six bar
             brk_trick(w2);
         if (w3 && i >= at3 && i < at3 + BLOCK)
             brk_trick(w3);
+        if (at_end && i >= at_end && i < at_end + BLOCK)
+            brk_trick_end(brk_trick_on(&nx));
         brk_render(o + i, LEN - i < BLOCK ? LEN - i : BLOCK);
         if (w && !on_at && brk_trick_on(&nx))
             on_at = i + 1u;
@@ -213,6 +216,19 @@ int main(int argc, char **argv)
         w2 = w3 = 0u;
         CHECK(nev >= (e ? 5u : 11u), "LATCH, %s END, another taken back as it was heard: begins and ends %u times in six bars", e ? "BREAK" : "BAR", nev);
         CHECK(!memcmp(k, b, sizeof k), "LATCH, %s END, another taken back as it was heard: again at each end, as it was", e ? "BREAK" : "BAR");
+    }
+    for (e = 1; e < BRK_TK_RND; e++) {   /* (28 Dec 2026) HELD, let go (brk_trick_end) while a ONCE waits for the BREAK's END: over as if nothing waited, then the ONCE as if nothing had been before */
+        static float k[LEN];
+        uint32_t w = BRK_TRICK(e, 0u, 1u, 0u, 1u), q = BRK_TRICK(BRK_TK_DIVE, 0u, BRK_TK_LOOPEND, 1u, 2u);
+        run(k, w, N16 * 33u, N16 * 40u);
+        w2 = q, at2 = N16 * 36u, at_end = N16 * 40u;
+        run(b, w, N16 * 33u, LEN + 1u);
+        at_end = 0u;
+        CHECK(!memcmp(k, b, N16 * 56u * sizeof *k), "%s held, let go while another waits: over at once", NAME[e]);
+        CHECK(nev == 4u && ev[2] + BLOCK > N16 * 56u && ev[2] < N16 * 56u + BLOCK, "%s: the one that waits comes at its end (%u, %u)", NAME[e], nev, ev[2] / N16);
+        run(k, q, N16 * 36u, N16 * 36u + 2000u);
+        w2 = 0u;
+        CHECK(!memcmp(k + N16 * 57u, b + N16 * 57u, (LEN - N16 * 57u) * sizeof *k), "%s: the one that waits, as if nothing had been before", NAME[e]);
     }
     for (half = 1u; half < 4u; half++)   /* BREAK TIME: HALF, DOUBLE, HALF FAST: START counts the break's own 16ths, the ends are the break's: over on the 1 */
         for (i = 0; i < 6u; i++) {

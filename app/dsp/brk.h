@@ -288,6 +288,7 @@ enum { BRK_TK_NONE, BRK_TK_SRUSH, BRK_TK_KRUSH, BRK_TK_DRILL, BRK_TK_LOOP, BRK_T
 #define BRK_TK_LOOPEND 31u
 #define BRK_TRICK(e, len, grid, once, n) ((e) | (len) << 8 | (grid) << 14 | (uint32_t)(once) << 19 | ((uint32_t)(n) & 255u) << 24)
 void brk_trick(uint32_t w);
+void brk_trick_end(uint32_t w);          /* (28 Dec 2026) the one playing, word w (brk_trick_on's), is over now; what waits still comes */
 uint32_t brk_trick_on(uint32_t *next);
 uint32_t brk_trick_len(uint32_t w, uint32_t *q);   /* the 16ths word w plays; *q those behind the one heard */
 #endif

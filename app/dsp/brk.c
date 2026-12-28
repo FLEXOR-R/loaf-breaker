@@ -1284,11 +1284,12 @@ static const uint8_t TK_SEQ[] = {
     0x0E, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00,   /* 7/8 BAR */
 };
 static const uint8_t TK_AT[BRK_TK_SHUF] = {0, 0, 2, 4, 13, 22, 24, 26, 31, 33, 42, 47, 49};
-static volatile uint32_t p_tk;
+static volatile uint32_t p_tk, p_tke;    /* (p_tke: the one playing to end, brk_trick_end) */
 static uint32_t tk_seen, tk_w, tk_wait, tk_q, tk_pad;   /* (the word read; the one playing, its 16th; the one waiting; its black key's bit) */
 static uint32_t tk_req, tk_own;          /* (as they were asked, whole: the one waiting's word, the one playing's, 28 Dec 2026) */
 static uint8_t tk_tap;                   /* (1 let go while it waited, 2 its one step playing, 4 it has had its turn and waits for the next end) */
 BRK_COLD void brk_trick(uint32_t w) { p_tk = w; }
+BRK_COLD void brk_trick_end(uint32_t w) { p_tke = w; }
 BRK_COLD uint32_t brk_trick_on(uint32_t *next)
 {
     *next = tk_wait;
@@ -1311,6 +1312,9 @@ BRK_COLD static void tk_poll(void)       /* (once a render) a key pressed, or le
         tk_seen = tk_req = w;
         return;
     }
+    if (p_tke && p_tke == tk_w && tk_tap != 2u)   /* (a tap's one step plays whole) */
+        tk_end();
+    p_tke = 0u;
     if (w == tk_seen)
         return;
     tk_seen = w;

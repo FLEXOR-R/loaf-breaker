@@ -285,6 +285,13 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
             ts_back(-1);
         h = ts_on(&n);
     }
+    if (h >= 0 && ts_sent >= 0 && h != ts_sent && !ts_isdn((uint32_t)h) && h != ts_lat && !ts_plays(ts_cfg((uint32_t)h)) &&
+        ts_start(ts_cfg((uint32_t)ts_sent)) > 2u) {   /* (28 Dec 2026: HELD, let go while another waits for a BAR or an end: over at once, and that one still
+                                          * comes. A BEAT or less: from one finger to the next, no hole) */
+        uint32_t nw, w = brk_trick_on(&nw);
+        if (!(w >> 19 & 1u) && ts_who(w) == h)
+            brk_trick_end(w);
+    }
     if (ts_hot && (int32_t)(plat_ms() - ts_hot) >= 0) {
         ts_hot = 0u;                     /* (stopped too: nothing else draws the strip there) */
         ui.redraw |= RG_WAVE;
