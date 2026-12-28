@@ -8,7 +8,8 @@ static uint32_t perc_pg(void) { return DRF_SHAPE ? ui.ppage % DR_PN : 0u; }
 
 /* (LB_BHIT: the snare's and the hat's second part is BREAK, ui/perchit.c; DR_Q: a part's place without it, BREAK 10) */
 #if LB_BHIT
-#define DR_Q(p) ((p) / DR_PN > 1u || !((p) % DR_PN) ? (p) % DR_PN : (p) % DR_PN == 1u ? 10u : (p) % DR_PN - 1u)
+static __attribute__((noinline)) uint32_t dr_q(uint32_t p) { uint32_t q = p % DR_PN; return p / DR_PN > 1u || !q ? q : q == 1u ? 10u : q - 1u; }
+#define DR_Q dr_q                        /* (27 Dec 2026: a call, 20 places worked it out) */
 #else
 #define DR_Q(p) ((p) % DR_PN)
 #endif
@@ -286,7 +287,8 @@ static int perc_kit_turn(int32_t d)      /* PRESETS: the KIT, the three drums' m
 }
 
 #if !LAY_NO_LABPG && !LB_CUT_DRUMS
-#define DR_ISLAB(p) (DR_Q(p) > 2u && DR_Q(p) != 10u)   /* (and DR_PN 3 + n: the LAB's page n) */
+static __attribute__((noinline)) int dr_islab(uint32_t p) { uint32_t q = DR_Q(p); return q > 2u && q != 10u; }
+#define DR_ISLAB dr_islab   /* (and DR_PN 3 + n: the LAB's page n) */
 #include "perclab.c"
 #else
 #define DR_ISLAB(p) 0
@@ -440,7 +442,7 @@ static void dr_turn(uint32_t p, uint32_t k, int32_t d)
         ((float *)(void *)perc_voice(v))[f] = knob_f(((float *)(void *)perc_voice(v))[f], d, 0.02f, 0.0f, 1.0f);
     else if (f < DF_SOUND) {
         int32_t n = (int32_t)dr_i(p, f);
-        n = f == DF_DIRT ? clamp(n + d, 0, DIRT_N - 1) : clamp(n + 2 * d, 0, 100);
+        n = f == DF_DIRT ? clamp(n + d, 0, DIRT_N - 1) : c100(n + 2 * d);
         *dr_b(p, f) = (uint8_t)(n + (f >= DF_OHD));   /* (the open hat's two: 1 + theirs, 0 a save that has none) */
     } else {
         uint32_t at = dr_at(v), n = (uint32_t)clamp((int32_t)at + d, dr_old != 0u, (int32_t)pp_n(v));
@@ -497,7 +499,7 @@ static void perc_picture(int32_t top)
     int32_t dx = 4 + (int32_t)(dms / (float)pw_ms * (float)PW_W), y;
     char t[24];
     cv_oy = -top;
-    cv_rect(4, PW_MID, PW_W, 1, C_LINE);
+    cv_hl(4, PW_MID, PW_W, C_LINE);
     for (i = 0; i < PW_W; i++)
         pk = kv_rgb[i][3] > pk ? kv_rgb[i][3] : pk;
     for (i = 0; i < PW_W; i++) {
@@ -508,7 +510,7 @@ static void perc_picture(int32_t top)
     }
     if (dx < 4 + (int32_t)PW_W)
         for (y = 18; y < PW_MID + PW_AMP; y += 4)
-            cv_rect(dx, y, 1, 2, C_AMB);
+            cv_vl(dx, y, 2, C_AMB);
     drum_name(v, *perc_slot(v), t);
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     t[0] = 0;
@@ -518,7 +520,7 @@ static void perc_picture(int32_t top)
         t[0] = 0;
         cat_two(t, "NO ", PERC_VOICE_NAME[v]);
         cat_num(t, DR_INP, (int32_t)pat_cur() + 1, WY_KICK2);
-        cv_text(4, 114, &FONT_XS, t, C_HI);
+        cv_xs(4, 114, t, C_HI);
     }
     cv_oy = 0;
 }
@@ -543,9 +545,9 @@ static void draw_perc(const brk_status_t *st)
     }
     (void)st;
     for (top = 0; top < end; top += 60u) {   /* (over the lower row, SOUND and SHAPE) */
-        cv_begin(240, end - top < 60u ? end - top : 60u, C_BLACK);
+        cv_new(end - top < 60u ? end - top : 60u);
         perc_picture((int32_t)top);
-        cv_blit(0, 44u + top);
+        cv_put(44u + top);
     }
 }
 

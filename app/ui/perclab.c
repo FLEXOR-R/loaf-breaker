@@ -122,12 +122,12 @@ static void snl_make(void)               /* MAKE: a new snare of the STYLE (its 
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
-    x[PX_DROP] = (uint8_t)clamp(snl_draw(r[5][0], r[5][1]), 0, 100);
-    x[PX_DTIME] = (uint8_t)clamp(snl_draw(r[6][0], r[6][1]), 0, 100);
+        *P[j] = (float)c100(snl_draw(r[j][0], r[j][1])) * 0.01f;
+    x[PX_DROP] = (uint8_t)c100(snl_draw(r[5][0], r[5][1]));
+    x[PX_DTIME] = (uint8_t)c100(snl_draw(r[6][0], r[6][1]));
     x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
-    x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
-    x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
+    x[PX_LIFT] = (uint8_t)c100(snl_draw(r[8][0], r[8][1]));
+    x[PX_ROOM] = (uint8_t)c100(snl_draw(r[9][0], r[9][1]));
     x[PX_RSV] = 0u;
     x[PX_FX] = 0u;
     x[PX_PRE] = PP_MADE;
@@ -214,11 +214,7 @@ static void snl_value(uint32_t pg, int i, char *t)
     n = snl_get(l, j);
     switch (j) {
     case SNL_CRACK: case SNL_RIM: case SNL_RING: case SNL_CLAP:
-        if (!n)
-            text_cat(t, "OFF");
-        else {
-            num_unit(n, t, "%");
-        }
+        off_pct(n, t);
         break;
     case SNL_CTONE:
         hz_text(1000.0f * brk_exp2f_c((float)n * 0.03585f), t);
@@ -241,9 +237,7 @@ static void snl_value(uint32_t pg, int i, char *t)
         text_cat(t, "%");
         break;
     case SNL_WIDTH:
-        if (n > 0)
-            text_cat(t, "+");
-        num_cat(n, t);
+        num_sgn(n, t, 0);
         break;
     case SNL_RHZ:
         hz_text(150.0f * brk_exp2f_c((float)n * 0.0332f), t);
@@ -434,11 +428,11 @@ static void xl_make(uint32_t v)          /* MAKE: a new hat or clap of the STYLE
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
+        *P[j] = (float)c100(snl_draw(r[j][0], r[j][1])) * 0.01f;
     x[PX_DROP] = x[PX_DTIME] = 0u;
     x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
-    x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
-    x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
+    x[PX_LIFT] = (uint8_t)c100(snl_draw(r[8][0], r[8][1]));
+    x[PX_ROOM] = (uint8_t)c100(snl_draw(r[9][0], r[9][1]));
     x[PX_RSV] = 0u;
     x[PX_FX] = 0u;
     x[PX_PRE] = PP_MADE;
@@ -544,9 +538,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
             text_cat(t, HW[n % HHW_N]);
             return;
         case HHL_SPREAD:
-            if (n > 0)
-                text_cat(t, "+");
-            num_cat(n, t);
+            num_sgn(n, t, 0);
             return;
         case HHL_VOICES:
             int_text(n < 2 ? 6 : n, t);
@@ -595,9 +587,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
             return;
         }
         case CPL_WIDTH:
-            if (n > 0)
-                text_cat(t, "+");
-            num_cat(n, t);
+            num_sgn(n, t, 0);
             return;
         case CPL_BAND2:
             if (n)
@@ -620,11 +610,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
         default:
             break;
         }
-    if (!n)                              /* (the amounts: OFF, or n %) */
-        text_cat(t, "OFF");
-    else {
-        num_unit(n, t, "%");
-    }
+    off_pct(n, t);                       /* (the amounts: OFF, or n %) */
 }
 static float xl_norm(uint32_t v, uint32_t pg, int i)   /* (its card's bar, 0..1) */
 {

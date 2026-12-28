@@ -90,7 +90,7 @@ static void kn_draw(const brk_status_t *st, uint32_t now)
     char t[16];
     (void)st, (void)now;
     for (band = 0; band < 2u; band++) {  /* (64..118, 119..173) */
-        cv_begin(240, 55, C_BLACK);
+        cv_new(55);
         cv_oy = -(int32_t)band * 55;
         for (i = 0; i < sizeof F / sizeof F[0]; i++)
             text_in(0, F[i].r * 11, 32, 10, F[i].s, i > 3u ? C_DUB : DR_COL[i], 0, 1);
@@ -120,12 +120,12 @@ static void kn_draw(const brk_status_t *st, uint32_t now)
         }
         t[0] = 0;
         if (!p) {
-            cat_num(t, "KICK ", (int32_t)(set.kslot % KICK_MEMS) + 1, 0);
+            cat_num(t, "KICK ", (int32_t)ks_now() + 1, 0);
         }
         text_cat(t, p ? KN_ALL : KN_OWN);
         text_in(136, 44, 104, 10, t, C_WHITE, 0, 0);
         cv_oy = 0;
-        cv_blit(0, 64u + band * 55u);
+        cv_put(64u + band * 55u);
     }
 }
 static int kn_here(uint32_t p) { return p != 1u || rec_bk(); }   /* (REC + : while REC MODE gives it a layer) */

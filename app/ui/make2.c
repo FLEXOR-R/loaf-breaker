@@ -134,7 +134,7 @@ static void mk_forget(uint32_t k)
         m->k = 0u;
     k2_was.k = 0u;                       /* (nor the knobs its modes had: P) */
 }
-static uint8_t *mk_live(uint32_t s) { return (uint8_t *)MK_ST[s].at + MK_ST[s].step * (set.kslot % KICK_MEMS); }
+static uint8_t *mk_live(uint32_t s) { return (uint8_t *)MK_ST[s].at + MK_ST[s].step * (ks_now()); }
 static int mk_own_now(void)              /* (the kick its own, both halves) */
 {
     mk_t *m = mk_here();
@@ -167,8 +167,8 @@ static void mk_copy(mk_t *m, uint32_t h, int back)   /* (half h's settings into 
  * another base keeps what his black keys took out of it */
 static void mk_sw(mk_t *m, uint32_t h, uint32_t how)
 {
-    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS], *po = (kick_ps_t *)(void *)mk_owned(m, MS_PS);
-    kick_px_t *px = kpx_at(set.kslot), *xo = (kick_px_t *)(void *)mk_owned(m, MS_PX);
+    kick_ps_t *ps = &set2.kps[ks_now()], *po = (kick_ps_t *)(void *)mk_owned(m, MS_PS);
+    kick_px_t *px = kpx_now(), *xo = (kick_px_t *)(void *)mk_owned(m, MS_PX);
     uint8_t b = h ? KO2_DEN | KO2_MEQ : KO2_PNC | KO2_GRT | KO2_CLK | KO2_MOD;
     if (!how) {
         xo->xoff2 = (uint8_t)((xo->xoff2 & ~b) | (px->xoff2 & b));
@@ -218,7 +218,7 @@ static mk_t *mk_own(uint32_t h)          /* (half h leaves OWN: as it is now, ke
             mk_s[s] = mk_s[s - 1u];
         m = &mk_s[0];
         memset(m, 0, sizeof *m);
-        m->k = (uint8_t)(1u + set.kslot % KICK_MEMS);
+        m->k = (uint8_t)(1u + ks_now());
         m->seed = plat_ms() * 2654435761u;
     }
     if (!(m->half[0] | m->half[1])) {
@@ -265,7 +265,7 @@ static void mk_put(const uint8_t *t, uint32_t f, uint32_t to, uint32_t dice)   /
             v += !(m->st & MK_F) && (w > 0) == (v > 0) ? -w : w;
         }
         if (m->st & MK_F)
-            *(float *)(void *)d = (float)clamp(v, 0, 100) * 0.01f;
+            *(float *)(void *)d = (float)c100(v) * 0.01f;
         else
             *d = (uint8_t)v;
     }
@@ -326,7 +326,7 @@ static void mk_dark_in(uint32_t id, uint8_t i, int32_t d)
 }
 static void mk_trim(mk_t *m)             /* (the halves in: the kick's TRIM, its own's or the pair's) */
 {
-    kick_ps_t *ps = &set2.kps[set.kslot % KICK_MEMS];
+    kick_ps_t *ps = &set2.kps[ks_now()];
     uint32_t j;
     int32_t v = 0;
     memcpy(ps->old, ((kick_ps_t *)(void *)mk_owned(m, MS_PS))->old, 2u);
@@ -396,7 +396,7 @@ static float kpre_norm(void) { return (float)kpre_n() / (float)(KICK_PRESETS_ON 
  * last (through its memory's place, written again when the kick is left or saved) */
 static void kpre_rest(mk_t *m, int back)
 {
-    uint32_t k = set.kslot % KICK_MEMS, s, j;
+    uint32_t k = ks_now(), s, j;
     uint8_t *const at[4] = {(uint8_t *)&kfxm.k[k], kx_at(k), kxh_at(k), set2.skxm[k]};
     static const uint8_t N[4] = {sizeof kfxm.k[0], 9u, 1u, 4u};
     uint8_t *o = m->rest;
@@ -431,7 +431,7 @@ static void kpre_is(uint32_t p)          /* (the kick playing the built-in one p
 static void kpre_turn(int32_t d)
 {
     mk_t *m = mk_here();
-    uint32_t j = kpre_n(), n = j, k = set.kslot % KICK_MEMS;
+    uint32_t j = kpre_n(), n = j, k = ks_now();
     char t[16];
     do                                   /* (not COPY this one: past it, or where the wheel was, its end) */
         n += d > 0 ? 1u : 0xFFFFFFFFu;

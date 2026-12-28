@@ -43,7 +43,7 @@ static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE", "TORN"},
 #else
 static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE"}, {"THE LOWS PUSH IT", "BREATHES WITH THE SUB"}};
 #endif
-static uint32_t k2_lch(void) { uint32_t c = k2_at(set.kslot)->lch; return c < KLC_N ? c : 0u; }
+static uint32_t k2_lch(void) { uint32_t c = k2_now()->lch; return c < KLC_N ? c : 0u; }
 #endif
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
@@ -53,7 +53,7 @@ static const uint8_t K2_ST[3][K2_MODES][4] = {
     {{0u, 0u, 0u, 0u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}}};
 static const char *const K2_POWN[KPM_N] = {"", "HANG", "FALL", "BODY", "FLOORS", "GRAIN", "BODY"};   /* (PUNCH's K4) */
 
-static kick_src_t *k2_cur(void) { return k2_at(set.kslot); }
+static kick_src_t *k2_cur(void) { return k2_now(); }
 static uint8_t *k2_modep(kick_src_t *s, uint32_t w) { return w == 0u ? &s->sub : w == 1u ? &s->punch : &s->hit; }
 static uint32_t k2_mode(uint32_t w)      /* (the kick playing's mode of source w: 0 SUB, 1 PUNCH, 2 HIT) */
 {
@@ -114,7 +114,7 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
 /* the two that go both ways from an OFF in their middle, -100 .. 100, 2 a detent, a moment there. EVOLVE (LAST's K3; dsp/kick.c la_out_of): right
  * LAST comes in along the tail, left it is the hit's alone. MOVE (TAIL's END K4; mv_make): right the dirt leaves and comes back before the
  * next beat, from KICK_MOVE_LOW on the lows too; left the growl opens into separate knocks */
-static uint8_t *k2_two(uint32_t id) { kick_src_t *s = k2_at(set.kslot); return id == K2_EVO ? &s->evo : LB_KMV && id == K2_MOVE ? &s->mov : 0; }
+static uint8_t *k2_two(uint32_t id) { kick_src_t *s = k2_now(); return id == K2_EVO ? &s->evo : LB_KMV && id == K2_MOVE ? &s->mov : 0; }
 static int32_t k2_way(uint32_t id) { int32_t v = (int8_t)*k2_two(id); return v < -100 || v > 100 ? 0 : v; }   /* (past them: another firmware's) */
 static const char *k2_way_say(uint32_t id)
 {
@@ -263,10 +263,7 @@ static void k2_value(uint32_t id, char *t)
     }
     if (id == K2_H1) {                   /* (the HIT's, kick.c hit_make: PITCH 18 semitones down .. up, LENGTH; DUCK a %) */
         int32_t s = (int32_t)(v * 36u + 50u) / 100 - 18;
-        if (s > 0)
-            text_cat(t, "+");
-        int_text(s, t + (s > 0));
-        text_cat(t, " ST");
+        num_sgn(s, t, " ST");
         return;
     }
     if (id == K2_H2) {

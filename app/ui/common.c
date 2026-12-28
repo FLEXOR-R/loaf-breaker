@@ -722,6 +722,15 @@ static void lb_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 #define cv_begin lb_begin
 #define cv_rect lb_rect
 #endif
+/* (27 Dec 2026, for room: 290 places gave the 240, the black, the 1) a strip h high, black, the whole width; it out at y; a line across, a line
+ * down; the whole screen black; n held in 0 .. 100 */
+#define DRAW_FN static __attribute__((noinline, unused))
+DRAW_FN void cv_new(uint32_t h) { cv_begin(240, h, C_BLACK); }
+DRAW_FN void cv_put(uint32_t y) { cv_blit(0, y); }
+DRAW_FN void cv_hl(int32_t x, int32_t y, int32_t w, uint16_t c) { cv_rect(x, y, w, 1, c); }
+DRAW_FN void cv_vl(int32_t x, int32_t y, int32_t h, uint16_t c) { cv_rect(x, y, 1, h, c); }
+DRAW_FN void lcd_black(void) { lcd_fill(0, 0, 240, 240, C_BLACK); }
+DRAW_FN int32_t c100(int32_t n) { return clamp(n, 0, 100); }
 
 /* ---------------------------------------------------------------- skins --- */
 /* GLOUPI BREAKS: the screen's colours, picked on GLOBAL's MORE page (K1) and saved (set.skin). fm1-base's palette
@@ -809,7 +818,7 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
     if (!m || h <= 0)
         return;
     if (st == WS_SERATO) {
-        cv_rect(x, mid - h, 1, 2 * h + 1, serato_col(lo, mi, hi, br));
+        cv_vl(x, mid - h, 2 * h + 1, serato_col(lo, mi, hi, br));
     } else if (st == WS_3BAND) {         /* (each band as tall as it is against the strongest, the lows behind) */
         static const uint8_t C[3][3] = {{36, 104, 255}, {255, 150, 40}, {245, 245, 245}};
         static const uint8_t K[3] = {150, 95, 45};   /* (the lows the widest, as rekordbox draws them) */
@@ -819,12 +828,12 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
             if (hh > h)
                 hh = h;
             if (hh > 0 || (j == 0u && v[j]))
-                cv_rect(x, mid - hh, 1, 2 * hh + 1, RGB(C[j][0] * br / 255u, C[j][1] * br / 255u, C[j][2] * br / 255u));
+                cv_vl(x, mid - hh, 2 * hh + 1, RGB(C[j][0] * br / 255u, C[j][1] * br / 255u, C[j][2] * br / 255u));
         }
     } else if (st == WS_BLUE) {          /* (dark blue, to pale blue-white with the highs) */
         uint32_t s = lo + mi + hi, r = s ? hi * 560u / s : 0u;
         r = r > 255u ? 255u : r;
-        cv_rect(x, mid - h, 1, 2 * h + 1, RGB((20u + 150u * r / 255u) * br / 255u, (70u + 155u * r / 255u) * br / 255u,
+        cv_vl(x, mid - h, 2 * h + 1, RGB((20u + 150u * r / 255u) * br / 255u, (70u + 155u * r / 255u) * br / 255u,
                                               (210u + 45u * r / 255u) * br / 255u));
     } else {
         uint32_t r = lo * 255u / m, g = mi * 255u / m, b = hi * 255u / m;
@@ -833,7 +842,7 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
             g = g * g / 255u;
             b = b * b / 255u;
         }
-        cv_rect(x, mid - h, 1, 2 * h + 1, RGB(r * br / 255u, g * br / 255u, b * br / 255u));
+        cv_vl(x, mid - h, 2 * h + 1, RGB(r * br / 255u, g * br / 255u, b * br / 255u));
     }
 }
 /* a column of the scope's (scope[], wave_f[]: lows, mids, highs, peak) as PERFORM's wave has it: as tall as its peak (g of 256 of it), its colour
@@ -1129,6 +1138,13 @@ static LC_NOINLINE int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t
     return x;
 }
 #define cv_text cv_text_pr
+/* (27 Dec 2026, for room: 170 places gave the font, 6 B each, and the colour on the stack) a text in FONT_XS, in FONT_T; its width in the three */
+#define SMALL_FN static __attribute__((noinline, unused))
+SMALL_FN int32_t cv_xs(int32_t x, int32_t y, const char *s, uint16_t c) { return cv_text(x, y, &FONT_XS, s, c); }
+SMALL_FN int32_t cv_t(int32_t x, int32_t y, const char *s, uint16_t c) { return cv_text(x, y, &FONT_T, s, c); }
+SMALL_FN int32_t w_xs(const char *s) { return text_w(&FONT_XS, s); }
+SMALL_FN int32_t w_t(const char *s) { return text_w(&FONT_T, s); }
+SMALL_FN int32_t w_b(const char *s) { return text_w(&FONT_B, s); }
 /* Text in a box (15 Dec 2026, FLEXOR: "que tout soit bien cadré ... une erreur qui ne se reproduise pas"): the letters'
  * own lit box (the glyphs' trimmed boxes, not the font's line), so a word sits centred on its ink, a pixel at least from
  * every side. text_ink: that box from the pen (x0 .. x1, y0 .. y1, ends excluded); `sq` pixels taken off each advance. */
@@ -1705,6 +1721,15 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
     v += (float)d * step;
     return v < lo ? lo : v > hi ? hi : v;
 }
+/* (27 Dec 2026, for room) a number with its sign, its unit after it (0: none); an amount, 0 OFF */
+TEXT_FN void num_sgn(int32_t v, char *t, const char *u) { cat_num(t, v > 0 ? "+" : 0, v, u); }
+TEXT_FN void off_pct(int32_t v, char *t)
+{
+    if (v)
+        num_unit(v, t, "%");
+    else
+        text_cat(t, "OFF");
+}
 /* (27 Dec 2026, for room) the same turns, on the setting where it is: a call each instead of its value read, bounded and put back */
 #define KNOB_FN static __attribute__((noinline, unused))
 KNOB_FN void u8_bit(uint8_t *p, uint32_t b, int32_t d) { *p = (uint8_t)(d > 0 ? *p | b : *p & ~b); }   /* (its bits b on to the right, off to the left) */
@@ -1717,7 +1742,7 @@ KNOB_FN void f1_by(float *p, int32_t d, float step) { *p = knob_f(*p, d, step, 0
 KNOB_FN void f1_pct(float *p, int32_t d) { f1_by(p, d, 0.02f); }
 KNOB_FN void u8_by(uint8_t *p, int32_t d, int32_t lo, int32_t hi) { *p = (uint8_t)clamp((int32_t)*p + d, lo, hi); }
 KNOB_FN int32_t by_one(int32_t v, int32_t d, int32_t hi) { return clamp(v + (d > 0 ? 1 : -1), 0, hi); }   /* (a place a turn, however fast, 0 to hi) */
-KNOB_FN int32_t by_pct(int32_t v, int32_t d) { return clamp(v + d * 2, 0, 100); }
+KNOB_FN int32_t by_pct(int32_t v, int32_t d) { return c100(v + d * 2); }
 KNOB_FN void u8_pct(uint8_t *p, int32_t d) { *p = (uint8_t)by_pct((int32_t)*p, d); }   /* (0 to 100, two a detent) */
 KNOB_FN void u8_one(uint8_t *p, int32_t d, int32_t hi) { *p = (uint8_t)by_one((int32_t)*p, d, hi); }
 
@@ -1769,15 +1794,8 @@ static void signed_tenths(float v, const char *unit, char *t)   /* -1.5 -> "-1.5
 }
 static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
 {
-    int32_t x = (int32_t)(v * 100.0f + 0.5f);
-    char d[8];
     t[0] = 'x';
-    int_text(x / 100, t + 1);
-    text_cat(t, ".");
-    d[0] = (char)('0' + x / 10 % 10);
-    d[1] = (char)('0' + x % 10);
-    d[2] = 0;
-    text_cat(t, d);
+    hundredths_text(v, t + 1);
 }
 
 /* ------------------------------------------------------------- start screen --- */

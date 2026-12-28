@@ -599,7 +599,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
         if (i != s && (f = ky_raw(p, i)) != 0u)
             used[(f - 1u) >> 5] |= 1u << ((f - 1u) & 31u);
     for (band = 0; band < 2u; band++) {  /* (64..123, 124..173) */
-        cv_begin(240, band ? 50u : 60u, C_BLACK);
+        cv_new(band ? 50u : 60u);
         cv_oy = -(int32_t)band * 60;
         for (i = 0; !band && i < (p ? 13u : 11u); i++) {
             int32_t x = i > 10u ? 152 + (int32_t)(i - 11u) * 44 : 1 + (int32_t)i * 21 + GRP[i] * 2, y = i > 10u ? 30 : 1, h = i > 10u ? 13 : 28,
@@ -626,7 +626,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             for (i = 1; i < KY_N && KY_FN[i] != cur; i++)
                 ;
             if (cur && i < KY_N)
-                x = cv_text(x, 29, &FONT_XS, KY_FAM[KY_ODD(i) ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
+                x = cv_xs(x, 29, KY_FAM[KY_ODD(i) ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
             f = ky_fn(p, s);
             if (!cur)
                 text_cat(t, KY_ITS ": ");
@@ -640,7 +640,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
                 tkk_value(s, 0u, t);
             }
 #endif
-            cv_text(x, 29, &FONT_XS, t, C_HI);
+            cv_xs(x, 29, t, C_HI);
         }
         for (i = !p; i < KY_N; i++) {
             uint32_t c = ky_cell(i), v = KY_FN[i];
@@ -651,7 +651,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
         }
         cv_oy = 0;
-        cv_blit(0, 64u + band * 60u);
+        cv_put(64u + band * 60u);
     }
 }
 static int ky_here(uint32_t p) { return p != 2u || rec_bk(); }   /* (REC + : while REC MODE gives it a layer) */
@@ -751,7 +751,7 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
     char t[4];
     (void)st, (void)now, (void)p;
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             const uint32_t e = OV_AT(p, i);
             int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
@@ -774,7 +774,7 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
             cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : up ? C_BLOCK : C_LINE);
             cv_rect(x + 3, y + 21, (int32_t)ov_amt(e) * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
         }
-        cv_blit(0, 88u + band * 52u);
+        cv_put(88u + band * 52u);
     }
 }
 #if LB_FX2

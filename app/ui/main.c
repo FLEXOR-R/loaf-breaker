@@ -46,41 +46,43 @@ static void rec_layer_off(void) { rm_hold = rm_lock = 0u; }
 static int8_t clip_kick = -1;
 static int8_t clip_pv = -1, clip_ps;
 static drum_t clip_drum;                 /* (perc.c) */
+static int clip_new(char *t, int8_t *c, uint32_t cur)   /* t: "KICK ", "DROP "; nothing copied yet, or this one again: it is, 1 */
+{
+    if (*c >= 0 && (uint32_t)*c != cur)
+        return 0;
+    *c = (int8_t)cur;
+    int_text((int32_t)cur + 1, t + 5);
+    app_say("COPIED", t);
+    return 1;
+}
+static void clip_done(char *t, int8_t *c, uint32_t cur)
+{
+    int_text(*c + 1, t + 5);
+    cat_num(t, " > ", (int32_t)cur + 1, 0);
+    app_say("PASTED", t);
+    *c = -1;
+    redraw_bf();
+}
 static void kick_clip(void)
 {
     char t[16] = "KICK ";
-    uint32_t cur = set.kslot % KICK_MEMS;
-    if (clip_kick < 0 || (uint32_t)clip_kick == cur) {
-        clip_kick = (int8_t)cur;
-        int_text((int32_t)cur + 1, t + 5);
-        app_say("COPIED", t);
+    uint32_t cur = ks_now();
+    if (clip_new(t, &clip_kick, cur))
         return;
-    }
     kick_copy_from((uint32_t)clip_kick);
-    int_text(clip_kick + 1, t + 5);
-    cat_num(t, " > ", (int32_t)cur + 1, 0);
-    app_say("PASTED", t);
-    clip_kick = -1;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    clip_done(t, &clip_kick, cur);
 }
 static int8_t clip_drop = -1;            /* (0.9.58: SEL + ARP on SONG › DROPS: the drop copied, -1 none) */
 static void drop_clip(void)
 {
     char t[16] = "DROP ";
     uint32_t cur = drop_sel();
-    if (clip_drop < 0 || (uint32_t)clip_drop == cur) {
-        clip_drop = (int8_t)cur;
-        int_text((int32_t)cur + 1, t + 5);
-        app_say("COPIED", t);
+    if (clip_new(t, &clip_drop, cur))
         return;
-    }
     memcpy(steps.dm[cur], steps.dm[clip_drop % NDROPS], DM_N);   /* (the copied one's memory is its own: not selected) */
     dm_get(steps.dm[cur]);
-    int_text(clip_drop + 1, t + 5);
-    cat_num(t, " > ", (int32_t)cur + 1, 0);
-    app_say("PASTED", t);
-    clip_drop = -1;
-    changed_bf();
+    changed();
+    clip_done(t, &clip_drop, cur);
 }
 static void perc_clip(void)
 {
@@ -504,7 +506,7 @@ static void ctl_leave(void)
     ui.sel_raw = (uint8_t)(ui.btn >> B_SEL & 1u);
     for (k = 0; k < NE; k++)
         (void)plat_enc(k);
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+    lcd_black();
     app_redraw();
 }
 static void ctl_leds(void);
@@ -600,14 +602,14 @@ static void ctl_draw(void)               /* (once: the screen stays still) */
     uint32_t band, i;
     for (band = 0; band < 4u; band++) {
         int32_t top = (int32_t)band * 60;
-        cv_begin(240, 60, C_BLACK);
+        cv_new(60);
         cv_oy = -top;
         cv_text2((240 - text2_w(&FONT_B, "CONTROLLER")) / 2, 62, &FONT_B, "CONTROLLER", C_HI);
         cv_rect(40, 92, 160, 2, C_HI);
         for (i = 0; i < 6u; i++)
             cv_mid(112 + 12 * (int32_t)i, &FONT_XS, L[i], i < 3u ? C_WHITE : C_GRAY);
         cv_oy = 0;
-        cv_blit(0, (uint32_t)top);
+        cv_put((uint32_t)top);
     }
 }
 
@@ -636,7 +638,7 @@ static int sel_paste(void)
 {
     uint32_t r = pg_row(), d = ROW[r].door, v = ui.pvoice % PERC_VOICES;
     int32_t c = d == D_KP ? clip_kick : d == D_DR ? (clip_pv == (int8_t)v ? clip_ps : -1) : d == D_DP ? clip_drop : d == D_PL && pl_in() < PL_PATS ? clip_bp : -1;
-    return c >= 0 && (uint32_t)c != (d == D_KP ? set.kslot % KICK_MEMS : d == D_DR ? *perc_slot(v) % PERC_MEMS : d == D_DP ? drop_sel() : pl_in());
+    return c >= 0 && (uint32_t)c != (d == D_KP ? ks_now() : d == D_DR ? *perc_slot(v) % PERC_MEMS : d == D_DP ? drop_sel() : pl_in());
 }
 static int kick_wheel(void)              /* PRESETS alone is the kick here: EDIT's KICK but its FX, where it is the effect */
 {
@@ -1235,8 +1237,8 @@ static void input(void)
 #if LB_KM2
     if (key_dn(BKF_MOD)) {        /* (22 Dec 2026, FLEXOR: "différents modes de kick"): MOD, a switch: the kick's
                                           * modes of SUB, PUNCH and HIT heard, or its 909 back, nothing changed */
-        kick_px_t *x = kpx_at(set.kslot);
-        const kick_src_t *s = k2_at(set.kslot);
+        kick_px_t *x = kpx_now();
+        const kick_src_t *s = k2_now();
         if (!(s->sub || s->punch || s->hit))   /* (nothing to switch: held.c says so) */
             x->xoff2 &= (uint8_t)~KO2_MOD;
         else {
@@ -1271,10 +1273,11 @@ static void input(void)
                                             {BKF_DEN, KO2_DEN}, {BKF_PNC, KO2_PNC}, {BKF_GRT, KO2_GRT}, {BKF_CLK, KO2_CLK}, {BKF_MEQ, KO2_MEQ}};
         for (i = 0; i < 12u; i++)        /* (MBD: MB DRIVE out on 9 Dec 2026, nothing) */
             if (key_dn(KO_F[i][0])) {
-                kick_px_t *x = kpx_at(set.kslot);
+                kick_px_t *x = kpx_now();
                 uint8_t *b = i > 6u ? &x->xoff2 : &x->xoff;
                 if (i != 6u || x->xo)
                     *b ^= KO_F[i][1], key_sw(KO_F[i][0], !(*b & KO_F[i][1]));
+                redraw_bf();
                 ui.redraw |= RG_FOOT | RG_BLOCKS;
             }
     }
@@ -2052,7 +2055,7 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
     const char *nm[8];
     uint32_t r = pg_row(), n = 0u, i, lit = 0u;
     int32_t on = 0, tw = 0, gap, room, x = 2;
-    cv_begin(240, 14, C_BLACK);
+    cv_new(14);
     for (i = 0; i < ROWS && n < 8u; i++)
         if (ROW[i].btn == ROW[r].btn && ROW[i].grp == ROW[r].grp && (i == r || pg_there(i))) {
             on = i == r ? (int32_t)n : on;
@@ -2064,20 +2067,20 @@ static void draw_tabs(void)              /* THE TABS, right under the header, ev
             lit |= (uint32_t)(i == R_MY && my_alive()) << n;
 #endif
             nm[n++] = pg_word(i);
-            tw += text_w(&FONT_T, nm[n - 1u]);
+            tw += w_t(nm[n - 1u]);
         }
     gap = 238 - tw - 6 * (int32_t)n < 0 ? 1 : 2;   /* (tight: a pixel between them) */
     room = 236 - gap * ((int32_t)n - 1) - tw;
     for (i = 0; i < n; i++) {            /* (15 Dec 2026: never past the screen: past it, each its share of the row, its letters tightened) */
-        int32_t w = text_w(&FONT_T, nm[i]) + room * (int32_t)(i + 1u) / (int32_t)n - room * (int32_t)i / (int32_t)n;
+        int32_t w = w_t(nm[i]) + room * (int32_t)(i + 1u) / (int32_t)n - room * (int32_t)i / (int32_t)n;
         cap_tab(nm[i], (int32_t)i == on);
         box_in(x, 0, w, 13, nm[i], (int32_t)i == on ? C_HI : C_BLOCK, (int32_t)i == on ? C_BLACK : lit >> i & 1u ? C_HI : C_GRAY, 0u);
         if (lit >> i & 1u && (int32_t)i != on)
-            cv_rect(x, 0, w, 1, C_HI);      /* (on top: Q's tail comes down to the row under) */
+            cv_hl(x, 0, w, C_HI);      /* (on top: Q's tail comes down to the row under) */
         x += w + gap;
     }
     cap_part(dom_name(), pg_parts(r) > 1u ? pg_chip(r, pg_part()) : "");
-    cv_blit(0, 30);
+    cv_put(30);
 }
 
 /* SEL's card, REC's: a tap of the button. In the picture's place, nine lines of 11 rows: what the three wheels do with it on every page, its
@@ -2088,27 +2091,27 @@ static void draw_help(void)
     uint16_t c = rec ? C_HI : C_AMB;     /* (as its cards) */
     int32_t x;
     for (b = 0; b < 2u; b++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         cv_oy = -(int32_t)b * 52;
-        cv_text(10, 0, &FONT_XS, CARD_TOP[rec], c);
+        cv_xs(10, 0, CARD_TOP[rec], c);
         for (i = 0; i < 3u; i++)
             for (j = 0; j < 2u + rec_bk(); j++)   /* (the column in hand lit; no REC's where it has no layer; on the KICK's page PRESETS alone is the kick) */
-                cv_text(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, &FONT_XS, CARD_ROW[i][i == 2u && j == 1u && kick_wheel() ? 2u : j],
+                cv_xs(10 + 74 * (int32_t)j, 13 + 13 * (int32_t)i, CARD_ROW[i][i == 2u && j == 1u && kick_wheel() ? 2u : j],
                         !j ? C_GRAY : j == rec + 1u ? C_WHITE : C_DIM);
-        x = LB_CUSTOM && ky_loaf() ? cv_text(10, 57, &FONT_XS, CARD_KEYS[rec], C_GRAY) + 9 : 10;
+        x = LB_CUSTOM && ky_loaf() ? cv_xs(10, 57, CARD_KEYS[rec], C_GRAY) + 9 : 10;
         for (i = 0; i < 2u; i++)
             if ((f = rec ? recb_fn(11u + i) : selb_fn(11u + i)) != 0u)
-                x = cv_text(cv_text(x, 57, &FONT_XS, CARD_OCT[i], C_GRAY) + 3, 57, &FONT_XS, BKF_NAME[f - 1u], C_WHITE) + 9;
+                x = cv_xs(cv_xs(x, 57, CARD_OCT[i], C_GRAY) + 3, 57, BKF_NAME[f - 1u], C_WHITE) + 9;
         for (i = 0, j = 75u; i < 2u; i++) {
             const char *o = rec ? i ? LAY_REC_TAP ? CARD_REC : 0 : CARD_RULE : sel_own(i);
             if (!o)
                 continue;
-            x = rec ? 10 : cv_text(10, (int32_t)j, &FONT_XS, CARD_OWN[!i && sel_paste() ? 2u : i], C_GRAY) + 3;
-            cv_text(x, (int32_t)j, &FONT_XS, o, C_WHITE);
+            x = rec ? 10 : cv_xs(10, (int32_t)j, CARD_OWN[!i && sel_paste() ? 2u : i], C_GRAY) + 3;
+            cv_xs(x, (int32_t)j, o, C_WHITE);
             j += 13u;
         }
         cv_oy = 0;
-        cv_blit(0, top + (93u - top) / 2u + b * 52u);
+        cv_put(top + (93u - top) / 2u + b * 52u);
     }
 }
 
@@ -2189,7 +2192,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
 {
     uint32_t i;
     char t[16];
-    cv_begin(240, KV_CARDS, C_BLACK);
+    cv_new(KV_CARDS);
     for (i = 0; i < 4u; i++) {
         const char *n = knob_name((int)i);
         float v = n[0] ? foot_norm((int)i) : 0.0f;
@@ -2199,7 +2202,7 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
         big_card2(2 + (int32_t)i * 60, (int32_t)KV_CARDS - 2, n, t, v, foot_bip & 1u);
     }
     fc_dim = 0u;
-    cv_blit(0, 44u + KV_PH);
+    cv_put(44u + KV_PH);
 }
 static uint8_t strip_l;                  /* (the layer the black keys' strip shows: 1 SEL's, 2 REC's; app_frame) */
 static void draw_foot(const brk_status_t *st)
@@ -2218,7 +2221,7 @@ static void draw_foot(const brk_status_t *st)
                                           * the grid down to 205) */
         int sq = (lay & LY_CARDS) != 0u; /* (page.h LY_*) */   /* (6 Dec 2026: BRK MIX too; 1 Dec 2026, FLEXOR: BRK SEQ as SEQ, "tout voir"; 4 Dec 2026 the
                                           * black keys' pages, their keys drawn above) */
-        cv_begin(240, sq ? 34u : 48u, C_BLACK);
+        cv_new(sq ? 34u : 48u);
         if (sq)
             cv_oy = lay & LY_W20 ? -14 : -15;   /* (1 Dec 2026, FLEXOR: BRK SEQ's cards down to the screen's bottom, 207..239,
                                           * a black row over them) */
@@ -2276,7 +2279,7 @@ static void draw_foot(const brk_status_t *st)
     }
     cv_oy = 0;
     fc_ctx = 0;
-    cv_blit(0, lay & LY_CARDS ? 206u : 192u);
+    cv_put(lay & LY_CARDS ? 206u : 192u);
 }
 
 void app_ui_init(void)
@@ -2300,7 +2303,7 @@ void app_ui_init(void)
     if (splash_t <= 1u)                  /* LOAF BREAKER: the splash stays (no clock when it was drawn: from now) */
         splash_t = plat_ms() | 1u;
 #else
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+    lcd_black();
 #endif
     ui.last_step = ui.last_slice = -2;
     ui.intro = 1u;                       /* the start screen first */
@@ -2319,7 +2322,7 @@ void app_ui_init(void)
 #include "held.c"                        /* (a black key held: its knobs) */
 static __attribute__((noinline)) void kick_go1(uint32_t k)   /* (27 Dec 2026: the kick memory k, from 1, unless it plays) */
 {
-    if (k - 1u != set.kslot % KICK_MEMS)
+    if (k - 1u != ks_now())
         kick_mem_go(k - 1u);
 }
 void app_frame(void)
@@ -2421,7 +2424,7 @@ void app_frame(void)
     if (news_up()) {                     /* (18 Dec 2026: WHAT'S NEW, once) */
         if (!news_drawn) {
             news_drawn = 1u;
-            lcd_fill(0, 0, 240, 240, C_BLACK);
+            lcd_black();
             news_draw();
         }
         leds();
@@ -2476,8 +2479,8 @@ void app_frame(void)
                                           * BRK SEQ pattern for it. One that ends the chain: chain_keep) */
         dr_h = (!MS_NOCHAIN && ch_run >= 0) && !drop_kpick && !drop_ppick;
         if (b && !b_was && drop_kick_want && drop_kick_want <= KICK_MEMS &&
-            drop_kick_want - 1u != set.kslot % KICK_MEMS) {
-            drop_kick_back = (uint8_t)(set.kslot % KICK_MEMS + 1u);
+            drop_kick_want - 1u != ks_now()) {
+            drop_kick_back = (uint8_t)(ks_now() + 1u);
             kick_mem_go(drop_kick_want - 1u);
         }
         b_was = b;
@@ -2533,7 +2536,7 @@ void app_frame(void)
         }
         drop_chp = (uint8_t)((!MS_NOCHAIN && ch_run >= 0) ? ch_pos + 1 : (!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) ? bch_pos + 9 : 0);   /* (the chain's place as the drop came: the scenarios') */
         ch_drow = -1;
-        drop_kat = (uint8_t)(set.kslot % KICK_MEMS + 1u);   /* (the kick as the drop came: the scenarios' check) */
+        drop_kat = (uint8_t)(ks_now() + 1u);   /* (the kick as the drop came: the scenarios' check) */
         {                                /* (the drop's kick, unless in ahead already: 29 Nov 2026) */
             uint32_t k = drop_kick_target();
             if (k)
@@ -2561,7 +2564,7 @@ void app_frame(void)
     if (ui.lobo_t) {                     /* RESET ALL's screen: 3 s, or until a key or button (after its own turn) */
         if (now - ui.lobo_t > 3000u || (ui.touched && now - ui.lobo_t > 500u)) {
             ui.lobo_t = 0u;
-            lcd_fill(0, 0, 240, 240, C_BLACK);
+            lcd_black();
             ui.redraw = RG_ALL;
             uint32_t hk = ui.keys, hb = ui.btn;
             memset(&ui, 0, sizeof ui);   /* (0.236, FLEXOR: RESET, EVERYTHING as a first start: the screen's state as at

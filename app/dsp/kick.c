@@ -618,6 +618,11 @@ BRK_COLD static void svf3(float *a, float g, float k)
     a[1] = g * a[0];
     a[2] = g * a[1];
 }
+#define KC_3(a, b, c) (__builtin_offsetof(kc_t, b) == __builtin_offsetof(kc_t, a) + 4u && __builtin_offsetof(kc_t, c) == __builtin_offsetof(kc_t, a) + 8u)
+_Static_assert(KC_3(sa1, sa2, sa3) && KC_3(xa1, xa2, xa3), "svf3 writes three in a row");
+#if LB_HQ
+_Static_assert(KC_3(hq_sa1, hq_sa2, hq_sa3), "svf3 writes three in a row");
+#endif
 BRK_COLD static float lab_n(uint32_t what, uint32_t v) { return kick_lab_ms(what, v) * (float)(BRK_SR / 1000u); }
 BRK_COLD float kick_pitch_hz(uint32_t layer, float p)
 {

@@ -145,8 +145,8 @@ static void bmx_faders(int32_t FY, int32_t FH, uint32_t on)   /* BRK MIX's three
         if (v)
             cv_rect(x + 2, y < m ? y : m, 16, y < m ? m - y : y - m ? y - m : 1, on ? DR_COL[c] : C_DIM);
         else
-            cv_text(x + (20 - text_w(&FONT_T, "OFF")) / 2, FY + FH - 11, &FONT_T, "OFF", C_GRAY);
-        cv_rect(x - 2, m, 24, 1, C_WHITE);
+            cv_t(x + (20 - w_t("OFF")) / 2, FY + FH - 11, "OFF", C_GRAY);
+        cv_hl(x - 2, m, 24, C_WHITE);
     }
 }
 static void mix_box(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, int on)   /* a list's word in its box, the one taken lit */
@@ -173,13 +173,13 @@ static void dk_pic(void)
             int32_t y = 14 + (int32_t)(c - FROM) * RH;
             uint32_t own = c != 1u || s > 3u ? 0u : s & 1u && x >= 104 && x < 128 ? 1u : s & 2u && x >= 168 && x < 184 ? 2u : 0u;
             int32_t k = !own && (c ? w != 2u && (c == 2u || s < DSP_LOW) : w != 0u) ? g : 0;
-            cv_rect(4 + x, y + k, 1, RH - 12 - k, own ? DR_COL[own] : C_GRAY);
+            cv_vl(4 + x, y + k, RH - 12 - k, own ? DR_COL[own] : C_GRAY);
             if (k)
-                cv_rect(4 + x, y, 1, k, DR_COL[0]);
+                cv_vl(4 + x, y, k, DR_COL[0]);
         }
     }
     for (c = FROM; c < 3u; c++)
-        cv_text(4, 2 + (int32_t)(c - FROM) * RH, &FONT_T, BN[c], C_GRAY);
+        cv_t(4, 2 + (int32_t)(c - FROM) * RH, BN[c], C_GRAY);
 }
 /* CROSS: a kick over 300 ms, what is kept in its colour, the bite the snare takes in the snare's; the kick's gain a white line. OFF: the
  * kick whole, dark */
@@ -187,8 +187,8 @@ static void xb_pic(void)
 {
     int32_t x, L = XB_MS[xb_len()], R = XB_MS[xb_ret()], y0 = MX_Y + MX_H;
     float a = (float)xb_amt() * 0.05f;
-    cv_text(4, 6, &FONT_T, "THE KICK", xb_amt() ? DR_COL[0] : C_DIM);
-    cv_text(60, 6, &FONT_T, "WHAT THE SNARE TAKES", xb_amt() ? DR_COL[1] : C_DIM);
+    cv_t(4, 6, "THE KICK", xb_amt() ? DR_COL[0] : C_DIM);
+    cv_t(60, 6, "WHAT THE SNARE TAKES", xb_amt() ? DR_COL[1] : C_DIM);
     cv_rect(0, MX_Y, 240, MX_H, C_BLOCK);
     for (x = 0; x < 232; x++) {
         float t = (float)x * (300.0f / 232.0f), e = brk_exp2f_c(-t * (1.0f / 90.0f)) * (float)(MX_H - 6), g = 1.0f;
@@ -204,11 +204,11 @@ static void xb_pic(void)
         he = (int32_t)e;
         hk = (int32_t)(e * g);
         if (he > hk)
-            cv_rect(4 + x, y0 - he, 1, he - hk, DR_COL[1]);
+            cv_vl(4 + x, y0 - he, he - hk, DR_COL[1]);
         if (hk)
-            cv_rect(4 + x, y0 - hk, 1, hk, xb_amt() ? DR_COL[0] : C_DIM);
+            cv_vl(4 + x, y0 - hk, hk, xb_amt() ? DR_COL[0] : C_DIM);
         if (xb_amt())
-            cv_rect(4 + x, y0 - 1 - (int32_t)(g * (float)(MX_H - 6)), 1, 1, C_WHITE);
+            cv_hl(4 + x, y0 - 1 - (int32_t)(g * (float)(MX_H - 6)), 1, C_WHITE);
     }
 }
 static void mx_pic(uint32_t p)
@@ -226,9 +226,9 @@ static void mx_pic(uint32_t p)
     }
     for (c = 0; c < 4u; c++) {           /* (its column over each card) */
         if (c)
-            cv_rect((int32_t)c * 60, 4, 1, p == M_BX ? 110 : 96, C_LINE);
+            cv_vl((int32_t)c * 60, 4, p == M_BX ? 110 : 96, C_LINE);
         if (mx_name(p, c) && !(p == M_MA && c == 1u))
-            cv_text((int32_t)c * 60 + 6, 1, &FONT_XS, mx_name(p, c), C_GRAY);
+            cv_xs((int32_t)c * 60 + 6, 1, mx_name(p, c), C_GRAY);
     }
     if (p == M_BX) {                     /* the break's three from 0 dB, in their colours while heard; WHEN, the one taken lit */
         bmx_faders(15, 100, (uint32_t)bmx_heard());
@@ -251,8 +251,8 @@ static void mx_pic(uint32_t p)
     } else {                             /* COMP and the gain it leaves (0 dB full); what comes in, the ceiling, what goes out; both filters' kind */
         mix_fader(10, (float)set.comp * 0.01f, 1);
         mix_meter(30, set.comp ? brk_exp2f(-comp_gr * 0.16610f) : 0.0f);
-        cv_text(68, 1, &FONT_XS, "IN", C_GRAY);
-        cv_text(88, 1, &FONT_XS, "OUT", C_GRAY);
+        cv_xs(68, 1, "IN", C_GRAY);
+        cv_xs(88, 1, "OUT", C_GRAY);
         g = brk_exp2f(-(float)max_out_db() * 0.16610f);
         y = meter_px(g, MX_H);
         h = meter_px(meter_in * g, MX_H);
@@ -274,11 +274,11 @@ static void mx_draw(const brk_status_t *st, uint32_t now)
     uint32_t top, h = (pg_end() - pg_top()) / 2u;
     (void)st, (void)now;
     for (top = 0; top < 2u * h; top += h) {
-        cv_begin(240, h, C_BLACK);
+        cv_new(h);
         cv_oy = -(int32_t)top;
         mx_pic(pg_part());
         cv_oy = 0;
-        cv_blit(0, pg_top() + top);
+        cv_put(pg_top() + top);
     }
 }
 static const page_t MIX_DOOR = {.say = MIX_SAY, .name = mx_name, .value = mx_value, .norm = mx_norm, .wait = mx_wait, .turn = mx_turn,

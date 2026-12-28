@@ -225,13 +225,13 @@ static void lu_picture(void)
             int32_t a = ag_y(ag_lev(k, 1)), w = ag_y(ag_lev(k, 0));
             cv_rect(x, a, 8, 118 - a, k == c ? C_HI : C_AMB);
             if (w < a)
-                cv_rect(x, w, 8, 1, k == c ? C_HI : C_GRAY);
+                cv_hl(x, w, 8, k == c ? C_HI : C_GRAY);
         }
         if (k == c || ((!k || k % 5u == 4u) && k + 1u != c && k != c + 1u)) {
             int_text((int32_t)k + 1, t);
             text_in(x - 6, 119, 20, 10, t, k == c ? C_WHITE : C_GRAY, 0, 0);
         }
     }
-    cv_rect(4, y, 200, 1, m ? C_WHITE : C_GRAY);
+    cv_hl(4, y, 200, m ? C_WHITE : C_GRAY);
     text_in(206, y - 5, 32, 12, "909", m ? C_WHITE : C_GRAY, 1, 0);
 }

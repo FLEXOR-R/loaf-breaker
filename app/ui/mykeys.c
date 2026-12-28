@@ -524,7 +524,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
         return;
     }
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, (uint32_t)H, C_BLACK);
+        cv_new((uint32_t)H);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             int32_t x = 1 + (int32_t)(i & 7u) * 30;
             uint32_t s = my_src(i), n = my_item(i), c;
@@ -551,7 +551,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
                     kr_dots(x + 3, 2, 5, n, on, lit ? kk_now(st) : -1, ink, i & 1u ? C_BLOCK : C_LINE);
                 else
                     for (c = 0; c < 22u; c++)
-                        cv_rect(x + 3 + (int32_t)c, 11 - (int32_t)(18u - c * 18u / 24u) / 2, 1, (int32_t)(18u - c * 18u / 24u), ink);
+                        cv_vl(x + 3 + (int32_t)c, 11 - (int32_t)(18u - c * 18u / 24u) / 2, (int32_t)(18u - c * 18u / 24u), ink);
                 t[0] = 'K';
                 int_text((int32_t)n + 1, t + 1);
                 j = n > 14u ? 0u : 1u + MY_LATCH(my_w(i));
@@ -563,7 +563,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
                     m = MY_COL(c)[0] > m ? MY_COL(c)[0] : m;
                 for (c = 0; c < 22u && n < ns; c++) {   /* (as tall as its room) */
                     v = MY_COL(c);
-                    cv_rect(x + 3 + (int32_t)c, 11 - (int32_t)(v[0] * 9u / m), 1, (int32_t)(v[0] * 9u / m) * 2 + 1, ink);
+                    cv_vl(x + 3 + (int32_t)c, 11 - (int32_t)(v[0] * 9u / m), (int32_t)(v[0] * 9u / m) * 2 + 1, ink);
                 }
                 t[0] = 'S';
                 int_text((int32_t)n + 1, t + 1);
@@ -586,7 +586,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
             if (j)
                 cv_rect(x + 3, H - 6, j > 1u ? 22 : 8, 2, wh);
         }
-        cv_blit(0, 88u + band * (uint32_t)H);
+        cv_put(88u + band * (uint32_t)H);
     }
 }
 static int my_here(uint32_t p) { return !my_lk || p == 2u; }   /* (PERFORM, once it stays, alone: ALGORITHM is then the break) */

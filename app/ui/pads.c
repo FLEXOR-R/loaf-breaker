@@ -801,7 +801,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         else if (k == 1)
             kb_put(kb_mode(), kb_latch(), (uint32_t)by_one((int32_t)kb_time(), d, KB_TIMES - 1), kb_rev());
         else if (k == 2)
-            kb_put(kb_mode(), kb_latch(), kb_time(), (uint32_t)clamp((int32_t)kb_rev() + d * 5, 0, 100));
+            kb_put(kb_mode(), kb_latch(), kb_time(), (uint32_t)c100((int32_t)kb_rev() + d * 5));
         else
             kb_put(kb_mode(), d > 0 ? 1u : 0u, kb_time(), kb_rev());
         kbrk_mode = (uint8_t)kb_mode();
@@ -1031,8 +1031,8 @@ static void fx_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)   /* LOAF BRE
     for (dy = 0; dy <= r; dy++) {
         while (w * w + dy * dy > r * r)
             w--;
-        cv_rect(cx - w, cy - dy, 2 * w + 1, 1, c);
-        cv_rect(cx - w, cy + dy, 2 * w + 1, 1, c);
+        cv_hl(cx - w, cy - dy, 2 * w + 1, c);
+        cv_hl(cx - w, cy + dy, 2 * w + 1, c);
     }
 }
 
@@ -1053,7 +1053,7 @@ static void fx_wcol(int32_t x, float c, uint32_t g)   /* column c of the break (
 static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a wave: on black, as PERFORM's bar and beat; x < 0: from the right
                                           * edge; the x after them */
 {
-    int32_t w = text_w(&FONT_XS, t) + 6;
+    int32_t w = w_xs(t) + 6;
     x = x < 0 ? 240 + x - w : x;
     box_in(x, 4, w, 16, t, C_BLACK, c, 0u);
     return x + w;
@@ -1088,14 +1088,14 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
         for (i = 0; i < 200; i++) {      /* (its level over time: down the ramp, the step, or at the bar's end) */
             int32_t h = kbm == KB_FADE ? 24 - i * 24 / 200 : kbm == KB_CUT ? (i < 20 ? 24 : 0) : kbm == KB_ENDF
                         ? (i < 100 ? 24 : 24 - (i - 100) * 24 / 100) : (i < 150 ? 24 : 0);
-            cv_rect(20 + i, FX_SY + 6 - h, 1, h > 0 ? h : 1, h > 0 ? C_HI : C_LINE);
+            cv_vl(20 + i, FX_SY + 6 - h, h > 0 ? h : 1, h > 0 ? C_HI : C_LINE);
         }
         if (kbm == KB_BAR)                /* (the reverb's tail after it) */
             for (i = 150; i < 220; i++)
-                cv_rect(20 + i, FX_SY + 6 - (220 - i) / 7, 1, (220 - i) / 7 + 1, C_DIM);
-        cv_text(20, FX_SY + 11, &FONT_XS, KD[kbm], C_GRAY);
+                cv_vl(20 + i, FX_SY + 6 - (220 - i) / 7, (220 - i) / 7 + 1, C_DIM);
+        cv_xs(20, FX_SY + 11, KD[kbm], C_GRAY);
         if (kbm == KB_BAR)
-            cv_text(20, FX_SY + 22, &FONT_XS, kb_echo() ? "ITS LAST 8TH INTO THE ECHO AND REVERB" : "ITS LAST 8TH INTO THE REVERB", C_GRAY);
+            cv_xs(20, FX_SY + 22, kb_echo() ? "ITS LAST 8TH INTO THE ECHO AND REVERB" : "ITS LAST 8TH INTO THE REVERB", C_GRAY);
         cv_right(234, 2, &FONT_XS, kbrk_hold ? "OUT" : "BACK",
                 kbrk_hold ? C_HI : C_GRAY);
     } else if (pad == BKF_BMX) {
@@ -1110,7 +1110,7 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
         cv_mid(38, &FONT_B, n, on ? C_BLACK : C_GRAY);
         cv_rect(6, 72, 228, 3, C_BLOCK); /* (LOAF BREAKER: its amount) */
         cv_rect(6, 72, (int32_t)ov_amt(e) * 228 / 100, 3, on ? C_HI : C_GRAY);
-        cv_text(6, 78, &FONT_XS, set.ovl_pad & 32u ? WY_ARP
+        cv_xs(6, 78, set.ovl_pad & 32u ? WY_ARP
                                  : arpk_latch(arpk_focus()) && e != OV_RISE ? "LATCH: EACH PRESS ON OR OFF" : "ON WHILE HELD", C_GRAY);
         if (arpk_count() > 1u) {         /* (0.9.45: several ARP keys: which one, each its own effect) */
             char k[12] = "KEY ";
@@ -1181,13 +1181,13 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
             v[1] = kick < 9 ? 150u : 24u, v[2] = kick < 3 ? 190u : 0u, v[3] = (uint8_t)(a > 255u ? 255u : a);
             if (k == FP_TCUT && kick > 15) {   /* (what was cut: its outline) */
                 g = 0u;
-                cv_rect(x, FX_MID - v[3] / 5, 1, 1, C_GRAY), cv_rect(x, FX_MID + v[3] / 5, 1, 1, C_GRAY);
+                cv_hl(x, FX_MID - v[3] / 5, 1, C_GRAY), cv_hl(x, FX_MID + v[3] / 5, 1, C_GRAY);
             }
         } else if (g < 8u)
-            cv_rect(x, FX_MID, 1, 1, C_GRAY);
+            cv_hl(x, FX_MID, 1, C_GRAY);
         wave_full(x, FX_MID, FX_HM, kick >= 0 ? v : wave_f[(uint32_t)(c + (int32_t)WVF_N * 4) % WVF_N], g);
         if (y)                           /* (its pitch, its way) */
-            cv_rect(x, y - 1, 1, 4, C_BLACK), cv_rect(x, y, 1, 2, C_WHITE);
+            cv_vl(x, y - 1, 4, C_BLACK), cv_vl(x, y, 2, C_WHITE);
     }
     if (st->step >= 0)
         cv_rect((int32_t)(((float)(st->step & 15) + st->phase) * 15.0f), 0, 2, FX_H, C_WHITE);
@@ -1242,12 +1242,12 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
     uint32_t held = now - ui.pad_since;
     float cpx = fx_cpx(), spx = 15.0f / cpx;   /* (pixels a 16th) */
     int wave = pad <= PAD_FREEZE || pad == PAD_HALF || pad == PAD_DUB;
-    cv_begin(240, FX_PB, C_BLACK);
+    cv_new(FX_PB);
 #if LB_FX2
     cv_oy = -top;
     if (fx_bar_of(pad, st)) {
         cv_oy = 0;
-        cv_blit(0, fx_top() + (uint32_t)top);
+        cv_put(fx_top() + (uint32_t)top);
         return;
     }
 #endif
@@ -1337,7 +1337,7 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
         int_text(s + 1, t);
         cv_text2(20, 30, &FONT_B, t, C_WHITE);
         if (p->rnd_pitch > 0.0f)
-            cv_text(20, 72, &FONT_T, "+ PITCH", C_AMB);
+            cv_t(20, 72, "+ PITCH", C_AMB);
         break;
     }
 #endif
@@ -1352,7 +1352,7 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
                 y += res * 0.8f * (1.0f - brk_absf(d) / 12.0f);     /* the resonance's bump */
             {
                 int32_t h = (int32_t)(y * 34.0f);
-                cv_rect(i, 92 - h, 1, h, i % 2 ? C_AMB : C_HI);
+                cv_vl(i, 92 - h, h, i % 2 ? C_AMB : C_HI);
             }
         }
         cv_rect((int32_t)xc, 22, 2, 72, C_WHITE);
@@ -1382,8 +1382,8 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
         a = (int32_t)(x0 + 0.5f), z = (int32_t)(x0 + w + 0.5f);
         cv_rect(a, 0, z - a, 2, C_WHITE);
         cv_rect(a, FX_H - 2, z - a, 2, C_WHITE);
-        cv_rect(a, 0, 1, FX_H, C_WHITE);
-        cv_rect(z - 1, 0, 1, FX_H, C_WHITE);
+        cv_vl(a, 0, FX_H, C_WHITE);
+        cv_vl(z - 1, 0, FX_H, C_WHITE);
         cv_rect((int32_t)(x0 + ph), 2, 2, FX_H - 4, C_HI);
         fx_label(1, t, C_HI);
         break;
@@ -1409,7 +1409,7 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
     default: break;
     }
     cv_oy = 0;
-    cv_blit(0, fx_top() + (uint32_t)top);
+    cv_put(fx_top() + (uint32_t)top);
 }
 
 /* LOAF BREAKER (0.9.30, FLEXOR: "le plateau géant décalé", the start-up picture's face on its label): VINYL BREAK held,
@@ -1456,7 +1456,7 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     int32_t r, x, y;
     char t[16];
     uint8_t face[FACE_N * FACE_N / 2u];
-    cv_begin(240, FX_BAND, C_BLACK);
+    cv_new(FX_BAND);
     cv_oy = -top;
     fx_disc(VN_CX, VN_CY, VN_R + 2, C_BLOCK);
     for (r = 0; r < 4; r++)
@@ -1487,7 +1487,7 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     cv_rect(VN_CX + (int32_t)(68.0f * brk_sin_turns(0.25f + ui.reel * 3.0f)) - 1,
             VN_CY + (int32_t)(68.0f * brk_sin_turns(ui.reel * 3.0f)) - 1, 3, 3, C_WHITE);   /* a glint in the grooves */
     cv_rect(178, 0, 62, VN_CY * 2, C_BLACK);   /* the column: the speed, its semitones, the record, THRU */
-    cv_rect(178, 0, 1, VN_CY * 2, C_LINE);
+    cv_vl(178, 0, VN_CY * 2, C_LINE);
     num_unit((int32_t)(tape * 100.0f + 0.5f), t, "%");
     cv_text2(236 - text2_w(&FONT_B, t), 6, &FONT_B, t, tape < 0.02f ? C_HI : C_WHITE);
     t[0] = 0;
@@ -1499,7 +1499,7 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     cv_right(236, 112, &FONT_XS, "33 1/3 RPM", C_GRAY);
     cv_right(236, 126, &FONT_XS, THRU_NAME[set.vinyl & 3u], C_GRAY);
     cv_oy = 0;
-    cv_blit(0, 44u + (uint32_t)top);
+    cv_put(44u + (uint32_t)top);
 }
 static void draw_vinyl(const brk_status_t *st, uint32_t now)
 {
@@ -1587,21 +1587,21 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
     if (f == BKF_MOT)                    /* (0.9.86: the motions played) */
         return !mo_off();
     if (f >= BKF_HRM && f <= BKF_CLK) {   /* (4 Dec 2026: the sculpting keys, lit while what they switch is heard) */
-        const kick_px_t *x = kpx_at(set.kslot);
-        const kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+        const kick_px_t *x = kpx_now();
+        const kick_ps_t *p = &set2.kps[ks_now()];
         const kick_t *k = &set.kick;
         switch (f) {
         case BKF_HRM: return !(x->xoff & KO_HRM) && (p->hm[0] || p->hm[1] || p->hm[2] || p->hm[3]);
         case BKF_SCR: return !(x->xoff & KO_SCR) && KICK_TERROR2(k);
         case BKF_SCK: return !(x->xoff & (KO_SCK | KO_DPL)) && KICK_T_SCREECH(k);
-        case BKF_DPL: return !(x->xoff & KO_DPL) && (KICK_T_DRIVE(k) || dt_pos() || dt_table() || kwv_at(set.kslot)->scan || KICK_T_SCREECH(k) || KICK_T_TAIL(k));
-        case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[set.kslot % KICK_MEMS].type && set2.kwr[set.kslot % KICK_MEMS].mix;
+        case BKF_DPL: return !(x->xoff & KO_DPL) && (KICK_T_DRIVE(k) || dt_pos() || dt_table() || kwv_now()->scan || KICK_T_SCREECH(k) || KICK_T_TAIL(k));
+        case BKF_WRK: return !(x->xoff & KO_WRK) && set2.kwr[ks_now()].type && set2.kwr[ks_now()].mix;
         case BKF_MBD: return 0;          /* (MB DRIVE out on 9 Dec 2026: a key still set to it does nothing) */
         case BKF_DEN: return !(x->xoff2 & KO2_DEN) && p->de[0];
         default:
 #if LB_KM2                                /* (22 Dec 2026: PUNCH or HIT a mode: its own level) */
         {
-            const kick_src_t *s = k2_at(set.kslot);
+            const kick_src_t *s = k2_now();
             if (f != BKF_GRT && !(x->xoff2 & KO2_MOD) && (f == BKF_PNC ? s->punch : s->hit))
                 return !(x->xoff2 & (KO2_PNC << (f - BKF_PNC))) && (f == BKF_PNC ? s->p[0] : s->h[0]);
         }
@@ -1611,8 +1611,8 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
     }
 #if LB_KM2
     if (f == BKF_MOD) {                  /* (22 Dec 2026: a mode of SUB, PUNCH or HIT heard) */
-        const kick_src_t *s = k2_at(set.kslot);
-        return !(kpx_at(set.kslot)->xoff2 & KO2_MOD) && (s->sub || s->punch || s->hit);
+        const kick_src_t *s = k2_now();
+        return !(kpx_now()->xoff2 & KO2_MOD) && (s->sub || s->punch || s->hit);
     }
     if (f == BKF_AIR)
         return k2_air != 0u;
@@ -1622,16 +1622,16 @@ static int bkf_lit(uint32_t f, const brk_status_t *st)
         return k2_roll() != 0u;
 #endif
     if (f == BKF_MEQ) {                  /* (20 Dec 2026: the kick's MID EQ heard: a band's GAIN set, not switched off) */
-        const kick_px_t *x = kpx_at(set.kslot);
-        const kick_me_t *m = kme_at(set.kslot);
+        const kick_px_t *x = kpx_now();
+        const kick_me_t *m = kme_now();
         return !(x->xoff2 & KO2_MEQ) && (m->g[0] || m->g[1] || m->g[2] || m->g[3]);
     }
     if (f == BKF_PEQ) {                  /* (0.9.93: the kick's PRE EQ heard: a band set, not switched off) */
-        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_px_t *x = kpx_now();
         return !(x->xoff & 2u) && (x->eq_g[0] || x->eq_g[1] || x->eq_g[2]);
     }
     if (f == BKF_XSB)                    /* (0.9.86: the kick's SUB SPLIT heard: an X FREQ, not switched off) */
-        return kpx_at(set.kslot)->xo && !(kpx_at(set.kslot)->xoff & 1u);
+        return kpx_now()->xo && !(kpx_now()->xoff & 1u);
     if (f == BKF_SPL)                    /* (0.9.78: the break playing's SPLIT on) */
         return split_on() != 0u;
     if (f == BKF_CHS)                    /* (0.9.76: CHAOS heard: the switch on and something set) */

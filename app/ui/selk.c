@@ -221,7 +221,7 @@ static void selk_value(uint32_t f, int i, char *t)
     }
 #endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's gains and frequencies, BRK FLT; 0.9.86 X FREQ) */
-        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_px_t *x = kpx_now();
         uint32_t b = (f - SK_PRE) % 3u;
         if (i)
             return;
@@ -246,10 +246,7 @@ static void selk_value(uint32_t f, int i, char *t)
         else if (f >= SK_PRE + 3u)
             hz_text(kpx_hz(x, b), t);
         else {
-            if (x->eq_g[b] > 0)
-                text_cat(t, "+");
-            int_text(x->eq_g[b], t + (x->eq_g[b] > 0 ? 1 : 0));
-            text_cat(t, " DB");
+            num_sgn(x->eq_g[b], t, " DB");
         }
         return;
     }
@@ -277,10 +274,7 @@ static void selk_value(uint32_t f, int i, char *t)
     if (f >= 9u) {                       /* LOAF BREAKER: TUNE, DECAY, REV BASS, GLIDE, CLEAN SUB, MORPH */
         int32_t x = f == 9u ? set.ksyn[KS_TUNE] : 0;
         if (f == 9u && i == 0) {
-            if (x > 0)
-                text_cat(t, "+");
-            int_text(x, t + (x > 0 ? 1 : 0));
-            text_cat(t, " ST");
+            num_sgn(x, t, " ST");
         } else if (f == 10u && i == 0) {
             num_unit((int32_t)(kick_decay_ms(KL_SUB, set.kick.l[KL_SUB].decay) + 0.5f), t, " MS");
         } else if (f == 11u && i < 3) {
@@ -317,9 +311,7 @@ static void selk_value(uint32_t f, int i, char *t)
             num_unit((int32_t)(500.0f * brk_exp2f_c((float)v * 0.0332f) + 0.5f), t, " HZ");
         }
     } else if (sk_signed(f, i) && !(i == 1 || (f == 1u && i == 2))) {
-        if (sv > 0)
-            text_cat(t, "+");
-        int_text(sv, t + (sv > 0 ? 1 : 0));
+        num_sgn(sv, t, 0);
     } else if (i == 0) {                 /* the amount */
         if (!v)
             text_cat(t, "OFF");
@@ -357,7 +349,7 @@ static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
         return k2_norm(sk_k2(f, i));
 #endif
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's, BRK FLT) */
-        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_px_t *x = kpx_now();
         uint32_t b = (f - SK_PRE) % 3u;
         return i ? 0.0f : f >= SK_PREQ ? (float)(*kpx_q((kick_px_t *)x, f - SK_PREQ) + 8) * 0.05f : f == SK_GATE ? (set.gate && set.gate < 100u ? (float)set.gate * 0.01f : 1.0f) : f == SK_XO ? (float)x->xo / (float)KICK_XO_N : f == SK_BFLT ? (set.fx.dj + 1.0f) * 0.5f :
                f >= SK_PRE + 3u ? (float)(x->eq_f[b] - KPX_FLO[b]) / (float)(KPX_FHI[b] - KPX_FLO[b]) :
@@ -444,7 +436,7 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         return;
     }
     if (f >= SK_PRE) {                   /* (0.9.85: the PRE EQ's gains, 1 dB a detent, and frequencies, a semitone) */
-        kick_px_t *x = kpx_at(set.kslot);
+        kick_px_t *x = kpx_now();
         uint32_t b = (f - SK_PRE) % 3u;
         if (i)
             return;

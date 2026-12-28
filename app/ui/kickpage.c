@@ -174,14 +174,14 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     static const uint8_t Y[4] = {KL_SUB, KL_GRIT, KL_CLICK, KL_PUNCH};
     const kick_t *k = &set.kick;
     const kick_layer_t *l = &k->l[i == MR_SUB ? KL_SUB : Y[(i - MR_SFX) & 3u]];   /* (its layer: at LEVEL 0 nothing of it is heard) */
-    const kick_wv_t *w = kwv_at(set.kslot);
+    const kick_wv_t *w = kwv_now();
     if (mr_dead(i))
         return 0;
     switch (i) {
     case MR_GRIT: return mr_grit();
     case MR_STACK: return klab.cur.src != 0u;
-    case MR_DENV: return set2.kps[set.kslot % KICK_MEMS].de[0] != 0u;
-    case MR_TOK: return kx2_at(set.kslot)->tok != 0u;
+    case MR_DENV: return set2.kps[ks_now()].de[0] != 0u;
+    case MR_TOK: return kx2_now()->tok != 0u;
     case MR_WAVE: return dt_table() || dt_pos() % 10u || (KICK_WV_ON(w) && w->scan);   /* (a table, or between two of TYPE's curves) */
     case MR_SFX: case MR_PFX: if (l->fx == KFX_DRIVE) return 0;   /* (their DRIVE has its card: DRIVE, PUNCH) */
     /* fall through */
@@ -192,7 +192,7 @@ static int mr_on(uint32_t i)             /* is it in use, on the kick playing? *
     case MR_PUNCH: case MR_SUB: return l->level >= 0.005f && brk_fabsf(l->tone - 0.5f) > 0.005f;
     case MR_CLEAN: return set.csub || set.kmorph;
 #if LB_KM3
-    case MR_CLIP: return kme_at(set.kslot)->clip != 0u;
+    case MR_CLIP: return kme_now()->clip != 0u;
 #endif
     case MR_SCR: return KICK_TERROR2(k) && (KICK_T2_SUB(k) || KICK_T2_SCREAM(k) || KICK_T2_PUSH(k));
 #if LAY_CPU
@@ -257,9 +257,9 @@ static void ka_value(uint32_t a, char *t)
 {
     pos_t w;
     int i;
-    if (a == K_(37, 1) && kpx_at(set.kslot)->xo) {   /* (X FREQ held off by its key: what comes back, as every other card) */
+    if (a == K_(37, 1) && kpx_now()->xo) {   /* (X FREQ held off by its key: what comes back, as every other card) */
         t[0] = 0;
-        hz_text(35.0f + 5.0f * (float)kpx_at(set.kslot)->xo, t);
+        hz_text(35.0f + 5.0f * (float)kpx_now()->xo, t);
         return;
     }
     i = ka_in(&w, a);
@@ -398,7 +398,7 @@ static const uint8_t OF[][7] = {
 #define OF_N (sizeof OF / sizeof OF[0])
 static uint8_t *of_at(uint32_t i)
 {
-    kick_px_t *x = kpx_at(set.kslot);
+    kick_px_t *x = kpx_now();
     return OF[i][1] < 0x10u ? &set.selk_hi : OF[i][1] < 0x20u ? &x->xoff : &x->xoff2;
 }
 static uint32_t of_by(uint32_t i)        /* 0: it plays; 1 a key of the player's holds it off; 2 no key can put it back: 0.9.138's CPU page, PEQ's or
@@ -624,7 +624,7 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
         if (l)
             ld_turn(l, d);
         else
-            wr_type(wheel_step(set2.kwr[set.kslot % KICK_MEMS].type, d, WR_W, sizeof WR_W));
+            wr_type(wheel_step(set2.kwr[ks_now()].type, d, WR_W, sizeof WR_W));
         dirty();
         changed_kick();
     } else {
@@ -674,7 +674,7 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
         fx_reset();
         pos_put(&w);
     } else if (p >= KD_PRE) {
-        int8_t *g = p == KD_PRE ? &kpx_at(set.kslot)->eq_g[b] : p == KD_MID ? &kme_at(set.kslot)->g[me_band & 3u] : 0;
+        int8_t *g = p == KD_PRE ? &kpx_now()->eq_g[b] : p == KD_MID ? &kme_now()->g[me_band & 3u] : 0;
         float *f = &set.keq[kq_b[1] < 3u ? KEQ_G[kq_b[1]] : 7u];
         uint8_t id = (uint8_t)(p == KD_MID ? me_band : a);   /* (which band of which EQ) */
         int back = u.t && u.k == set.kslot + 1u && u.a == id && plat_ms() - u.t < 4000u;
@@ -721,7 +721,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
     char t[64];
     const felucca_font_t *f = &FONT_XS;
     uint32_t i, k, by, own = 0u, p = pg_part();
-    int32_t x = 12 + text_w(&FONT_B, "KICK 10"), y = kp_words()[0] ? 15 : 0, w = y ? 228 : 190 - x;
+    int32_t x = 12 + w_b("KICK 10"), y = kp_words()[0] ? 15 : 0, w = y ? 228 : 190 - x;
     t[0] = 0;
     for (k = 4u; k--; )
         if ((by = of_a(KO_ON ? kick_part() * 4u + k : kp_addr(p, k))))
@@ -733,7 +733,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
             of_say(own - 1u, t);
             text_cat(t, OFF_KEY);
         }
-        i = (uint32_t)text_w(&FONT_B, t) + 12u;
+        i = (uint32_t)w_b(t) + 12u;
         i = i > 232u ? 232u : i;
         box_in(120 - (int32_t)i / 2, 78, (int32_t)i, 20, t, C_BLACK, C_WHITE, 2u);
         t[0] = 0;
@@ -744,7 +744,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
             continue;
         text_cat(t, k++ ? " " : "OFF: ");
         of_say(i, t);
-        if (text_w(&FONT_T, t) > w - 12) {   /* (no room for one more) */
+        if (w_t(t) > w - 12) {   /* (no room for one more) */
             t[n] = 0;
             text_cat(t, "..");
             break;
@@ -875,11 +875,11 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
     static uint8_t was[8][65536], now[8][65536];
     uint32_t i, j;
     if (!strcmp(cmd, "kpall")) {
-        kick_ps_t *h = &set2.kps[set.kslot % KICK_MEMS];
-        kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
-        kick_x2_t *x = kx2_at(set.kslot);
-        kick_px_t *q = kpx_at(set.kslot);
-        kick_me_t *m = kme_at(set.kslot);
+        kick_ps_t *h = &set2.kps[ks_now()];
+        kick_wr_t *w = &set2.kwr[ks_now()];
+        kick_x2_t *x = kx2_now();
+        kick_px_t *q = kpx_now();
+        kick_me_t *m = kme_now();
         for (i = 0; i < KICK_LAYERS; i++) {
             kick_layer_t *l = &set.kick.l[i];
             l->level = l->pitch = l->decay = l->tone = l->fa = l->fb = l->wet = 0.5f;
@@ -914,7 +914,7 @@ static int kp_cmd(const char *cmd, const char *a, const char *b)
             m->g[i] = 6;
         m->clip = KICK_GL_HARD;
         m->push = 10u;
-        *kwv_at(set.kslot) = (kick_wv_t){35u, KICK_WV_TAG | 1u, 20, 0u};
+        *kwv_now() = (kick_wv_t){35u, KICK_WV_TAG | 1u, 20, 0u};
 #if LB_AG
         ag_ps(set.kslot)->old[4] = (uint8_t)-3;
 #endif

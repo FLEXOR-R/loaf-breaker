@@ -266,7 +266,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
     }
     if (cmd == 7u) {                     /* ED_INFO */
         o[k++] = 1u;
-        o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+        o[k++] = (uint8_t)ks_now();
         o[k++] = (uint8_t)playing_now();
         n = LB_NOKICK ? 0u : 8u;         /* the KICK's seven tabs, then MORE's settings: their numbers ED_PG, ED_MR; 1, + 2 in use now */
         o[k++] = (uint8_t)n;
@@ -360,7 +360,7 @@ static void ed_seq(uint32_t code)
     o[k++] = (uint8_t)pat_len();
     for (d = 0; d < NDRUMS; d++)
         o[k++] = (uint8_t)drum_bars(p, d);
-    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = (uint8_t)ks_now();
     for (d = 0; d < 3u; d++)
         o[k++] = LB_CUT_DRUMS ? 0u : (uint8_t)*perc_slot(d);
     o[k++] = (uint8_t)NOVICE;
@@ -480,7 +480,7 @@ static uint32_t edx_status(uint8_t *o, const uint8_t *u, uint32_t len)
     o[k++] = (uint8_t)total;
     o[k++] = (uint8_t)(total >> 8);
     o[k++] = (uint8_t)(int8_t)(din > 127 ? 127 : din);
-    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = (uint8_t)ks_now();
     o[k++] = NOVICE;
     o[k++] = (uint8_t)((set_dirty ? 1u : 0u) | (grp_changed() ? 2u : 0u));
     o[k++] = (uint8_t)(set.bkeys.bk[BK_BHALF] & 1u);
@@ -784,7 +784,7 @@ static uint32_t edx_model(uint8_t *o)
     o[k++] = ui.mpage;
     o[k++] = ui.gpage;
     o[k++] = ui.einst;
-    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = (uint8_t)ks_now();
     o[k++] = rec_step;
     o[k++] = pl_dbar;
     o[k++] = (uint8_t)playing_now();
@@ -796,7 +796,7 @@ static uint32_t edx_model(uint8_t *o)
 static int ed_clip(uint32_t op, uint32_t what)
 {
     if (what == 0u) {
-        const int cur = (int)(set.kslot % KICK_MEMS);
+        const int cur = (int)ks_now();
         if (op == 1u) { clip_kick = -1; kick_clip(); return 1; }
         if (clip_kick >= 0 && clip_kick != cur) { kick_clip(); return 1; }
         app_say("PASTE", clip_kick < 0 ? "COPY A KICK FIRST" : "PICK ANOTHER KICK");

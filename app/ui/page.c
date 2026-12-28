@@ -298,7 +298,7 @@ static void pg_chips(void)
     q = t == 6u && ROW[r].door == D_DR ? (n + 1u) / 2u : 0u;
     if (q) {
         const uint32_t two = p - ROW[r].first >= q, i0 = two ? q : 0u, i1 = two ? n : q;
-        cv_begin(240, 18, C_BLACK);
+        cv_new(18);
         f = &FONT_XS;
         for (w = 14u, i = i0; i < i1; i++)
             w += (uint32_t)text_w(f, pg_chip(r, ROW[r].first + i)) + 2u;
@@ -322,12 +322,12 @@ static void pg_chips(void)
         }
         if (!two)
             text_fit(&FONT_XS, x, 0, 12, 15, ">", C_GRAY, 0);
-        cv_blit(0, CHIP_Y);
+        cv_put(CHIP_Y);
         return;
     }
 #endif
     w = w < 232u ? 232u - w : 0u;        /* (the room left, shared) */
-    cv_begin(240, 18, C_BLACK);
+    cv_new(18);
     for (i = 0; i < ROW[r].n; i++) {
         const char *c = pg_chip(r, ROW[r].first + i);
         int on = ROW[r].first + i == p;
@@ -342,7 +342,7 @@ static void pg_chips(void)
         pg_litn = (int)k;
 #endif
     }
-    cv_blit(0, CHIP_Y);
+    cv_put(CHIP_Y);
 }
 
 /* the line each button was left on (EDIT's three groups apart), the part each line was left on */
@@ -650,7 +650,7 @@ static void tr_draw(const brk_status_t *st, uint32_t now)
     for (y = pg_top(); y < pg_end(); y += n) {
         n = pg_end() - y < 60u ? pg_end() - y : 60u;
         cv_begin(240, n, C_BLOCK);
-        cv_blit(0, y);
+        cv_put(y);
     }
     tr.v[TR_DRAW]++;
 }
@@ -801,7 +801,7 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
                                 v[1][j][0] = 0, knob_value((int)j, v[1][j]);
                             ok |= kp_moved() || pg_part() != p ? 1u : 0u;
                             if (nh_is(page_why(k)) && !as_lock_t && (strncmp(head_l[1], NOT_HEARD, sizeof NOT_HEARD - 1u) ||
-                                text_w(&FONT_XS, head_l[0]) > 212 || text_w(&FONT_XS, head_l[1]) > 212)) {
+                                w_xs(head_l[0]) > 212 || w_xs(head_l[1]) > 212)) {
                                 bad++;
                                 printf("  turnall: the header: %s / %s\n", head_l[0], head_l[1]);
                             }

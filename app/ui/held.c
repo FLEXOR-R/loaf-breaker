@@ -109,7 +109,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
         uint32_t id = pad == BKF_MOD ? K2_MSUB + (uint32_t)(k == 3 ? 2 : k) : K2_ROLL;
         if (d) {
             if (pad == BKF_MOD)          /* (its own key held, a mode turned: heard) */
-                kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;
+                kpx_now()->xoff2 &= (uint8_t)~KO2_MOD;
             k2_turn(id, d);
         } else
             k2_value(id, t);
@@ -117,7 +117,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
     }
     if (pad == BKF_RSB) {                /* (its amount: the kick's own ROLL SUB when it has one, else the key's; the key
                                           * does the off: 5 at least) */
-        kick_src_t *s = k2_at(set.kslot);
+        kick_src_t *s = k2_now();
         if (d) {
             uint32_t r = s->roll ? s->roll : dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u;
             *(s->roll ? &s->roll : &dx.rsa) = (uint8_t)clamp((int32_t)r + d * 5, 5, 100);
@@ -136,7 +136,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
     if (d && k == 3)                     /* (LATCH: AIR's bit 0 on, CRACK's bit 1 off: on at first) */
         dx.airl = (uint8_t)((dx.airl & ~(1u << cr)) | ((uint32_t)(d > 0) ^ cr) << cr);
     else if (d && k == 1)                /* (CRACK's LENGTH) */
-        dx.crkt = (uint8_t)(1 + clamp((int32_t)k2_crk_time() + d * 5, 0, 100));
+        dx.crkt = (uint8_t)(1 + c100((int32_t)k2_crk_time() + d * 5));
     else if (d) {
         uint8_t *on = cr ? &k2_crk : &k2_air, n = (uint8_t)clamp((int32_t)(cr ? k2_crk_key() : k2_air_key()) + d * 5, 5, 100);
         *(cr ? &dx.crk : &dx.air) = n;
@@ -366,7 +366,7 @@ static const char *no_kick_why(void)     /* (no kick in the pattern playing, nor
 }
 static const char *pad_mute_why(int f)
 {
-    const uint32_t s = set.kslot % KICK_MEMS, bp = set2.pl_cur % PL_WHEEL, e = arpk_fx(arpk_focus());
+    const uint32_t s = ks_now(), bp = set2.pl_cur % PL_WHEEL, e = arpk_fx(arpk_focus());
     const kick_px_t *x = kpx_at(s);
     const kick_me_t *m = kme_at(s);
     const kick_t *k = &set.kick;

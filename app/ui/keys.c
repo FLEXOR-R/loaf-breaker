@@ -179,7 +179,7 @@ static void draw_key_band(int key, const brk_status_t *st, int32_t top)
     int32_t x, a, z, cur = 0, n;
     uint32_t c;
     int live = st->key == key, once = ks->mode % BRK_KEY_MODES == KEY_ONESHOT;
-    cv_begin(240, FX_PB, C_BLACK);
+    cv_new(FX_PB);
     cv_oy = -top;                        /* (this band's rows of the picture) */
     if (b && b->len && b->pcm) {
         key_window(b, key, &lo, &w);
@@ -201,13 +201,13 @@ static void draw_key_band(int key, const brk_status_t *st, int32_t top)
                 float rel = (float)b->slice[c] - lo;
                 rel += rel <= 0.0f ? (float)b->len : 0.0f;
                 if (rel < w)
-                    cv_rect(a + (int32_t)(rel / w * cw), FX_H - 6, 1, 6, C_GRAY);
+                    cv_vl(a + (int32_t)(rel / w * cw), FX_H - 6, 6, C_GRAY);
             }
             if (cur-- == 0 && live) {    /* (this one plays) */
                 cv_rect(a, 0, z - a, 2, C_WHITE);
                 cv_rect(a, FX_H - 2, z - a, 2, C_WHITE);
-                cv_rect(a, 0, 1, FX_H, C_WHITE);
-                cv_rect(z - 1, 0, 1, FX_H, C_WHITE);
+                cv_vl(a, 0, FX_H, C_WHITE);
+                cv_vl(z - 1, 0, FX_H, C_WHITE);
                 cv_rect(a + (int32_t)ph, 2, 2, FX_H - 4, C_HI);
             }
             if (once)
@@ -237,7 +237,7 @@ static void draw_key_band(int key, const brk_status_t *st, int32_t top)
                 text_cat(t, v);
             }
         }
-        if (!KEYL && (!own || x + text_w(&FONT_XS, mode) + 12 + text_w(&FONT_XS, t) < (ks->pitch ? 190 : 236)))
+        if (!KEYL && (!own || x + w_xs(mode) + 12 + w_xs(t) < (ks->pitch ? 190 : 236)))
             x = fx_label(x, mode, C_GRAY);
         if (t[0])
             fx_label(x, t, C_AMB);
@@ -247,7 +247,7 @@ static void draw_key_band(int key, const brk_status_t *st, int32_t top)
         }
     }
     cv_oy = 0;
-    cv_blit(0, fx_top() + (uint32_t)top);
+    cv_put(fx_top() + (uint32_t)top);
 }
 
 /* (drawn in two bands of FX_PB rows: the canvas is 60 rows) */

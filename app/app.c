@@ -261,6 +261,8 @@ static float rel_ms(uint32_t v) { return 20.0f * brk_exp2f_c((float)(v > 100u ? 
 #define SET_SIZE_MIN offsetof(settings_t, rsv2)   /* the shortest save that loads: CHP7's first size */
 _Static_assert(sizeof(settings_t) <= 3840u, "a store object holds 3840 bytes");
 static settings_t set;
+/* (27 Dec 2026, for room: 70 places worked it out, a load and a division each) the kick memory playing, 0 .. 19; below, its lines in the stores */
+static __attribute__((noinline)) uint32_t ks_now(void) { return set.kslot % KICK_MEMS; }
 static volatile float nte_kf = 1.0f;     /* (8 Dec 2026) the NTE key sounding: the kick's hits' factor (the render's) */
 static int8_t nte_bs;                    /* and the semitones it adds to the breaks' PITCH (brk_pitch) */
 /* LOAF BREAKER (11 Nov 2026, FLEXOR): the black keys' functions, BKF_*: the eleven pads (brk.h PAD_*: FREEZE and DUB
@@ -1002,7 +1004,7 @@ static void km2_lab_clear(void);
 static uint8_t klab_solo;                /* STACK's SOLO (not saved): 0 both, 1 the attack, 2 the tail */
 /* LOAF BREAKER (0.9.45, FLEXOR's Kick Lab 2): each kick's TOK and TAIL GATE (kick.h kick_x2_t), KICK 1..20, their own
  * store object (OBJ_KX2: the KICK LAB's object kept as it was, so no save is lost); the kick playing's is its memory's
- * (kx2_at(set.kslot)). A save before them: all 0, every kick as it sounded */
+ * (kx2_now()). A save before them: all 0, every kick as it sounded */
 #define KX2_MAGIC 0x3258324Bu            /* "K2X2" */
 #if LB_BIG                               /* (LOAF BREAKER's VST: every break of the library its white keys and split; a
                                           * split's break B in 8 bits: sp 16-bit, bit 15 on, bits 8-9 the bars) */
@@ -1173,7 +1175,9 @@ static int kx2_load(uint32_t n)
 #define kx2_load(n) lbs_load(OBJ_KX2, &kx2, (n))
 #endif
 static kick_x2_t *kx2_at(uint32_t k) { return &kx2.m[k % KICK_MEMS]; }
+static __attribute__((noinline)) kick_x2_t *kx2_now(void) { return kx2_at(ks_now()); }
 static kick_px_t *kpx_at(uint32_t k) { return &kx2.px[k % KICK_MEMS]; }   /* (0.9.82: its PRE EQ, SUB SPLIT) */
+static __attribute__((noinline)) kick_px_t *kpx_now(void) { return kpx_at(ks_now()); }
 /* LOAF BREAKER (0.9.71, FLEXOR: each break its own white keys, "afin de mieux chopper"): set.keys holds the break
  * playing's (wk_brk), the others in kx2.wk, packed: LENGTH bits 0-3, DECAY 4-7, MODE 8-9, PITCH + 12 10-14, bit 15 set.
  * A break change stores the keys into their break and reads the next one's (wk_follow); SAVE keeps them all (OBJ_KX2) */
@@ -1529,9 +1533,12 @@ static void wk_follow(void)              /* (the keys to the break chosen, set.b
             brk_keyset(k, &set.keys[k]);
 }
 static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
+static __attribute__((noinline)) kick_wv_t *kwv_now(void) { return kwv_at(ks_now()); }
 static kick_me_t *kme_at(uint32_t k);   /* (19 Dec 2026: its MID EQ and GLUE) */
+static __attribute__((noinline)) kick_me_t *kme_now(void) { return kme_at(ks_now()); }
 #if LB_KM2
 static kick_src_t *k2_at(uint32_t k);   /* (22 Dec 2026: its MOTEUR 2 modes and settings, after dx) */
+static __attribute__((noinline)) kick_src_t *k2_now(void) { return k2_at(ks_now()); }
 static uint32_t k2_crk_time(void);
 #endif
 #if LB_KM2
@@ -1763,8 +1770,8 @@ static int co_off(uint32_t s);
  * kick's HQ, DISTO and SCREAM worked out at twice the rate (KICK › MORE › CPU K4, the CUSTOMs' alone): set2.kps' unread
  * old[2] HQ_TAG, anything else off (an older save, a built-in PRESET, RESET KICK: kps cleared); COPY copies it */
 #define HQ_TAG 0xB5u
-static int hq_on(void) { return set2.kps[set.kslot % KICK_MEMS].old[2] == HQ_TAG; }
-static void hq_put(int on) { set2.kps[set.kslot % KICK_MEMS].old[2] = (uint8_t)(on ? HQ_TAG : 0u); }
+static int hq_on(void) { return set2.kps[ks_now()].old[2] == HQ_TAG; }
+static void hq_put(int on) { set2.kps[ks_now()].old[2] = (uint8_t)(on ? HQ_TAG : 0u); }
 #endif
 static void klab_send(void)              /* the LAB to the engine, STACK's attack with it (its kick memory's) */
 {
@@ -1777,9 +1784,9 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
             l.filt = 0u;
         kick_set_lab(&l);
     }
-    kick_set_x2(kx2_at(set.kslot));      /* (0.9.45: its TOK and TAIL GATE) */
+    kick_set_x2(kx2_now());      /* (0.9.45: its TOK and TAIL GATE) */
     {                                    /* (0.9.82: its PRE EQ and SUB SPLIT; 0.9.86 XSB off: no split, X FREQ kept) */
-        kick_px_t x = *kpx_at(set.kslot);
+        kick_px_t x = *kpx_now();
         if (x.xoff & 1u)
             x.xo = 0u;
         if ((x.xoff & 2u) || co_off(KICK_CO_PREEQ))   /* (0.9.93 PEQ off: the bells flat, their settings kept; the CPU
@@ -1791,8 +1798,8 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
     }
     {                                    /* (2 Dec 2026: its WRECK, MB DRIVE, HARMONICS, DRIVE ENV; 4 Dec 2026, the WRK
                                           * MBD HRM DEN keys: each off, its settings kept) */
-        kick_wr_t w = set2.kwr[set.kslot % KICK_MEMS];
-        kick_ps_t p = set2.kps[set.kslot % KICK_MEMS];
+        kick_wr_t w = set2.kwr[ks_now()];
+        kick_ps_t p = set2.kps[ks_now()];
         if (ko_off(KO_WRK, BKF_WRK) || co_off(KICK_CO_WRECK))
             w.type = 0u;
         if (ko_off(KO_HRM, BKF_HRM) || co_off(KICK_CO_HARM))
@@ -1802,14 +1809,14 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
         kick_set_wr(&w);
         kick_set_ps(&p);
         {                                /* (9 Dec 2026: DISTO's wavetable; the DPL key off: CLASSIC FOLD, as D+ off) */
-            kick_wv_t v = *kwv_at(set.kslot);
+            kick_wv_t v = *kwv_now();
             if (ko_off(KO_DPL, BKF_DPL))
                 memset(&v, 0, sizeof v);
             kick_set_wv(&v);
         }
         {                                /* (19 Dec 2026: MID EQ, GLUE; 20 Dec 2026, the MEQ key off: the bands flat, their
                                           * settings and GLUE kept) */
-            kick_me_t m = *kme_at(set.kslot);
+            kick_me_t m = *kme_now();
             if (ko2_off(KO2_MEQ, BKF_MEQ))
                 memset(m.g, 0, sizeof m.g);
             kick_set_me(&m);
@@ -1821,7 +1828,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
 #if LB_KM2
     {                                    /* (22 Dec 2026, MOTEUR 2: its modes; the MOD key off: its 909 back, their
                                           * settings kept; a layer's or SCREAM's key off: what they add off with it) */
-        kick_src_t s = *k2_at(set.kslot);
+        kick_src_t s = *k2_now();
         if (ko2_off(KO2_MOD, BKF_MOD))
             s.sub = s.punch = s.hit = 0u;
         if (ko2_off(KO2_PNC, BKF_PNC))
@@ -1839,7 +1846,7 @@ static void klab_send(void)              /* the LAB to the engine, STACK's attac
 #endif
     if (!klab.cur.src || co_off(KICK_CO_STACK))
         kick_set_stack(0, 0, 0);
-    else if (n == set.kslot % KICK_MEMS)   /* (its own: the kick playing, as it is) */
+    else if (n == ks_now())   /* (its own: the kick playing, as it is) */
         kick_set_stack(&set.kick, set.ksyn, &klab.cur);
     else
         kick_set_stack(kmem_at(n), ksmem_at(n), klmem_at(n));
@@ -1885,8 +1892,8 @@ static int bk_has(uint32_t f)            /* (a black key of the layout in use do
                                           * SUB layer's effect, whichever) off, its settings kept; each kick its own) */
 /* (4 Dec 2026) the sculpting keys' switches (kx2.px xoff bits 2-7, xoff2 bits 0-3), heard only where a key of the
  * layout (or SEL / REC layer) does it, as DST's */
-static int ko_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff & bit) && bk_has(f); }
-static int ko2_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff2 & bit) && bk_has(f); }
+static int ko_off(uint32_t bit, uint32_t f) { return (kpx_now()->xoff & bit) && bk_has(f); }
+static int ko2_off(uint32_t bit, uint32_t f) { return (kpx_now()->xoff2 & bit) && bk_has(f); }
 /* (10 Dec 2026, FLEXOR: "pour pouvoir en fait en éteindre un ou deux si jamais ils changent pas grand chose au son,
  * mais que ils prennent de la place sur le CPU") KICK › MORE › CPU's switches: each kick's (set2.kps[].co, saved with
  * it, copied with COPY, cleared with its PRESET / RESET KICK), a bit a stage from KICK_CO_DISTO, the stage off and its
@@ -1895,13 +1902,13 @@ static int ko2_off(uint32_t bit, uint32_t f) { return (kpx_at(set.kslot)->xoff2 
 #define CO_TAG 0xC9u
 static uint32_t co_mask(void)
 {
-    const kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+    const kick_ps_t *p = &set2.kps[ks_now()];
     return p->co_tag == CO_TAG ? (uint32_t)p->co[0] | (uint32_t)p->co[1] << 8 : 0u;
 }
 static int co_off(uint32_t s) { return (int)(co_mask() >> (s - 1u) & 1u); }   /* (s a KICK_CO_*, from DISTO) */
 static void co_put(uint32_t m)
 {
-    kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+    kick_ps_t *p = &set2.kps[ks_now()];
     p->co_tag = (uint8_t)(m ? CO_TAG : 0u);
     p->co[0] = (uint8_t)m;
     p->co[1] = (uint8_t)(m >> 8);
@@ -1926,7 +1933,7 @@ static int32_t lu_trim_of(uint32_t k)    /* (half dBs) */
 static int32_t lu_trim(void) { return lu_trim_of(set.kslot); }
 static void lu_trim_put(int32_t s)
 {
-    kick_ps_t *p = &set2.kps[set.kslot % KICK_MEMS];
+    kick_ps_t *p = &set2.kps[ks_now()];
     s = s < -48 ? -48 : s > 24 ? 24 : s;
     p->old[0] = (uint8_t)(s ? LU_TAG : 0u);
     p->old[1] = (uint8_t)(int8_t)s;
@@ -1994,7 +2001,7 @@ static void ag_post(void)                /* (the kick playing's gain, and the re
 }
 static void ag_sent(void)                /* (kick_send: the kick handed to the engine) */
 {
-    uint32_t k = set.kslot % KICK_MEMS;
+    uint32_t k = ks_now();
     uint8_t *v = &ag_ps(k)->old[3];
     ag_gen++;
     if (ag.k != k + 1u || ag_came) {     /* (another kick) */
@@ -2419,7 +2426,7 @@ static void kick_apply(void)
 {
     static const float FLAT[8] = {0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f};
     brk_fx_set_kick_eq(keq_flat ? FLAT : set.keq);
-    brk_fx_set_kick_eq_q(set2.kps[set.kslot % KICK_MEMS].keq_q[0], set2.kps[set.kslot % KICK_MEMS].keq_q[1]);   /* (2 Dec
+    brk_fx_set_kick_eq_q(set2.kps[ks_now()].keq_q[0], set2.kps[ks_now()].keq_q[1]);   /* (2 Dec
                                           * 2026: its shelves' Q, each kick's) */
     kick_send();                         /* (LOAF BREAKER: the kick, its SYNTH, MORPH and CLEAN SUB) */
     kick_set_bass((float)set.kbass[0] * (float)set.kbass[0] * 0.04f, (float)set.kbass[1] * 0.01f,
@@ -2871,7 +2878,7 @@ static uint32_t k2_crk_time(void) { return dx.crkt && dx.crkt <= 101u ? (uint32_
 enum { RS_OWN, RS_ON, RS_OFF };
 static uint32_t k2_roll(void)
 {
-    uint32_t r = k2_at(set.kslot)->roll, s = bk_has(BKF_RSB) ? dx.rs : RS_OWN;
+    uint32_t r = k2_now()->roll, s = bk_has(BKF_RSB) ? dx.rs : RS_OWN;
     return s == RS_OFF ? 0u : s == RS_ON && !r ? (dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u) : r;
 }
 static void k2_keys_clear(void)          /* (RESET: AIR, CRACK and RSB let go, their settings as they come) */
@@ -3263,7 +3270,7 @@ static kick_me_t *kme_at(uint32_t k) { return &kfxm.kme[k % KICK_MEMS]; }
  * type (an older firmware, the VST until it follows) */
 static uint32_t dt_table(void)
 {
-    const kick_wv_t *w = kwv_at(set.kslot);
+    const kick_wv_t *w = kwv_now();
 #if LB_CUT_WT
     return 0u * (uint32_t)KICK_WV_ON(w);  /* (the CUSTOM: CLASSIC alone) */
 #else
@@ -3272,7 +3279,7 @@ static uint32_t dt_table(void)
 }
 static uint32_t dt_pos(void)
 {
-    const kick_wv_t *w = kwv_at(set.kslot);
+    const kick_wv_t *w = kwv_now();
     uint32_t t = KICK_T_TYPE(&set.kick);
     if (KICK_WV_ON(w))
         return w->pos > KICK_WV_POS ? KICK_WV_POS : w->pos;
@@ -3281,7 +3288,7 @@ static uint32_t dt_pos(void)
 static void dt_set(uint32_t table, uint32_t pos)
 {
     static const uint8_t LEG[KICK_WT_TABLES * KICK_WT_CURVES] = KICK_WT_LEGS;
-    kick_wv_t *w = kwv_at(set.kslot);
+    kick_wv_t *w = kwv_now();
     if (!KICK_WV_ON(w))
         w->scan = 0;
     table %= KICK_WT_TABLES;
@@ -3363,9 +3370,9 @@ static void kmem_extras(void)            /* (every memory: a new FM-1, RESET ALL
     uint32_t k;
     for (k = 0; k < KICK_MEMS; k++)
         kmem_extra(k);
-    klab.cur = *klmem_at(set.kslot % KICK_MEMS);   /* (the kick playing's LAB: its memory's) */
+    klab.cur = *klmem_at(ks_now());   /* (the kick playing's LAB: its memory's) */
     for (k = 0; k < KS_N; k++)
-        set.ksyn[k] = ksmem_at(set.kslot % KICK_MEMS)[k];
+        set.ksyn[k] = ksmem_at(ks_now())[k];
 }
 static uint8_t bu_held;                  /* (a backup streaming over USB: no saving meanwhile, backup.c) */
 static int km2_save(void)                /* (KICK 11-20; the motions behind them in the same object: no longer played,

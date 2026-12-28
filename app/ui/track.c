@@ -67,7 +67,7 @@ static void trk_kick_go(uint32_t i, int now)   /* a pattern item coming: its own
 {
     uint32_t k = *trk_kick(i);
     trk_kick_due = 0u;
-    if (!k || k > KICK_MEMS || k - 1u == set.kslot % KICK_MEMS)
+    if (!k || k > KICK_MEMS || k - 1u == ks_now())
         return;
     if (now)
         kick_mem_go(k - 1u);
@@ -859,7 +859,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
     for (c = 0u; c < 8u; c++) {
         int32_t x = 1 + (int32_t)c * 30;
         chain_name(t, brk, c);
-        cv_text(x + (28 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, (int32_t)c == run ? C_HI
+        cv_xs(x + (28 - w_xs(t)) / 2, 2, t, (int32_t)c == run ? C_HI
                 : brk || c == (ui.chn_c & 7u) || chain_ok(c) || !chain_count(c) ? C_GRAY : C_LINE);   /* (15 Dec 2026: a pattern chain
                                           * that can't play, not 4 or 8, dim; 24 Dec: never the one being written) */
         for (r = 0u; r < 8u; r++) {
@@ -870,7 +870,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
             if (v || now)
                 cv_rect(x, y, 28, ch, bg);
             else
-                cv_rect(x + 10, y + ch / 2, 8, 1, C_LINE);
+                cv_hl(x + 10, y + ch / 2, 8, C_LINE);
             if (c == (ui.chn_c & 7u) && r == ui.chn_r)
                 cv_frame(x - 1, y - 1, 30, ch + 2, C_WHITE);
             if (v) {
@@ -883,7 +883,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                 }
                 for (n = 0u; t[n]; n++)
                     ;
-                while (n > 1u && text_w(&FONT_T, t) > 27)   /* (a preset's long name cut to the cell) */
+                while (n > 1u && w_t(t) > 27)   /* (a preset's long name cut to the cell) */
                     t[--n] = 0;
                 text_in(x, y, 28, ch, t, now || nxt ? C_BLACK : C_WHITE, 0, 0);
             }
@@ -1055,14 +1055,14 @@ static void env_draw(const brk_status_t *st, uint32_t now)
     uint32_t y0 = pg_top(), y1 = pg_end(), y;
     (void)st, (void)now;
     for (y = y0; y < y1; y += 60u) {     /* (the canvas holds 60 rows) */
-        cv_begin(240, y1 - y < 60u ? y1 - y : 60u, C_BLACK);
+        cv_new(y1 - y < 60u ? y1 - y : 60u);
         cv_oy = (int32_t)y0 - (int32_t)y;
         if (pg_row() == R_CN)
             chain_picture();
         else
             drop_picture();
         cv_oy = 0;
-        cv_blit(0, y);
+        cv_put(y);
     }
 }
 static void drop_clip(void);             /* (main.c) */

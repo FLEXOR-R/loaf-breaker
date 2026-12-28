@@ -63,7 +63,7 @@ static void drop_word(int come)
 {
     drop_left = come ? (uint8_t)((drop_kpick || drop_akick() ? 1u : 0u) | (drop_bpick || dp_get(6u) ? 2u : 0u)) : 0u;
     drop_tpick = drop_bpick = drop_b0 = 0u;
-    drop_k0 = (uint8_t)(set.kslot % KICK_MEMS + 1u);
+    drop_k0 = (uint8_t)(ks_now() + 1u);
 }
 static int brk_held(void)                /* (24 Dec 2026: the break asked waits for the drop: all through the build; before it, where a hand picked one.
                                           * While a chain's drop waits for its bar, up to a round, its patterns bring theirs as ever) */
@@ -183,7 +183,7 @@ static int kick_pick_at_drop(int32_t d)
     if (!build_on() || !playing_now())
         return 0;
     k = drop_kpick ? drop_kpick - 1u : drop_akick() ? drop_akick() - 1u : drop_kick_back ? drop_kick_back - 1u :
-        set.kslot % KICK_MEMS;   /* (from yours,
+        ks_now();   /* (from yours,
                                           * the build's own kick playing or not) */
     drop_kpick = (uint8_t)((k + (d > 0 ? 1u : KICK_MEMS - 1u)) % KICK_MEMS + 1u);
     drop_last = 2u;
