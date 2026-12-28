@@ -2231,7 +2231,12 @@ static void page_cards(void)             /* (24 Dec 2026: a door of EDIT's: the 
     fc_dim = 0u;
     cv_blit(0, 44u + KV_PH);
 }
-static uint8_t strip_l;                  /* (the layer the black keys' strip shows: 1 SEL's, 2 REC's; app_frame) */
+static uint8_t strip_l;                  /* (the layer the black keys' strip shows: 1 SEL's, 2 REC's, 3 the two's; app_frame) */
+#if LB_BK4
+#define B4_STRIP strip_l == 3u ? b4_fn(i) :
+#else
+#define B4_STRIP
+#endif
 static void draw_foot(const brk_status_t *st)
 {
     uint32_t i, lay = ui.help ? 0u : pg_lay();   /* (SEL's card or REC's: the layer's keys and knobs, whole, on every page) */
@@ -2258,9 +2263,9 @@ static void draw_foot(const brk_status_t *st)
             ed = 1;                      /* (no keys' row below) */
     }
     for (i = 0; !ed && i < 11u; i++) {   /* (LOAF BREAKER: each key's function, the layout's) */
-        uint32_t lf = ui.help == 1u ? selb_fn(i) : ui.help ? recb_fn(i) : 0u;   /* (a card up: its layer; SEL or REC held: theirs with the foot's,
-                                          * not at a short SEL + HOME, where it stayed, 24 Dec 2026) */
-        uint32_t f = lf ? lf - 1u : strip_l ? bk_fn_shown(i) : bk_fn(i);
+        uint32_t lf = !strip_l ? 0u : strip_l == 1u ? selb_fn(i) : B4_STRIP recb_fn(i);   /* (strip_l's layer, a card's too; 28 Dec 2026: and no other: a SEL
+                                          * or a REC too short to be one there left its names on ARP's KEYS) */
+        uint32_t f = lf ? lf - 1u : bk_fn(i);
         int on = f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, st);
         int32_t x = 2 + (int32_t)i * 21;
         cv_rect(x, 0, 20, 14, on ? C_HI : C_BLOCK);
