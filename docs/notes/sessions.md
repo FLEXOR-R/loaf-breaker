@@ -14,7 +14,9 @@ The share is of the moment: FLEXOR may ask either of them for anything. What the
 
 ## In hand now (one line each, kept true by the session that does it)
 
-- LOAF BREAKER: the VST's LOT A (UNDO / REDO, A|B, the tests), then FLEXOR's return is awaited before lot B.
+- LOAF BREAKER: the VST redesigned, one window on mode X's base, picked by FLEXOR on pictures; lot A (UNDO / REDO, A|B, the tests) being built on GitHub. VST-X is to end inside the main VST; its repository, the site and the
+  downloads stay as they are until FLEXOR says so. (Told by that session, 28 Dec 2026, FLEXOR's words to it: "le but sera de ne pas avoir une VST et une VST X, mais juste la VST principale, tout devra être fluide, autant pour faire avec
+  une FM-1 que pour editer des kicks et préparer des patterns".) The new lettering is in the VST's branches next and perso/custom, the firmware pinned there at 4cbee1f7.
 - LOAF BREAKER 2: nothing open. VERSION 40 (the name's lettering) is given to FLEXOR, their return is awaited.
 
 ## What links them
@@ -31,6 +33,7 @@ Nothing is shared by itself: each session has its own machine, its own copy of t
 - **Before a push**: fetch again. dev has moved: merge or rebase one's own commits, never a force-push on dev. One session at a time sends a VERSION (docs/TEST_NO): `tools/version.sh push` refuses when dev has moved.
 - **LOAF BREAKER 2 pushes to dev, perso/next and perso/next-black by itself, as the first session does** (FLEXOR, 28 Dec 2026: "Oui, pousse comme elle", to that very question). `loaf`, what players get, still waits for "publie".
 - **After a push to dev, or a decision of FLEXOR's that binds both**: a message to the other, short: what changed, the commit, what it has to do or not; and the line above.
+- **What the VST reads of the firmware** changes with a word to the VST's session: a function, a page's name, the `lb_x_*` addresses, the KSM_* / BKF_* numbers, the .bak's format.
 - **A decision goes into the notes the same day**, FLEXOR's words quoted. A message alone is lost with its session.
 - **A file open in the other session is the other's**: ask it for the change instead of making it.
 - What only the first session's machine has (private saves, kicks, stems, tools) is asked of it; it never goes into the repository.
