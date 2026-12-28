@@ -590,6 +590,20 @@ static int ky_black(uint32_t i)          /* (a black key pressed picks itself an
 /* the picture (4 Dec 2026, FLEXOR: "une vue globale ... garder les touches noires en visuel"): the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), what
  * each does on this layer, the one in hand lit (grey: its own there); that function in full, and OCT-'s and OCT+'s; then every function by
  * family, the key's lit, those on another key of the layer white */
+/* (28 Dec 2026, FLEXOR: "faire ressortir ARP ... ce n'est pas un simple effet, c'est 32 effets différents": the cells that hold many, ARP's and the CUSTOM
+ * BLACK's TRICK, on a colour of their own, and which of how many at the right of the line) */
+static void ky_of(int32_t x, uint32_t n, uint32_t of, const char *w)   /* (x: where the line ends; no room for the word: the figures alone, or none) */
+{
+    char t[20] = "";
+    int32_t e = pg_part() ? 147 : 236;   /* (SEL's, REC's: OCT-'s box and OCT+'s are there) */
+    cat_num(t, "", (int32_t)n, " OF ");
+    cat_num(t, "", (int32_t)of, "");
+    x += 8 + text_w(&FONT_XS, t);
+    if (x + text_w(&FONT_XS, w) <= e)
+        text_cat(t, w);
+    if (x <= e)
+        cv_right(e, 29, &FONT_XS, t, DR_COL[3]);
+}
 static void ky_draw(const brk_status_t *st, uint32_t now)
 {
     static const uint8_t GRP[11] = {0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4};
@@ -640,15 +654,21 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
                 tkk_value(s, 0u, t);
             }
 #endif
-            cv_xs(x, 29, t, C_HI);
+            x = cv_xs(x, 29, t, C_HI);
+            if (f == 1u + BKF_ARP && s < 11u)
+                ky_of(x, arpk_fx(s) + 1u, OVL_N, " EFFECTS");
+#if LB_TRK
+            if (KY_TRK(f) && s < 11u)
+                ky_of(x, tkk_fx(s), BRK_TK_N - 1u, " TRICKS");
+#endif
         }
         for (i = !p; i < KY_N; i++) {
             uint32_t c = ky_cell(i), v = KY_FN[i];
             int32_t x = 2 + (int32_t)(c % 10u) * 23, y = 45 + (int32_t)(c / 10u) * KY_DY, w = v ? 22 : 68;
-            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u;
-            cv_rect(x, y, w, KY_DY - 1, on ? C_HI : C_BLOCK);
+            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u, many = v == 1u + BKF_ARP || KY_TRK(v);
+            cv_rect(x, y, w, KY_DY - 1, on ? C_HI : many ? RGB(96, 48, 160) : C_BLOCK);
             cv_rect(x, y, 2, KY_DY - 1, v ? ky_col(c) : C_GRAY);
-            text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
+            text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : many ? RGB(208, 176, 255) : C_GRAY, 0, 0);
         }
         cv_oy = 0;
         cv_put(64u + band * 60u);

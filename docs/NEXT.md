@@ -5,3 +5,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **REC + PRESETS on BRK SEQ** puts a ready break pattern into the BP you are on, to edit (REC MODE on BLACK KEYS). All the way left: the BP as it was.
 - **BRK SEQ › MIX › LINK**: on FREE, the break pattern you pick stays while the patterns and their chains go on, so you change it by hand, live. On PATTERN (as before) each pattern brings its own. CLEAR has moved: SEL + REC on MIX.
 - **COPY K1 to K20 are back** on EDIT > KICK > SOUND > PRESET, past the built-in kicks: any of your other kicks, whole. All the way left, OWN is still your kick as it was.
+- **ARP › KEYS**: ARP's cell stands out among the black keys' functions, since it holds sixteen effects; the line says which of the sixteen the key has (K4 picks it).
