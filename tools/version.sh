@@ -37,6 +37,7 @@ lane_fm1() { cd "$W/fm1" || return 2; local b=0 r
     image public || b=1
     cd "$W/black" || return 2
     image BLACK || b=1
+    nice ./build.sh test > engine.log 2>&1 && row "BLACK, engine: good" || { b=1; row "BLACK, ENGINE FALLS"; tail -3 engine.log; }   # (28 Dec 2026: GitHub alone built it)
     r=$(sc) || b=1; row "BLACK, $r"
     JOBS=2 nice tools/layout_check.sh > layout.log 2>&1 && row "BLACK, its texts: 0 left" || { b=1; row "BLACK, ITS TEXTS: $(grep ' left$' layout.log)"; }   # (26 Dec 2026: GitHub alone looked)
     return $b; }

@@ -2754,7 +2754,7 @@ BRK_COLD uint32_t brk_look(uint32_t what, uint32_t at, uint32_t pp, uint32_t tp,
     n = loop_steps(b);
     if (!live && p_bc_fire == bc_seen && (wh || shuf4 || ev > 4u || ((tp >> 4) + 1u) & ((1u << ev) - 1u)))
         mv = 0u;                         /* (neither asked nor due at this bar's end: BY KEY's comes once) */
-    pos = pp - (d - 1u & tp) - at * d;   /* (the pattern's 16th at the loop's first step, HALF FAST two a step; the pattern began later: < 0) */
+    pos = pp - ((d - 1u) & tp) - at * d;   /* (the pattern's 16th at the loop's first step, HALF FAST two a step; the pattern began later: < 0) */
     for (i = 0; i < 8u; i++)             /* (PICK's CYCLE: the render's counts, less the loop's hits it has played) */
         cyc[i] = i && i < 5u ? bc_cyc[i] : 0u;
     if (bc_cyc[0] - pos < 70u)
