@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **MY KEYS, TRICKS: REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone):
+  - *A key of MY KEYS once a rhythm* went on playing a kick rhythm, the pattern's kicks out, when pressed as an effect, a slice or a trick; and on LATCH, on the press that puts it off while the finger was
+    down: `my_up` lets `my_kr` go. Scenario mykeysghost.
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
   les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
   neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.

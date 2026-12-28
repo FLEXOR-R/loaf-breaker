@@ -27,6 +27,7 @@ arpfx2                   # (ARP: EFFECTS 2, app/lb_custom.h LB_FX2; the CUSTOM B
 arptimes                 # (EFFECTS 2: every time of each K3, saved; the CUSTOM BLACK alone)
 tricks                   # (HOME: TRICKS, a little effect on the break on each white key; the CUSTOMs alone)
 mykeys                   # (HOME: MY KEYS, a white key any white key of another page; the CUSTOM BLACK alone)
+mykeysghost              # (MY KEYS: a key once a rhythm, now something else; the CUSTOM BLACK alone)
 myperform                # (MY KEYS: a black key's function on a white key, its third part PERFORM and HOME out of it; the CUSTOM BLACK alone)
 breakhits                # (EDIT, SNARE and HAT, BREAK: a hit of any break; the CUSTOM BLACK alone)
 mywhite                  # (GLO, SETUP: MY KEYS in place of the slices; the CUSTOM BLACK alone)

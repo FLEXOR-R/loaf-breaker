@@ -150,6 +150,8 @@ static void my_up(uint32_t i)            /* key i let go (a trick: tricks.c ts_p
     if (!(my_dn >> i & 1u))
         return;
     my_dn &= (uint16_t)~(1u << i);
+    if (my_kr == (int8_t)i)
+        my_kr = -1;                      /* (28 Dec 2026: pressed again as something else, or OFF on LATCH, it is no rhythm's key) */
     if (s == MY_SLICE) {
         for (j = 0; j < 16u; j++)
             if (my_dn >> j & 1u && my_w(j) == my_w(i))
