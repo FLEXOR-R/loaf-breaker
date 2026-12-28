@@ -250,6 +250,13 @@ int main(void)
         }
         say("ECHO OUT just after SCRATCH: the level of old sound", w, 0.01f);
     }
+    {   /* ROLL UP, AMOUNT high: the seam, read up to four times as fast, stays in what was kept (#71) */
+        static const uint32_t D[] = {KP_1_16, KP_1_12, KP_1_8};
+        float w = 0.0f;
+        for (k = 0u; k < 45u; k++)
+            w = most(w, held(160.0f + (float)(k / 3u) * 5.0f, 0.0f, KP_RUP, 100u, D[k % 3u], 0.02f, 3.95f));
+        say("ROLL UP, AMOUNT 100, a bar held: the largest step", w, 0.1f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
