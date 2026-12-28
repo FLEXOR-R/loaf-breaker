@@ -79,6 +79,7 @@ spacesave LB_CLEAR1=1
 seqtabs
 resetwhat
 arpheard
+droptempo                # (SUB DROP lands on its 1 when the tempo is turned down under it; the CUSTOM BLACK alone)
 brkload
 brklink LB_CLEAR1=1
 brklinkchain

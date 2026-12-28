@@ -23,11 +23,12 @@ static void kx_land(kx_land_t *l, uint32_t half, float spb)
     l->len = (uint32_t)(spb * 0.25f * (float)(u * l->need - ix));
     l->t = 0u;
 }
-/* a block more; one: the 1s in it (1 the bar's, 2 its half's): 1 when it ends there (or when no 1 comes: stopped) */
+/* a block more; one: the 1s in it (1 the bar's, 2 its half's): 1 when it ends there (or, stopped, when no 1 comes; playing, the 1s alone: the tempo can be
+ * turned meanwhile) */
 static uint32_t kx_landed(kx_land_t *l, uint32_t one, float spb)
 {
     l->need -= (l->u == 8u ? one : one & 1u) && l->need;
-    return !l->need || (float)l->t > (float)l->len + spb;
+    return !l->need || (kp_off && (float)l->t > (float)l->len + spb);
 }
 static float kx_least(float cut, float x)   /* the shorter of two cuts (0: none yet), some 11 ms at least */
 {

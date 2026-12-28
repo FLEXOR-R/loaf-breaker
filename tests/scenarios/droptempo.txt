@@ -1,0 +1,41 @@
+# LOAF BREAKER CUSTOM: EFFECTS 2's SUB DROP over four bars lands on its 1 when the tempo is turned down under it (28 Dec 2026: it ended when the time it was
+# to take at the old tempo was over, a beat before; app/dsp/fx2_hits.h kx_landed); STOP ends it all the same. ov_heard: bit 31, white key 15.
+wait 4300
+go K1
+wait 100
+turn K3 1 10
+wait 100
+expect bar_K1 4369
+go ARP2
+wait 200
+tapkey w15
+wait 60
+turn K3 -12 8
+wait 40
+card K3 WAY=DOWN_4
+expect tempo10 1700
+wait 600
+tap PLAY
+wait 1380
+key w15 down
+wait 500
+press SEL
+turn SELECT -30 10
+release SEL
+wait 60
+expect tempo10 1400
+wait 5500
+expect ov_heard -2147483648
+wait 400
+expect ov_heard 0
+key w15 up
+wait 700
+# pressed, then STOP: no 1 comes, it is over all the same after its time
+key w15 down
+wait 500
+expect ov_heard -2147483648
+tap PLAY
+wait 9000
+expect ov_heard 0
+key w15 up
+wait 200
