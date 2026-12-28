@@ -135,3 +135,4 @@ dubthen                  # (ECHO OUT, SCRATCH, RUSH once a DUB's echo has died a
 followroll               # (FOLLOW pressed over a held roll: no kick before the roll's next repeat; the CUSTOM BLACK alone)
 sdropslow                # (SUB DROP, the tempo turned down under it: it sounds up to the 1; the CUSTOM BLACK alone)
 drumheld                 # (KDR, KSN with LATCH OFF: SAVE pressed with the key down keeps no drum out)
+midisame                 # (a white key and a MIDI note on the same slice: the note's end leaves the finger's slice playing)

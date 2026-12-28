@@ -1,0 +1,41 @@
+# #101 (28 Dec 2026, both editions): white key 2 held, its slice on a loop; a MIDI note of the same slice (49) comes and goes: the slice goes on till the
+# finger lets it go. It stopped with the note.
+master 4096
+wait 4500
+go PERFORM
+tap PLAY
+wait 500
+key w1 down
+wait 400
+expect key 1
+midi USB 90 31 64
+wait 200
+expect key 1
+midi USB 80 31 00
+wait 400
+expect key 1
+key w1 up
+wait 100
+expect key -1
+# the note alone: over with it
+midi USB 90 31 64
+wait 200
+expect key 1
+midi USB 80 31 00
+wait 100
+expect key -1
+# the key held from another page is no slice: the note's end is its own
+go KICKS
+wait 200
+key w1 down
+wait 100
+go PERFORM
+wait 200
+midi USB 90 31 64
+wait 200
+expect key 1
+midi USB 80 31 00
+wait 100
+expect key -1
+key w1 up
+wait 100

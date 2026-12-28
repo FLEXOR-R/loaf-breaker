@@ -335,3 +335,4 @@ keystrip                 # (ARP, KEYS: a short SEL leaves the names over the car
 undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings nothing back from before)
 splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)
 drumheld                 # (KDR, KSN with LATCH OFF: SAVE pressed with the key down keeps no drum out)
+midisame                 # (a white key and a MIDI note on the same slice: the note's end leaves the finger's slice playing)
