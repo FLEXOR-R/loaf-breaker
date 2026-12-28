@@ -935,10 +935,11 @@ class Block:
                     uses[m[2]] += 1
                     first[m[2], int(m[3] or 0)] += 1
             self.fold(base.fns[sec], wish)
-        size, left = {v: room[v][0] + 3 & -4 for v in uses}, R15_ROOM
-        near, here = self.arrange(wish, first, size)
+        size, left = {v: room[v][0] for v in uses}, R15_ROOM
+        self.wish = wish, first, size
+        near, far, here = self.arrange(wish, first, size)
         while True:                               # (what gives the most a byte; as much as its reach takes, on both sides of the nearest)
-            took, rest = [], left - sum(size[v] for v in near)
+            took, rest = [], left - far
             for v in sorted(set(uses) - set(near), key=lambda v: (-uses[v] / size[v], v)):
                 if room[v][1] <= 16 and size[v] <= rest:
                     took.append(v)
@@ -949,17 +950,20 @@ class Block:
                     low += size[v] + 15 & -16
                     under.append(v)
             at, self.at = 0, {}
-            for v in under + near + sorted(set(took) - set(under), key=lambda v: (-room[v][1], -size[v], v)):
-                if v == near[0]:
+            for v in under + [None] + sorted(set(took) - set(under), key=lambda v: (-room[v][1], -size[v], v)):
+                if v is None:
                     at = at + 15 & -16
                     self.start = R15_AT - at - here
+                    self.at |= {w: at + k for w, k in near.items()}
+                    at += far
+                    continue
                 self.at[v] = at + room[v][1] - 1 & -room[v][1]
                 at = self.at[v] + size[v]
             if self.start >= 0 and self.start + at <= R15_AT + 8192:
                 break
             left -= 64
         self.at = {v: self.start + k for v, k in self.at.items()}
-        self.top = max((k for k in first if self.at.get(k[0], -1) + k[1] == R15_AT), default=(near[0], here))   # (the address r15 holds, for its door)
+        self.top = max((k for k in first if self.at.get(k[0], -1) + k[1] == R15_AT), default=(min(near), here - near[min(near)]))   # (the address r15 holds, for its door)
         self.size, self.uses = self.start + at, sum(uses[v] for v in self.at)
         # who enters the UI from outside: by a door
         self.enter = set()
@@ -1001,52 +1005,79 @@ class Block:
     LIMIT = {"b": (255, 1), "h": (510, 2), "": (1020, 4)}       # (how far from r15 a load or a store reaches by itself)
 
     def arrange(self, wish, first, size):
-        """the few variables most read by a load alone, in the order, and r15 at the place among them, that let the most of those loads do without their
-        address (and the addresses r15 holds itself be 2 bytes): each moved wherever it gains, from eight orders to begin with -> (them, r15's place)"""
+        """the variables most read by a load alone in the order, and r15 at the place among them, that let the most of those loads do without their
+        address (and the addresses r15 holds itself be 2 bytes). The small ones go by lots, the most gained a byte first; then each lot and each large one
+        is moved wherever it gains -> ({them: their places}, where they end, r15's place)"""
         gain = collections.defaultdict(collections.Counter)       # {a variable: {r15's distance to it: bytes more from there on}}
+        reach, all_ = {}, collections.Counter()
         for v, g, reads in wish:
-            lo = max(at - self.LIMIT[k][0] for k, at in reads) + 3 & -4
-            hi = min(at + sum(self.LIMIT[k]) for k, at in reads) & -4
-            if lo <= hi:
+            lo, hi = max(at - self.LIMIT[k][0] for k, at in reads), min(at + sum(self.LIMIT[k]) for k, at in reads)
+            if lo <= hi and self.room[v][1] <= 16:
                 gain[v][lo] += g
-                gain[v][hi + 4] -= g
-        at = {}
-        for v, steps in gain.items():
-            at[v], now = {}, 0
-            for d in range(min(steps), max(steps), 4):
-                now += steps[d]
-                at[v][d] = now
+                gain[v][hi + 1] -= g
+                all_[v] += g
+                reach[v] = min(reach.get(v, 2000), min(self.LIMIT[k][0] for k, _ in reads))
         for (v, k), n in first.items():
-            if v in at:
-                at[v][k] = at[v].get(k, 0) + 2 * n
-        some = sorted((v for v in at if self.room[v][1] <= 16), key=lambda v: (-max(at[v].values()), v))[:9]
+            if v in gain:
+                gain[v][k] += 2 * n
+                gain[v][k + 1] -= 2 * n
+        lots, lot, held = [], None, 0             # [(its variables, its size, its alignment, {distance: more})]
+        for v in sorted(gain, key=lambda v: (size[v] > 64, reach[v] > 300, -all_[v] / size[v], v)):
+            if size[v] > 64 or not lot or held + size[v] > (32 if reach[v] < 300 else 128):
+                lot, held = ([], [0], [4], collections.Counter()), 0
+                lots.append(lot)
+            held = held + self.room[v][1] - 1 & -self.room[v][1]
+            lot[0].append(v)
+            lot[2][0] = max(lot[2][0], self.room[v][1])
+            for d, g in gain[v].items():
+                lot[3][held + d + 3 & -4] += g    # (r15 on a multiple of 4: a word's reach asks for it)
+            held += size[v]
+            lot[1][0] = held + 3 & -4
+            if size[v] > 64:
+                lot = None
+        value = lambda t: (-sum(all_[v] for v in t[0]), t[0])
+        some, room = [], 12000
+        for t in sorted(lots, key=value):
+            if t[1][0] <= room and len(some) < 24:
+                some.append(t)
+                room -= t[1][0]
 
         def worth(order):
-            place, end = {}, 0
-            for v in order:
-                place[v] = end + self.room[v][1] - 1 & -self.room[v][1]
-                end = place[v] + size[v]
-            total = collections.Counter()
-            for v, k in place.items():
-                for d, g in at[v].items():
-                    total[k + d] += g
-            return max((g, -k) for k, g in total.items() if 0 <= k <= R15_AT - 512 and end - k <= 7680)
+            steps, end = collections.Counter(), 0
+            for _, (z,), (al,), more in order:
+                k = end + al - 1 & -al
+                end = k + z
+                for d, g in more.items():
+                    steps[k + d] += g
+            now, best = 0, (-1, 0)
+            for k in sorted(steps):
+                now += steps[k]
+                if now > best[0] and 0 <= k <= R15_AT - 512 and end - k <= 7680:
+                    best = now, k
+            return best
         best = None
-        for turn in range(8):
+        for turn in (0, 1, 2, 3):
             order = some[turn:] + some[:turn]
+            order = order[::2][::-1] + order[1::2]
             now, better = worth(order), True
             while better:
                 better = False
-                for i in range(len(order)):
-                    for j in range(len(order)):
-                        other = order[:i] + order[i + 1:]
-                        other.insert(j, order[i])
-                        w = worth(other)
-                        if w > now:
-                            order, now, better = other, w, True
-            if best is None or now > best[0]:
+                for t in some:
+                    i = next(i for i, o in enumerate(order) if o is t)
+                    rest = order[:i] + order[i + 1:]
+                    w, j = max((worth(rest[:j] + [t] + rest[j:]), -j) for j in range(len(order)))
+                    if w[0] > now[0]:
+                        order, now, better = rest[:-j] + [t] + rest[-j:], w, True
+            if best is None or now[0] > best[0][0]:
                 best = now, order
-        return best[1], -best[0][1]
+        at, end = {}, 0
+        for vs, (z,), (al,), _ in best[1]:
+            k = end = end + al - 1 & -al
+            for v in vs:
+                at[v] = k + self.room[v][1] - 1 & -self.room[v][1]
+                k = at[v] + size[v]
+            end += z
+        return at, end, best[0][1]
 
     def fold(self, f, wish=None):
         """"r1 = r15 + 40" then "r0 = b[r1+3] (u)", r1 read by nothing else: "r0 = b[r15+43] (u)" alone. For an address whose every reader is such an
@@ -1154,8 +1185,8 @@ class Block:
         end = self.start
         for v, at in sorted(self.at.items(), key=lambda kv: kv[1]):
             size = self.room[v][0]
-            out += ([f"\t.zero\t{at - end}"] if at > end else []) + [v + ":", f"\t.zero\t{size + 3 & -4}", f"\t.size\t{v}, {size}"]
-            end = at + (size + 3 & -4)
+            out += ([f"\t.zero\t{at - end}"] if at > end else []) + [v + ":", f"\t.zero\t{size}", f"\t.size\t{v}, {size}"]
+            end = at + size
         out.append(f"\t.size\t{BLOCK}, {self.size - self.start}")
         for v, (size, align) in sorted(self.unit.alone.items()):       # (those that found no place in it)
             if v not in self.at:

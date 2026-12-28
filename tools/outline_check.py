@@ -31,7 +31,7 @@ SAVE = ("[--sp] = rets", "[--sp] = {rets}")
 BACK = ("pc = [sp++]", "{pc} = [sp++]")
 FROM15 = re.compile(r"^(r\d+) = r15(?: \+ (-?\w+))?$")   # (27 Dec 2026: outline_pass.py's R15, an address in the UI's functions)
 DOOR = re.compile(r"^w15_(\w[\w.]*)$")
-LEAVES = re.compile(r"^goto |^rts$|^(pc|\{pc.*\}) = ")
+ACCESS = re.compile(r"^(?:(r\d+) = )?([bh]?)\[(r\d+)(?:\+(-?\d+))?\]((?: \([us]\))?|(?: = r\d+))$")   # (a load, or a store)
 
 
 def run(*cmd):
@@ -45,6 +45,124 @@ def flash(a):
     return XIP <= a < XIP + 0x100000
 
 
+def regs(text):
+    """the registers an instruction names (r7-r4: all four; r1_r0: both)"""
+    out = set()
+    for a, b in re.findall(r"(?<![\w.])r(\d+)(?:[-_]r(\d+))?(?!\d)", text):
+        out |= set(range(min(int(a), int(b or a)), max(int(a), int(b or a)) + 1))
+    return out
+
+
+class Dead:
+    """the loads R15 does alone (outline_pass.py's Block.fold), proved on the plain image: where such a load read [rX+n], rX held the address it was
+    given just before, whichever way it was reached; and nothing else could ever read that rX, so that the instruction that gave it may go"""
+    def __init__(self, A):
+        self.A, self.known, self.memo, self.second = A, {}, {}, {}
+
+    def steps(self, lo, hi):
+        """{an instruction: (where it goes on to, None: out of the function; the registers it writes for sure, those it may write)}"""
+        if lo in self.known:
+            return self.known[lo]
+        A, out, a = self.A, {}, lo
+        while a < hi:
+            if a not in A.ins:
+                a += 1
+                continue
+            raw, text = A.ins[a]
+            t, n = ANN.sub("", text).rstrip("# ").strip(), a + len(raw)
+            to, m = [n], re.match(r"^(r\d+(?:_r\d+)?|\{.*?\}) (=|\+=|-=|&=|\|=|\^=|<<=|>>=|>>>=|\*=) (.*)$", t)
+            may = regs(m[1]) if m else set() if re.match(r"^([bhd]?\[.*\] = |if|\[sp|\}|goto|call|rts|sp)", t) else regs(t)
+            may |= {r for x in re.findall(r"(?:\+\+|--)(r\d+)|(r\d+)(?:\+\+|--)", t) for r in regs(x[0] + x[1])}
+            sure = regs(m[1]) if m else set()
+            if text.rstrip().endswith("#"):       # (two at once: the second reads what was there before the first)
+                u = ANN.sub("", A.ins[n][1]).rstrip("# ").strip()
+                t, w, self.second[n] = t + " # " + u, re.match(r"^(r\d+(?:_r\d+)?|\{.*?\}) (=|\+=|-=|&=|\|=|\^=|<<=|>>=|>>>=|\*=) (.*)$", u), regs(t)
+                may, sure = regs(t), sure | (regs(w[1]) if w else set())
+            if re.search(r"\bcall\b", t):
+                may, sure = may | {0, 1, 2, 3}, sure | {0, 1, 2, 3}
+            if re.match(r"^tb[bh] \[", t):
+                to, e = [], n
+                while n in A.ins and re.search(r"< \d+ : 0x", A.ins[n][1]):
+                    to.append(e + 2 * int.from_bytes(A.ins[n][0], "little"))
+                    n += len(A.ins[n][0])
+            elif "goto" in t:
+                x = A.target(a)
+                to = [x if x is not None and lo <= x < hi else None] + ([] if t.startswith("goto") else [n])
+            elif re.match(r"^rts$|^(pc|\{pc.*\}) = ", t):
+                to = [None]
+            if a in A.past and t.endswith("{"):
+                to.append(A.past[a])
+            elif a in A.past and to == [n]:
+                to = [A.past[a]]
+            if a not in out:
+                out[a] = to, sure, may, t
+            a = n
+        self.known[lo] = out
+        return out
+
+    def read(self, lo, hi, a, r, but=(), top=True):
+        """whether r may be read from `a` on, before it is given another value (but: where that reading is known and done without)"""
+        st, seen, todo = self.steps(lo, hi), set(), [a]
+        while todo:
+            a = todo.pop()
+            if a in seen:
+                continue
+            seen.add(a)
+            if a not in st:
+                return True
+            to, sure, _, t = st[a]
+            x = self.A.target(a)
+            for u in t.split(" # ") if r in regs(t) else ():
+                m = re.match(r"^(r\d+(?:_r\d+)?|\{.*?\}) = (.*)$", u)     # (given a value it doesn't read)
+                if r in regs(u) and (a not in but or "#" in t) and not (m and r in regs(m[1]) and r not in regs(m[2])):
+                    return True
+            if r < 4 and (t.startswith("call") or None in to and "goto" in t):
+                f = self.A.func(x) if x is not None else None
+                if f is None or f[1] or self.reads(f[0], x, r):
+                    return True
+            if r in sure:
+                continue
+            for q in to:
+                if q is not None:
+                    todo.append(q)
+                elif top and (r < 2 and "goto" not in t or r > 3):
+                    return True                   # (what the function gives back, or its caller's own)
+        return False
+
+    def reads(self, n, a, r):
+        """whether the function n at a may read its argument r"""
+        if (a, r) not in self.memo:
+            self.memo[a, r] = True                # (while it isn't known: a function that calls itself)
+            hi = next(e for b, e in self.A.named[n] if b == a)
+            self.memo[a, r] = self.read(a, hi, a, r, top=False)
+        return self.memo[a, r]
+
+    def holds(self, lo, hi, a, r):
+        """the one address r can hold at a (None: not known)"""
+        st = self.steps(lo, hi)
+        if ("in", lo) not in self.known:
+            state, todo = {lo: {}}, [lo]          # (a register that isn't there: anything)
+            while todo:
+                p = todo.pop()
+                now = dict(state[p])
+                to, sure, may, t = st[p]
+                for q in may:
+                    now.pop(q, None)
+                raw = self.A.ins[p][0]
+                m = re.match(r"^r(\d+) = -?\d+$", t)
+                if m and len(raw) == 6 and p not in self.A.block:
+                    now[int(m[1])] = int.from_bytes(raw[2:6], "little")
+                for q in to:
+                    if q in st:
+                        was = state.get(q)
+                        new = now if was is None else {k: v for k, v in was.items() if now.get(k) == v}
+                        if new != was:
+                            state[q] = new
+                            todo.append(q)
+            self.known["in", lo] = state
+        return None if r in self.second.get(a, ()) else self.known["in", lo].get(a, {}).get(r)
+
+
 class Image:
     def __init__(self, elf):
         syms = []
@@ -53,10 +171,21 @@ class Image:
             if m and m.group(6).strip() and m.group(4) not in ("*ABS*", "*UND*"):
                 syms.append((int(m.group(1), 16), int(m.group(5), 16), m.group(6).strip(), "F" in m.group(3)))
         self.ins, self.block = {}, set()          # {address: (bytes, text)}; the addresses inside an if-block
+        self.past, last, opened, wait = {}, None, [], []     # past: {an if-block's head, or the last of its first half: where it goes instead}
         for ln in run(OBJDUMP, "-d", "-mcpu=r3", elf).splitlines():
             m = LINE.match(ln)
+            if not m and opened and ln.strip().startswith("}"):
+                head = opened.pop()
+                wait.append(head)                 # (past its head: the other half, or the end)
+                if ln.strip().startswith("} else"):
+                    opened.append(last)
+                continue
             if m:
                 a = int(m.group(1), 16)
+                self.past.update((h, a) for h in wait)
+                wait, last = [], a
+                if m.group(4).rstrip().endswith("{"):
+                    opened.append(a)
                 self.ins[a] = (bytes(int(x, 16) for x in m.group(2).split()), re.sub(r"\s+", " ", m.group(4).strip()))
                 if m.group(3):
                     self.block.add(a)
@@ -160,6 +289,7 @@ def plain_image(out):
 
 def compare(A, B):
     bad, addrs, jumps, here = [], [], [], {}
+    skips, loads, dead = [], collections.defaultdict(list), Dead(A)
     r15, needs = {}, set()                        # what the doors put in r15; the functions and bodies of B that count on it
     for n, va in B.named.items():
         if DOOR.match(n):
@@ -230,6 +360,11 @@ def compare(A, B):
             here[a] = (b, tuple(z[0] for z in stack))
             x, y = A.target(a), B.target(b)
             sa, sb = ANN.sub("", ta), ANN.sub("", tb)
+            if r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+$", sa) and sa.split()[0] != sb.split()[0] or (
+                    r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+$", sa) and ACCESS.match(sb)):
+                skips.append((a0, a1, a, int(sa.split()[0][1:])))      # (an address B does without: asked of Dead below)
+                a += 6
+                continue
             tail = False
             if x is not None:
                 ka, kb = (HEX.sub(lambda m: str(int(m.group(1), 16)), NUM.sub(r"\1", z)) for z in (sa, sb))
@@ -247,6 +382,12 @@ def compare(A, B):
                 if p != q:
                     addrs.append((n, a, p, q))
             elif ra != rb:
+                g, h = ACCESS.match(sa), ACCESS.match(sb)
+                if r15 is not None and g and h and h[3] == "r15" and (g[1], g[2], g[5]) == (h[1], h[2], h[5]) and g[5] != " = " + g[3] and a not in A.block:
+                    loads[a0, int(g[3][1:])].append((a1, a, r15 + int(h[4] or 0) - int(g[4] or 0)))
+                    needs.add(B.func(b)[0])
+                    count, a, b = count + 1, a + len(ra), b + len(rb)
+                    continue
                 m = FROM15.match(sb) if r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+", sa) else None
                 if not m or not sa.startswith(m[1] + " = ") or int.from_bytes(ra[2:6], "little") != r15 + int(m[2] or "0", 0):
                     bad.append((n, "other bytes", hex(a), ta, hex(b), tb))
@@ -346,11 +487,19 @@ def compare(A, B):
     ram, ram2 = ([o for o in e.objs if not flash(o[0]) and not o[2].startswith(".L")] for e in (A, B))   # (.L: a name only where something asks it)
     if ram != ram2:
         bad.append(("RAM", "laid out otherwise"))
+    for (lo, r), which in loads.items():
+        for hi, a, at in which:
+            if dead.holds(lo, hi, a, r) != at:
+                bad.append((A.func(a)[0], "a load from r15 of something else", hex(a), A.ins[a][1], hex(at)))
+    for lo, hi, a, r in skips:
+        if dead.read(lo, hi, a + 6, r, {q for _, q, _ in loads[lo, r]}):
+            bad.append((A.func(a)[0], "an address gone that is still read", hex(a), A.ins[a][1]))
     if needs:
         bad += held(B, needs)
     return bad, (f"{len(names)} functions, {count} instructions the same with the {calls} calls into shared bodies followed, "
                  f"{len(jumps)} branches, {len(addrs)} addresses, {objects} read-only objects ({words} pointers), {len(ram)} in RAM, "
-                 f"{len(A.data)} B of .data" + (f"; {short} addresses from r15 ({r15:#x}), held in all that leads to them" if needs else ""))
+                 f"{len(A.data)} B of .data" + (f"; {short} addresses from r15 ({r15:#x}), {len(skips)} gone into the "
+                  f"{sum(map(len, loads.values()))} loads and stores that read them, held in all that leads to them" if needs else ""))
 
 
 def held(B, needs):
@@ -392,7 +541,8 @@ def held(B, needs):
                     into[f].add(n)
                 if n not in points and text.startswith("call") and not OURS.match(n):
                     bad.append((n, "calls by a pointer, and its IR doesn't"))
-            if re.search(r"\br15(?!\d)", text) and not FROM15.match(ANN.sub("", text)):
+            t = ANN.sub("", text)
+            if re.search(r"\br15(?!\d)", text) and not FROM15.match(t) and not ((ACCESS.match(t) or [0] * 4)[3] == "r15" and t.count("r15") == 1):
                 uses[n].append(text)
             a += len(raw)
     seen, todo = {}, [(n, None) for n in needs]
