@@ -241,16 +241,12 @@ typedef struct {
     uint8_t rsv[1];
 } kick_px_t;
 #define KICK_XO_N 53u
-#if LB_KEQ_GAIN
-#define KICK_PX_DB 36
-#define KICK_ME_DB 36
-#else
-#define KICK_PX_DB 18
+#define KICK_PX_DB (LB_KEQ_GAIN ? 30 : 18)
 #define KICK_ME_DB 24
-#endif
 #if LB_KEQ
 /* (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en terme de sonorités") THE BANDS of
- * the PRE EQ and of the MID EQ, further: their GAIN to +-36 dB (18 and 24 before), and under the widest bell their Q's steps go on, from
+ * the PRE EQ and of the MID EQ, further: the PRE EQ's GAIN to +-30 dB (18 before; the MID EQ's stays 24: past it two bells of today do the
+ * same, measured), and under the widest bell their Q's steps go on, from
  * KICK_EQ_SH down to KICK_EQ_QLO: the band is a SHELF, all that is under its FREQ up or down by its GAIN, its own Q 0.5 x 2^(n / 4), 0.5
  * up to 4 (a hump at its edge). An older firmware plays a GAIN past its end at that end, a SHELF as its widest bell, and keeps both */
 #if LB_KEQ_SHELF

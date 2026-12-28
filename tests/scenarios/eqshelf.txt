@@ -1,5 +1,5 @@
 # LOAF BREAKER, the CUSTOM BLACK's EQs, further (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en
-# terme de sonorités"; app/lb_custom.h LB_KEQ): PRE EQ's and MID EQ's DB to +-36; their Q, under its widest bell, a SHELF of its own Q, after a
+# terme de sonorités"; app/lb_custom.h LB_KEQ): PRE EQ's DB to +-30; its Q and MID EQ's, under its widest bell, a SHELF of its own Q, after a
 # moment's stop there; flat, back, copied, kept by a restart; PEQ's switch. The CUSTOM BLACK's CI alone. Its sound: tests/engine/test_eqband.c
 #   app/build/host/loaf-breaker_host tests/scenarios/eqshelf.txt app/build/scenarios
 wait 4500
@@ -8,13 +8,13 @@ pg EQ 0
 expect kqb0 0
 turn K1 60 5
 wait 60
-expect pxlow 36
-expect_msg LOW DB / +36 DB
-shot eqs_36.png
+expect pxlow 30
+expect_msg LOW DB / +30 DB
+shot eqs_30.png
 turn K1 -90 5
 wait 60
-expect pxlow -36
-card K1 DB=-36_DB
+expect pxlow -30
+card K1 DB=-30_DB
 # Q turned down whole, fast: the widest bell stops it
 turn K3 -30 5
 wait 60
@@ -70,15 +70,15 @@ pg EQ 1
 turn K1 60 5
 turn K3 -30 5
 wait 60
-card K1 DB=+36_DB
+card K1 DB=+24_DB
 card K3 Q=0.2
-expect meg0 36
+expect meg0 24
 wait 600
 turn K3 -2
 wait 60
 card K3 Q=SHELF_0.6
 expect_msg BAND 1 Q / SHELF 0.6
-turn K1 -48 5
+turn K1 -36 5
 wait 60
 expect meg0 -12
 shot eqs_mid.png

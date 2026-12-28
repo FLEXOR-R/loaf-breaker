@@ -95,6 +95,37 @@ static double level(void)
         e += (double)out[i] * out[i];
     return 10.0 * log10(e / (LEN / 2u) + 1e-20);
 }
+/* one kick by itself, a narrow band ringing on after its layers: where it ends, the largest step into silence (28 Dec 2026: it was cut there, half of
+ * full scale at PRE LOW 40 Hz +36 dB, Q 6.4) */
+static double cut(int g, int f, int q, float decay)
+{
+    static float o[BLOCK * 1034u];       /* (6 s) */
+    kit_t z;
+    uint32_t p, i, n = sizeof o / sizeof o[0];
+    double s = 0.0;
+    memset(&z, 0, sizeof z);
+    kick_init();
+    kick_preset(&z.k, 0u);
+    z.k.l[KL_SUB].decay = decay;
+    z.k.intensity = 0.6f;
+    z.k.volume = 0.8f;
+    KICK_TERROR(&z.k) = 40u;
+    z.px.eq_g[0] = (int8_t)g;
+    z.px.eq_f[0] = (int8_t)f;
+    z.px.eq_qe[0] = (int8_t)q;
+    put(&z);
+    kick_set_beat(16537.0f);
+    for (p = 0; p < n; p += BLOCK) {
+        uint16_t at[1] = {50u};
+        kick_pitches(0);
+        kick_render(o + p, BLOCK, at, p == 0u);
+        kick_last(o + p, BLOCK, 1.0f, at, p == 0u);
+    }
+    for (i = 4000u; i + 64u < n; i++)
+        if (o[i] == 0.0f && o[i + 63u] == 0.0f && fabs((double)o[i - 1u]) > s)
+            s = fabs((double)o[i - 1u]);
+    return o[n - 1u] == 0.0f ? s : 9.0;  /* (9: it never ends) */
+}
 /* a round SUB alone, low, nothing that bites: the filter as it is */
 static void round_kit(kit_t *z, float level0)
 {
@@ -171,6 +202,12 @@ int main(int argc, char **argv)
         y.px.eq_qe[1] = KICK_EQ_SH - 2;
         run(&y, 0);
         CHECK(fabs(level() - d0 - 30.0) < 0.8, "PRE EQ, +30 dB: %+.2f dB", level() - d0);
+    }
+    for (i = 0; i < 24u; i++) {          /* and no click where it ends */
+        static const float D[4] = {0.15f, 0.2f, 0.3f, 0.5f};
+        int f = i / 4u % 3u == 2u ? 7 : i / 4u % 3u ? 0 : -12;
+        double s = cut(KICK_PX_DB, f, i < 12u ? 12 : KICK_EQ_QLO, D[i & 3u]);
+        CHECK(s < 0.01, "PRE LOW %+d semitones, %+d dB, %s, decay %.2f: ends on a step of %.3f", f, KICK_PX_DB, i < 12u ? "Q 6.4" : "SHELF 4.00", (double)D[i & 3u], s);
     }
     for (i = 0; i < 6u; i++) {           /* the ends: past them nothing more */
         static float keep[LEN];

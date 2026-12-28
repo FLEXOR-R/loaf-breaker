@@ -2408,7 +2408,11 @@ static void kq_picture(uint32_t e)
         fq_dot(F0[j], G[j], e == 2u ? (char)('1' + j) : "LMH"[j], j == in);
 #if LB_KEQ_TY
     for (j = 0; e == 2u && j < 4u; j++) {   /* (what a band is, beside its number) */
-        const char *w = MT_KIND[0][k = kick_me_ty(m, j)];
+        char w[8] = {0};
+        k = kick_me_ty(m, j);
+        text_cat(w, MT_KIND[0][k]);
+        if (j != in)                     /* (the band in hand's whole, C or P for the others: side by side they ran into each other) */
+            w[1] = 0;
         int32_t x0 = kpx_x(F0[j]) + 6, y = fq_y(G[j]), l = text_w(&FONT_XS, w);
         if (k) {
             LC_LOOSE(1);

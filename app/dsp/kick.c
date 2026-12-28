@@ -650,16 +650,20 @@ BRK_COLD uint32_t kick_me_ty(const kick_me_t *m, uint32_t b)
     return (1u | LB_KEQ_CLIP << KICK_ME_CLIP | LB_KEQ_PHASE << KICK_ME_PHASE) >> t & 1u ? t : KICK_ME_BELL;
 }
 #endif
+#define KQ_FAR kq_far
 #if LB_KEQ_SHELF
 #define KQ_M2(x) (x)
 #else
 #define KQ_M2(x) 0
 #endif
+static uint8_t kq_far;                   /* (28 Dec 2026) a band past what there was before sounds: it can ring on when the kick's own layers are done, so its
+                                          * last sample goes down over a block (kick_render's end), never cut */
 BRK_COLD static float band_make(uint32_t b, uint32_t n, float *o, float *m2, float hz, int32_t gd, int32_t qs, float q0)   /* (its k given back) */
 {
     int32_t l = n == 3u ? KICK_PX_DB : KICK_ME_DB, t = gd < -l ? -l : gd > l ? l : gd;
     float A = brk_exp2f_c((float)t * 0.0830482f), g = brk_tan_pi_c(hz / (float)BRK_SR), q, k;   /* (10^(dB / 40)) */
     qs = qs < KICK_EQ_QLO ? KICK_EQ_QLO : qs;
+    kq_far |= (uint8_t)(qs <= KICK_EQ_SH || (n == 3u && t * t > 18 * 18));
     q = kick_eq_q(q0, qs);
     if (m2)
         m2[b] = 0.0f;
@@ -693,6 +697,8 @@ BRK_COLD float kick_eq_db(float gd, float q, int sh, float w)   /* (the analog f
     }
     return 3.0103f * brk_log2f_c(u / (v > 1e-9f ? v : 1e-9f));
 }
+#else
+#define KQ_FAR 0u
 #endif
 /* (0.9.82) a PRE EQ bell, band b (80 / 600 / 3000 Hz), gd dB, fs semitones from there, qs its Q's step: Simper's SVF
  * bell's coefficients (2 Dec 2026: the POST EQ's too) */
@@ -724,6 +730,9 @@ BRK_COLD static float me_hz(const kick_me_t *m, uint32_t b) { return brk_clampf(
 BRK_COLD static void me_make(uint32_t b, const kick_me_t *m, kc_t *c)
 {
     float k = band_make(b, 4u, c->me_a1, KQ_M2(c->me_m2), me_hz(m, b), m->g[b], m->q[b] > 16 ? 16 : m->q[b], 0.8f);
+#if LB_KEQ_TY
+    kq_far |= kick_me_ty(m, b) != 0u;
+#endif
 #if LB_KEQ_PHASE
     if (kick_me_ty(m, b) == KICK_ME_PHASE)
         c->me_m1[b] = -c->me_m1[b] - 2.0f * k;   /* (k + m1 the other way round: the same size at every frequency) */
@@ -3572,9 +3581,9 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
             out[i] = 0.0f;
 #if LB_KM2
 #if LB_KMV
-        if ((p_src.fix || kv.mvo) && ks_last != 0.0f) {   /* (what MOVE leaves at the kick's end too) */
+        if ((p_src.fix || KQ_FAR || kv.mvo) && ks_last != 0.0f) {   /* (what MOVE leaves at the kick's end too) */
 #else
-        if (p_src.fix && ks_last != 0.0f) {
+        if ((p_src.fix || KQ_FAR) && ks_last != 0.0f) {   /* (KQ_FAR: what the EQs' bands leave) */
 #endif
                                          /* (MOTEUR 2: dirt: the offset HARMONICS' even ones leave under a drive,
                                           * down over this block: cut, it clicked) */
@@ -3583,6 +3592,9 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
                 out[i] = ks_last * s * s;
         }
         kr_age += n;                     /* (MOTEUR 2: dirt) */
+#endif
+#if LB_KEQ
+        kq_far = 0u;
 #endif
         kv.last = ks_last = 0.0f;
         ks_on = 0u;

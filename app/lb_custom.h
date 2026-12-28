@@ -112,7 +112,7 @@
                                           * others as they are; a kick saved with it keeps its bytes and plays as its band was before */
 #define LB_KEQ 0
 #endif
-#define LB_KEQ_GAIN LB_KEQ               /* PRE EQ, MID EQ, K1 DB: to +-36 dB (18, 24 before) */
+#define LB_KEQ_GAIN LB_KEQ               /* PRE EQ, K1 DB: to +-30 dB (18 before) */
 #define LB_KEQ_SHELF LB_KEQ              /* .. K3 Q, under the widest bell: a SHELF, all under its FREQ (dsp/kick.h KICK_EQ_SH) */
 #define LB_KEQ_CLIP LB_KEQ               /* MID TYPE, a band of the MID EQ a CLIP: cut flat before the next one (dsp/kick.h kick_me_t's ty) */
 #define LB_KEQ_PHASE LB_KEQ              /* .. a PHASE: its wave turned round, its colour kept. The two at 0: no page MID TYPE */
