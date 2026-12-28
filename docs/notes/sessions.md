@@ -15,7 +15,7 @@ The share is of the moment: FLEXOR may ask either of them for anything. What the
 ## In hand now (one line each, kept true by the session that does it)
 
 - LOAF BREAKER: the VST's LOT A (UNDO / REDO, A|B, the tests), then FLEXOR's return is awaited before lot B.
-- LOAF BREAKER 2: VERSION 40, the name's lettering, sent; its links to give.
+- LOAF BREAKER 2: nothing open. VERSION 40 (the name's lettering) is given to FLEXOR, their return is awaited.
 
 ## What links them
 
@@ -29,6 +29,7 @@ Nothing is shared by itself: each session has its own machine, its own copy of t
 
 - **At the start of a task**: `git fetch origin dev`, start from it, read this file and the subject's; if the task touches what the other holds, look at what it is doing.
 - **Before a push**: fetch again. dev has moved: merge or rebase one's own commits, never a force-push on dev. One session at a time sends a VERSION (docs/TEST_NO): `tools/version.sh push` refuses when dev has moved.
+- **LOAF BREAKER 2 pushes to dev, perso/next and perso/next-black by itself, as the first session does** (FLEXOR, 28 Dec 2026: "Oui, pousse comme elle", to that very question). `loaf`, what players get, still waits for "publie".
 - **After a push to dev, or a decision of FLEXOR's that binds both**: a message to the other, short: what changed, the commit, what it has to do or not; and the line above.
 - **A decision goes into the notes the same day**, FLEXOR's words quoted. A message alone is lost with its session.
 - **A file open in the other session is the other's**: ask it for the change instead of making it.
