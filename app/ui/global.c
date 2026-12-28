@@ -716,12 +716,13 @@ static void pl_name(uint32_t c, char *t)  /* (BP1-BP16, a ready one's name, THE 
     if (c < PL_PATS)                     /* (1 Dec 2026, FLEXOR: BP1-BP16, "pour break pattern": never SEQ's P1-P64) */
         int_text((int32_t)c + 1, t + 2);
 }
-/* PRESETS' wheel by places: 0 THE BREAK, then the codes, then the chains, w in all. The one after `at`, round, past the empty chains and every empty
- * BP but the first (26 Dec 2026: THE BREAK, BRK SEQ off, was sixteen empty ones away); bare 0: never THE BREAK (REC +
- * ALGORITHM on another page: a detent too many, made live, never puts BRK SEQ to sleep) */
+/* PRESETS' wheel by places: 0 THE BREAK, then the codes, then the chains, w in all. The one after `at`, round, past the empty chains; bare, on BRK
+ * SEQ's own page: every one of the sixteen BP, written or not (28 Dec 2026, FLEXOR: "dans le séquenceur de break, je ne vois que BP1 ... Il faut 16
+ * patterns de break"; the empty ones but the first were passed over since the 26th). bare 0, REC + ALGORITHM on another page: past those, made live, and
+ * never THE BREAK (a detent too many never puts BRK SEQ to sleep) */
 static uint32_t pl_place(uint32_t c) { return c == PL_THEBREAK ? 0u : 1u + pl_pos(c); }
 static uint32_t pl_at(uint32_t at) { return at ? pl_ord(at - 1u) : PL_THEBREAK; }
-static int pl_past(uint32_t at)
+static int pl_past(uint32_t at, int bare)
 {
     uint32_t i, n;
     if (at > PL_WHEEL) {
@@ -731,7 +732,7 @@ static int pl_past(uint32_t at)
         return 1;
     }
     n = pl_at(at);
-    if (n >= PL_PATS || !pl_empty(&set2.pl[n], &set2.plx[n]))
+    if (bare || n >= PL_PATS || !pl_empty(&set2.pl[n], &set2.plx[n]))
         return 0;
     for (i = 0; i < n && !pl_empty(&set2.pl[i], &set2.plx[i]); i++)
         ;
@@ -741,7 +742,7 @@ static uint32_t pl_round(uint32_t at, int32_t d, uint32_t w, int bare)
 {
     do
         at = (at + (d > 0 ? 1u : w - 1u)) % w;
-    while (at ? pl_past(at) : !bare);
+    while (at ? pl_past(at, bare) : !bare);
     return at;
 }
 static uint32_t pl_turn(uint32_t c, int32_t d) { return pl_at(pl_round(pl_place(c), d, 1u + PL_WHEEL, PL_PAGE)); }   /* (without the chains) */

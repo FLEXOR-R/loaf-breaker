@@ -328,8 +328,8 @@ keys are the row's steps. **SEL + HOME** shows one bar or two.
 | K4 | RATE: 1/16, 1/8, 1/4, or rolled | | LINK: PATTERN, each pattern brings its own; FREE, what plays stays |
 
 **PRESETS** is what plays: at the left end **THE BREAK** (as it was recorded, BRK SEQ off), then twenty-six **ready ones** (AMEN, JUNGLE, ROLLER,
-GABBER, DRILL, HALFTIME ..), fourteen four-bar **schemes** (AMEN CUT, HARD CUT, ODD 5/8, STABS ..), then **BP1–BP16** yours, and the chains
-B1–B8 (§8). It comes in at the bar's end.
+GABBER, DRILL, HALFTIME ..), fourteen four-bar **schemes** (AMEN CUT, HARD CUT, ODD 5/8, STABS ..), then **BP1–BP16** yours, all
+sixteen, written or not, and the chains B1–B8 (§8). It comes in at the bar's end.
 
 **Is it on?** While BRK SEQ plays, **BSQ** is lit in the top line of every page and HOME's BRK SEQ tab is underlined. To have the plain break
 again: PRESETS to the left, to THE BREAK.

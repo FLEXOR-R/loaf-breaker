@@ -1441,9 +1441,15 @@ static void poly_push(void)             /* (1 Dec 2026: HOME › POLY's pattern 
 }
 static void pl_set(uint32_t c)           /* (BRK SEQ's pattern c in, a code of the wheel, or THE BREAK) */
 {
+    static uint8_t heard;                /* (28 Dec 2026: 1 + the last one in with a step in it: what the BSQ key has over THE BREAK, never an empty BP
+                                          * the wheel went by on its way there) */
     pl_bare = c == PL_THEBREAK;
     if (!pl_bare)
         set2.pl_cur = (uint8_t)c;
+    if (!pl_empty(poly_now, polyx_now))
+        heard = (uint8_t)(set2.pl_cur + 1u);
+    else if (pl_bare && heard)
+        set2.pl_cur = (uint8_t)(heard - 1u);
     poly_push();
 }
 static void bc_to_poly(void)             /* (1 Dec 2026: a SHRED scheme saved on, playing: POLY's preset of it, once) */
