@@ -178,6 +178,8 @@
     of seven aren't heard** (the break alone: 5 to 35 %). A stranger turns seven presets and hears nothing. Proposal, left to FLEXOR and measured on a build of its own: twice the gain in `spc_push` and
     HALL 44, DUB 60 / 20, SNARE ROOM 60, SNARE DUB 70 / 20, KICK HALL 44, HAT DUB 90 / 16: 1.2 to 8.3 % with the kick, 20 to 44 without. Before a room has been saved, not after: the
     four values are what is saved, and a table that moved would read them YOURS.
+  - **Left, to ask FLEXOR** (28 Dec 2026, read, not measured): since the second core makes SPACE and the chain, the guard still takes them off first, which gives the first core (the kick's) nothing, and the KICK FX last,
+    FLEXOR's order of 9 Dec. A way that keeps their word: when the second core's part was over before the first came to wait for it, only the KICK FX are taken off. To be judged on an FM-1 near its limit alone.
   - **What it costs, and the overload guard** (25 Dec 2026, TEST 3, step last3; nobody had measured it): a block of sound of FLEXOR's save playing is 477,000 instructions (today's BLACK 471,000) with SPACE at OFF, 532,000 with a room
     that has the REVERB alone, 555,000 with the ECHO: +12 to +17 %, for as long as a room is on; with their KICK 2, the heaviest of the twenty, the worst block goes from 717,000 (today's BLACK 703,000) to 796,000 with DUB (721,000 once the guard has taken SPACE off). And the guard
     (`fx_process`, PRD E-7: two renders over 90 % within 0.19 s) took off the four slots, then the kick's two, never SPACE. **It takes SPACE off first** (`shed_sp`: the plate and the delay after the chain at rest, but for what a hand holds:

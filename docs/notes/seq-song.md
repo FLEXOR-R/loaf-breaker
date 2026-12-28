@@ -133,6 +133,8 @@
   once a 16th in the audio interrupt) and `swap_keep` BRK_COLD (built for size: -1,456 B), track.c's frames through
   fx.c `cv_frame`: image 580,560 B (~1 KB left). The local device build works here (scripts/bootstrap.sh, then
   ./build.sh: its image line; llvm-nm --size-sort -S app/build/loaf-breaker.elf for the largest functions).
+- SAVE in a build that has a BUILD KICK (28 Dec 2026, both editions): the BUILD KICK was saved as the kick in hand, there at the next power-on. app.c store_all puts the kick of before (`drop_kick_back`) in hand for the
+  time of the writing, then the build's again (as `sc_b0` the break's): the engine hears of neither. AUTO SAVE never comes while playing. Scenario buildsave.
 - SONG › DROP and BUILD (29 Nov 2026, FLEXOR: "supprime le tempo rise dans ENV > Build, remplace le par Build kick et a
   la place du build kick tu met le crash, et a la place du crash tu mets drop break ... after drop patern ... after drop
   break"): DROP (tpage 2) K1 BUILD, K2 AFTER DROP PATTERN (set.drop_after), K3 AFTER DROP KICK (FLEXOR: "met after drop kick

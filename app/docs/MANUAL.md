@@ -709,7 +709,7 @@ turning the first turns it on.
 | SUB | LEVEL | PITCH | DECAY, how long the low end lasts | TONE, or its COLOUR |
 | PITCH | DROP: how high it falls from | TIME: how slowly | NOTE: FREE, or on a note | TUNE, the whole kick |
 | SHAPE | SHAPE: a sine, to a square | HOLD: full before it falls, the long gabber "bwoom" | ASYM: warmer | |
-| BASS | RUMBLE under the kick | LENGTH | REV BASS between the kicks | START |
+| BASS | RUMBLE under the kick | LENGTH | REV BASS between the kicks (not heard with TAIL on CLEAN and a short SUB: the header says it) | START |
 | GRIT | LEVEL | PITCH | DECAY | TONE |
 
 With a HIT or a PUNCH other than the plain ones, those two parts have its own knobs: DEPTH, HEIGHT, TIME for a PUNCH; LENGTH and
