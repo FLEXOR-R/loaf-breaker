@@ -2,6 +2,24 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The data that isn't text, 3,964 B less in the BLACK (580,360 -> 576,396 B, VERSION 31), 3,388 in the public version (547,180 -> 543,792 B)** (27 and 28 Dec 2026, branch kl2/rm-data; SRAM 192 B less taken in the BLACK, 176 in the public; the
+  interrupt's stack 4,840 B of 7,168). The same samples, pictures, lights, MIDI and saved bytes: in the simulator, the version before against this one, 79 of the BLACK's 81 scenarios and the public list's 300 give the same bytes; the two others,
+  hq and kickcpu, show the processor's real time and differ from one run of the same program to the next. The engine tests pass. Not heard nor seen on an FM-1. Each by an FM-1 build of the BLACK, in turn:
+  - *The slot is 584,336 B, both editions, 2,772 more* (tools/fm1_build.py, in build.sh in place of base/tools/build.py, which it runs; base untouched): JieLi's two small files (1,102 B, cfg_tool.bin and eq_cfg_hw.bin)
+    lay after the application, then 2,774 B of nothing; they are at the area's very end now. The package is read back at each build as the FM-1's boot will, before it is written; it follows fm1.toml `app_end` (600,720 B
+    at 0x97000). The boot's own bound (`_app_xip_end`) moves with it. **To start once on an FM-1 with an image over 581,564 B**: nothing is in the new room until then. If wrong, that image alone wouldn't start: the
+    update mode (REC at power-on) is before it. The two files stay: the second boot stage read here (the SDK's) opens neither, but the FM-1's own is the factory's, never read.
+  - *The pages' doors without their empty places: -832* (tools/door_pass.py, page.c `pg_place`): 272 of 504 pointers were 0. The C code as it was; outline_check.py reads each door back in the linked image.
+  - *The three faces laid out together: -700, SRAM 384 less* (tools/font_cut.py `faces`, common.c `face_gl`): one code of the alphas for the three, each different box once, two bytes a letter.
+  - *The letters coded by the row above too: -656, SRAM 192 more* (`gt_decode`): a row that is the one above is a bit; six codes instead of three. The one with a price: 0.5 % of a frame's instructions, a page's first
+    frame 6 % (some 100,000 more of 1.5 million, callgrind on the simulator: a few tenths of a millisecond once [estimate]). To give back first if a page ever opens too slowly.
+  - *The splash and VINYL's face: -500* (make_egg.py `--ac2`, common.c `ac_row`): two looks round the pixel, their mean, one bit for a flat place. The face is decoded once a drawing, not once a band.
+  - *BRKCORE's bars at five bits a 16th, two tables said twice: -352. The lines' places (page.c `AT`) at 4 B, 7 before: -200. BRK SEQ's first twelve presets at 12 B, 24 before: -84.*
+  - *Byte tables read now and then, coded: -640* (tools/tab_pass.py, common.c `TAB(t, s)`: MAKE's BASEs and DIRTs, the LABs' ranges, PRESS PLAY's wave; 2,950 B as 2,097): the table is opened in the canvas's last bytes, good until
+    something is drawn; under a millisecond, at a MAKE or at the start [estimate]. Never in the interrupt nor while a picture is made. For a new table: worth it over some 150 B only.
+  - *Looked for and not there*: the splash with counted rates or three looks: 20 to 90 B for as much code. LOAF_PX coded: 136 B, but it is read while the canvas is drawn. A letter's advance in its box: 166 B, but
+    gfx.c's text_w reads the faces' own table. Alignment in the whole of .text: 89 B. A table inside another: 101 B. All the tables left without a pointer, coded: a few tens of bytes each. What is left in tables is pointers to texts.
+  - *Reserve, the public version alone*: the wavetable's three other tables, KICK_WT, 6,966 B raw: coded, they need as much SRAM once opened (22 KB free there); not needed today.
 - **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
   No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
   - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of
