@@ -641,6 +641,8 @@ static const char *sel_own(uint32_t i)
     uint32_t r = pg_row(), d = ROW[r].door;
     if (!(i ? x->clear : x->copy))
         return 0;
+    if (d == D_PL && pl_row() >= PL_MIX)   /* (28 Dec 2026: MIX: SEL + REC empties the whole pattern) */
+        i = 0u;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];
 }
 /* that SEL + ARP pastes: a kick, a drum, a drop or a BRK SEQ pattern copied waits and goes over the one in hand, which nothing gives back (the card
