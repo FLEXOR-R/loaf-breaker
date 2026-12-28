@@ -246,6 +246,28 @@ int main(void)
         memset(&l, 0, sizeof l);
         kick_set_lab(&l);
     }
+    for (i = 0; i < 4u; i++) {           /* (28 Dec 2026: a tear stops with its kick, and is the same at every hit) */
+        kick_lab_t l;
+        memset(&l, 0, sizeof l);
+        l.end = 14u;
+        kick_set_lab(&l);
+        kit(&w, 0.5f, KLC_PULSE + 1 + (int)(i & 1u), 0, 0);
+        once = 1;
+        odd(&w, 160u, 11504.0f, -1.0f, 0.0f);
+        for (j = 159u * BLOCK; j && out[j] == 0.0f; j--)
+            ;
+        w.src.last = i & 2u ? 60 : 100;
+        odd(&w, 160u, 11504.0f, -1.0f, 0.0f);
+        once = 0;
+        for (u = 0.0, j += 3528u; j < 160u * BLOCK; j++)
+            u = fmax(u, fabs((double)out[j]));
+        CHECK(u < 0.02, "TYPE %u: 80 ms after the kick has stopped, %.3f", KLC_PULSE + 1u + (i & 1u), u);
+        l.end = 0u;
+        kick_set_lab(&l);
+        run(&w, 44100.0f * 0.3f, 0u, 0, b);
+        u = unlike(b + LEAD + 13230u + 400u, b + LEAD + 4u * 13230u + 400u, 12000u);
+        CHECK(u < -30.0, "TYPE %u: hit 5 is hit 2, %.1f dB", KLC_PULSE + 1u + (i & 1u), u);
+    }
     printf("test_second: %d checks, %d failed\n", checks, fails);
     return fails != 0;
 }

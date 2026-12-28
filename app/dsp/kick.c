@@ -2918,16 +2918,16 @@ BRK_COLD static void tp_seg(kv_t *v, const kc_t *c)
 BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /* (n samples, all in one piece of TP_N since the hit) */
 {
     float q = (float)((v->t - 1u) | (TP_N - 1u)) * c->mvk, D = 1.0f, G = 0.0f, x = 0.0f, y = 0.0f;
-    uint32_t i = (v->t - n) & (TP_N - 1u), k = c->mvt;
+    uint32_t i, s = (v->t - n) & (TP_N - 1u), k = c->mvt;   /* (s: how far into its piece) */
     mv_t b = v->mv;                      /* (in registers) */
     if (!v->mvo) {                       /* (from the kick as it is) */
         b.l1 = b.l2 = b.h = b.e1 = b.e2 = b.r = 0.0f;
         b.d = b.g = 1.0f;
         b.n = 3u;                        /* (turned on in the middle of a kick: no blow for it) */
-        i = 0u;
+        s = 0u;
     }
     v->mvo = 1u;
-    if (i && v->t & (TP_N - 1u))
+    if (s && v->t & (TP_N - 1u))
         goto go;                         /* (GLIDE, a sample at a time: where it goes, once a piece) */
     if (LB_K4_332 && k == KMV_332) {
         q -= (float)(uint32_t)q;
@@ -2951,7 +2951,7 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
         q -= (float)(uint32_t)q;
         D = 0.0f;
         if (LB_K4_STROKES && (k == KMV_STROKES || k == KMV_STROKES + 1u)) {
-            y = k == KMV_STROKES ? 3.0f : 4.0f;
+            y = (float)(k - KMV_STROKES + 3u);
             q *= y;
             x = (float)(uint32_t)q;
             if (x > 0.0f && q - x < 0.5f) {   /* (for half of a step) */
@@ -2960,12 +2960,12 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
             }
         } else if (LB_K4_CLIMB && k == KMV_CLIMB)
             G = 6.0f * q;
-        else if (LB_K4_SLAM && q > (k == KMV_SLAM ? 0.5f : 0.75f)) {
+        else if (LB_K4_SLAM && q > 0.25f * (float)(k - KMV_SLAM + 2u)) {
             D = 1.0f;
             G = 3.0f;
         }
     }
-    if (i)
+    if (s)
         goto go;
     y = 0.25f / (float)TP_N;             /* (a quarter of the way in a piece: in 5 ms, no click, turned by a hand either) */
     b.sg = (brk_exp2f_c(G) - b.g) * y;

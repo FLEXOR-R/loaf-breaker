@@ -1946,6 +1946,14 @@ static void kv_kick(kick_t *k, int8_t *sy)   /* the kick the picture draws: as i
     k->volume = set.kick.volume;
 }
 static uint8_t kv_rgb[KV_W][4];          /* the hit, column by column: its lows, mids, highs and peak */
+#if LB_K4_SLAM
+static int k2_late(uint32_t v)           /* (28 Dec 2026: SLAM's dirt, v 1/2 or 3/4 of the beat, comes back after the kick has ended: 26 dB down on the picture) */
+{
+    v -= KICK_MV + KMV_SLAM;
+    v = v > 1u ? KV_W : (v + 2u) * 34800000u / set.tempo_x10 / KV_MS;
+    return v < KV_W && kv_rgb[v][3] < 13u;
+}
+#endif
 static uint32_t kv_sig;
 /* (0.9.83, FLEXOR: "optimiser tout ça à tout prix": the picture worked out a slice at a time, kick.c kick_pic_*, into
  * these, then copied over the one shown: the old one stays until the new is whole, the frames short meanwhile) */

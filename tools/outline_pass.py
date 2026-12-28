@@ -267,6 +267,12 @@ class Code:
 
     def tokens(self, sec, items, d, rel, di):
         out, i = [], 0
+        # (28 Dec 2026) the assembler makes one instruction of two ([r0+0] = r4, r0 += 4: [r0++=4] = r4): told by how many the object has
+        ins = [q for q, (k, t, _) in enumerate(items) if k == "I" and t != "}" and not t.startswith("} else")]
+        two = {a for a, b in zip(ins, ins[1:]) if b == a + 1 and (m := re.match(r"\[(r\d+)\+0\] = r\d+$", items[a][1]))
+               and items[b][1] == m[1] + " += 4"}
+        if len(ins) - len(two) != len(d) - di:
+            two = set()
         while i < len(items):
             k, t, li = items[i]
             x = Tok()
@@ -290,6 +296,9 @@ class Code:
                 if t2.startswith("} else"):
                     continue
                 depth += t2.endswith("{")
+                if j - 1 in two:
+                    t2 += " ; " + items[j][1]
+                    j += 1
                 if di >= len(d):
                     raise Unlike(sec)
                 off, b = d[di]

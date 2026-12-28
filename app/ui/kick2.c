@@ -69,6 +69,11 @@ static const struct { const char *name, *say; uint32_t v; } K2_LIST[K2_LN] = {
 #endif
 };
 #define K2_LISTS(id) ((id) == K2_LCH || (LB_K4_MOVE && (id) == K2_MOVE))
+#if LB_K4_SLAM
+static int k2_late(uint32_t v);          /* (kick.c: SLAM's dirt comes back after the kick has ended) */
+#else
+#define k2_late(v) 0
+#endif
 static uint8_t *k2_lb(uint32_t id) { kick_src_t *s = k2_at(set.kslot); return LB_K4_MOVE && id == K2_MOVE ? &s->mov : &s->lch; }
 static uint32_t k2_line(uint32_t id)
 {
@@ -442,7 +447,7 @@ static void k2_turn(uint32_t id, int32_t d)
     } else if (K2_LISTS(id)) {
         int32_t a = id == K2_LCH ? 0 : K2_LX, n = clamp((int32_t)k2_line(id) + (d > 0 ? 1 : -1), a, a ? K2_LN - 1 : K2_LX - 1);
         *k2_lb(id) = (uint8_t)K2_LIST[n].v;
-        app_say(K2_LIST[n].name, K2_LIST[n].say);
+        app_say(K2_LIST[n].name, k2_late(K2_LIST[n].v) ? "THE KICK ENDS TOO SOON" : K2_LIST[n].say);
 #endif
     } else {
         if (!k2_name(id)[0])
