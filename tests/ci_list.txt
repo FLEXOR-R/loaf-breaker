@@ -332,3 +332,4 @@ orderkick                # (the breaks' order written from the site saves the or
 keyover                  # (a white key held over a page whose picture starts high: nothing of the page left around it)
 keystrip                 # (ARP, KEYS: a short SEL leaves the names over the cards those of the part shown)
 undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings nothing back from before)
+splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)

@@ -129,3 +129,4 @@ keyover                  # (a white key held over a page whose picture starts hi
 keystrip                 # (ARP, KEYS: a short SEL leaves the names over the cards those of the part shown)
 undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings nothing back from before)
 hitgone                  # (a SNARE out of a break that has none, or that is gone: its page says NONE, GONE; the CUSTOM BLACK alone)
+splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)

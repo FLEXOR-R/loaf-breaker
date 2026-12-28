@@ -1,0 +1,20 @@
+# HOME, SPLIT, THE BREAK CHANGES WHILE IT PLAYS (28 Dec 2026; app/app.c wk_follow asks for the foot): SPLIT is each break's own, ON for the first, OFF for the second; its card says so as soon
+# as the other break is the one chosen. It stayed ON until something else drew the cards. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/splitcards.txt app/build/scenarios
+master 4096
+wait 4500
+go SPLIT
+wait 300
+card K1 SPLIT=OFF
+# (28,225): in the second F of OFF, black in ON
+expect_ink 28 225 WHITE
+turn K1 1
+wait 1500
+card K1 SPLIT=ON
+tap PLAY
+wait 3500
+turn ALGO 1
+wait 9000
+card K1 SPLIT=OFF
+expect_ink 28 225 WHITE
+shot splitcards.png
