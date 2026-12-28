@@ -576,7 +576,8 @@ class Outliner:
             return out
 
         def gain(s, k, kind):
-            return (k - 1) * s - 4 * k - {"R": 0, "T": 0, "P": 2, "S": 4}[kind]
+            return (k - 1) * s - 4 * k - {"R": near, "T": near, "P": 2, "S": 4}[kind]
+        near = 0
         heap = []
         for ln, shorter, lo, hi in cands:
             p, got = sa[lo], 0
@@ -1052,19 +1053,23 @@ class Unit:
 
     ZERO = re.compile(r"^@([\w.$]+) = internal (?:unnamed_addr )?global (.*) (?:zeroinitializer|0|null|false|0\.0+e\+00), align \d+$")
 
+    HELD = re.compile(r"^@([\w.$]+) = internal (?:unnamed_addr )?global (i\d+|float|\[\d+ x (?:i\d+|float)\]) (?!zeroinit).*, align \d+$")
+
     def apart(self, seen):
         """the variables the audio interrupt never names (size_pass.audio_path), each on its own: no code may count on what stands beside it, so R15's
-        block orders them as it likes. Nobody's in the IR; Block.data gives them their place. {name: (its size, its alignment)}: from their code"""
+        block orders them as it likes. Nobody's in the IR; Block.data gives them their place. {name: (its size, its alignment, what it holds at
+        the start: its assembly, None: zeros)}: from their code"""
         text, s = seen.read_text(), seen.with_suffix(".apart.s")
         sh(CC, *BASE, self.level, "-Xclang", "-disable-llvm-optzns", "-mllvm", NO_MERGE, "-S", seen, "-o", s)
-        room = {m[1]: (int(m[2]), int(m[3])) for m in re.finditer(r"^\s*\.comm\s+([\w.$]+),(\d+),(\d+)$", s.read_text(), re.M)}
+        room = {m[1]: (int(m[2]), int(m[3]), None) for m in re.finditer(r"^\s*\.comm\s+([\w.$]+),(\d+),(\d+)$", s.read_text(), re.M)}
+        room |= {v: o[:3] for v, o in objects(s.read_text().split("\n")).items() if o[3] == ".data"}
         s.unlink()
         hot = size_pass.audio_path(self.ir.split("\n"), self.fns, size_pass.app_names())
         named = {r for f in hot for ln in self.fns[f][1] for r in REF.findall(ln)}
         self.alone, out = {}, []
         for ln in text.split("\n"):
-            m = self.ZERO.match(ln)
-            if m and m[1] in room and m[1] not in named:
+            m = self.ZERO.match(ln) or self.HELD.match(ln)
+            if m and m[1] in room and m[1] not in named and "@" not in ln[1:]:
                 self.alone[m[1]] = room[m[1]]
                 ln = f"@{m[1]} = external global {m[2]}, align {room[m[1]][1]}"
             out.append(ln)
@@ -1162,8 +1167,29 @@ def flow(toks):
     return out
 
 
+def objects(lines):
+    """the objects of a unit's assembly that hold something at the start: {name: (its size, its alignment, its lines, its section, its first line and the
+    one after its last)}"""
+    out, sec, align, name, at = {}, None, 1, None, 0
+    for i, ln in enumerate(lines):
+        t = re.sub(r"\s*;.*$", "", ln).strip()
+        m = re.match(r"([\w.$]+):$", t)
+        if t.startswith(".section") or t in (".text", ".data", ".bss"):
+            sec, align, name = t.split()[1].split(",")[0] if t.startswith(".section") else t, 1, None
+        elif t.startswith(".p2align"):
+            align = 1 << int(t.split()[1])
+        elif m:
+            name, at = m[1], i
+        elif t.startswith(".size") and name and t.startswith(f".size\t{name}, ") and t.split()[-1].isdigit():
+            out[name] = int(t.split()[-1]), align, [re.sub(r"\s*;.*$", "", x) for x in lines[at + 1:i] if x.strip()], sec, at, i + 1
+            name, align = None, 1
+    return out
+
+
 class Block:
-    """R15's variables, side by side in .bss, and what the UI's functions make of it"""
+    """R15's variables, side by side in .data, and what the UI's functions make of it. With them (28 Dec 2026) the smallest tables the UI names most, and
+    the numbers its code gives whole four times and more (6 bytes each: "r0 = [r15+40]" is 4)"""
+    NUMBER = re.compile(r"^r(\d+) = (-?\d+)$")
     ADDRESS = re.compile(r"^r(\d+) = \(?([A-Za-z_.][\w.$]*)(?: ?\+ ?(\d+)\)?)?$")
 
     def __init__(self, unit, gone):
@@ -1174,7 +1200,16 @@ class Block:
         self.ui = {sec for sec, f in base.fns.items() if f.name.split(".")[0] in app and f.name not in hot
                    and f.sec not in gone and f.sec.startswith(".text.")}
         names = {base.fns[sec].name for sec in self.ui}
-        room = {m[1]: (int(m[2]), int(m[3] or 1)) for ln in base.lines for m in [re.match(r"\s*\.comm\s+([\w.$]+),(\d+)(?:,(\d+))?", ln)] if m} | unit.alone
+        room = {m[1]: (int(m[2]), int(m[3] or 1), None) for ln in base.lines for m in [re.match(r"\s*\.comm\s+([\w.$]+),(\d+)(?:,(\d+))?", ln)] if m} | unit.alone
+        named, number = collections.Counter(), collections.Counter()
+        for sec in self.ui:
+            for x in base.fns[sec].toks:
+                if x.kind == "I" and x.size == 6:
+                    named.update(m[2] for m in [self.ADDRESS.match(x.text)] if m)
+                    number.update(int(m[2]) & 0xffffffff for m in [self.NUMBER.match(x.text)] if m)
+        for v, (z, al, held, sec, _, _) in objects(base.lines).items():
+            if sec == ".data" or sec.startswith(".rodata") and self.TABLE * named[v] >= z and "L.str" not in "".join(held):
+                room[v] = z, al, held
         uses, first, self.room, wish = collections.Counter(), collections.Counter(), room, []
         for sec in self.ui:
             for x in base.fns[sec].toks:
@@ -1183,7 +1218,11 @@ class Block:
                     uses[m[2]] += 1
                     first[m[2], int(m[3] or 0)] += 1
             self.fold(base.fns[sec], wish)
-        size, left = {v: room[v][0] for v in uses}, R15_ROOM
+        for v, n in number.items():
+            if n >= self.OFTEN:
+                room[f"w15k_{v:08x}"] = 4, 4, [f"\t.long\t{v}"]
+                wish.append((f"w15k_{v:08x}", 2 * n, [("", 0)]))
+        size, left = {v: room[v][0] for v in uses | collections.Counter(w[0] for w in wish)}, R15_ROOM
         self.wish = wish, first, size
         near, far, here = self.arrange(wish, first, size)
         while True:                               # (what gives the most a byte; as much as its reach takes, on both sides of the nearest)
@@ -1237,7 +1276,14 @@ class Block:
                     self.shorter(x)
                 self.fold(c.fns[sec])
 
+    TABLE, OFTEN = 2, 6
+
     def shorter(self, x):
+        m = self.NUMBER.match(x.text) if x.kind == "I" and x.size == 6 else None
+        k = self.at.get(f"w15k_{int(m[2]) & 0xffffffff:08x}", 99999) - R15_AT if m else 99999
+        if -1024 <= k <= 1020:
+            x.was, x.size, x.emit = list(x.emit), 4, [f"\tr{m[1]} = [r15+{k}]"]
+            x.key = x.emit[0]
         m = self.ADDRESS.match(x.text) if x.kind == "I" and x.size == 6 else None
         if not m or m[2] not in self.at:
             return
@@ -1423,22 +1469,25 @@ class Block:
         f.toks = [x for i, x in enumerate(toks) if i not in gone]
 
     def data(self, lines):
-        """the unit's assembly, the block's variables in it as one object of .bss"""
-        out = []
-        for ln in lines:
+        """the unit's assembly, the block's variables in it as one object of .data"""
+        out, held = [], {i for v, o in objects(lines).items() if v in self.at for i in range(o[4], o[5])}
+        for i, ln in enumerate(lines):
+            if i in held:
+                continue
             m = re.match(r"\s*\.(?:local|comm)\s+([\w.$]+)", ln)
             if not m or m[1] not in self.at:
                 out.append(ln)
-        out += [f'\t.section\t.bss.{BLOCK},"aw",@nobits', "\t.p2align\t4", f"\t.type\t{BLOCK},@object", BLOCK + ":"]
+        out += [f'\t.section\t.data.{BLOCK},"aw",@progbits', "\t.p2align\t4", f"\t.type\t{BLOCK},@object", BLOCK + ":"]
         end = self.start
         for v, at in sorted(self.at.items(), key=lambda kv: kv[1]):
-            size = self.room[v][0]
-            out += ([f"\t.zero\t{at - end}"] if at > end else []) + [v + ":", f"\t.zero\t{size}", f"\t.size\t{v}, {size}"]
+            size, _, held = self.room[v]
+            out += ([f"\t.zero\t{at - end}"] if at > end else []) + [v + ":", *(held or [f"\t.zero\t{size}"]), f"\t.size\t{v}, {size}"]
             end = at + size
         out.append(f"\t.size\t{BLOCK}, {self.size - self.start}")
-        for v, (size, align) in sorted(self.unit.alone.items()):       # (those that found no place in it)
+        for v, (size, align, held) in sorted(self.unit.alone.items()):       # (those that found no place in it)
             if v not in self.at:
-                out += [f"\t.local\t{v}", f"\t.comm\t{v},{size},{align}"]
+                out += ["\t.data", f"\t.p2align\t{align.bit_length() - 1}", v + ":", *held, f"\t.size\t{v}, {size}"] if held else [
+                    f"\t.local\t{v}", f"\t.comm\t{v},{size},{align}"]
         return out
 
     def doors(self):

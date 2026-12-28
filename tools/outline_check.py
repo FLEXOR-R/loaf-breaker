@@ -309,6 +309,9 @@ def compare(A, B):
         if len(va) != len(B.named.get(n, ())):
             bad.append((n, "missing or doubled"))
     names = [(n, a, b) for n, va in A.named.items() if len(va) == len(B.named.get(n, ())) for a, b in zip(va, B.named[n])]
+    start = next((a for a, n in B.at.items() if "_data_start" in n), 0)
+    numbers = {a: int.from_bytes(B.data[a - start:a - start + 4], "little") for a, z, n in B.objs if n.startswith("w15k_")}
+    given = set()
     begins = {a: n for a, _, n in B.funcs}
     ended = re.compile(r"^goto |^rts$|^(pc|\{pc.*\}) = ")
 
@@ -403,6 +406,16 @@ def compare(A, B):
                 bad.append((n, "in a block, and not", hex(a), ta, hex(b), tb))
                 break
             whole = r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+$", sa)
+            h = ACCESS.match(sb)
+            if whole and h and h[3] == "r15" and h[1] == sa.split()[0] and not h[2] and not h[5] and r15 + int(h[4] or 0) in numbers:
+                at = r15 + int(h[4] or 0)         # (a number read from the SRAM: the same one)
+                if numbers[at] != int.from_bytes(ra[2:6], "little"):
+                    bad.append((n, "another number", hex(a), ta, hex(b), tb))
+                    break
+                given.add(a)
+                needs.add(B.func(b)[0])
+                todo.append((a + 6, b + len(rb), stack))
+                continue
             if whole and (sa.split()[0] != sb.split()[0] or ACCESS.match(sb)):
                 skips[a] = a0, a1, a, int(sa.split()[0][1:])      # (an address B does without: asked of Dead below)
                 todo.append((a + 6, b, stack))
@@ -511,6 +524,14 @@ def compare(A, B):
     for lo, hi, a, r in skips.values():
         if dead.read(lo, hi, a + 6, r, {q for _, q, _ in loads[lo, r]}):
             bad.append((A.func(a)[0], "an address gone that is still read", hex(a), A.ins[a][1]))
+    for lo, hi, n in A.funcs:                     # (nothing else names those numbers: nobody writes them)
+        for a in range(lo, hi, 2) if numbers else ():
+            v = int.from_bytes(A.ins[a][0][2:6], "little") if a in A.ins and len(A.ins[a][0]) == 6 else 0
+            if v & ~3 in numbers:
+                bad.append((n, "names a number of r15's", hex(a), A.ins[a][1]))
+    for a, z, n in B.objs:
+        if a in numbers and (z != 4 or numbers[a] != int(n[5:], 16)):
+            bad.append((n, "is another number"))
     if never:
         print("never reached:", len(never), sum(x[1] for x in never), never[:12])
     if needs:
@@ -518,7 +539,7 @@ def compare(A, B):
     return bad, (f"{len(names)} functions, {count} instructions the same with the {calls} calls into shared bodies followed, "
                  f"{len(jumps)} branches, {len(addrs)} addresses, {objects} read-only objects ({words} pointers), {len(ram)} in RAM, "
                  f"{len(A.data)} B of .data" + (f"; {len(short)} addresses from r15 ({r15:#x}), {len(skips)} gone into the "
-                  f"{sum(map(len, loads.values()))} loads and stores that read them, held in all that leads to them" if needs else ""))
+                  f"{sum(map(len, loads.values()))} loads and stores that read them, {len(given)} numbers from it, held in all that leads to them" if needs else ""))
 
 
 def along(B, begins, a):
