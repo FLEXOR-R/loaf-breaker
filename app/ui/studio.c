@@ -1727,6 +1727,17 @@ static __attribute__((noinline)) void cu_order(uint32_t cmd)   /* (1 Dec 2026) O
     }
     cu_reply(cmd, 0u, o, 4u + nb + 12u * nb);
 }
+static __attribute__((noinline)) int bord_save(uint8_t *o)   /* (28 Dec 2026: the order alone into the object as it is saved, o its scratch: written from the RAM, the
+                                          * kicks' LABs, SYNTHs and trims not saved went with it, and a power-off gave the kick saved under them. None saved
+                                          * yet, or one from before the orders: a whole SAVE. 0 done) */
+{
+    const uint32_t at = sizeof klab + (uint32_t)offsetof(set2_t, bord_tag), m = (uint32_t)(offsetof(set2_t, rollv) - offsetof(set2_t, bord_tag));
+    int n = lbs_load(OBJ_KLAB, o, sizeof kls);
+    if (n < (int)(at + m))
+        return !save_now();
+    memcpy(o + at, &set2.bord_tag, m);
+    return plat_store_save(OBJ_KLAB, o, (uint32_t)n);
+}
 int app_sysex(const uint8_t *p, uint32_t n)
 {
     uint8_t *u = (uint8_t *)(void *)cv_px, a[16];   /* (the canvas, its last blit done: lcd_sync) */
@@ -1824,7 +1835,7 @@ int app_sysex(const uint8_t *p, uint32_t n)
             }
             set2.bord_n = (uint8_t)nb;
             set2.bord_tag = nb ? (uint8_t)BORD_TAG : 0u;
-            if (klab_save())
+            if (bord_save(u))
                 code = 3u;
             else
                 app_say("BREAK ORDER", nb ? "SAVED" : "AS BUILT");

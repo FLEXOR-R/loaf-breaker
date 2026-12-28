@@ -328,3 +328,4 @@ resetovl                 # (RESET, EVERYTHING lets go of an effect latched on AR
 arpwhite                 # (an ARP key latched goes on with its effect while another is tried on EFFECTS)
 reclockreset             # (RESET frees REC when it is locked)
 twoheld                  # (two ARP, two NTE keys: the second let go, the knobs are the first's again)
+orderkick                # (the breaks' order written from the site saves the order alone, not half of a kick turned)
