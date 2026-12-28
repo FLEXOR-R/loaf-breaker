@@ -6,7 +6,7 @@
 
 - FLEXOR asked for the horned logo there ("change le logo sur le site avec "les cornes""), then, before it was up: "On annule, remet le truc qui prend la place de base, sauf que tu mets la nouvelle police, celle avec la vraie police que je
   t'ai envoyée ... avec le texte qui s'obscurcit sur le dessous, comme c'était déjà le cas". So VERSION 40's two pictures, the site alone on `loaf` (1.0.1 stays), then merged into dev: img/lb_title.png on the front page, LOAF LORD's fill, dark at
-  its foot; img/lb_name.png in every page's header, one bone colour. **The horned logo is not for the site**; the logos and their t-shirt versions are files sent to FLEXOR, not in the repository.
+  its foot; img/lb_name.png in every page's header, one bone colour. The hub's card and the README's banners the same evening (FLEXOR, with the hub's page: "faudrait changer ça sur le hub aussi"): the same files at the same paths (docs/img/loaf_breaker_card.png, square, 300 KB at most); the hub copies the picture by itself within three hours. **The horned logo is not for the site**; the logos and their t-shirt versions are files sent to FLEXOR, not in the repository.
 
 ## The VST on the new LOAF BREAKER (released 26 Dec 2026: 0.9.138)
 
