@@ -208,6 +208,28 @@ int main(void)
         }
         CHECK(q < 64u, "a roll held across the break's change at the loop goes on (quiet %u samples)", q);
     }
+    /* 5. (28 Dec 2026) PLAY with FREEZE or HALF SPEED on, pressed while it played before the STOP, or stopped: the break is heard at once, and goes on when it is let go */
+    for (k = 0; k < 4u; k++) {
+        uint32_t sl16 = (uint32_t)(44100.0f * 15.0f / 145.0f), n = sl16 * 32u / BLOCK * BLOCK, held, after;
+        int pad = k & 1u ? PAD_HALF : PAD_FREEZE;
+        start(0, 145.0f, 0, 1.0f);
+        if (k < 2u)
+            run(sl16 * 9u);
+        else
+            brk_play(0);
+        brk_pad(pad, 1);
+        run(sl16 * 5u);
+        brk_play(0);
+        run(sl16 * 5u);
+        brk_play(1);
+        run(n);
+        held = longest_quiet(0u, n);
+        brk_pad(pad, 0);
+        run(n);
+        after = longest_quiet(0u, n);
+        CHECK(held < 700u && after < 700u, "PLAY with %s on, pressed %s: heard (quiet %u samples), and let go (%u)", k & 1u ? "HALF SPEED" : "FREEZE",
+              k < 2u ? "before the STOP" : "stopped", held, after);
+    }
     printf("%d of %d checks passed\n", checks - fails, checks);
     return fails ? 1 : 0;
 }

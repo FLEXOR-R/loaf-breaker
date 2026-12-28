@@ -2049,6 +2049,11 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         roll_slice = -1;
         roll_arm = 1u;
     }
+    if (playing && !was_playing) {       /* (28 Dec 2026: PLAY with HALF SPEED or FREEZE on, held or latched: as pressed now; what they held stopped with it, and
+                                          * the break was silent until they were let go) */
+        pads_now &= ~(1u << PAD_HALF | 1u << PAD_FREEZE);
+        frz_set = 0u;
+    }
     was_playing = playing;
     while (q_r != q_w) {                 /* the keys */
         kev_t e = q[q_r % QLEN];
