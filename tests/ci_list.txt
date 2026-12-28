@@ -316,3 +316,4 @@ linkfree                 # (LINK to PATTERN and back to FREE in one bar: what pl
 droppickown              # (a BRK SEQ pattern picked in a build: the drop's pattern's own, not the build's)
 loadreset                # (REC + PRESETS after a RESET: AS IT WAS is what is there now)
 resetscene               # (RESET, EVERYTHING: the patterns' own kick and break, the chains' THEN)
+hk4keep                  # (HOME K4 leaves the mark of the CUSTOM BLACK's TRICKS in the save)

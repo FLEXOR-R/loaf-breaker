@@ -143,8 +143,10 @@ static uint32_t home_k4(void)
 }
 static void home_k4_set(uint32_t f)
 {
-#if !LB_TRICKS                            /* (27 Dec 2026: there that byte is TRICKS' TS_TAG: written here, the page's sixteen keys all went back to their first) */
-    kx2.rsv[HK4_RSV] = (uint8_t)(LB_KM2 && f >= 34u ? HK4_TAG | 11u : f >= SK_PREQ ? 0xC0u | (f - SK_PREQ) : HK4_TAG | ((f + 1u) & 0x1Fu));   /* (an older
+#if !LB_TRICKS                            /* (27 Dec 2026: there that byte is TRICKS' TS_TAG: written here, the page's sixteen keys all went back to their first;
+                                          * 28 Dec 2026: 0xD1, 0xD2: the CUSTOM BLACK's save, played on this firmware: left there as well) */
+    if (kx2.rsv[HK4_RSV] >> 4 != 0xDu)
+        kx2.rsv[HK4_RSV] = (uint8_t)(LB_KM2 && f >= 34u ? HK4_TAG | 11u : f >= SK_PREQ ? 0xC0u | (f - SK_PREQ) : HK4_TAG | ((f + 1u) & 0x1Fu));   /* (an older
                                           * firmware's) */
 #endif
     set2.hk4 = (uint8_t)(f + 1u);
