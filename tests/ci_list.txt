@@ -303,3 +303,4 @@ homeselect               # (SELECT alone on HOME: the tempo, whatever the tab)
 dropturn
 alienfirst LOAF_FRESH=1   # (the first start after CHOPPAH: its settings not read, a new FM-1's start)
 buildsave                # (SAVE in a build that has its own kick: the kick before it is the one kept)
+revtail                  # (REV BASS on a CLEAN tail over before the beat: NOT HEARD, and why)
