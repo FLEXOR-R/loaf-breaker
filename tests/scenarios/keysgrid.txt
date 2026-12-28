@@ -888,10 +888,16 @@ turn K2 -20 5
 card K4 ROLLS=BREAK
 turn K4 1 10
 wait 20
+card K4 ROLLS=BRK+DRUMS
+turn K4 1 10
+wait 20
 card K4 ROLLS=KICK
 turn K4 1 10
 wait 20
-card K4 ROLLS=BOTH
+card K4 ROLLS=BRK+KICK
+turn K4 1 10
+wait 20
+card K4 ROLLS=ALL
 turn K4 -2 10
 bkto NTE
 wait 20

@@ -172,7 +172,7 @@ static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, ui
     const int32_t len = (int32_t)((float)BRK_SR * 0.3f * (float)(pos & 1u ? 100u - set.swing : set.swing) / (brk_get_tempo() * (float)n));
     uint32_t d, j, took = 0u;
     for (d = 0; d < NDRUMS; d++) {
-        if (!ovl_live(OV_DOUBLE, d == DR_KICK ? LV_KICK : LV_BREAK) || (d == DR_KICK && (krp || ovl_live(OV_FOLLOW, LV_KICK))))
+        if (!ovl_live(OV_DOUBLE, d == DR_KICK ? LV_KICK : LV_BREAK) || (d != DR_KICK && o2_nodr >> OV_DOUBLE & 1u) || (d == DR_KICK && (krp || ovl_live(OV_FOLLOW, LV_KICK))))
             continue;
         took |= 1u << d;
         for (j = 0; j < n; j++) {
@@ -195,6 +195,7 @@ static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, ui
 /* SWAP: the kick alone, then the break alone (who 0 the break and the drums, 1 the kick), by K3. The break's turn is brought up near the kick's level, 6 dB
  * at most: under it, it was a hole */
 static float sw_g[2] = {1.0f, 1.0f}, sw_p, sw_pk;   /* (their gains; the turn, 5 ms ahead, where the next block begins; the break's peak) */
+static uint8_t sw_alone;                 /* (28 Dec 2026: the break's turn is the break alone, the drums play on) */
 static float sw_off;                     /* (the beats gone by since STOP) */
 static float sw_d(void) { uint32_t x = KP_48[ovl_k3(OV_SWAP)]; return x ? 48.0f / (float)x : 1.0f; }   /* (its turns a beat) */
 static __attribute__((noinline)) void kx_swap(float *l, float *r, uint32_t m, float beat, float spb, uint32_t who)

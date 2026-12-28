@@ -1,0 +1,178 @@
+# LOAF BREAKER (28 Dec 2026, FLEXOR: "j'aurais besoin d'options pour choisir sur les choses ou je peux choisir kick / break, une option break + drums"):
+# BRK+DRUMS, the break with the snare, the hat and the clap, never the kick: ARP's TAKES, the roll keys, VINYL's and FILTER's THRU. A roll: the drums
+# that hit on the step it begins on, else the last heard, at its rate, in place of the pattern's (phits 16 a bar at R16); BREAK, KICK leave them alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/takesbd.txt app/build/scenarios
+wait 4200
+go K1
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+go S1
+tapkey w4
+tapkey w12
+wait 100
+# ARP's: BREAK, BRK+DRUMS, KICK, ALL
+go ARP
+wait 200
+tapkey w3
+wait 100
+turn K2 -9 10
+wait 100
+expect arp_thru 1
+card K2 TAKES=BREAK
+turn K2 1
+wait 100
+expect arp_thru 3
+card K2 TAKES=BRK+DRUMS
+shot takesbd_arp.png
+turn K2 1
+wait 100
+expect arp_thru 2
+turn K2 1
+wait 100
+expect arp_thru 0
+turn K2 -2 10
+wait 100
+expect arp_thru 3
+# the rolls: a bar at 170 is 1412 ms
+bkput 1 R16
+bkput 2 VNL
+bkput 3 FLT
+go PERFORM
+wait 200
+tap PLAY
+wait 1500
+expect phits >0
+expect khits >0
+wait 2824
+expect phits 4
+expect khits 8
+rollthru 0
+key b0 down
+wait 400
+expect phits >-1
+expect khits >-1
+wait 2118
+expect phits <9
+expect khits <9
+key b0 up
+wait 400
+rollthru 1
+key b0 down
+wait 400
+expect phits >-1
+expect khits >-1
+wait 2118
+expect phits <9
+expect khits >20
+key b0 up
+wait 400
+rollthru 2
+key b0 down
+wait 400
+expect phits >-1
+expect khits >-1
+wait 2118
+expect phits <9
+expect khits >20
+key b0 up
+wait 400
+rollthru 3
+key b0 down
+wait 400
+expect phits >-1
+expect khits >-1
+wait 2118
+expect phits >20
+expect khits <9
+key b0 up
+wait 400
+rollthru 4
+key b0 down
+wait 400
+expect phits >-1
+expect khits >-1
+wait 2118
+expect phits >20
+expect khits >20
+key b0 up
+wait 400
+# (no drum yet since PLAY, the roll begun on an empty step: they go on; a KIL holds the kick: a roll of the drums is heard)
+rollthru 3
+bkput 4 KIL
+key b3 down
+wait 60
+expect khits >-1
+expect phits >-1
+key b0 down
+wait 1500
+expect phits >12
+key b0 up
+key b3 up
+wait 200
+# VINYL: BREAK, BRK+DRUMS, KICK+DRUMS, ALL; the kick goes on under BRK+DRUMS
+rollthru 0
+key b1 down
+wait 60
+turn K1 -9 5
+wait 60
+expect vthru 1
+turn K1 1
+wait 60
+expect vthru 3
+hcard K1 THRU=BRK+DRUMS
+expect khits >-1
+wait 2824
+expect khits 8
+expect phits >-1
+shot takesbd_vnl.png
+key b1 up
+wait 1500
+key b1 down
+wait 60
+turn K1 1
+wait 60
+expect vthru 2
+hcard K1 THRU=KICK+DRUMS
+turn K1 1
+wait 60
+expect vthru 0
+key b1 up
+wait 1500
+# FILTER: BREAK, BRK+DRUMS, DRUMS, ALL
+key b2 down
+wait 60
+turn K4 -9 5
+wait 60
+expect fthru 0
+turn K4 1
+wait 60
+expect fthru 2
+hcard K4 THRU=BRK+DRUMS
+turn K4 1
+wait 60
+expect fthru 1
+turn K4 1
+wait 60
+expect fthru 3
+hcard K4 THRU=ALL
+key b2 up
+wait 300
+# saved
+go PERFORM
+rollthru 4
+tap PLAY
+wait 200
+tap SAVE
+wait 1500
+reboot
+wait 4200
+expect rthru 4
+expect fthru 3
+expect vthru 0
+go ARP
+wait 200
+tapkey w3
+wait 100
+expect arp_thru 3

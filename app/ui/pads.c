@@ -4,17 +4,30 @@
 
 /* -------------------------------------------------- the pads' own settings --- */
 static void ovl_push(void);              /* (ovl.c) */
-static const char *const THRU_NAME[4] = {"BOTH", "BREAK", "KICK", "BOTH"};   /* VINYL's THRU */
-static const char *const ARP_THRU[4] = {"ALL", "BREAK", "KICK", "ALL"};   /* (0.9.29, FLEXOR: what an ARP effect takes: 0 the whole mix,
+#define TK_BDN "BRK+DRUMS"               /* (28 Dec 2026, FLEXOR: "une option break + drums": the break, the snare, the hat and the clap, never the kick) */
+#define TK_KDN "KICK+DRUMS"
+static const char *const THRU_NAME[4] = {"ALL", "BREAK", TK_KDN, TK_BDN};   /* VINYL's THRU (its KICK has always slowed the drums too) */
+static const char *const ARP_THRU[4] = {"ALL", "BREAK", "KICK", TK_BDN};   /* (0.9.29, FLEXOR: what an ARP effect takes: 0 the whole mix,
                                           * 1 the break, 2 the kick: EFFECTS' K2 TAKES) */
+static uint32_t tk_turn(uint32_t code, int32_t d, uint32_t lo)   /* a TK_* turned: BREAK, BRK+DRUMS, KICK, ALL (lo 1, a place skipped: no BRK+DRUMS) */
+{
+    static const uint8_t AT[4] = {TK_BRK, TK_BD, TK_KICK, TK_ALL}, POS[4] = {3u, 0u, 2u, 1u};
+    int32_t p = by_one((int32_t)POS[code & 3u], d, 3);
+    if (lo && p == 1)
+        p = d > 0 ? 2 : 0;
+    return AT[p];
+}
 static void arp_thru_turn(uint32_t e, int32_t d)   /* BREAK, KICK, ALL in that order (FLEXOR); 0.9.50, FLEXOR: each
                                           * effect its own (app.c arp_route), saved */
 {
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2: no kick: BREAK, THRU) */
     uint32_t c = d > 0 ? 0u : 1u;
 #else
-    static const uint8_t AT[3] = {1u, 2u, 0u}, POS[3] = {2u, 0u, 1u};
-    uint32_t c = AT[by_one((int32_t)POS[arp_route(e)], d, 2)];
+#if LB_FX2
+    uint32_t c = tk_turn(arp_route(e), d, e == OV_TCUT);   /* (TAIL CUT: the break's slices, the kick's tails; the drums have theirs) */
+#else
+    uint32_t c = tk_turn(arp_route(e), d, 0u);
+#endif
 #endif
     arp_route_set(e, c);
 }
@@ -175,17 +188,21 @@ static const char *const NT_NAME[NT_N] = {"KICK", "BREAK", "BOTH"};
 static int ovl_pad_on(void);
 /* LOAF BREAKER: the three roll pads' THRU (MIX › SENDS K4 since 0.9.40, FLEXOR: their K2 the break's filter, to roll
  * and filter at once; K2 0.245-0.9.39; set.pads.rsv[0]): 0 BREAK (the roll as ever), 1 KICK (the kick rolled
- * at the pad's rate, the break left alone), 2 BOTH. kroll: the pad rolling the kick (app.c's render) */
-static const char *const ROLL_THRU_NAME[3] = {"BREAK", "KICK", "BOTH"};
+ * at the pad's rate, the break left alone), 2 BRK+KICK; 28 Dec 2026: 3 BRK+DRUMS, 4 ALL, roll_tk. kroll: the pad rolling the kick (app.c's render) */
+static const char *const ROLL_THRU_NAME[5] = {"BREAK", "KICK", "BRK+KICK", TK_BDN, "ALL"};
 static uint8_t roll_held = 0xFFu;        /* the roll pad held (0xFF none) */
 static uint8_t roll_sel;                 /* (pressed with SEL held: the kick alone, whatever THRU says) */
+static void roll_do(uint32_t pad, uint32_t th)   /* the pad rolls what it takes */
+{
+    brk_pad((int)pad, th != 1u);
+    kroll = (uint8_t)(th && th != 3u ? pad + 1u : 0u);
+    droll = (uint8_t)(th > 2u ? pad + 1u : 0u);
+}
 static void roll_thru_now(void)          /* (THRU turned while a roll pad is held: at once) */
 {
-    uint32_t th = set.pads.rsv[0] % 3u;
     if (roll_held > PAD_ROLL32 || roll_sel)
         return;
-    brk_pad((int)roll_held, th != 1u);
-    kroll = (uint8_t)(th ? roll_held + 1u : 0u);
+    roll_do(roll_held, roll_tk());
 }
 static void roll_thru_turn(int32_t d)
 {
@@ -193,26 +210,25 @@ static void roll_thru_turn(int32_t d)
     (void)d; (void)ROLL_THRU_NAME;
     return;
 #endif
-    set.pads.rsv[0] = (uint8_t)by_one((int32_t)(set.pads.rsv[0] % 3u), d, 2);
+    static const uint8_t AT[5] = {0u, 3u, 1u, 2u, 4u}, POS[5] = {0u, 2u, 3u, 1u, 4u};   /* (as the others' wheels) */
+    set.pads.rsv[0] = AT[by_one((int32_t)POS[roll_tk()], d, 4)];
     roll_thru_now();
-    app_say("ROLL", ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
+    app_say("ROLL", ROLL_THRU_NAME[roll_tk()]);
 }
 static void roll_key(uint32_t pad, int down, int sel)   /* a roll pad down or up, through its THRU (SEL held as it
                                           * went down: the kick alone, for that press) */
 {
-    uint32_t th = MFX_NOROLLTHRU ? 0u : sel ? 1u : set.pads.rsv[0] % 3u;
+    uint32_t th = MFX_NOROLLTHRU ? 0u : sel ? 1u : roll_tk();
     if (down) {
         roll_held = (uint8_t)pad;
         roll_sel = (uint8_t)(sel != 0);
-        if (th != 1u)
-            brk_pad((int)pad, 1);
-        kroll = (uint8_t)(th ? pad + 1u : 0u);
+        roll_do(pad, th);
     } else {
         brk_pad((int)pad, 0);
         if (roll_held == pad) {
             roll_held = 0xFFu;
             roll_sel = 0u;
-            kroll = 0u;
+            kroll = droll = 0u;
         }
     }
 }
@@ -274,7 +290,7 @@ static uint32_t bk_fn_shown(uint32_t j)
 }
 static uint8_t half_lat;                 /* LOAF BREAKER: HALF SPEED latched on (its LATCH: K3) */
 static uint16_t pad_latched;             /* (0.9.26: REVERSE, FREEZE, GATE, RANDOM latched on, bit by pad) */
-static const char *const FTHRU_NAME[3] = {"BREAK", "DRUMS", "BOTH"};
+static const char *const FTHRU_NAME[4] = {"BREAK", "DRUMS", TK_BDN, "ALL"};
 /* what K1-K4 tune while a pad is held, by pad (brk.h PAD_*); 0: that knob does nothing for it */
 /* (18 Dec 2026, for room: each name once in PK_NAME, PAD_KNOB's cells a byte each, PK_*) */
 enum { PK__, PK_RATE, PK_START, PK_DECAY, PK_SPEED, PK_LATCH, PK_LENGTH, PK_PITCH, PK_M_TEMPO, PK_THRU,
@@ -742,12 +758,7 @@ lat:                                     /* (K4 LATCH: ON, OFF) */
     text_cat(t, on_off(bk_lat() >> lat_bit((uint32_t)pad) & 1u));
 }
 
-/* THRU's knob (the ARP key's, the VINYL BREAK's): left to right KICK, BREAK, BOTH; code 0 BOTH, 1 BREAK, 2 KICK */
-static uint32_t thru_turn(uint32_t code, int32_t d)
-{
-    static const uint8_t AT[3] = {2u, 1u, 0u}, POS[4] = {2u, 1u, 0u, 0u};   /* place <-> code */
-    return AT[by_one((int32_t)POS[code & 3u], d, 2)];
-}
+static const uint8_t FT_AT[4] = {0u, 2u, 1u, 3u}, FT_POS[4] = {0u, 2u, 1u, 3u};   /* (the FILTER key's THRU: BREAK, BRK+DRUMS, DRUMS, ALL) */
 
 static void pad_knob_turn(int pad, int k, int32_t d)
 {
@@ -815,7 +826,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
                                                                                                              : 0.25f,
                                    0.25f, 16.0f);
         else if (k == 3) p->spin_steps = knob_f(p->spin_steps, d, 0.25f, 0.25f, 8.0f);
-        else set.vinyl = (uint8_t)thru_turn(set.vinyl, d);
+        else set.vinyl = (uint8_t)tk_turn(set.vinyl, d, 0u);
         break;
 #endif
 #if !(MFX_PADOFF >> 7 & 1)   /* GATE */
@@ -838,7 +849,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         else if (k == 1) f->flt_res = knob_f(f->flt_res, d, 0.02f, 0.0f, 0.95f);
         else if (k == 2) f1_pct(&f->flt_speed, d);
         else                             /* (0.9.26: K4 THRU, left to right BREAK, DRUMS, BOTH) */
-            set.bkeys.bk[BK_FTHRU] = (uint8_t)(0xC0u | (uint32_t)by_one((int32_t)bk_fthru(), d, 2));
+            set.bkeys.bk[BK_FTHRU] = (uint8_t)(0xC0u | FT_AT[by_one((int32_t)FT_POS[bk_fthru()], d, 3)]);
         break;
 #endif
 #if !(MFX_PADOFF >> 4 & 1)   /* FREEZE */
@@ -1049,10 +1060,10 @@ static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a 
 /* A PICTURE FOR THE KEYS THAT HAD NONE (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent"): which one, and when.
  * A switch or a played key: only while what it switches is on and does something (held.c pad_mute_why), 300 ms after its own press (a tap leaves the page as it
  * is), and not over its own page, which says more; KILL BREAK's CUT is over before that. GATE, RANDOM, ARP at once unless they LATCH (a switch then). VP_*,
- * | 16 not now; 0 none of these */
-enum { VP_SEQ = 1, VP_CHS, VP_SPL, VP_FILL, VP_BTM, VP_KBR, VP_PAD, VP_KCK, VP_ARP, VIS_N = 14 };   /* (to VP_FILL: dsp/brk.c brk_look's) */
-static const uint8_t VIS_K[VIS_N][3] = {{BKF_KBR, VP_KBR, 255u}, {BKF_SPL, VP_SPL, R_ST}, {BKF_CHS, VP_CHS, R_CH}, {BKF_BRC, VP_FILL, R_CH}, {BKF_SCH, VP_SEQ, R_PL},
-    {BKF_PLY, VP_SEQ, R_PL}, {BKF_BTM, VP_BTM, 255u}, {BKF_X2, VP_KCK, 255u}, {BKF_X4, VP_KCK, 255u}, {BKF_TRI, VP_KCK, 255u}, {BKF_AIR, VP_KCK, 255u},
+ * | 16 not now; 0 none of these. 28 Dec 2026, FLEXOR: "pour triolet, 2x kick et 4x kick c'est pas utile je préfère la
+ * waveform", then their page: X2 X4 TRI SPL CHS SHR BSQ have none any more (VP_SEQ to VP_FILL: a line here gives one back) */
+enum { VP_SEQ = 1, VP_CHS, VP_SPL, VP_FILL, VP_BTM, VP_KBR, VP_PAD, VP_KCK, VP_ARP, VIS_N = 6 };   /* (to VP_FILL: dsp/brk.c brk_look's) */
+static const uint8_t VIS_K[VIS_N][3] = {{BKF_KBR, VP_KBR, 255u}, {BKF_BTM, VP_BTM, 255u}, {BKF_AIR, VP_KCK, 255u},
     {PAD_GATE, VP_PAD, 255u}, {PAD_RANDOM, VP_PAD, 255u}, {BKF_ARP, VP_ARP, 255u}};
 /* A WHITE key held that plays one of ARP's thirty-two (EFFECTS, EFFECTS 2, MY KEYS) has the picture a black key's has (28 Dec 2026, FLEXOR: "Pourquoi il n'y a pas
  * d'effets visuels pour les effets 2 de ARP ? Il me faudrait la même chose pour ceux la"): after 300 ms, a tap leaves the page; the cards stay the page's */
@@ -1475,14 +1486,8 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
             p = o2_get(e, 2u) > (k == FP_FALL ? 3u : 1u) ? -1 : 0;
     }
 #if LB_VIS
-    k = fx_bar(k, p, pad, st);
-    if (v == VP_KCK && pad <= (int)BKF_TRI) {
-        int_text((int32_t)k, t);
-        text_cat(t, " HITS");
-    }
-#else
-    fx_bar(k, p, pad, st);
 #endif
+    fx_bar(k, p, pad, st);
     if (cv_oy)                           /* (the second band: no words there) */
         return 1;
     (void)fx_label(1, n, C_HI);
@@ -1517,8 +1522,8 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
 #endif
     cv_oy = (wave ? 0 : 4) - top;        /* (this band's rows of the picture) */
     t[0] = 0;
-    if (pad <= PAD_ROLL32 && (roll_sel || set.pads.rsv[0] % 3u))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */
-        text_cat(t, roll_sel || set.pads.rsv[0] % 3u == 1u ? "KICK " : "ALL ");
+    if (pad <= PAD_ROLL32 && (roll_sel || roll_tk()))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */
+        cat_two(t, ROLL_THRU_NAME[roll_sel ? 1u : roll_tk()], " ");
     text_cat(t, pad <= PAD_ROLL32 ? "ROLL" : BKF_LONG[pad]);
     if (pad <= PAD_ROLL32) {
         cat_two(t, " ", BRK_ROLL_DIV_NAME[p->roll_div[pad] % BRK_ROLL_DIVS]);

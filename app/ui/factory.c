@@ -117,7 +117,7 @@ static void fact_keys(void)
     }
     kx2.rsv[RL_RSV] |= 1u;               /* (0.9.138's REC MODE BLACK KEYS: the layer heard there too) */
     memset(kx2.px_rsv, 0, 3u);           /* (nothing of YOURS put aside: ui/ovl.c ky_layout) */
-    arp_route_set(OV_LOFI, 1u);          /* (LO-FI TAKES BREAK) */
+    arp_route_set(OV_LOFI, TK_BD);       /* (LO-FI TAKES the break, the drums) */
     set.half_mt_off = 0x38u;             /* (X2 X4 TRI and KIL stop with the finger, KIL MUTES the kicks: one byte) */
 #else
     memset(kx2.px_rsv, 0, 3u);

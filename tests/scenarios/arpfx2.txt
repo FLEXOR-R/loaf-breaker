@@ -381,7 +381,7 @@ tap PLAY
 wait 400
 turn K2 -1 10
 wait 60
-card K2 TAKES=BREAK
+card K2 TAKES=BRK+DRUMS
 tap PLAY
 wait 1600
 key w8 down
@@ -444,7 +444,7 @@ expect khits 8
 turn K2 -1 10
 turn K2 -1 10
 wait 60
-card K2 TAKES=BREAK
+card K2 TAKES=BRK+DRUMS
 wait 1352
 expect khits 4
 turn K2 5 10
@@ -610,7 +610,7 @@ wait 60
 expect ovl_last 26
 card K1 AMOUNT=40_%
 card K3 HALVES=1/8
-card K2 TAKES=BREAK
+card K2 TAKES=BRK+DRUMS
 arpfx 1 SCRATCH
 yours keep
 tap SAVE
@@ -621,7 +621,7 @@ go ARP2
 wait 200
 expect ovl_last 26
 card K1 AMOUNT=40_%
-card K2 TAKES=BREAK
+card K2 TAKES=BRK+DRUMS
 card K3 HALVES=1/8
 yours same
 go PERFORM
@@ -650,7 +650,7 @@ wait 200
 tapkey w10
 wait 60
 card K1 AMOUNT=40_%
-card K2 TAKES=BREAK
+card K2 TAKES=BRK+DRUMS
 card K3 HALVES=1/8
 # RESET, KEYS AND KNOBS: as new
 go RESET

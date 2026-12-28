@@ -35,7 +35,7 @@ wait 300
 key b6 up
 turn K2 -1 10
 wait 300
-expect arp_thru 1
+expect arp_thru 3
 shot a_thru_break.png
 turn K2 2 10
 wait 100

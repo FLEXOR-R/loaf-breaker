@@ -1,7 +1,7 @@
 # LOAF BREAKER CUSTOM: A BLACK KEY HELD, ITS PICTURE (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent";
 # app/lb_custom.h LB_VIS, the CUSTOM BLACK alone; app/ui/pads.c vis_of which key and when, fx_bar the picture). Let go: the page, each time.
 # 1 ARP's first sixteen: at once; the picture moves with AMOUNT. LATCH: a tap shows none, held 300 ms it does; pressed off, the bar as it plays.
-# 2 the kick's (X2 X4 TRI AIR), 3 the break's (SPL CHS BSQ SHR BTM KBR): 300 ms after the press, only while on and doing something; the break's not
+# 2 the kick's (AIR), 3 the break's (BTM KBR; X2 X4 TRI SPL CHS SHR BSQ none since 28 Dec 2026): 300 ms after the press, only while on and doing something; the break's not
 # over their own page. GAT, RND: at once; with LATCH, a switch. 4 the ones that have none: a switch, a drum, NTE, KBR's CUT, SHR and KBR stopped.
 # 5 a key held keeps its picture through another's tap, and comes back at once after one that has its own. 6 MY KEYS, a picture gone: no black.
 #   app/build/host/loaf-breaker_host tests/scenarios/keypics2.txt app/build/scenarios
@@ -410,50 +410,31 @@ go PERFORM
 tap PLAY
 wait 600
 texts
+# (X2, X4, TRI: none since 28 Dec 2026, FLEXOR: the page's waveform stays; they play)
 bkput 1 X2
 wait 60
 key b0 down
-wait 250
-expect shown -1
-wait 150
-expect shown 16
-expect_text 8 HITS
-shot keypics2_X2.png
-turn K1 1
-wait 60
-key b0 up
-wait 150
+wait 500
 expect shown -1
 expect kx2on 1
-# (latched on: the press that turns it off shows none)
+expect_no_text 8 HITS
+shot keypics2_X2.png
+key b0 up
+wait 60
+tapkey b0
+wait 100
+expect kx2on 0
+bkput 1 X4
+wait 60
 key b0 down
 wait 500
 expect shown -1
 key b0 up
-wait 100
-expect kx2on 0
-bkput 1 X4
-bkput 2 KIL
-wait 60
-key b0 down
-wait 400
-expect_text 16 HITS
-key b1 down
-wait 200
-expect_text 0 HITS
-key b1 up
-wait 60
-tapkey b1
-wait 60
-shot keypics2_X4.png
-key b0 up
-wait 150
-expect shown -1
 bkput 1 TRI
 wait 60
 key b0 down
-wait 400
-expect_text 12 HITS
+wait 500
+expect shown -1
 key b0 up
 wait 150
 bkput 1 NTE
@@ -489,54 +470,31 @@ expect shown -1
 key b0 up
 go PERFORM
 wait 200
-# 3
+# 3 (SPL, CHS, BSQ, SHR: none since 28 Dec 2026, FLEXOR: the waveform)
 bkput 1 SPL
 wait 60
 key b0 down
-wait 200
-expect shown -1
-wait 250
-expect shown 22
-shot keypics2_SPL.png
-wait 900
+wait 60
 key b0 up
-wait 150
-expect shown -1
+wait 60
 key b0 down
-wait 450
+wait 600
 expect shown -1
 key b0 up
 wait 150
+expect shown -1
 bkput 1 CHS
 wait 60
 key b0 down
-wait 450
-expect shown -1
-turn K3 10
-wait 100
-expect shown 21
-key b0 up
-wait 150
-expect shown -1
-key b0 down
 wait 60
 key b0 up
 wait 60
 key b0 down
-wait 200
-expect shown -1
-wait 250
-expect shown 21
-shot keypics2_CHS.png
-wait 900
-key b0 up
-wait 150
-expect shown -1
-key b0 down
-wait 450
+wait 600
 expect shown -1
 key b0 up
 wait 150
+expect shown -1
 bkput 1 BSQ
 wait 60
 key b0 down
@@ -544,51 +502,20 @@ wait 60
 key b0 up
 wait 60
 key b0 down
-wait 450
-expect shown -1
-turn K1 16
-wait 100
-expect shown 36
-key b0 up
-wait 150
-expect shown -1
-key b0 down
-wait 60
-key b0 up
-wait 60
-key b0 down
-wait 200
-expect shown -1
-wait 250
-expect shown 36
-shot keypics2_BSQ.png
-wait 900
-key b0 up
-wait 150
-expect shown -1
-key b0 down
-wait 450
+wait 600
 expect shown -1
 key b0 up
 wait 150
+expect shown -1
 bkput 1 SHR
 wait 60
 key b0 down
-wait 450
-expect shown -1
-turn K1 1
-wait 100
-expect shown 34
+wait 60
 key b0 up
-wait 150
-expect shown -1
+wait 60
 key b0 down
-wait 200
+wait 600
 expect shown -1
-wait 250
-expect shown 34
-shot keypics2_SHR.png
-wait 900
 key b0 up
 wait 150
 expect shown -1
@@ -645,24 +572,6 @@ wait 900
 key b0 up
 wait 150
 expect shown -1
-pg KICKS
-bkput 1 SPL
-wait 200
-key b0 down
-wait 450
-expect shown 22
-key b0 up
-wait 150
-expect shown -1
-key b0 down
-wait 60
-key b0 up
-pg SPLIT
-wait 200
-key b0 down
-wait 450
-expect shown -1
-key b0 up
 # 4
 pg PERFORM
 bkput 1 KIL
@@ -801,47 +710,41 @@ wait 60
 key b0 up
 wait 150
 expect shown -1
-# 5 (X2 held: DST on each beat, the picture there all along, K1-K4 the tapped key's; X4 and let go, X2's again; ARP its own, then X2's at once)
-bkput 1 X2
+# 5 (AIR held: DST on each beat, the picture there all along, K1-K4 the tapped key's; X4, that has none, the same; ARP its own, then AIR's at once)
+bkput 1 AIR
 bkput 2 DST
 bkput 3 X4
 bkput 4 ARP
 wait 60
 key b0 down
-wait 60
-turn K1 -1
-wait 60
-key b0 up
-wait 200
-key b0 down
 wait 450
-expect shown 16
+expect shown 52
 key b1 down
 wait 60
-expect shown 16
+expect shown 52
 key b1 up
 wait 20
-expect shown 16
+expect shown 52
 wait 200
 key b1 down
 wait 60
-expect shown 16
+expect shown 52
 key b1 up
 wait 20
-expect shown 16
+expect shown 52
 wait 200
 key b2 down
 wait 60
-expect shown 16
+expect shown 52
 key b2 up
 wait 60
-expect shown 16
+expect shown 52
 key b3 down
 wait 60
 expect shown 11
 key b3 up
 wait 40
-expect shown 16
+expect shown 52
 key b0 up
 wait 150
 expect shown -1
@@ -853,7 +756,7 @@ wait 600
 pix keep
 key b0 down
 wait 600
-expect shown 16
+expect shown 52
 key b0 up
 wait 34
 pix same MY_KEYS

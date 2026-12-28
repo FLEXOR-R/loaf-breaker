@@ -74,8 +74,9 @@ static uint32_t o2_only(uint32_t e)      /* 0, or the one it always takes, by wh
     uint32_t m = e > 15u ? O2[e - 16u].made : 0u;
     return m == O2_BREAK ? 1u : m == O2_KICK ? 2u : 0u;
 }
-static uint32_t o2_route(uint32_t e) { return o2_only(e) ? o2_only(e) : o2_get(e, 1u) % 3u; }   /* (app.c arp_route's, past 15) */
-static void o2_route_set(uint32_t e, uint32_t r) { o2_set(e, 1u, r % 3u); }
+#define O2_BD (1u << OV_DOUBLE | 1u << OV_SWAP)   /* (saved, their BREAK has the drums with it: app.c TK_SAVED) */
+static uint32_t o2_route(uint32_t e) { return o2_only(e) ? o2_only(e) : O2_BD >> e & 1u ? TK_SAVED(o2_get(e, 1u)) : o2_get(e, 1u); }   /* (app.c arp_route's, past 15) */
+static void o2_route_set(uint32_t e, uint32_t r) { o2_set(e, 1u, O2_BD >> e & 1u ? TK_SAVED(r) : r); }
 static void o2_k3_turn(uint32_t e, int32_t d)
 {
     int32_t k = (int32_t)o2_get(e, 2u), w = d > 0 != (e == OV_TCUT) ? 1 : -1, n = k;   /* (TAIL CUT's from NOW on, longer to the right) */
@@ -115,7 +116,7 @@ static void o2_line(uint32_t on, uint32_t lat)
     e = cur ? cur : o2_num(O2_LAST, set.ovl_pad & 15u);   /* (at rest the line hears what the one in hand takes: pressed, it plays at once. One that
                                           * takes something else than the one before starts once the line has heard a piece of it) */
     if (OVL_ECHO >> e & 1u)
-        keep_takes((3u - o2_route(e)) % 3u); /* (its 0 ALL, 1 KICK, 2 BREAK) */
+        keep_takes(o2_route(e) == TK_BD ? 3u : (3u - o2_route(e)) % 3u);   /* (its 0 ALL, 1 KICK, 2 BREAK, 3 BRK+DRUMS) */
     if (!cur) {
         keep_key(0u, 0u, 0u, 0u);
         return;

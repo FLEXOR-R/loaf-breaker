@@ -190,7 +190,7 @@ key w8 down
 wait 300
 turn K2 -2 10
 wait 300
-expect arp_thru 1
+expect arp_thru 3
 expect agon 1
 key w8 up
 wait 300

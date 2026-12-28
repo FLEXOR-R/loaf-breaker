@@ -1173,7 +1173,7 @@ int app_expect(const char *what, int *got)
     v[134] = (int)n_user;                /* (0.9.32: a custom break, the last) */
     v[135] = (int)n_breaks;
     v[136] = (int)(set.fx.dj * 100.0f + (set.fx.dj < 0.0f ? -0.5f : 0.5f));   /* (0.9.40: the break's filter, -100..100) */
-    v[137] = (int)(set.pads.rsv[0] % 3u);   /* (the rolls' THRU: SENDS' K4) */
+    v[137] = (int)roll_tk();   /* (the rolls' THRU: SENDS' K4) */
     v[138] = drive_off ? 1 : 0;          /* (0.9.43: the kick's DRV switch) */
     v[139] = subfx_off ? 1 : 0;          /* (0.9.43: the kick's SUB FX switch) */
     v[142] = (int)ovl_pad_bits();        /* (0.9.45: the ARP keys' effects sounding, a bit each OV_*) */

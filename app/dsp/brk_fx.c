@@ -56,7 +56,7 @@ BRK_COLD float brk_fx_brk_hz(float pos, uint32_t t)
     return pos > 0.0f ? 20.0f * brk_exp2f_c(a * 8.2f) : 18000.0f * brk_exp2f_c(-a * 7.8f);
 }
 static volatile uint32_t p_fthru;        /* (its THRU: 0 BREAK, 1 DRUMS, 2 BOTH) */
-void brk_fx_flt_thru(uint32_t m) { p_fthru = m <= 2u ? m : 0u; }
+void brk_fx_flt_thru(uint32_t m) { p_fthru = m <= 2u ? m : m == 3u ? 2u : 0u; }   /* (3: the kick too, brk_fx_late_flt) */
 static volatile uint32_t p_late;         /* (0.9.31: the limiter left to brk_fx_add_dry, after the ARP's overlays and the
                                           * kick joining: the kick limited with the rest as ever, FLEXOR) */
 void brk_fx_late_limit(uint32_t on) { p_late = on; }
@@ -1636,8 +1636,8 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
 #if LB_CPU2K
     if (q->stage == 2u) {                /* brk_fx_post: what brk_fx_pre kept, the drums with it */
         const float *room = q->room;
-        for (i = 0; i < n; i++) {
-            float xl = l[i] + post[i], xr = r[i] + post[i];
+        for (i = 0; i < n; i++) {        /* (post 0, 28 Dec 2026: an effect takes the break alone, they join after it) */
+            float xl = post ? l[i] + post[i] : l[i], xr = post ? r[i] + post[i] : r[i];
             if (dub_ran) {
                 xl += in[i];
                 xr += echo[i];
@@ -1960,6 +1960,29 @@ void brk_fx_post(const float *in, const float *echo, const float *verb, const fl
 }
 #endif
 
+#if LB_CPU2K
+BRK_COLD int brk_fx_flt_away(void)       /* the DJ filter off HOME's place (the FILTER key, or on its way back) */
+{
+    float d = dj_s - brk_clampf(p_fx.dj, -1.0f, 1.0f);
+    return d > 0.01f || d < -0.01f;
+}
+BRK_COLD void brk_fx_late_flt(float *x, uint32_t n, uint32_t kick)   /* what joins after brk_fx_post, the drums or the kick: the FILTER key's throw on it */
+{
+    static svf_t dj_k;                   /* (the kick's own place in it) */
+    static float dj_k1;
+    svf_t d = dj_d;
+    float d1 = dj_d1;
+    uint32_t i;
+    if (MFX_NOFTHRU || !pre_q.fmode || (dj_s >= -0.01f && dj_s <= 0.01f))
+        return;
+    if (kick)
+        dj_d = dj_k, dj_d1 = dj_k1;
+    for (i = 0; i < n; i++)
+        x[i] = drums_thru(&pre_q, x[i]);
+    if (kick)
+        dj_k = dj_d, dj_k1 = dj_d1, dj_d = d, dj_d1 = d1;
+}
+#endif
 /* LOAF BREAKER: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
  * render over), the kick's go last (9 Dec 2026, FLEXOR; first until then): FX2, then FX1, only once every slot of the
  * chain is off */

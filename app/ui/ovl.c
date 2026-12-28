@@ -24,15 +24,17 @@ static void ovl_push(void)
     uint32_t on = ovl_held | ovl_latched | ovl_pad_bits();
 #if LB_FX2
     uint8_t a[OVL_N], k3[OVL_N - 16];
-    uint32_t e, brk = 0u, kick = 0u;     /* (those of the second sixteen that take the one, the other: ovl.h ovl_live) */
+    uint32_t e, brk = 0u, kick = 0u, nod = 0u;     /* (those of the second sixteen that take the one, the other: ovl.h ovl_live) */
     for (e = 0; e < OVL_N; e++) {
         a[e] = (uint8_t)ov_amt(e);
         if (e > 15u) {
             k3[e - 16u] = (uint8_t)o2_get(e, 2u);
-            brk |= (uint32_t)(o2_route(e) != 2u) << e;
-            kick |= (uint32_t)(o2_route(e) != 1u) << e;
+            brk |= (uint32_t)(o2_route(e) != TK_KICK) << e;
+            kick |= (uint32_t)!(o2_route(e) & 1u) << e;
+            nod |= (uint32_t)(o2_route(e) == TK_BRK) << e;
         }
     }
+    o2_nodr = nod;
     ovl_set2(on & brk, on & kick, k3);
     {
         uint32_t j, lat = ovl_latched;   /* (latched: it does not land by itself) */
@@ -79,7 +81,7 @@ static const char *ov_why(uint32_t e)    /* effect e, just pressed, does nothing
         return WY_ARP2;
     if (r == 2u)
         return kick_hold && kil_what() != KIL_DRUMS ? WY_KIL : e == OV_FOLLOW ? 0 : no_kick_why();   /* (FOLLOW: the break's own, whatever the pattern has) */
-    return r && kbrk_hold ? WY_KBR : 0;
+    return r == TK_BRK && kbrk_hold ? WY_KBR : 0;
 }
 static void ov_poll(void)                /* (each pass) RUSH, BACKSPIN latched play once: their latch goes as they end */
 {
@@ -231,7 +233,7 @@ static void bk_release_all(void)         /* (the layout changes: whatever a key 
         brk_pad((int)i, 0);
     roll_held = 0xFFu;
     roll_sel = 0u;
-    kroll = 0u;
+    kroll = droll = 0u;
     half_lat = 0u;
     pad_latched = 0u;
     arp_held = arp_lat = 0u;
@@ -438,7 +440,7 @@ static void ovl_kick_out(void)
     set.bkeys.bk[BK_ARPR_TAG] = ARPR_TAG;
     for (e = OV_OCT; e < 16u; e++) {
         set.ovl_amt[e] = e == OV_OCT ? 100u : 70u;
-        arp_route_set(e, e == OV_OCT);
+        arp_route_set(e, e == OV_OCT ? TK_BD : TK_ALL);
     }
 }
 /* THE FUNCTIONS OFFERED (SPEC 3.2), 1 + BKF_*: ITS OWN first (SEL +, REC +), then BREAK's, KICK's, DRUMS', K3's order and the grid's, ten a row.
@@ -526,7 +528,7 @@ static void ky_value(uint32_t p, uint32_t k, char *t)
         return;
     }
     text_cat(t, !k ? (ky_loaf() ? KY_LOAF : BKP_NAME[bk_preset()]) : k == 1u ? CARD_OCT[j - 11u] :
-             k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[set.pads.rsv[0] % 3u]);
+             k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[roll_tk()]);
 }
 /* LAYOUT's wheel (26 Dec 2026): LOAF, FLEXOR, YOURS; the CUSTOMs' LOAF is YOURS as a new one has it. One a save has and the wheel hasn't (CHOPPAH) plays on
  * and is left by the first detent, for the wheel's first */
@@ -777,7 +779,7 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
             text_in(x + 1, y + 1, 55, 11, OVL_NAME[e], lit ? C_BLACK : OV_WAITS ? C_AMB : sel ? C_HI : C_GRAY, 1, 1);
             text_in(x + 38, y + 12, 18, 8, t, lit ? C_BLACK : up ? C_GRAY : C_DIM, 0, 0);
             if (arp_route(e))
-                text_in(x + 1, y + 12, 36, 8, ARP_THRU[arp_route(e)], lit ? C_BLACK : C_AMB, 0, 1);
+                text_in(x + 1, y + 12, 36, 8, arp_route(e) == TK_BD ? "B+DRUMS" : ARP_THRU[arp_route(e)], lit ? C_BLACK : C_AMB, 0, 1);
             cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : up ? C_BLOCK : C_LINE);
             cv_rect(x + 3, y + 21, (int32_t)ov_amt(e) * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
         }

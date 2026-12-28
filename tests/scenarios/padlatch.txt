@@ -55,10 +55,10 @@ key b9 down
 wait 100
 turn K4 1 10
 wait 100
-expect fthru 1
+expect fthru 2
 turn K4 1 10
 wait 200
-expect fthru 2
+expect fthru 1
 shot k_filter_thru.png
 key b9 up
 wait 200

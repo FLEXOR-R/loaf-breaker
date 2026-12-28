@@ -383,7 +383,7 @@ static const uint8_t FLX_RL[11] = {0u, 0u, 0u, 1u + BKF_SPL, 1u + BKF_CHS, 1u + 
 #endif
 #define BK_PLAT 15u                      /* (bk[15]: 0xA0 | the LATCH bits of REVERSE, FREEZE, GATE, RANDOM (their K4),
                                           * 0.9.26, FLEXOR; tagged: an older save's byte there the STAB's leftover) */
-#define BK_FTHRU 16u                     /* (bk[16]: 0xC0 | the FILTER key's THRU, its K4: 0 BREAK, 1 DRUMS, 2 BOTH) */
+#define BK_FTHRU 16u                     /* (bk[16]: 0xC0 | the FILTER key's THRU, its K4: 0 BREAK, 1 DRUMS, 2 BRK+DRUMS, its BOTH; 28 Dec 2026: 3 ALL, the kick too) */
 #define BK_SEQ 17u                       /* (bk[17]: 0xD0 | SEQ's SETTINGS, 0.9.31, FLEXOR: bit 0 FOLLOW off, bit 1 the
                                           * break's rows 16 (else 32) in the FULL view) */
 #define BK_BROLL 18u                     /* (bk[18]: 0xE0 | the break in a build, 0.9.50, FLEXOR: bit 0 ROLL (0 STILL),
@@ -393,6 +393,11 @@ static uint32_t bk_broll(void) { return (set.bkeys.bk[BK_BROLL] & 0xF0u) == 0xE0
                                           * (effect k: bk[19 + k / 4], bits 2 * (k % 4)): 0 THRU (the whole mix), 1 the
                                           * BREAK, 2 the KICK; bk[23] ARPR_TAG; untagged (an older save): every effect the
                                           * ARP's THRU of before, ovl_pad bits 6-7) */
+/* (28 Dec 2026, FLEXOR: "une option break + drums (sur tous les trucs ou c'est pertinent, les rolls, les effets etc)") what one takes, said the same everywhere:
+ * TK_*. In a save the BREAK of the first sixteen (and of DOUBLE, SWAP) has always taken the snare, the hat and the clap with it: its 1 is BRK+DRUMS, its 3, new,
+ * the break alone: nothing saved sounds another way (TK_SAVED, there and back) */
+enum { TK_ALL, TK_BRK, TK_KICK, TK_BD };
+#define TK_SAVED(v) ((v) & 1u ? (v) ^ 2u : (v))
 #define ARPR_TAG 0x7Eu                   /* (26 Dec 2026: OCTAVE, SMASH, LOW CUT where KICK X2, X4, TRI were, 0x7D; 0x7C the order before 0.9.55: read once by
                                           * ovl_order_fix) */
 #if LB_FX2
@@ -406,8 +411,8 @@ static uint32_t arp_route(uint32_t k)
         return o2_route(k);
 #endif
     if (set.bkeys.bk[BK_ARPR_TAG] != ARPR_TAG)
-        return ((set.ovl_pad >> 6) & 3u) % 3u;
-    return (set.bkeys.bk[19u + (k & 15u) / 4u] >> (2u * (k & 3u)) & 3u) % 3u;
+        return TK_SAVED(((set.ovl_pad >> 6) & 3u) % 3u);
+    return TK_SAVED(set.bkeys.bk[19u + (k & 15u) / 4u] >> (2u * (k & 3u)) & 3u);
 }
 static void arp_route_set(uint32_t k, uint32_t r)
 {
@@ -419,13 +424,13 @@ static void arp_route_set(uint32_t k, uint32_t r)
     }
 #endif
     if (set.bkeys.bk[BK_ARPR_TAG] != ARPR_TAG) {   /* (first set: every effect as the THRU of before) */
-        uint32_t o = arp_route(0u);
+        uint32_t o = TK_SAVED(arp_route(0u));
         for (j = 0; j < 4u; j++)
             set.bkeys.bk[19u + j] = (uint8_t)(o * 0x55u);
         set.bkeys.bk[BK_ARPR_TAG] = ARPR_TAG;
     }
     j = 19u + (k & 15u) / 4u;
-    set.bkeys.bk[j] = (uint8_t)((set.bkeys.bk[j] & ~(3u << (2u * (k & 3u)))) | (r % 3u) << (2u * (k & 3u)));
+    set.bkeys.bk[j] = (uint8_t)((set.bkeys.bk[j] & ~(3u << (2u * (k & 3u)))) | TK_SAVED(r & 3u) << (2u * (k & 3u)));
 }
 static uint32_t arp_mask(uint32_t r)     /* (the effects THRU r: bit OV_*) */
 {
@@ -457,7 +462,7 @@ static void bk_lat_put(uint32_t m)
 static uint32_t bk_fthru(void)
 {
     uint32_t v = set.bkeys.bk[BK_FTHRU];
-    return (v & 0xF0u) == 0xC0u && (v & 15u) <= 2u ? v & 15u : 0u;
+    return (v & 0xF0u) == 0xC0u && (v & 15u) <= 3u ? v & 15u : 0u;
 }
 static int lat_bit(uint32_t pad)         /* (a pad's place in bk_lat, -1: none) */
 {
@@ -2578,7 +2583,7 @@ static void settings_apply(void)
     brk_padset(&set.pads);
     brk_pitch_mode(pitch_keeps(), (float)(set.grain_ms ? set.grain_ms : 30u));
     brk_half_master(!(set.half_mt_off & 1u));
-    brk_vinyl((set.vinyl & 3u) != 2u);
+    brk_vinyl((set.vinyl & 3u) != TK_KICK);
     brk_gate((float)(set.gate ? set.gate : 100u) * 0.01f);
     brk_snap(SNAP_SL[snap_index()]);
     kick_apply();
@@ -3628,58 +3633,97 @@ static volatile float b_riser = 1.0f;    /* its noise's level (1: as it always w
  * kicks, from the step START says (25 Dec 2026: the break's roll alone waited), the one before going on till then; let go before it, that one step
  * all the same (the break's since 3 Dec) */
 #define KR_TRI 4u
-static volatile uint8_t kroll;
-static struct {
+static volatile uint16_t drum_now[NDRUMS][4];
+static volatile uint8_t kroll, droll;     /* (28 Dec 2026, FLEXOR: "une option break + drums ... les rolls": droll, the same of the snare, the hat and the clap) */
+static uint32_t roll_tk(void) { return set.pads.rsv[0] < 5u ? set.pads.rsv[0] : 0u; }   /* (0 BREAK, 1 KICK, 2 BRK+KICK, 3 BRK+DRUMS, 4 ALL: ui/pads.c) */
+typedef struct {
     int32_t next;                        /* its next hit, samples from this block's start; -1 none before a step */
     uint8_t seen, play;                  /* what asked, whether it was playing, a block ago */
     uint8_t on, want, wait;              /* the roll heard; the one waiting, for a step it can begin on: any (1), an 8th's (2), a beat's (4) */
     uint8_t tap;                         /* 1 let go while it waited, 2 its one step playing */
-} krl = {.next = -1};
-static float kr_16(void)                 /* the roll heard: its time, in 16ths */
+    uint8_t got;                         /* (the drums': which of them roll, a bit each; 0 not known yet) */
+} kr_t;
+static kr_t krl = {.next = -1}, krd = {.next = -1};   /* (the kick's, the drums') */
+static int32_t kr_per(const kr_t *r)     /* the roll heard: its time, in samples */
 {
-    return BRK_ROLL_STEPS[(krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
+    return (int32_t)(BRK_ROLL_STEPS[(r->on == KR_TRI ? 5u : set.pads.roll_div[(r->on - 1u) % 3u]) % BRK_ROLL_DIVS] * (float)BRK_SR * 15.0f / brk_get_tempo());
 }
-static void kr_go(uint32_t q, int32_t at)   /* roll q heard from there; 0, none */
+static void kr_go(kr_t *o, uint32_t q, int32_t at)   /* roll q heard from there; 0, none */
 {
-    krl.on = (uint8_t)q;
-    krl.next = at;
-    krl.want = krl.tap = 0u;
+    o->on = (uint8_t)q;
+    o->next = at;
+    o->want = o->tap = o->got = 0u;
 }
-static void kr_ask(uint32_t q, uint32_t play)   /* (once a block) q what asks for a roll now, 0 nothing */
+static void kr_ask(kr_t *o, uint32_t q, uint32_t play)   /* (once a block) q what asks for a roll now, 0 nothing */
 {
     static const uint8_t G[BRK_RS_N] = {1u, 0u, 2u, 4u};
     uint32_t r = set.pads.rsv[1];
-    if (krl.play != play) {               /* (PLAY: a key held rolls from the first step; STOP: nothing goes on by itself) */
-        krl.play = (uint8_t)play;
-        kr_go(0u, -1);
-        krl.seen = (uint8_t)(play ? 0u : q);
+    if (o->play != play) {                /* (PLAY: a key held rolls from the first step; STOP: nothing goes on by itself) */
+        o->play = (uint8_t)play;
+        kr_go(o, 0u, -1);
+        o->seen = (uint8_t)(play ? 0u : q);
     }
-    if (q == krl.seen)
+    if (q == o->seen)
         return;
-    krl.seen = (uint8_t)q;
+    o->seen = (uint8_t)q;
     if (q == KR_TRI)
-        kr_go(q, -1);
+        kr_go(o, q, -1);
     else if (q && play) {
-        krl.want = (uint8_t)q;
-        krl.tap = 0u;
-        krl.wait = G[(r & 0xC0u) == BRK_RS_TAG ? r >> (2u * (q - 1u)) & 3u : BRK_RS_GRID];
-        if (!krl.wait)
-            kr_go(q, 0);
-    } else if (krl.want && !krl.on)
-        krl.tap = 1u;
+        o->want = (uint8_t)q;
+        o->tap = 0u;
+        o->wait = G[(r & 0xC0u) == BRK_RS_TAG ? r >> (2u * (q - 1u)) & 3u : BRK_RS_GRID];
+        if (!o->wait)
+            kr_go(o, q, 0);
+    } else if (o->want && !o->on)
+        o->tap = 1u;
     else
-        kr_go(0u, -1);
+        kr_go(o, 0u, -1);
 }
-static void kr_step(uint32_t s, uint32_t at)   /* the step s of the bar, at that sample of the block */
+static void kr_step(kr_t *o, uint32_t s, uint32_t at)   /* the step s of the bar, at that sample of the block */
 {
-    uint32_t t = krl.tap;
+    uint32_t t = o->tap;
     if (t == 2u)
-        kr_go(0u, -1);
-    if (krl.want && (t == 1u || !(s & (krl.wait - 1u)))) {
-        kr_go(krl.want, (int32_t)at);
-        krl.tap = (uint8_t)(t == 1u ? 2u : 0u);
-    } else if (krl.on == KR_TRI && krl.next < 0 && !(s & 3u))
-        krl.next = (int32_t)at;
+        kr_go(o, 0u, -1);
+    if (o->want && (t == 1u || !(s & (o->wait - 1u)))) {
+        kr_go(o, o->want, (int32_t)at);
+        o->tap = (uint8_t)(t == 1u ? 2u : 0u);
+    } else if (o->on == KR_TRI && o->next < 0 && !(s & 3u))
+        o->next = (int32_t)at;
+}
+static uint32_t kr_due(kr_t *o, uint32_t m, uint32_t n)   /* its next hit, when it is in this block (it has n of them): the sample; else m */
+{
+    int32_t at = o->next, per = kr_per(o);
+    if (at < 0 || at >= (int32_t)m || n >= 8u || per <= 0)
+        return m;
+    o->next += per;
+    return (uint32_t)at;
+}
+/* the drums' roll (28 Dec 2026): in place of the pattern's snare, hat and clap, those of the step it begins on, else the last that were heard (a slice of the
+ * break rolls whatever the step; a snare roll begun just after the snare is one); none yet: the pattern's go on, the first of them rolls */
+static uint32_t kr_drums(uint16_t *at, uint8_t *who, uint32_t n, uint32_t m, uint32_t play)
+{
+    static uint8_t was;                  /* the last heard */
+    uint32_t a, w = 0u, k = 0u, d;
+    for (a = 0; a < n; a++)
+        w |= who[a];
+    if (!play)
+        was = 0u;
+    if (krd.on && play && !krd.got) {
+        for (d = DR_SNARE; d < NDRUMS; d++)   /* (a drum this pattern hasn't: not that one) */
+            k |= (drum_now[d][0] | drum_now[d][1] | drum_now[d][2] | drum_now[d][3] ? 1u : 0u) << (d - 1u);
+        k |= k >> PV_HAT & 1u ? 1u << PV_STAB : 0u;
+        krd.got = (uint8_t)(w ? w : was & k);
+    }
+    if (krd.on && play && krd.got) {
+        for (n = 0u; (a = kr_due(&krd, m, n)) < m; n++) {
+            at[n] = (uint16_t)a;
+            who[n] = krd.got;
+        }
+    } else if (w)
+        was = (uint8_t)w;
+    if (krd.on && krd.next >= (int32_t)m)
+        krd.next -= (int32_t)m;
+    return n;
 }
 #define KSC_W 232u                       /* LOAF BREAKER TEST: the kick as it sounds, its last hit's first 250 ms, a peak a
                                           * column (KICK menu's picture, x1000) */
@@ -5887,7 +5931,8 @@ static void pub_job(uint32_t a)
 #if LB_FX2                               /* (26 Dec 2026, dsp/keep.c: the live effects on the echo's line) */
 static uint16_t kp_at[8];                /* where the pattern's 16ths begin in this block, and their places */
 static uint8_t kp_ix[8];
-static uint32_t kp_ne, kp_t, kp_off;     /* how many; what they take: 0 the whole mix, 1 the kick, 2 the break; 2: the transport is stopped */
+static volatile uint32_t o2_nodr;        /* (28 Dec 2026: of DOUBLE and SWAP, a bit each: the BREAK alone, not the drums: ui/ovl.c ovl_push) */
+static uint32_t kp_ne, kp_t, kp_off;     /* how many; what they take: 0 the whole mix, 1 the kick, 2 the break, 3 the break and the drums; 2: the transport is stopped */
 static __attribute__((noinline)) void kp_run(float *l, float *r, uint32_t m)
 {
     keep_run(l, r, m, kp_at, kp_ix, kp_ne, (float)BRK_SR * 60.0f / brk_get_tempo(), brk_fx_line_busy() | kp_off);
@@ -5974,21 +6019,31 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     static int32_t half_due = -1;        /* the roll's 32nd between two steps: samples from this block's start */
     static float crash;                  /* the drop's crash, its level */
     static uint8_t gap_now;              /* LOAF BREAKER: the GAP before the drop: silent now */
-    int vin = !(MFX_PADOFF >> 6 & 1) && (set.vinyl & 3u) != 1u;    /* (THRU BOTH or KICK: the drums slow too) */
-    uint32_t mb = MFX_NOTHRU ? 0u : arp_mask(1u), mk = MFX_NOTHRU ? 0u : arp_mask(2u);   /* (0.9.50, FLEXOR: each ARP effect its own THRU: the
+    int vin = !(MFX_PADOFF >> 6 & 1) && (set.vinyl & 3u) != TK_BRK, vik = (set.vinyl & 3u) != TK_BD;    /* (THRU ALL or KICK+DRUMS: the drums
+                                          * slow too; BRK+DRUMS, 28 Dec 2026: not the kick) */
+    uint32_t mb = MFX_NOTHRU ? 0u : arp_mask(TK_BD), mk = MFX_NOTHRU ? 0u : arp_mask(TK_KICK), mbo = MFX_NOTHRU ? 0u : arp_mask(TK_BRK);   /* (0.9.50, FLEXOR: each ARP effect its own THRU: the
                                           * break's, the kick's, the rest on the whole mix) */
 #if MFX_NOTHRU
     const int kick_dry = 0;
     (void)mb, (void)mk;
 #else
-    int kick_dry = (mb | mk) != 0u;
+    int kick_dry = (mb | mk | mbo) != 0u;
 #endif
+    int dr_dry = 0;                      /* (28 Dec 2026: the snare, the hat and the clap apart too, for what takes the break alone: they join after it) */
 #if LB_FX2
     kp_t = keep_block();
-    kick_dry |= ovl_live(OV_SWAP, LV_ANY) || sw_g[0] != 1.0f || sw_g[1] != 1.0f;
+    kick_dry |= ovl_live(OV_SWAP, LV_ANY) || sw_g[0] != 1.0f || sw_g[1] != 1.0f || kp_t == 3u;
+    if (ovl_live(OV_SWAP, LV_BREAK))
+        sw_alone = (uint8_t)(o2_nodr >> OV_SWAP & 1u);
+    else if (sw_g[0] == 1.0f)
+        sw_alone = 0u;
+    dr_dry = sw_alone;
     brk_fx_line_lend(keep_on());
 #endif
          /* the kick apart from the chain (as the ARP's THRU BREAK or KICK was) */
+    dr_dry |= mbo != 0u;
+    if (set.drums_chain)                 /* (the drums through the FX chain with the break: one with it from there on) */
+        mb |= mbo, mbo = 0u, dr_dry = 0;
     float gain = muted ? 0.0f : (float)master_q12 * (1.0f / 4096.0f) * 8300000.0f *
                  brk_exp2f_c(-(float)max_out_db() * 0.16610f);   /* (LOAF BREAKER: MAX OUT's headroom) */
     brk_status_t st;
@@ -6202,6 +6257,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kh.n = kh.key = ph.n = 0u;
             uint32_t kxm = kick_x2;
             const uint32_t krq = kroll;
+#if !MFX_NOTHRU && !MFX_NOFTHRU
+            if (bk_fthru() && (st.pads >> PAD_FILTER & 1u || brk_fx_flt_away()))
+                kick_dry = 1;            /* (the FILTER key's THRU: the kick apart from the drums; it always was, but with every ARP effect on ALL) */
+#endif
             const uint32_t krm0 = kick_rhy, kmo = kick_rmode;   /* (18 Dec 2026, issue #10: a white key's rhythm; HOME ›
                                           * KICKS's K2: replacing the pattern's kicks, alone, or added) */
             static uint8_t k16_seen;     /* (HOME › KICKS's key 16: its presses played) */
@@ -6226,11 +6285,13 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 ph_put(&ph, (uint32_t)half_due, 1u << PV_SNARE);
             if (half_due >= 0 && (half_due -= (int32_t)m) < 0)
                 half_due = -1;
-            kr_ask(krq ? krq : (kxm & 4u || kick_rtri) ? KR_TRI : 0u, st.playing);   /* (the rolls: their comment, above) */
+            kr_ask(&krl, krq ? krq : (kxm & 4u || kick_rtri) ? KR_TRI : 0u, st.playing);   /* (the rolls: their comment, above) */
+            kr_ask(&krd, droll, st.playing);
             uint32_t lp = loop_len16();
             for (k = 0; k < ne; k++) {
                 uint32_t s = idx[k] & 15u;   /* the step's place in the bar (idx: in four bars, the kick's) */
-                kr_step(s, off[k]);
+                kr_step(&krl, s, off[k]);
+                kr_step(&krd, s, off[k]);
                 uint32_t lpos = idx[k] % lp, lend = lpos == lp - 1u;   /* (the break loop's place, its last 16th) */
                 uint16_t ab = brk_step_abs(k);   /* (its place since PLAY: a chain's drop) */
                 if (!MS_NOCHAIN && !MS_NOLAND && ch_dm)               /* (a chain: the drop on its step, the loop's end no matter) */
@@ -6435,13 +6496,14 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             if (kil_d)
                 np = 0u;                 /* (0.9.85: KIL's MUTES DRUMS or ALL: the snare, the hat, the clap too) */
+#if !LB_CUT_DRUMS
+            np = kr_drums(pa, who, np, m, st.playing);   /* (held by hand: over KIL, as the kick's) */
+#endif
             if (krl.on && st.playing) {   /* the roll's hits in this block, at its rate */
-                int32_t per = (int32_t)(kr_16() * (float)BRK_SR * 15.0f / brk_get_tempo());
-                nk = 0u;                 /* (the roll, alone, in order) */
-                while (krl.next >= 0 && krl.next < (int32_t)m && nk < 8u && per > 0) {
+                uint32_t a;
+                for (nk = 0u; (a = kr_due(&krl, m, nk)) < m; nk++) {   /* (the roll, alone, in order) */
                     kpm[nk] = krl.on == KR_TRI ? x2_pm : 1.0f;   /* (TRI: the last kick's note) */
-                    ka[nk++] = (uint16_t)krl.next;
-                    krl.next += per;
+                    ka[nk] = (uint16_t)a;
                 }
                 if (krl.next >= (int32_t)m)
                     krl.next -= (int32_t)m;
@@ -6468,7 +6530,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         v_pos = (float)v_idx + (float)v_since / sl;
                         v_last = (int32_t)v_pos;
                     }
-                    nk = np = 0u;
+                    np = 0u;
+                    nk = vik ? 0u : nk;
                     for (i = 0; i < m; i++) {
                         int32_t q;
                         v_pos += (vs ? spd[i] : 1.0f) / sl;
@@ -6476,7 +6539,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         if (q != v_last) {
                             uint32_t n = (uint32_t)q & 63u, s = n & 15u, bar = n >> 4 & 3u, d, w = 0u;
                             v_last = q;
-                            if (drum_now[DR_KICK][bar] >> s & 1u && !kil_k && nk < 8u) {
+                            if (drum_now[DR_KICK][bar] >> s & 1u && !kil_k && vik && nk < 8u) {
                                 kpm[nk] = x2_pm;
                                 ka[nk++] = (uint16_t)i;
                             }
@@ -6497,7 +6560,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     v_since += m;
             }
             tape0 = st.tape;
-            kick_speed(vs ? spd : 0);
+            kick_speed(vs && vik ? spd : 0);
             if (!LB_CUT_DRUMS)
                 perc_speed(vs ? spd : 0);
             if (k16_n != k16_seen && (!st.playing || !k16q) && nk < 8u) {   /* (key 16 FREE, or stopped: at once,
@@ -6889,7 +6952,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #endif
 #if LB_CPU2K
             if (cj_split)                /* (the CUSTOMs: the chain's last pass, the drums around it) */
-                brk_fx_post(mono, echo, verb, drums, l, r, m);
+                brk_fx_post(mono, echo, verb, dr_dry ? 0 : drums, l, r, m);
             else {
                 brk_fx_late_limit((uint32_t)kick_dry);
                 brk_fx_process(mono, drums, echo, verb, 0, l, r, m, st.pads);
@@ -6933,10 +6996,31 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * each 16th in DOUBLE: CHOP, GATE, DUCK, PAN off the beat, DUCK and PAN clicking) */
             if (kick_dry) {              /* (0.9.50: the break's effects on the break and the drums, the kick's on the
                                           * kick alone, the kick joining, then the THRU ones on the whole mix) */
+                if (dr_dry) {            /* (28 Dec 2026: those on the break alone, then the drums join it) */
 #if LB_FX2
-                kx_swap(l, r, m, beat, spb, 0u);
+                    if (sw_alone)
+                        kx_swap(l, r, m, beat, spb, 0u);
+#endif
+                    ovl_process(l, r, m, beat, spb, mbo);
+#if LB_CPU2K
+                    brk_fx_late_flt(perc, m, 0u);
+#endif
+                    for (i = 0; i < m; i++) {
+                        l[i] += perc[i];
+                        r[i] += perc[i];
+                    }
+                }
+#if LB_FX2
+                if (kp_t == 3u)
+                    kp_run(l, r, m);
+                if (!sw_alone)
+                    kx_swap(l, r, m, beat, spb, 0u);
 #endif
                 ovl_process(l, r, m, beat, spb, mb);
+#if LB_CPU2K && !MFX_NOFTHRU
+                if (bk_fthru() == 3u)
+                    brk_fx_late_flt(kick, m, 1u);
+#endif
                 for (i = 0; i < m; i++)
                     kl[i] = kr[i] = kick[i];
 #if LB_FX2
@@ -6948,7 +7032,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 if (!kp_t)               /* (before those on the whole mix, as on the kick's and the break's: a DIVE over a REPEAT is heard, live) */
                     kp_run(l, r, m);
 #endif
-                ovl_process(l, r, m, beat, spb, OVL_ALL & ~(mb | mk));
+                ovl_process(l, r, m, beat, spb, OVL_ALL & ~(mb | mk | mbo));
             } else {
 #if LB_FX2
                 if (!kp_t)

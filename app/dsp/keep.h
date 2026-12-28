@@ -18,7 +18,7 @@ void keep_buffer(int16_t *p, uint32_t n);
  * another key of the same kind over it: taken at the next piece, with what is kept (an amount that is only how much of it: at once). Over a REPEAT, RUSH, MIRROR, HALF, REVERSE and ECHO play its loop
  * that way, at once; the others begin again from what comes in */
 void keep_key(uint32_t kind, uint32_t amt, uint32_t div, uint32_t count);   /* div | KP_STAY: latched, it does not land on the 1 */
-void keep_takes(uint32_t t);             /* 0 the whole mix, 1 the kick, 2 the break: heard from there on */
+void keep_takes(uint32_t t);             /* 0 the whole mix, 1 the kick, 2 the break, 3 the break and the drums: heard from there on */
 uint32_t keep_block(void);               /* the render, first thing in a block: what it takes */
 /* the render, l and r in place (one side: the same twice): at[] where the pattern's 16ths begin in this block, idx[] their places (0 the pattern's first); spb samples a beat;
  * busy: 1 the line is another's in this block (it neither hears nor begins, its clock goes on) | 2 the transport is stopped (all but ECHO ends) */

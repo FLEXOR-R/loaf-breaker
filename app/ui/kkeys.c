@@ -315,14 +315,14 @@ static int home_probe(const char *name, int *v)   /* (host.c PROBE[]) klatch the
         return 0;
     return 1;
 }
-static int home_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) rollthru 0 BREAK, 1 KICK, 2 BOTH: the rolls' THRU: a save
+static int home_cmd(const char *cmd, const char *a, const char *b)   /* (host.c CMD[]) rollthru 0 BREAK, 1 KICK, 2 BRK+KICK, 3 BRK+DRUMS, 4 ALL: the rolls' THRU: a save
                                           * keeps it, no page has it since 24 Dec 2026 */
 {
     (void)b;
     if (strcmp(cmd, "rollthru"))
         return 0;
-    while (atoi(a) % 3 != (int)(set.pads.rsv[0] % 3u))
-        roll_thru_turn(atoi(a) % 3 - (int32_t)(set.pads.rsv[0] % 3u));
+    set.pads.rsv[0] = (uint8_t)(atoi(a) % 5);
+    roll_thru_now();
     return 1;
 }
 #endif

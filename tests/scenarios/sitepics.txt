@@ -155,7 +155,7 @@ tapkey w6
 wait 100
 turn K2 -2 20
 wait 100
-card K2 TAKES=BREAK
+card K2 TAKES=BRK+DRUMS
 tapkey w12
 wait 100
 turn K2 -1 20

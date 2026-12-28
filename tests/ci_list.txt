@@ -304,3 +304,4 @@ homeselect               # (SELECT alone on HOME: the tempo, whatever the tab)
 dropturn
 alienfirst LOAF_FRESH=1   # (the first start after CHOPPAH: its settings not read, a new FM-1's start)
 mypublic                 # (GLO, SETUP: MY KEYS OFF, TAB, ALL; the public alone, the BLACK: mywhite)
+takesbd                  # (BRK+DRUMS: ARP's TAKES, the rolls, VINYL, FILTER)
