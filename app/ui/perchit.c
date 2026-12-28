@@ -6,8 +6,13 @@
  * Taking it: a slot's samples can only be read from a bar's start, that bar whole beside them. The break playing: from its own samples, at once. Another:
  * its bars are read one after the other over the second half of pcm_a while the first bar plays (or stopped), as a gapless change leaves it (brk_guard,
  * wr: a slice asked there meanwhile plays a bar earlier, never silence), then that half is written again by the glide's own second stage. */
+#if LB_BIG                               /* (the VST's breaks: 44.1 kHz) */
+#define BH_SN 12288u
+#define BH_HH 8192u
+#else
 #define BH_SN 6144u                      /* (samples kept, 22 kHz: 279 ms; the hat 186) */
 #define BH_HH 4096u
+#endif
 #define BH_N(v) ((v) ? BH_HH : BH_SN)
 static uint8_t bh_d[(BH_SN + BH_HH) / 2u];
 static struct {
@@ -63,7 +68,17 @@ static int bh_bar(const bank_slot_t *s, const int16_t *p)   /* the bar bh.bar of
     for (j = 0; j < t.nslices; j++)
         t.slice[j] = slot_cut(s, j0 + j) > f ? slot_cut(s, j0 + j) - f : 0u;
     t.slice[j] = lb;
+#if LB_BIG
+    {
+        extern uint8_t brk_roles_half;
+        uint8_t w = brk_roles_half;
+        brk_roles_half = 1u;
+        brk_auto_roles(&t);
+        brk_roles_half = w;
+    }
+#else
     brk_auto_roles(&t);
+#endif
     if (on)
         bh_code(p, lb);
     for (j = 0; j < t.nslices; j++)

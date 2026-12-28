@@ -2651,6 +2651,22 @@ BRK_COLD uint32_t brk_look(uint32_t what, uint32_t at, uint32_t pp, uint32_t tp,
  * loud middle (less low): SNARE; quiet and mostly high: HAT; other hits with something in them: PERC. KICK, SNARE and
  * HAT each get their likeliest slice at the least; the same audio, the same map */
 static float ch_onepole(float hz, uint32_t rate) { return 1.0f - brk_exp2f_c(-9.0647f * hz / (float)rate); }
+#if defined LB_BIG && LB_BIG             /* (28 Dec 2026, the VST: its breaks at 44.1 kHz have an octave the FM-1's 22 kHz has not, and the hats' share, the loudest slice
+                                          * moved with it: 43 of the library's 134 breaks had a slice of another role. brk_roles_half: heard at half the rate, as
+                                          * the FM-1 hears them; for a SNARE's or a HAT's hit out of a break, the third snare is the third on both) */
+uint8_t brk_roles_half = LB_BIGX;
+static float half_at(const brk_break_t *b, uint32_t i)   /* a half-band's sample there (31 taps, the odd ones and the middle) */
+{
+    static const float H[8] = {0.31500f, -0.09709f, 0.04948f, -0.02715f, 0.01422f, -0.00643f, 0.00206f, -0.00009f};
+    float x = 0.5f * (float)b->pcm[i];
+    uint32_t k;
+    for (k = 0; k < 8u; k++) {
+        uint32_t d = 2u * k + 1u;
+        x += H[k] * ((i >= d ? (float)b->pcm[i - d] : 0.0f) + (i + d < b->len ? (float)b->pcm[i + d] : 0.0f));
+    }
+    return x * (1.0f / 32768.0f);
+}
+#endif
 #if LB_FX2
 #define brk_auto_roles auto_roles
 BRK_COLD static void auto_roles(brk_break_t *b)
@@ -2671,10 +2687,20 @@ BRK_COLD void brk_auto_roles(brk_break_t *b)
     if (!b->pcm || !b->nslices || !b->rate)
         return;
     n = b->nslices < BRK_MAX_SLICES ? b->nslices : BRK_MAX_SLICES;
-    a_l = ch_onepole(120.0f, b->rate);
-    a_m1 = ch_onepole(250.0f, b->rate);
-    a_m2 = ch_onepole(4000.0f, b->rate);
-    a_h = ch_onepole(7000.0f, b->rate);
+#if defined LB_BIG && LB_BIG
+    const uint32_t by = brk_roles_half && b->rate > 30000u ? 2u : 1u;
+#define ROLE_RATE (b->rate / by)
+#define ROLE_NEXT i += by
+#define ROLE_AT (by > 1u ? half_at(b, i) : (float)b->pcm[i] * (1.0f / 32768.0f))
+#else                                    /* (the FM-1's code word for word: its image the same bytes) */
+#define ROLE_RATE b->rate
+#define ROLE_NEXT i++
+#define ROLE_AT (float)b->pcm[i] * (1.0f / 32768.0f)
+#endif
+    a_l = ch_onepole(120.0f, ROLE_RATE);
+    a_m1 = ch_onepole(250.0f, ROLE_RATE);
+    a_m2 = ch_onepole(4000.0f, ROLE_RATE);
+    a_h = ch_onepole(7000.0f, ROLE_RATE);
     for (s = 0; s < n; s++) {
         uint32_t z = b->slice[s + 1], w = b->rate * 3u / 50u;
         float l1 = 0.0f, m1 = 0.0f, m2 = 0.0f, h1 = 0.0f, el = 0.0f, em = 0.0f, eh = 0.0f, et = 0.0f;
@@ -2682,8 +2708,8 @@ BRK_COLD void brk_auto_roles(brk_break_t *b)
             z = b->slice[s] + w;
         if (z > b->len)
             z = b->len;
-        for (i = b->slice[s]; i < z; i++) {
-            float x = (float)b->pcm[i] * (1.0f / 32768.0f), m, h;
+        for (i = b->slice[s]; i < z; ROLE_NEXT) {
+            float x = ROLE_AT, m, h;
             l1 += (x - l1) * a_l;
             m1 += (x - m1) * a_m1;
             m2 += (x - m2) * a_m2;

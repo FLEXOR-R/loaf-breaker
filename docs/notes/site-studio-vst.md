@@ -4,6 +4,10 @@
 
 ## The VST on the new LOAF BREAKER (released 26 Dec 2026: 0.9.138)
 
+- **The VST at VERSION 39, in two editions** (28 Dec 2026, FLEXOR: "je veux une version de la VST aussi avancée que notre avancée actuelle (elle devra fonctionner coompletement avec ma custom)"): in the VST's repository, branch `next` (everybody's)
+  and `perso/custom` (FLEXOR's own, "LOAF BREAKER BLACK"), a draft each; its CLAUDE.md says all of it. Here: `LB_BIGX` (lb_custom.h, 0; only the VST's core sets it, with LB_BIG): EFFECTS 2, the fourth row, HQ (with MORE's SYSTEM: LAY_CPU) and nothing taken out.
+  Under LB_BIG alone: kfxm keeps `bk4` and `o2k` (a BLACK's save goes through the public VST whole); BRK hits up to 12,288 / 8,192 bytes and the breaks heard at half rate (`brk_roles_half`, dsp/brk.c: the same snares counted as on the FM-1); the
+  FX chain in two passes (LB_CPU2K) with `brk_tap` left alone by the kick's. The FM-1's images are the same bytes with and without. **A change of a saved object, a menu or a door's number must be carried there** (core/fm1sync.c, coretest.c).
 - **The Studio after VERSION 36** (28 Dec 2026): a card for EQ's MID TYPE, the PRE EQ's curve to 30 dB when the FM-1's goes there, a SHELF drawn as one. The KICK's parts after EQ's third and MORE's after SCREAM have other numbers than 1.0.1's (91 was
   KICK EQ, 110 SCREAM): the page reads which is which from the FM-1 (ED_INFO); its values, OPTN, are made with `tools/studio_opts.py --keep`: 1.0.1's lists stay after the new ones, so an FM-1 that isn't updated keeps its knobs.
 - **OUT** (26 Dec 2026, FLEXOR: "Publie absolument tout"): vst-v0.9.138, the submodule on loaf-v1.0.0, and lbx-v0.1.4. What it asked, in the VST's CLAUDE.md: two tests brought up to the 1.0.0 (SEL's K1-K4 empty on a new

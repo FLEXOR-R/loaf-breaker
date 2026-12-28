@@ -56,8 +56,13 @@
 #define LB_AG 0                          /* (GK, BREAK) */
 #endif
 #endif
+#ifndef LB_BIGX                          /* (28 Dec 2026, FLEXOR: "je veux une version de la VST aussi avancée que notre avancée actuelle (elle devra fonctionner
+                                          * coompletement avec ma custom)") the VST's core with what the CUSTOM BLACK has and the public has not: FLEXOR's own
+                                          * plugin (the VST's core/build_core.sh, LB_BIGX=1), never the public one's. Nothing is taken out of it, as in LB_CUSTOM */
+#define LB_BIGX 0
+#endif
 #ifndef LB_HQ
-#define LB_HQ (LB_CUSTOM && !LB_NOKICK && !LB_GABBER)   /* (20 Dec 2026, FLEXOR, after the HQ listening page: "pousse
+#define LB_HQ ((LB_CUSTOM || LB_BIGX) && !LB_NOKICK && !LB_GABBER)   /* (20 Dec 2026, FLEXOR, after the HQ listening page: "pousse
                                           * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
                                           * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
                                           * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
@@ -71,7 +76,7 @@
 #else
 #define LB_KM2 0
 #endif
-#define LB_CPU2K (LB_CUT_DRUMS || LB_CUSTOM_DRUMS || (!LB_CUSTOM && !LB_BIG))   /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail
+#define LB_CPU2K (LB_CUT_DRUMS || LB_CUSTOM_DRUMS || !LB_CUSTOM)   /* (21 Dec 2026, FLEXOR, on the ideas page: "Le 2e cœur au travail
                                           * dans tes CUSTOMs") no snare, hat or clap for the FM-1's second core: it makes
                                           * the FX chain's first pass on the break while the first core makes the kick
                                           * (app.c chain_job, dsp brk_fx_pre / brk_fx_post): BLACK, ORANGE, GK; the same
@@ -81,7 +86,7 @@
 #ifndef LB_FX2                           /* (26 Dec 2026, FLEXOR: "Et pourquoi pas faire une deuxième page de [ARP FX] si on trouve des trucs qui sont
                                           * pertinents") ARP's second sixteen, tab EFFECTS 2: the list dsp/ovl2.h, a line an effect. The CUSTOM BLACK's
                                           * alone (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
-#define LB_FX2 0
+#define LB_FX2 LB_BIGX
 #endif
 #ifndef LB_VIS                           /* (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent") a picture for
                                           * the black keys held that had none (ui/pads.c fx_bar). Every firmware's since 28 Dec 2026 (FLEXOR's page to
@@ -139,15 +144,15 @@
 #endif
 #define LB_K4_MOVE (LB_K4_SLAM || LB_K4_STROKES || LB_K4_SWELL || LB_K4_332)
 #define LB_K4_TEAR (LB_K4_TORN || LB_K4_RIPS)
-#if LB_FX2 && LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_GABBER
+#if LB_BIGX || (LB_FX2 && LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_GABBER)
 #define LB_BLACK 1                       /* (the CUSTOM BLACK, whole) */
 #else
 #define LB_BLACK 0
 #endif
 /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c). The CUSTOM BLACK's, always there; since 28 Dec 2026 the public
  * firmware's too, behind an option (FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une petite option
- * cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"): LB_MYOPT, GLO, SETUP, PRESETS: OFF, TAB, ALL. Not the VST's core */
-#if !LB_CUSTOM && !LB_BIG
+ * cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"): LB_MYOPT, GLO, SETUP, PRESETS: OFF, TAB, ALL. The VST's core too */
+#if !LB_CUSTOM && !LB_BIGX
 #define LB_MYOPT 1
 #else
 #define LB_MYOPT 0
@@ -166,7 +171,7 @@
                                           * key's rhythm whatever K2 says, so R KILL leaves the list; key 16's one kick plays through it, as before */
 #endif
 #ifndef LB_BHIT
-#if LB_CUT_DRUMS || LB_NOBRK || LB_BIG
+#if LB_CUT_DRUMS || LB_NOBRK
 #define LB_BHIT 0
 #else
 #define LB_BHIT 1                        /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum

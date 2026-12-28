@@ -40,7 +40,7 @@
 #define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
 #ifndef LAY_CPU
-#define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
+#define LAY_CPU ((LB_CUSTOM || LB_BIGX) && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
 #endif
 
 /* ---- the drums (S3). Their LABs' twenty-two pages, MAKE and ROOM's knob are out; what a save holds of them plays as it was, until FLEXOR has said

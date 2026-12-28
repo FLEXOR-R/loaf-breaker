@@ -3153,11 +3153,11 @@ typedef struct {
     uint16_t myk[18];                    /* (27 Dec 2026) HOME > MY KEYS: a word a white key, MY_TAG, one spare (ui/mykeys.c); an older object: as
                                           * they start. A SAVE on a firmware without it keeps none */
 #endif
-#if LB_BK4
+#if LB_BK4 || LB_BIG                     /* (the VST keeps the CUSTOM's whatever it plays of it: an FM-1's save there and back loses nothing) */
     uint8_t bk4[16];                     /* (27 Dec 2026) the black keys' fourth row: the eleven, OCT-, OCT+, 1 + BKF_*, 0 none; three spare. An older
                                           * object: none */
 #endif
-#if LB_FX2
+#if LB_FX2 || LB_BIG
     uint8_t o2k[16];                     /* (27 Dec 2026, VERSION 28) EFFECTS 2's K3, 1 + its place (dsp/ovl2.h), 0: the two bits it had (ui/ovl2.c). An
                                           * older object: none; a firmware before it keeps none, and plays those two bits, the nearest of its four */
 #endif
@@ -5468,11 +5468,11 @@ void app_init(void)
             if (kn2 < (int)(KFXM_END + sizeof kfxm.myk))
                 memset(kfxm.myk, 0, sizeof kfxm.myk);
 #endif
-#if LB_BK4
+#if LB_BK4 || LB_BIG
             if (kn2 < (int)offsetof(kfxm_t, o2k))
                 memset(kfxm.bk4, 0, sizeof kfxm.bk4);
 #endif
-#if LB_FX2
+#if LB_FX2 || LB_BIG
             if (kn2 < (int)sizeof kfxm)
                 memset(kfxm.o2k, 0, sizeof kfxm.o2k);
 #endif
@@ -6732,6 +6732,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pu.gap_was = gap_was;
             pu.gap = gap_cut && b_gapm != 1u;
             pu.split = (uint8_t)cj_split;
+#if LB_BIG
+            brk_fx_tap(lb_at + m <= APP_BLOCK ? &lb_stem[2][lb_at] : 0);   /* (the VST's BREAK output, after HOME's filter: the first pass has it) */
+#endif
             pj_on = (uint8_t)cpu2_go();
             cj_pre += pj_on & (uint32_t)cj_split;
 #elif LB_CPU2K                           /* (21 Dec 2026, the CUSTOMs: the drums' buffer silent, the DUCK, the filters'
@@ -6963,6 +6966,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     kick[i] += perc[i];
         }
 #if LB_CPU2K
+#if LB_BIG
+        if (gap_cut && b_gapm != 2u && lb_at + m <= APP_BLOCK)   /* (the VST's KICK and DRUMS outputs, as the kick and the drums right below) */
+            gap_run(m, gap_was, ngev, gev_at, gev_v, &lb_stem[0][lb_at], &lb_stem[1][lb_at], 0, 0);
+#endif
         if (gap_cut)                     /* (the CUSTOMs: the kick and the drums; the break's share before the kick) */
             gap_run(m, gap_was, ngev, gev_at, gev_v, b_gapm != 2u ? kick : 0, perc, 0, 1);
 #else

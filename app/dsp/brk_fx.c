@@ -1686,7 +1686,7 @@ BRK_RAM static void fx_samples(const fx_q_t *q, const float *in, const float *th
                 vb = q->dj_hp ? h : lp;
             }
 #if LB_BIG
-            if (brk_tap)                 /* (3 Dec 2026, the VST's BREAK output: the break as HOME's filter left it) */
+            if (brk_tap && !q->kick)     /* (3 Dec 2026, the VST's BREAK output: the break as HOME's filter left it) */
                 brk_tap[i] = x;
 #endif
             if (thru)
