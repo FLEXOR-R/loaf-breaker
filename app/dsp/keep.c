@@ -125,7 +125,7 @@ BRK_COLD static int32_t hit_ago(float spb)
 BRK_COLD static void grid(uint32_t w, float spb, grid_t *g)
 {
     uint32_t kind = w & 255u, x = KP_48[w >> 16 & 15u], u;
-    int32_t room = N - 2 * FD;
+    int32_t room = N - 4 * FD;
     if (HAS(7) && kind == KP_FALL)
         x = 12u;                         /* (its time is how long it falls, its pieces 16ths) */
     if (IN(B(KP_HALF) | B(KP_MIRROR)))
@@ -146,7 +146,7 @@ BRK_COLD static int32_t rush_q(int32_t way, float spb)
 {
     int32_t q = way / 4, b = span(48u, spb);
     q = q > b ? b : q;
-    while (q > N - 2 * FD)
+    while (q > N - 4 * FD)
         q /= 2;
     return q;
 }
@@ -804,9 +804,10 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
                 if (!s.dir && s.run < s.len && s.len - s.run < m)
                     m = s.len - s.run;   /* (an echo's first round is quieter as it is heard, seg's fr: to the sample) */
             }
-            if (s.rec && (s.loop || (B(KP_REPEAT) | B(KP_RUP) | B(KP_RUSH)) >> (s.key & 255u) & 1u)) {   /* (a beat of it or its piece, and a seam two octaves up, no more) */
+            if (s.rec && (s.loop || (B(KP_REPEAT) | B(KP_RUP) | B(KP_RUSH)) >> (s.key & 255u) & 1u)) {   /* (a beat of it or its piece, and a seam two octaves up, no more;
+                                          * 28 Dec 2026: never over the 4 ms before it, which the seams of what goes backwards read) */
                 int32_t need = (s.len > (int32_t)spb ? s.len : (int32_t)spb) + 4 * FD + 4;
-                need = (need < N - 8 ? need : N - 8) - wr(s.w - s.from);
+                need = (need < N - 8 - 2 * FD ? need : N - 8 - 2 * FD) - wr(s.w - s.from);
                 if (need <= 0)
                     s.rec = 0u;
                 else

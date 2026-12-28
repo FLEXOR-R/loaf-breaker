@@ -277,6 +277,14 @@ int main(void)
         }
         say("DUB ALL let go: the largest step", w, 0.04f);
     }
+    {   /* REV TAIL over a held REPEAT, a slow tempo: the way back ends on the loop's first sample, nothing written over what is just before it (#91) */
+        float w = 0.0f;
+        for (k = 0u; k < 16u; k++) {
+            run(&(run_t){.bpm = 86.0f + (float)(k / 2u) * 5.0f, .kind = KP_MIRROR, .amt = 100u, .div = KP_1_4, .at = 2.3f + (float)(k & 1u) * 0.4f, .hold = 3.9f, .play = SINE, .before = KP_REPEAT});
+            w = most(w, step_of(t0 + 200, t0 + (int)(3.8f * (float)SR * 60.0f / (86.0f + (float)(k / 2u) * 5.0f))));
+        }
+        say("REV TAIL over REPEAT, 86 to 121 BPM: the largest step", w, 0.05f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
