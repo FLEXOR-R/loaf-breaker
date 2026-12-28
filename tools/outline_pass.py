@@ -577,7 +577,7 @@ class Outliner:
 
         def gain(s, k, kind):
             return (k - 1) * s - 4 * k - {"R": near, "T": near, "P": 2, "S": 4}[kind]
-        near = 0
+        near = -4 if NEAR else 0                  # (Near takes back some of what a body and its jumps cost: measured from -6 to 2)
         heap = []
         for ln, shorter, lo, hi in cands:
             p, got = sa[lo], 0
