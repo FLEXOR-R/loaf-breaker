@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **FROM THE CUSTOM TO THE PUBLIC, FLEXOR'S PAGE TO TICK** (28 Dec 2026; FLEXOR: "on va doucement pousser des fonctions qui sont sur la custom sur la publique pour les choses qui sont pertinentes"): their private page
+  https://claude.ai/artifact/RPtqbyRbhJihVrmr36vrVC (choix/tout, `c` an id a function, `mot`); nothing passes before it is read. Never proposed: their kicks, layouts, settings, SELECT on HOME's tabs.
+  - *Measured, the public FM-1 image of VERSION 35 (545,896 B, 35,668 free) with each alone*: EFFECTS 2 +20,204 (`LB_FX2`; MYOPT must not ask for it at 0), its pictures +3,736 (`LB_VIS`, wants it), the fourth row +1,032 (`LB_BK4`; its place o2k is in FX2's
+    save), KIL +0 (`LB_KRK`), the kick's second round +3,180 (`LB_KM3`), the third +2,384 (`LB_KM4`), the EQs +868 (`LB_KEQ`), SYSTEM +2,592 (`LAY_CPU`), HQ +1,852 over it (`LB_HQ`), the LABs +7,416, a break's hits +2,752. All: 591,508, 9,944 too many.
+  - *To settle if they pass*: `LB_KEQ` and `LB_HQ` alone leave the interrupt's stack under its margin (5,756 and 5,780 B; `LB_KM3` brings it to 4,848). The switches settable one by one: branch kl2/pick (local).
 - **VERSION 35** (28 Dec 2026): BRK+DRUMS beside BREAK and KICK, both editions (drums.md); seven held keys leave the waveform in the BLACK (keys.md); the bug hunt since 1.0.1 merged (kl2/bugs, 85 repairs, a test each: custom.md,
   kick-keys.md, seq-song.md and the others; the players' ones in docs/NEXT.md).
 - **VERSION 34** (28 Dec 2026): MY KEYS in the public version, an option of GLO › SETUP, OFF to start; TRICKS out of the BLACK (custom.md, first entries); in the BLACK, a white key held on

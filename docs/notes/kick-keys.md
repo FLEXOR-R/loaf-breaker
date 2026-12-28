@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TO DO: KIL's hold on the white keys, a setting** (28 Dec 2026, asked, not done; FLEXOR: "pour kil qui coupe aussi les touches blanches il faudrait que ce soit paramétrable (a voir après)"). An option, for the BLACK, and for the
+  public version if this passes there (their page to tick, evolution.md). What a saved FM-1 does today must not change.
 - **KIL quiets every rhythm of the white keys** (28 Dec 2026, VERSION 34, the CUSTOM BLACK's alone, `LB_KRK`; FLEXOR: "Dans la custom fais en sorte que les touches de séquence de kick (l'onglet kick et les assignations
   ailleurs) ne jouent rien si le kick est killed afin de pouvoir me préparer a jouer des séquences et tout lâcher pour jouer"). KIL held or latched (its WHAT KICKS or ALL, not DRUMS): a rhythm of HOME › KICKS (REPLACE, ADD,
   KEYS ONLY, CHAIN, its 1/8T, under DOUBLE too) or of MY KEYS (in place or added) is silent; the key is lit, latched, in the chain as ever, and its rhythm plays in its place in the bar as KIL lets go. Stopped, such a key's one kick
