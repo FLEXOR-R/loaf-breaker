@@ -162,6 +162,21 @@ int main(void)
             run(sl16 * 3u);
         }
         CHECK(s < 200u, "STOP: a roll begun on it plays on, never frozen (%u samples standing still)", s);
+        for (k = 0, s = 0u; k < 12u; k++) {   /* (28 Dec 2026: FREEZE, HALF SPEED pressed while the tape slows down: they hold back the steps that would have ended it) */
+            brk_status_t st;
+            do {
+                run(BLOCK);
+                brk_status(&st);
+            } while ((st.step & 15) != 12 || st.phase < 0.3f + 0.05f * (float)(k % 8u));
+            brk_pad(k & 1u ? PAD_FREEZE : PAD_HALF, 1);
+            run(sl16 * 8u / BLOCK * BLOCK);
+            w = longest_still(0u, sl16 * 8u / BLOCK * BLOCK);
+            if (w > s)
+                s = w;
+            brk_pad(k & 1u ? PAD_FREEZE : PAD_HALF, 0);
+            run(sl16 * 3u);
+        }
+        CHECK(s < 200u, "STOP: FREEZE or HALF SPEED pressed under it plays, never silent till it is let go (%u samples standing still)", s);
     }
     /* 4. the break changed at the loop (the app's gapless change: brk_swap_at_loop, its second bar silent while written,
      * brk_guard) with a roll held across: the roll goes on, on the new break */

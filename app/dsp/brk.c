@@ -1656,6 +1656,8 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         roll_arm = 0u;
         roll_tap = 0u;
     }
+    if (on & (1u << PAD_HALF | 1u << PAD_FREEZE))
+        bc_tape = 1.0f, bc_tdec = 0.0f;  /* (nor a tape stop: the steps they hold would have ended it, as roll_begin) */
     if (on & 1u << PAD_HALF && p_playing) {   /* (7 Dec 2026: HALF SPEED: what plays runs on, slowed, no gate cutting
                                           * it; nothing sounding: the break's own audio from its place at this step) */
         if (c->active && c->amp_to > 0.0f && c->slice >= 0) {
