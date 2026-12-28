@@ -2,6 +2,22 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The BLACK 9,424 B lighter by the code's shape alone: 580,360 -> 570,936 B** (28 Dec 2026, lab, branch kl2/rm-pass on VERSION 31; real FM-1 builds; **never started on an FM-1**). SRAM free 6,600 -> 6,224.
+  No C file touched, so no picture nor sample to compare. The public's code and data are the same bytes: all of it is CUSTOM only (tools/outline_pass.py).
+  - *r15 holds one address all the time the UI runs: -3,744* (`Block`, `KEPT`; `OUTLINE_R15=0` takes it out). r15 = the middle of W15, 16 KB of SRAM where the UI's most used variables lie side by side: an address costs 4 B
+    or 2 instead of 6, a load right from it nothing more. Only the functions of app/ that the main loop alone runs (never the interrupts', the engine's, the platform's). The platform enters them by 13 doors (`w15_NAME`)
+    that set r15 and give it back. **A new function the platform calls gets its door by itself**; outline_check.py proves by the calls that r15 is set wherever it is read.
+  - *Functions laid to go on into one another: -3,312* (`Near`; `OUTLINE_NEAR=0`): a last `goto X` goes when X comes next, is 2 B instead of 4 within 2 KB; two functions that end alike share the end.
+  - *Numbers used six times or more, and small tables, in W15: -1,088 for 448 B of SRAM* (`TABLE, OFTEN = 2, 6`; 2, 3: 172 more for 112 of SRAM; 0, 999: none of it and no SRAM). W15 is in .data now.
+  - *Shorter shared ends: -1,280* (`near = -4` in `Outliner.gain`).
+  - In time: a door is a few instructions, once a call from the platform; a cold function has a goto more or less; the hot list keeps its code. Stacks: main 5,796 B, interrupt 4,836, second core 1,480 (as before).
+  - *The checks*: outline_check.py walks the plain image and the real one together from each function's start, both sides of each branch, and compares every instruction, address and number; images spoiled on purpose were
+    found (goto, test, call, offset, number, a door left out). stack_calls.py follows a function that goes on into another; **base/tools/stack_depth.py doesn't see that: stack_calls.py's figures are the ones to read**.
+    What only an FM-1 can say: that it runs. If r15 were ever wrong the UI would crash (the crash screen); the platform's code, the update mode's with it, keeps its instructions but not its addresses.
+  - *Gave little or nothing*: twenty more switches of the compiler, each one more code to choose from: `-regalloc=basic` -228 (an allocator nobody uses here: left), `-pi32v2-sched-type=0` and `-split-spill-mode=size` -56,
+    the others 0 (`-regalloc=pbqp` breaks the compiler); a third round of choices -40; the hot list emptied -104, LOOPS too -588, EVERY_BLOCK -592 (not worth their time); a second register kept for the most called function some
+    236 at most, and the compiler can only keep r15; same functions merged: 150 B in all, most already shared; the holes that alignment leaves: 88 B of the code, 57 of .data.
+  - The same in the public, if ever wanted: 547,180 -> 531,352 B for 8,216 B of SRAM, most of it the texts' (the lab's script and its check; not a real build).
 - **The screens' texts coded in the flash: BLACK 580,360 -> 568,160 B (-12,200) and 5,360 B of SRAM back (6,600 -> 11,960 free); public 547,180 -> 533,440 B (-13,740), 416 B of SRAM more** (28 Dec 2026, on VERSION 31, branch
   kl2/rm-text; in the simulator, not started on an FM-1 yet). No C file of the firmware changes; tools/text_pass.py works on the FM-1's build alone (called by outline_pass.py once every unit is optimised, ir_read.py and
   ir_points.py with it), the simulator, the VST and the site have the texts as they are.
