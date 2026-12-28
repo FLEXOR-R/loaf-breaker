@@ -213,6 +213,12 @@ int main(void)
             w = most(w, most(held((float)k, 0.0f, KP_RUP, 50u, KP_1_4, 0.02f, 3.4f), held((float)k, 0.0f, KP_RUP, 50u, KP_3_16, 0.02f, 3.4f)));
         say("ROLL UP at 1/4, 3/16, 160 to 230 BPM: the largest step", w, 0.1f);
     }
+    {   /* REV TAIL, the tempo turned: the way back never goes past the first sample of the way there (#67) */
+        float w = 0.0f;
+        for (k = 170u; k <= 220u; k += 5u)
+            w = most(w, most(held((float)k, (float)k - 10.0f, KP_MIRROR, 100u, KP_1_4, 2.05f, 6.0f), held((float)k, (float)k - 10.0f, KP_MIRROR, 100u, KP_1_2, 0.6f, 6.0f)));
+        say("REV TAIL, 10 BPM down under it: the largest step", w, 0.1f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;

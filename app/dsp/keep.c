@@ -315,7 +315,11 @@ BRK_COLD static void piece(float spb)
             s.e = 1.0f + s.de * (float)(e < q / 2 - 32 ? e : 0);
             s.left = (e < q / 2 - 32 ? q / 2 : q) - e + sh;
         } else {
-            go(s.w - 1 - (e > q / 2 ? 2 * (e - q / 2) : 0), -1.0f);
+            j = e > q / 2 ? 2 * (e - q / 2) : 0;
+            go(s.w - 1 - j, -1.0f);
+            j = s.ok - j;                /* (the tempo turned: never past the first sample of the way there) */
+            if (s.left > j + 2)
+                s.left = j;
             s.left -= 3;                 /* (never as far as the sample or two before the hit) */
             if (!first)
                 s.xf = 0;                /* (it turns round on the spot) */
