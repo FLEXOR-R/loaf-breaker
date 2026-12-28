@@ -2,97 +2,64 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- **The BLACK 9,424 B lighter by the code's shape alone: 580,360 -> 570,936 B** (28 Dec 2026, lab, branch kl2/rm-pass on VERSION 31; real FM-1 builds; **never started on an FM-1**). SRAM free 6,600 -> 6,224.
-  No C file touched, so no picture nor sample to compare. The public's code and data are the same bytes: all of it is CUSTOM only (tools/outline_pass.py).
-  - *r15 holds one address all the time the UI runs: -3,744* (`Block`, `KEPT`; `OUTLINE_R15=0` takes it out). r15 = the middle of W15, 16 KB of SRAM where the UI's most used variables lie side by side: an address costs 4 B
-    or 2 instead of 6, a load right from it nothing more. Only the functions of app/ that the main loop alone runs (never the interrupts', the engine's, the platform's). The platform enters them by 13 doors (`w15_NAME`)
-    that set r15 and give it back. **A new function the platform calls gets its door by itself**; outline_check.py proves by the calls that r15 is set wherever it is read.
-  - *Functions laid to go on into one another: -3,312* (`Near`; `OUTLINE_NEAR=0`): a last `goto X` goes when X comes next, is 2 B instead of 4 within 2 KB; two functions that end alike share the end.
-  - *Numbers used six times or more, and small tables, in W15: -1,088 for 448 B of SRAM* (`TABLE, OFTEN = 2, 6`; 2, 3: 172 more for 112 of SRAM; 0, 999: none of it and no SRAM). W15 is in .data now.
-  - *Shorter shared ends: -1,280* (`near = -4` in `Outliner.gain`).
-  - In time: a door is a few instructions, once a call from the platform; a cold function has a goto more or less; the hot list keeps its code. Stacks: main 5,796 B, interrupt 4,836, second core 1,480 (as before).
-  - *The checks*: outline_check.py walks the plain image and the real one together from each function's start, both sides of each branch, and compares every instruction, address and number; images spoiled on purpose were
-    found (goto, test, call, offset, number, a door left out). stack_calls.py follows a function that goes on into another; **base/tools/stack_depth.py doesn't see that: stack_calls.py's figures are the ones to read**.
-    What only an FM-1 can say: that it runs. If r15 were ever wrong the UI would crash (the crash screen); the platform's code, the update mode's with it, keeps its instructions but not its addresses.
-  - *Gave little or nothing*: twenty more switches of the compiler, each one more code to choose from: `-regalloc=basic` -228 (an allocator nobody uses here: left), `-pi32v2-sched-type=0` and `-split-spill-mode=size` -56,
-    the others 0 (`-regalloc=pbqp` breaks the compiler); a third round of choices -40; the hot list emptied -104, LOOPS too -588, EVERY_BLOCK -592 (not worth their time); a second register kept for the most called function some
-    236 at most, and the compiler can only keep r15; same functions merged: 150 B in all, most already shared; the holes that alignment leaves: 88 B of the code, 57 of .data.
-  - The same in the public, if ever wanted: 547,180 -> 531,352 B for 8,216 B of SRAM, most of it the texts' (the lab's script and its check; not a real build).
-- **The screens' texts coded in the flash: BLACK 580,360 -> 568,160 B (-12,200) and 5,360 B of SRAM back (6,600 -> 11,960 free); public 547,180 -> 533,440 B (-13,740), 416 B of SRAM more** (28 Dec 2026, on VERSION 31, branch
-  kl2/rm-text; in the simulator, not started on an FM-1 yet). No C file of the firmware changes; tools/text_pass.py works on the FM-1's build alone (called by outline_pass.py once every unit is optimised, ir_read.py and
-  ir_points.py with it), the simulator, the VST and the site have the texts as they are.
-  - *What it does*: 1,834 texts (20,030 B; public 1,630, 18,068) go into one block of 9,848 B (8,912): a byte is a sign, or one of 192 pairs of two such bytes (384 B). A text's address becomes a number under 65,536, which no
-    address is; compared, kept or handed about, it stays that number. Where a function begins to read letters (39 places in 37 functions), a call to `tx_open` (app/ui/tx_open.c, compiled by the pass) lays the text out in a ring of
-    384 B; any other pointer comes back as it is. The 238 tables that hold only such texts take 2 bytes a text instead of 4 (4,840 B of the gain). So the texts leave the SRAM: `RAM_TEXTS_CUSTOM` is 0, `RAM_TABLES` stay there.
-  - *Who reads what is worked out, not listed*: ir_points.py follows every pointer of the unity. A text that goes to the platform, the engine, the audio, the crash and update screens, or that can't be followed, stays as it was
-    (56). Read again at each build: every coded text gives its letters back; no number reaches a read, a sum or another unit but through tx_open (`seen_to`); no letters are read once others may be laid out over them (`after`, but
-    for the functions of `KEPT` and `HANDED`, looked at one by one); in the linked image, no way from an interrupt, the audio or the second core to tx_open (stack_calls.py `openers`; a call put into kick_render: seen).
-  - **If a build stops with "text_pass: a text's letters held too long"**: a function reads a text, calls something that draws another, then reads the first again. Read it before, copy it on the stack, or, if what lies between
-    lays out less than 144 letters, name it in `KEPT` (`HANDED` for letters handed to another function).
-  - *Proof*: a simulator whose unit went through this same pass, with the FM-1's ring and the functions the FM-1 keeps apart kept apart: a reader missed would stop it dead. All 359 scenarios in both editions: 340,806 pictures, 3,508,614 blocks of
-    sound, lights, MIDI, the Studio's answers and the saves the same as the plain one's, random play too (10 minutes a seed, 12 seeds on the BLACK, 8 on the public). With other inlining it did show a wrong word (ALL KICKS), in a function the build's check had named.
-  - *Time*: +0.26 % of the main loop's instructions over a tour of the pages; the audio never opens one. Stacks as before. A build takes some 15 s more.
-  - *Only an FM-1 can say* that it runs there: at worst wrong words or a restart in the menus; the start, the safe mode, the crash and update screens keep their texts plain, so the update mode is reached as before.
-  - *To hold it back*: outline_pass.py `TEXTS_PUBLIC = False` (the public image as before, 547,180 B); `TEXTS=0 ./build.sh` for one build (a CUSTOM then wants `RAM_TEXTS_CUSTOM` at 5640 again to fit).
-  - *With the other room branches* (built, the images' checks passed; not played in the simulator together): with rm-code and rm-bank 551,320 B; with the black keys' pictures, k3 and rm-data 570,236 B. ir_points.py knows
-    rm-data's `pg_place` (without that, 153 tables fewer and 5,600 B lost, no fault). Merging rm-data, outline_pass.py is in conflict twice: `HOT` rm-data's with `TEXTS_PUBLIC` above it, `ready` rm-data's lines without `return said`.
-  - *Tried, nothing*: tables without any number, their texts one after the other (679 B at best, less its code: the same texts serve several tables, and ends are shared); Huffman over the pairs (9,919 B with its table and the bits
-    lost at each text, for 9,744); a longer search for the 192 pairs (16 B in 80 s). What is left of pointers in the read-only data: 222 to functions, some 170 to data.
-- **SRAM that pays flash: the BLACK 6,064 B lighter for the SRAM it had: 580,360 -> 574,296 B, 7,268 free; SRAM 6,600 -> 6,216 free with 3,072 kept** (28 Dec 2026, on VERSION 31; branch kl2/rm-sram, not
-  started on an FM-1). 9,216 B of SRAM found, no page, sound nor save changed, then spent on texts. The public: 547,180 -> 547,196 B, SRAM 22,440 -> 26,280 free.
-  - *The main stack 10,240 -> 6,400 B, both editions* (fm1.toml): its deepest path was VINYL BREAK's face, 2.6 KB of probabilities on the stack; pads.c `face_decode` has them in the canvas (`lcd_sync` first: the
-    panel may still be reading the last strip). 4,528 B at most now in the BLACK, 4,640 in the public, `ed_sysex > kick_wave > kv_run_ram`. A new big local array in the main loop: stack_calls.py stops the build.
-  - *5,376 B shared in the CUSTOMs* (tools/ram_share.py, size_pass.py `RAM_SHARE_CUSTOM`): the store's page buffer (st_buf, 3,840 B) in the canvas's last 16 rows, the update's two (1,536 B) in the mirror's two. In the IR,
-    the submodule untouched. **The rule it makes: nothing reads or writes an object between a strip's cv_begin and its blit; who keeps something in the canvas between strips uses its first 24,960 bytes.** Each build
-    looks for it in its own code and names who breaks it (six faults put in: seen).
-  - *Which texts* (size_pass.py `packing`, `worth`; `RAM_TEXTS_CUSTOM` 14,500): those that pack best for each byte they take, laid in the order of the alphabet, not the longest first; six tables more in RAM_TABLES. The start
-    unpacks 68,454 coded bits for .data, about 34,000 before: some 4 ms [an estimate].
-  - *Proof*: the simulator with those 3,840 B of the canvas spoilt at each call of the store, against VERSION 31's: every picture, sample, light, MIDI, SysEx and saved byte the same over 359 scenarios (BLACK) and 299
-    (public), and 12 minutes of random play (the saves' marks come from the wall clock: made the simulated one in both). The IR the same once each text's address is replaced by its letters; the image's records
-    unpacked by the start's own decoder: the same bytes. The update's shared buffers are read and checked, not run: an update over USB with the mirror's page open is to try on an FM-1.
-  - **With the texts coded in the flash (tools/text_pass.py, kl2/rm-text), do this instead**: `RAM_TEXTS_CUSTOM` 0, and the SRAM for number tables: `python3 tools/ram_tables.py app/build ROOM` on an FM-1's build prints which
-    pay (0.7 to 0.3 B of flash for each), to put in RAM_TABLES. Built, not proven: the two branches together 567,868 B, 20,632 of SRAM free; 65 tables more, 6,424 B: **564,804 B, 14,232 free**.
-  - *Gave little*: 64 tables in the place of 5,520 B of texts, -276 B; the pool's big ones (pcm_a, dub_line, the canvas) are the audio's or the drawing's, and full.
-    *Looked at and left*: the mirror's ring (mr_q, 4,096 B, idle without a viewer: the USB's interrupt empties it), the backup's lb_bu_buf (5,536 B: a parked group's place already), the interrupt's stack, the second core's.
-- **The data that isn't text, 3,964 B less in the BLACK (580,360 -> 576,396 B, VERSION 31), 3,388 in the public version (547,180 -> 543,792 B)** (27 and 28 Dec 2026, branch kl2/rm-data; SRAM 192 B less taken in the BLACK, 176 in the public; the
-  interrupt's stack 4,840 B of 7,168). The same samples, pictures, lights, MIDI and saved bytes: in the simulator, the version before against this one, 79 of the BLACK's 81 scenarios and the public list's 300 give the same bytes; the two others,
-  hq and kickcpu, show the processor's real time and differ from one run of the same program to the next. The engine tests pass. Not heard nor seen on an FM-1. Each by an FM-1 build of the BLACK, in turn:
-  - *The slot is 584,336 B, both editions, 2,772 more* (tools/fm1_build.py, in build.sh in place of base/tools/build.py, which it runs; base untouched): JieLi's two small files (1,102 B, cfg_tool.bin and eq_cfg_hw.bin)
-    lay after the application, then 2,774 B of nothing; they are at the area's very end now. The package is read back at each build as the FM-1's boot will, before it is written; it follows fm1.toml `app_end` (600,720 B
-    at 0x97000). The boot's own bound (`_app_xip_end`) moves with it. **To start once on an FM-1 with an image over 581,564 B**: nothing is in the new room until then. If wrong, that image alone wouldn't start: the
-    update mode (REC at power-on) is before it. The two files stay: the second boot stage read here (the SDK's) opens neither, but the FM-1's own is the factory's, never read.
-  - *The pages' doors without their empty places: -832* (tools/door_pass.py, page.c `pg_place`): 272 of 504 pointers were 0. The C code as it was; outline_check.py reads each door back in the linked image.
-  - *The three faces laid out together: -700, SRAM 384 less* (tools/font_cut.py `faces`, common.c `face_gl`): one code of the alphas for the three, each different box once, two bytes a letter.
-  - *The letters coded by the row above too: -656, SRAM 192 more* (`gt_decode`): a row that is the one above is a bit; six codes instead of three. The one with a price: 0.5 % of a frame's instructions, a page's first
-    frame 6 % (some 100,000 more of 1.5 million, callgrind on the simulator: a few tenths of a millisecond once [estimate]). To give back first if a page ever opens too slowly.
-  - *The splash and VINYL's face: -500* (make_egg.py `--ac2`, common.c `ac_row`): two looks round the pixel, their mean, one bit for a flat place. The face is decoded once a drawing, not once a band.
-  - *BRKCORE's bars at five bits a 16th, two tables said twice: -352. The lines' places (page.c `AT`) at 4 B, 7 before: -200. BRK SEQ's first twelve presets at 12 B, 24 before: -84.*
-  - *Byte tables read now and then, coded: -640* (tools/tab_pass.py, common.c `TAB(t, s)`: MAKE's BASEs and DIRTs, the LABs' ranges, PRESS PLAY's wave; 2,950 B as 2,097): the table is opened in the canvas's last bytes, good until
-    something is drawn; under a millisecond, at a MAKE or at the start [estimate]. Never in the interrupt nor while a picture is made. For a new table: worth it over some 150 B only.
-  - *Looked for and not there*: the splash with counted rates or three looks: 20 to 90 B for as much code. LOAF_PX coded: 136 B, but it is read while the canvas is drawn. A letter's advance in its box: 166 B, but
-    gfx.c's text_w reads the faces' own table. Alignment in the whole of .text: 89 B. A table inside another: 101 B. All the tables left without a pointer, coded: a few tens of bytes each. What is left in tables is pointers to texts.
-  - *Reserve, the public version alone*: the wavetable's three other tables, KICK_WT, 6,966 B raw: coded, they need as much SRAM once opened (22 KB free there); not needed today.
-- **The breaks' bank coded shorter once more, the same samples bit for bit: BLACK 580,360 -> 570,496 B (-9,864), public 547,180 -> 526,416 (-20,764)** (28 Dec 2026, on VERSION 31, by FM-1 builds; in the simulator, not started
-  on an FM-1 yet; breaks.md's first entry says how). The bank: BLACK 149,700 -> 140,000 B, public 149,500 -> 128,900. SRAM: 80 B and 64 B less free (the readers know their room). The interrupt's stack as deep as before.
-  - *The price, time*: 252 instructions a sample for 178, one of them a division (1.4 times; 1.6 if it takes 32 cycles, nobody knows here); a bar 2 read by itself (a split on BAR 2, a hit from a break) reads bar 1 first,
-    2.8 times. In the slow simulator (reads as long as guessed for an FM-1, 30, 50, 70 % of load; 720 changes, 170 and 200 BPM): 16 a 16th late for 7, each asked as the loop ended; no wrong sample, no silence, the keys read as
-    often while it plays; reads twice as long as that: 14 for 5 of 240; PLAY stopped, a split turned waits 1.4 to 2.8 times as long. If an FM-1 reads slower than guessed, the change comes in a 16th late: the start, the update mode and the saves don't pass by here
-    but for the break read at power-on (some 20 ms more).
-  - *main.c break_poll*: a long read's lead was shorter than the time it says is too late (the whole read's time counted once, by half): a split on a loaded FM-1 was written at once each time, the screen still meanwhile. Now only when it is asked that late.
-  - *Tried, nothing in it*: starting weights (30 B), a fifth to a ninth term in the guess (100 to 300 B, 500 at most in the public one, some 8 instructions each), least squares for each block or a book of
-    filters with it (4,000 to 9,000 B longer than this one on the BLACK's). What is left in the bank is noise to this kind of guess: more needs several guesses mixed, twice the time.
-- **The C code itself shorter, by hand: BLACK 580,360 -> 573,244 B (-7,116), public 547,180 -> 540,156 B (-7,024)** (27 Dec 2026, on VERSION 31; SRAM 48 B more: `input`'s keys and clock read by its pieces, and what the linker rounds;
-  RAM code the same 36,248 B). Not a sound, a picture, a light, a saved byte moved: 346 scenarios of the BLACK, 307 of the public version, in the simulator, every block of sound, picture, light, MIDI, SysEx and store write hashed, before and after.
-  - *What it is*: what was written again and again is now one small `noinline` function, its name said by what it does. ui/common.c: a value's text (`num_unit`, `cat_num`, `num_sgn`, `off_pct`, `on_off`, `cat_two`), a knob's turn
-    (`by_one`, `u8_by`, `u8_one`, `u8_pct`, `u8_bit`, `f1_by`, `f1_pct`), a strip (`cv_new`, `cv_put`), a line (`cv_hl`, `cv_vl`), a text (`cv_xs`, `cv_t`, `cv_mid`, `cv_right`), `dirty`, `redraw_bf`, `changed_bf`; app.c `ks_now` and the
-    playing kick's lines in the stores (`kpx_now`, `kx2_now` ..); dsp/kick.c `p100`, `ex50`, `svf3` (three floats in a row, asserted), `lab_n`. **Use them in new code**: a page written the long way costs some 10 to 20 B a line more.
-  - *The three fattest rewritten*: main.c `input` (the black keys: `key_dn`, `key_sw`, a table `KO_F`), app.c `app_render`'s hits (`kh_put`, `kh_key`, `ph_put`), dsp/ovl.c's mix written once.
-  - *Built for size*: `fx_process`, `brk_fx_kick`, `perc_render`, `pads_changed`, `key_let_go` (once a block or a gesture; the loops that count are elsewhere).
-  - *Time*: a block of sound +1,440 instructions on the host whatever plays (0.1 % of a block, measured by callgrind), a frame +0.02 %. Main stack 5,792 B of 10,240, the interrupt's 4,888 of 7,168.
-  - **No dead code left**: a coverage over 342 scenarios of the BLACK leaves 16 functions of the image never run (room_tick, edx_view, edx_vedit, edx_status, fx_reset, kick_wave ..): the Studio's, a drum's ROOM, SEL + REC's clears; each is
-    reached by a hand. Untested isn't dead; the never-run lines weigh some 13 KB in all.
-  - *Gave nothing*: `redraw_f` / `redraw_b` / the text OFF as functions (0 B, the shared bodies of outline_pass.py already have them); the LABs' values as a table (some 250 B, an estimate, for three functions harder to read); near twins
-    `kfx_put` / `kfx_get`, `pat_take` / `pat_give`, `grp_save` / `park_save` (under 100 B each, an estimate). A raw gain in a unit is worth some 0.65 of itself in the image, the outliner having had the rest.
+- **ROOM: the BLACK 42,512 B lighter, 580,360 -> 537,848 B, 43,716 free of 581,564; SRAM 6,600 -> 15,216 free. The public 31,020 lighter, 547,180 -> 516,160 B, 65,404 free; SRAM 22,440 -> 26,392** (27 and 28 Dec 2026, on
+  VERSION 31, branch kl2/room; SRAM with 3,072 kept spare). No page, sound, light nor save changed; real FM-1 builds, played in the simulator; **nothing of it has started on an FM-1 yet**. Six seekers' work, brought together:
+
+  | in the order merged | BLACK | public | what it is |
+  |---|---|---|---|
+  | code and bank | -16,956 | -27,752 | the C written shorter (alone 7,116; 7,024); the breaks coded shorter, the same samples (alone 9,864; 20,764) |
+  | data | -4,136 | -3,268 | page doors, faces, splash, tables |
+  | main stack 6,400 B, its SRAM spent on texts | -6,008 | 0 | the public keeps the 3,840 B of SRAM |
+  | texts coded in the flash (in place of the line above's) | -6,052 | 0 (off: -13,120 if on) | and 14,384 B of SRAM back in the BLACK (5,376 of it SHARE's) |
+  | r15, functions laid to go on | -9,388 | 0 | the CUSTOMs alone |
+  | kept off: SHARE, TAIL | +28 | 0 | below |
+
+  - **The switches: tools/room_on.py, a line each, True or False** (each built both ways in the BLACK, every check of the images passing; the figure is the image with that one line changed):
+    `R15` on (off: 542,328 B), `NEAR` on (off: 542,644), `TEXTS` on (off: 548,876, SRAM 9,536), the three off: 558,388 B, 23,176 still free. `TEXTS_PUBLIC` off: once an FM-1 has started a BLACK with TEXTS. `SHARE` off (on: 28 B and
+    5,376 of SRAM; it lends the saves' and the update's buffers, and SRAM isn't short). `TAIL` off (on: 2,772 B more slot; not needed, and the only one whose fault would be an FM-1 that doesn't start).
+    The bank has no line, its reader, writer and data change together: `git revert -m 1 b5b5acf3` takes it out (one conflict, in this file; built and the engine tests passed: BLACK 547,848 B, public 536,920).
+  - **What to try once on an FM-1, in this order**, at home, the cable in, the save backed up first:
+    1. *The BLACK as it is.* It starts; every button's pages and EDIT, HOME's tabs, GLO held, a few words read on each, knobs turned, a save, off and on. A crash screen in the menus: `R15 = False`, then `NEAR = False`. Wrong or missing words, or a restart as a
+       page opens: `TEXTS = False`. None of the three is run by the audio; the start's, safe mode's, the crash's and the update's
+       screens keep their texts plain.
+    2. *The bank.* PLAY on a heavy kick, breaks changed near the loop's end, then SPLIT on BAR 2 with BAR 2. A change a 16th late: this reader is too slow there: the revert above. A wrong sample can't come of it (read whole, each build).
+    3. *The smaller main stack*: VINYL BREAK, the KICK's EDIT pages, the Studio's kick reads, an update over USB. Too small shows as the crash screen: `main_stack` in app/fm1.toml (10,240 before), and the build says the depth.
+    4. *Time*: KICK › MORE › CPU as before with all on; a page's first opening.
+    5. Then, each in a version of its own: `TEXTS_PUBLIC`; `SHARE`, only for SRAM (after it an update over USB with the screen's mirror open, and saves while a page moves); `TAIL` the last, the day an image nears 581,564 B.
+  - **How bad it could be** (read in base/device/main_fm1.c and bootguard.h, not tried): the start arms its watchdog first; two failed starts (a crash or a hang in the first 30 s) bring safe mode, which has the USB and takes an update; two more, or a packed image
+    that doesn't unpack, the chip's own update mode. So a fault of the code, texts or bank leaves a way in. `TAIL` (and the longer slot) is judged before any of that: refused, only m-bootloader's own recovery menu is left. Never first before playing out.
+  - **Time, measured** (instructions counted on a PC, VERSION 31 against this): a block of sound +0.4 % on a full save's heavy kick (worst block +0.4), +0.7 to 0.9 % on arpover and overspace. A still frame +0.4 to 0.7 %. The frame's worst, a break read whole at
+    once: 14.2 -> 19.5 millions (the bank: 1.4 times a sample). The splash 9 % more, once. The start unpacks 203,492 coded bits for 222,265. The coded texts, counted by their seeker: +0.26 % of the main loop. Stacks, BLACK: main 4,512 of 6,400 B, interrupt 4,880 of 7,168 (4,840
+    before), second core 1,484 of 2,624; public: 4,240 and 5,660 (5,616 before).
+  - **Proof**: against VERSION 31 in the simulator, every picture, block of sound, light, MIDI, SysEx and store write hashed: the BLACK 342 of 346 scenarios the same, the public 298 of 299 (306 of 307 with eight more, on the tree before the tools' merges). The five
+    others: breakhits, drumown and split draw a page a few times more or less (sound, lights, saves the same, their shots the same pictures); hq and kickcpu show the CPU's own reading. The coded texts against the plain ones, a simulator each: 359 of 359 in both editions (hq and kickcpu
+    after the repair below), and six random plays of 9 minutes each.
+    `./build.sh test`; every break of both banks read in every way it is played (11,760,840 and 12,090,624 samples, 0 differ, with the sanitizers too), the plain bank the same bytes as VERSION 31's tools make; tools/layout_check.sh, glide_holes, the page, bank and own-break
+    tests in both editions; outline_check.py (every instruction, address and number of the image against the plain one) and stack_calls.py in each build.
+    *Not run*: atelier_page (it wants the package); CI; the ORANGE, KICKER, BREAK and GK.
+  - *A fault from before, repaired on the way*: KICK › MORE › CPU's VOICE a tenth more or less by chance (dsp/kick.c `kc_cost` read REESE's place in the tempo where nothing had worked it out: whatever the stack held). No sound read it.
+  - **Rules it makes**
+    - *New code*: use the helpers, a page written the long way costs 10 to 20 B a line more. ui/common.c: a value's text (`num_unit`, `cat_num`, `num_sgn`, `off_pct`, `on_off`, `cat_two`), a knob's turn (`by_one`, `u8_by`, `u8_one`, `u8_pct`, `u8_bit`, `f1_by`,
+      `f1_pct`), a strip (`cv_new`, `cv_put`), a line (`cv_hl`, `cv_vl`), a text (`cv_xs`, `cv_t`, `cv_mid`, `cv_right`), `dirty`, `redraw_bf`, `changed_bf`; app.c `ks_now`; dsp/kick.c `p100`, `ex50`, `svf3`, `lab_n`.
+    - *"text_pass: a text's letters held too long"*: a function reads a text, calls something that draws another, then reads the first again. Read it before, copy it on the stack, or, if what lies between lays out less than 144 letters, name it in text_pass.py `KEPT`
+      (`HANDED` for letters handed to another function).
+    - *A big local array in the main loop* stops the build (stack_calls.py; base/tools/stack_depth.py doesn't see functions that go on into another: don't read it).
+    - *A coded table* (`TAB(t, s)`, tools/tab_pass.py) is open in the canvas's last bytes, good until something is drawn; never in the interrupt; worth it over some 150 B. ui/pads.c `face_decode` uses the canvas too: `lcd_sync` first.
+    - *With SHARE on*: nothing reads or writes an object, nor opens a TAB, between a strip's cv_begin and its blit; what stays in the canvas between strips uses its first 24,960 bytes. Off, each build still says whether it would hold.
+    - *A new sign* in a text: font_cut.py's list. *A change in the bank's coder* is a change in three places (breaks.md, first entries).
+  - **How each works**, for who touches it (the details are at the top of each file):
+    - *Texts* (tools/text_pass.py, ir_points.py, ir_read.py, app/ui/tx_open.c): 1,834 texts, 20,030 B, in 9,848 and 384 B of pairs; a text's address becomes a number under 65,536, laid out in a ring of 384 B by `tx_open` where a function begins to read
+      it; 236 tables at 2 B a text. Who reads what is worked out from the code; what goes to the platform, the engine, the audio, the crash and update screens stays plain (56). A simulator whose unit went through the same pass proves the readers.
+    - *r15* (outline_pass.py `Block`, `KEPT`): the middle of W15, 16 KB of SRAM with the UI's most used variables, all the time the UI runs: 2 or 4 B an address for 6. The platform enters by 24 doors that set r15 and give it back; a new one gets its door by itself. Small tables and
+      numbers used six times are there too (`TABLE, OFTEN`: 448 B of SRAM). *NEAR* (`Near`): a last `goto X` goes when X comes next.
+    - *Data*: page.c `pg_place` (door_pass.py: the pages' doors without the empty ones), common.c `face_gl` (the three faces in one), `gt_decode` (a letter by the row above: **to give back first if a page opens too slowly**, 656 B), `ac_row` (splash, VINYL's face).
+    - *Bank*: 252 instructions a sample for 178, one a division; a BAR 2 alone reads BAR 1 first, 2.8 times as long. In the slow simulator 16 changes of 720 came a 16th late for 7, no wrong sample, no silence.
+  - **Left out, for the day it is full**: the longer slot, 16,384 B (branch kl2/rm-far, `SLOT` and `MOVE`, told in its own notes): fm1-base's documented setting, but it takes 16 KB from the player's own breaks, needs two versions in a row, and a fault is an FM-1 that doesn't start.
+    SRAM into flash: 59 number tables in RAM_TABLES give 1,436 B for 2,812 (`python3 tools/ram_tables.py app/build ROOM`). The public's r15 and NEAR (never built alone); its wavetable's other tables coded, if SRAM allows.
+  - **Tried, nothing in it**: twenty compiler switches (228 B at most, by an allocator nobody uses here); more rounds of the outliner (40 B); same functions merged (150 B); near twins in the C (under 100 B each); no dead code left (16 functions of the BLACK never run by the
+    scenarios, each reached by a hand); tables of texts without numbers (679 B at best); Huffman over the pairs (nothing); starting weights or more terms in the bank's guess (30 to 500 B: what is left is noise to it); a splash with counted rates (20 to 90 B); a
+    letter's advance in its box (166 B, but gfx.c reads it); cold code kept packed (packs at 0.69 to 0.87, 1.5 KB at best for a new way to crash); another coder for the RAM image (100 to 1,000 B, in the code that starts the FM-1); a built-in break outside the image (25 KB, but over a
+    player's own).
 - **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
   No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
   - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of
