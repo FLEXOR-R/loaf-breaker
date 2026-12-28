@@ -34,11 +34,11 @@ from the largest, kept while the object shrank by 6 B; twice over. The object -2
 size (8: +186 B, 24: +368, 32: +784). Names the code lost are out of both. tools/size_tune.py does it again and prints the two lists.
 OUT_CUSTOM, IN_CUSTOM (27 Dec 2026): what the CUSTOMs have otherwise, the BLACK's code measured the same way on its own tree (size_tune.py run in it prints
 its two lists whole: these are what differs): the object -1,194 B, the image -632. The public firmware's lists, and its image, as they were.
-28 Dec 2026: bh_poll, hdr_brk_name and kpre_rest out too, -136 B; RAM_TEXTS_CUSTOM 5,640 -> 6,152: -272 B for 512 of SRAM.
+28 Dec 2026: bh_poll, hdr_brk_name and kpre_rest out too, -136 B; RAM_TEXTS_CUSTOM 5,640 -> 6,152: -272 B for 512 of SRAM, then 6,656 (the same again).
 
 RAM_TEXTS (25 Dec 2026): the bytes of SRAM the app's texts may take, the longest first: a text there is stored LZMA-packed with the start's RAM
 images (fm1.toml boot_pack), and no code changes. 0 in the public firmware: nothing done, the same image byte for byte. 26 Dec 2026: in the CUSTOMs
-(RAM_TEXTS_CUSTOM, by app/lb_custom.h's LB_CUSTOM) 5,640 B (6,152 since 28 Dec) and RAM_TABLES' 2,360, the BLACK's image 570,416 -> 565,572 B, its SRAM 8,064 less; the
+(RAM_TEXTS_CUSTOM, by app/lb_custom.h's LB_CUSTOM) 5,640 B (6,656 since 28 Dec) and RAM_TABLES' 2,360, the BLACK's image 570,416 -> 565,572 B, its SRAM 8,064 less; the
 public one keeps its 0 until an FM-1 has started one of them so. A text read before the start has unpacked them stays in the flash (before_unpack:
 none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either build (0: as before). The table: docs/notes/room-cores.md.
 RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
@@ -58,7 +58,7 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 6152
+RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 6656
 RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI"}
 TABLE = re.compile(r"^@([\w.$]+) = internal constant .*(, align \d+)$")
 TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
