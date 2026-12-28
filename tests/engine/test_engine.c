@@ -3915,6 +3915,32 @@ static void test_double_time(void)
     brk_half_time(0);
 }
 
+/* (28 Dec 2026) DOUBLE said again while it plays, as settings_apply does at every turn of a knob: the 16th's second step isn't lost, the samples the same */
+static void test_double_again(void)
+{
+    static uint32_t h[2][2000];
+    uint32_t r, b, i, bad = 0u;
+    for (r = 0u; r < 2u; r++) {
+        fresh(2);
+        brk_tempo(BPM * 0.5f);
+        brk_half_time(2);
+        brk_play(1);
+        for (b = 0u; b < 2000u; b++) {
+            uint32_t x = 2166136261u;
+            if (r)
+                brk_half_time(2);
+            brk_render(buf, 64);
+            for (i = 0u; i < 128u; i++)
+                x = (x ^ (uint32_t)(int32_t)(buf[i] * 1e6f)) * 16777619u;
+            h[r][b] = x;
+        }
+        brk_half_time(0);
+    }
+    for (b = 0u; b < 2000u; b++)
+        bad += h[0][b] != h[1][b];
+    CHECK(!bad, "double time, said again at each block: %u blocks of 2000 differ", bad);
+}
+
 /* LOAF BREAKER (0.9.67): the drums' filter's kinds: SMOOTH and SOFT gentler than CLASSIC at the same knob, RESO a peak */
 static float dft_gain(uint32_t t, float pos, float hz)
 {
@@ -4621,6 +4647,7 @@ int main(int argc, char **argv)
     test_half_master();
     test_half_time();
     test_double_time();
+    test_double_again();
     test_vinyl();
     test_kick_hp();
     test_rewind();

@@ -2704,7 +2704,15 @@ BRK_COLD void brk_play(int on)
 BRK_COLD void brk_reset(void) { p_reset++; }
 BRK_COLD void brk_rewind(void) { p_rewind++; }
 BRK_COLD void brk_tempo(float bpm) { p_tempo = brk_clampf(bpm, 40.0f, 300.0f); }
-BRK_COLD void brk_half_time(int on) { p_bhalf = (on & 1) != 0; p_bslow = (on & 3) == 1; p_bdbl = (on & 3) == 2; dbl_p = 0u; }
+BRK_COLD void brk_half_time(int on)      /* (28 Dec 2026: every settings_apply says it again: the 16th's second step is dropped only as DOUBLE comes or goes) */
+{
+    uint8_t d = (on & 3) == 2;
+    p_bhalf = on & 1;
+    p_bslow = (on & 3) == 1;
+    if (d != p_bdbl)
+        dbl_p = 0u;
+    p_bdbl = d;
+}
 float brk_get_tempo(void) { return p_tempo; }
 BRK_COLD void brk_pitch(float st) { p_pitch = brk_clampf(st, -24.0f, 24.0f); }
 BRK_COLD void brk_half_master(int on) { p_half_mt = on != 0; }
