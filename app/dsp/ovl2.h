@@ -6,7 +6,7 @@
  *
  * X(number, NAME, LABEL, AMOUNT, TAKES, K3, MADE, PLACE, RUN)
  *   NAME    the tile's, the header's, the cards': 51 px in FONT_XS at most, about 8 letters (tools/words_check.py reads this list)
- *   LABEL   on a black key: three letters, none another key's (ui/common.c BKF_NAME, ui/words.c TK_LAB, ui/ovl.c bk_nm: tools/words_check.py)
+ *   LABEL   on a black key: three letters, none another key's (ui/common.c BKF_NAME, ui/ovl.c bk_nm: tools/words_check.py)
  *   AMOUNT  K1, 0 to 100, even (a detent is 2), LENGTH for those of OVL_LEN; TAKES K2, 0 ALL 1 BREAK 2 KICK; K3 0 none, or FOUR(RATE, 2): a list below and which of its four, the
  *           effect's own. Where they start; then the player's, saved. All the places its knob has: OVL2_PLACES
  *   MADE    O2_MIX in ovl.c, over what plays; O2_MEM too, with the memory: one of these at a time. O2_BREAK in brk.c, as the break is read;
@@ -17,7 +17,7 @@
  *   RUN     (ovl.c's) its function, ov_x(o): ovl.c ov2_t. The two 0 when it is made elsewhere */
 #ifndef OVL2_H
 #define OVL2_H
-/* (TRICK, the seventeenth, is no line here: a black key's own function, app.c BKF_TRK, ui/tricks.c. A line added: its picture, held, is a line of
+/* (A line added: its picture, held, is a line of
  * ui/pads.c fx_bar_of too. 27 Dec 2026: FOLLOW has MUTE ALL's number, 25, and DOUBLE is another effect under its own: a save's key plays them) */
 #include "keep.h"                        /* (KP_*: what each of the echo's line does) */
 #define OVL2_LIST(X) \

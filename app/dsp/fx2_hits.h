@@ -54,17 +54,6 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
              hand = kick_hits() != seen;
     float cut = 0.0f, u, gap;
     seen = kick_hits();
-#if LB_TRICKS
-    i = brk_trick_on(&k);
-#if LB_MYK
-    if (i && !(i >> 31) && (i >> 30 ? my_kick(i >> 20 & 15u) : ts_kick(i >> 20 & 15u))) {   /* (HOME > MY KEYS: that key's own) */
-#else
-    if (i && !(i >> 31) && ts_kick(i >> 20 & 15u)) {   /* (HOME > TRICKS, KICK OUT: no kick, no tail under a white key's trick, till the next hit after it) */
-#endif
-        n = hand = 0u;                   /* (a hand's, by MIDI, the same: it was heard for a block, a tick) */
-        kx.shut |= !kx.one;
-    }
-#endif
     for (i = 0u; i < kp_ne; i++) {
         kx.ix = kp_ix[i] & 15u;
         one |= kx.ix & 7u ? 0u : kx.ix ? 2u : 1u;   /* (the 1 is in this block, the half bar) */
@@ -202,7 +191,7 @@ static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, ui
         took |= 1u << d;
         for (j = 0; j < n; j++) {
             const uint32_t p = (at + j) & 63u, s = p & 15u, si = (p >> 4) % drum_bars(pp, d) * 16u + s, key = d == DR_KICK ? krm >> s & 1u : 0u;
-            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? 2u | (key && kmo != 3u) : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
+            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? 2u | (!LB_KRK && key && kmo != 3u) : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
             const int32_t t = off + (int32_t)j * len;
             float f = 1.0f;
             if (d == DR_KICK) {

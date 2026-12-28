@@ -317,7 +317,6 @@ linkfree                 # (LINK to PATTERN and back to FREE in one bar: what pl
 droppickown              # (a BRK SEQ pattern picked in a build: the drop's pattern's own, not the build's)
 loadreset                # (REC + PRESETS after a RESET: AS IT WAS is what is there now)
 resetscene               # (RESET, EVERYTHING: the patterns' own kick and break, the chains' THEN)
-hk4keep                  # (HOME K4 leaves the mark of the CUSTOM BLACK's TRICKS in the save)
 savefail                 # (a SAVE refused by the flash: still to save, AUTO SAVE tries again)
 mixcard                  # (SEL's card on BRK SEQ's MIX: REC clears the PATTERN)
 pictempo                 # (the KICK's picture follows the tempo when its SUB does)
@@ -339,3 +338,4 @@ midisame                 # (a white key and a MIDI note on the same slice: the n
 buildtwo                 # (ENV, DROP, ROLLS: a build's own break roll and the player's key of the same one: neither ends the other's)
 chaosheld                # (CHS with LATCH OFF: SAVE pressed with the key down leaves CHAOS off at power-on)
 drumtwo                  # (KDR KSN KHH KCP, one with LATCH OFF over another's switch: let go, what the other switched off stays off)
+mypublic                 # (GLO, SETUP: MY KEYS OFF, TAB, ALL; the public alone, the BLACK: mywhite)

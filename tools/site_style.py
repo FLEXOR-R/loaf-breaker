@@ -294,7 +294,7 @@ ATELIER_HTML = """<h1>Atelier</h1>
   branche. Page secrète : dans aucun menu, ni dans les moteurs de recherche.</p>
   <div class="atcustom atc-black">
     <p><strong><span class="atdot" style="background:#000"></span>Ta CUSTOM BLACK</strong> (le nouveau LOAF BREAKER,
-      version custom : tes sept breaks, TRICKS, les LAB des drums) : <span id="atcinfo-black">recherche…</span></p>
+      version custom : tes sept breaks, MY KEYS, les LAB des drums) : <span id="atcinfo-black">recherche…</span></p>
     <p><button type="button" id="atcload-black" disabled>Charger pour installer</button>
       <button type="button" id="atcdown-black" disabled>Télécharger le .fwsc</button></p>
     <p><label class="atauto"><input type="checkbox" id="atcauto-black"> Après l'installation, ouvrir la page BREAKS

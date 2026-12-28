@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **KIL quiets every rhythm of the white keys** (28 Dec 2026, VERSION 34, the CUSTOM BLACK's alone, `LB_KRK`; FLEXOR: "Dans la custom fais en sorte que les touches de séquence de kick (l'onglet kick et les assignations
+  ailleurs) ne jouent rien si le kick est killed afin de pouvoir me préparer a jouer des séquences et tout lâcher pour jouer"). KIL held or latched (its WHAT KICKS or ALL, not DRUMS): a rhythm of HOME › KICKS (REPLACE, ADD,
+  KEYS ONLY, CHAIN, its 1/8T, under DOUBLE too) or of MY KEYS (in place or added) is silent; the key is lit, latched, in the chain as ever, and its rhythm plays in its place in the bar as KIL lets go. Stopped, such a key's one kick
+  is quiet under KIL too. Key 16 (KICKS' and MY KEYS'), one kick by hand and its REPEAT, plays through KIL, as FLEXOR asked on 19 Dec; the ROLL keys too. R KILL says what REPLACE does there, so K2's list has five (`KK_ORD`): a
+  saved R KILL (code 5) reads REPLACE and isn't written over. The public firmware is as before: REPLACE through KIL, R KILL quiet. Scenario krkil (ci_custom.txt); custom.txt's R KILL part is out.
 - **RESET, EVERYTHING FORGETS THE UNDO** (28 Dec 2026, both editions, in the simulator): SEL + SAVE on SEQ, KICK KEYS put the rhythm of before the RESET (a bank pasted: all of it) back into the new bank. reset.c clears `undo_bn` with the banks; not the page's
   load, which would lose a good undo at a page change. Scenario undoreset.
 - **A white key held from another page starts nothing here** (28 Dec 2026, both editions, in the simulator): an effect of EFFECTS, a trick or a MY KEYS key held as KICKS came on the screen played the rhythm of its number too, key 16 its REPEAT and its knobs.

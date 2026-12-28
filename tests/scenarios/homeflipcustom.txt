@@ -59,7 +59,7 @@ wait 450
 release HOME
 wait 100
 at PERFORM
-# again and again: the six (MY KEYS after KICKS, TRICKS gone to ARP, 27 Dec 2026), round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SEL + SELECT the tempo (alone: homeselect, homeselcustom)
+# again and again: the six (MY KEYS after KICKS), round, two presses in a hurry two tabs; HOME held + SELECT the same row, the release no page; SEL + SELECT the tempo (alone: homeselect, homeselcustom)
 tap HOME
 wait 100
 at KICKS

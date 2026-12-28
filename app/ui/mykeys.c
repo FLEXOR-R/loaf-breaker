@@ -1,23 +1,33 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* LOAF BREAKER CUSTOM: HOME's MY KEYS (27 Dec 2026, FLEXOR: "une nouvelle page sur Home où je peux assigner en fait absolument n'importe lequel des
  * effets sur les white keys de n'importe quelle autre page qui joue avec les white keys"): each white key what a white key does on another page: a
- * rhythm of KICKS, one of TRICKS, an effect of EFFECTS or EFFECTS 2, a slice of PERFORM; keys of several pages together. What it plays is that page's own code:
- * a trick with the settings this key gives it, a rhythm, an effect or a slice with those it has there. The key in hand, the one pressed last (SEL held: in
+ * rhythm of KICKS, an effect of EFFECTS or EFFECTS 2, a slice of PERFORM; keys of several pages together. What it plays is that page's own code:
+ * a rhythm, an effect or a slice with the settings it has there. The key in hand, the one pressed last (SEL held: in
  * hand, nothing played), has the knobs: ASSIGN what it is, SETTINGS all it has. SEL + REC empties it. (The same evening, FLEXOR: "je peux aussi mettre les
  * black keys dans les my keys"; "un troisième onglet qui s'appelle perform, qui me permet d'avoir les 4 knobs de perform") BLACK KEYS: the function of a black key,
  * pressed as one is (common.c bkf_mask answers for these keys too). PERFORM, the third part: PERFORM's knobs and wheels, the sixteen as they are here. (Part of app.c's unity: included by main.c;
  * LB_MYK, the CUSTOM BLACK's alone)
- * SAVED at the end of kfxm (app.c): a word a key, 0 none; bits 0-2 the page, then the rest: KICKS the rhythm 0..15, ADD, LATCH; TRICKS TRK's eleven bits,
- * KICK OUT; EFFECTS the effect of the sixteen, LATCH; SLICES the slice; BLACK KEYS 1 + BKF_* (seven bits: MY_B, app.c). Without MY_TAG, the sixteen as they start: four of each */
-enum { MY_NONE, MY_KICK, MY_TRICK, MY_FX, MY_FX2, MY_SLICE, MY_BLACK, MY_SRC };
+ * SAVED at the end of kfxm (app.c): a word a key, 0 none; bits 0-2 the page, then the rest: KICKS the rhythm 0..15, ADD, LATCH; EFFECTS the effect of the sixteen, LATCH; SLICES the slice; BLACK KEYS 1 + BKF_* (seven bits: MY_B, app.c). Without MY_TAG, the sixteen as they start: four of each.
+ * (28 Dec 2026, FLEXOR: "Supprime complètement tricks": page 2 was TRICKS, its number kept: a key saved with one is EMPTY) */
+#if !LB_FX2                               /* (the public firmware's sixteen effects: what ui/ovl.c, ovl2.c answer there for the thirty-two) */
+#define ov_there(e) ((e) < 16u)
+#define ov_why(e) (ov_amt(e) ? 0 : WY_ARP2)
+#define ov_again(e) 0
+#define ov_heard() 0xFFFFu
+#define o2_k3_turn(e, d) (void)0
+#endif
+enum { MY_NONE, MY_KICK, MY_GONE, MY_FX, MY_FX2, MY_SLICE, MY_BLACK, MY_SRC };
 _Static_assert(MY_BLACK == MY_B, "app.c my_has");
-#define MY_TS 32u                        /* (TRICKS' number for key i: MY_TS + i) */
 #define MY_ADD 0x80u                     /* (KICKS') */
 #define MY_LATCH(w) ((w) >> ((w) % 8u == MY_KICK ? 8 : 7) & 1u)
-static const char *const MY_PAGE[MY_SRC] = {"EMPTY", T_KICKS, T_TRICKS, T_EFFECTS, T_EFFECTS2, "SLICES", "BLACK KEYS"};
-static const uint8_t MY_ORD[MY_SRC] = {MY_NONE, MY_SLICE, MY_KICK, MY_TRICK, MY_FX, MY_FX2, MY_BLACK};   /* (K1's order: HOME's, then ARP's) */
+static const char *const MY_PAGE[MY_SRC] = {"EMPTY", T_KICKS, 0, T_EFFECTS, T_EFFECTS2, "SLICES", "BLACK KEYS"};
+static const uint8_t MY_ORD[] = {MY_NONE, MY_SLICE, MY_KICK, MY_FX,
+#if LB_FX2
+    MY_FX2,
+#endif
+    MY_BLACK};   /* (K1's order: HOME's, then ARP's) */
 static uint8_t my_hand;                  /* the key in hand */
-static uint16_t my_dn, my_lat;           /* the keys down that began here, until let go; those latched (KICKS' one, the effects'; a trick's: ts_lat) */
+static uint16_t my_dn, my_lat;           /* the keys down that began here, until let go; those latched (KICKS' one, the effects') */
 static int8_t my_kr = -1;                /* the rhythm's key pressed last */
 static uint8_t my_bf[16];                /* a black key's function down on a white key: 1 + BKF_*, from the press to the pass its release is seen in */
 static uint8_t my_lk;                    /* PERFORM's part stays: ALGORITHM is the break; HOME, pressed there, frees it */
@@ -33,9 +43,27 @@ static uint32_t my_bkm(uint32_t f)       /* (common.c bkf_mask: the white keys d
     return m;
 }
 static int my_all(void) { return kfxm.myk[17] >> 1 & 1u; }   /* (GLO, SETUP, WHITE KEYS: these sixteen wherever the white keys are the slices) */
+#if LB_MYOPT
+static void my_up(uint32_t i);
+static void my_opt_put(uint32_t v)       /* (the option: 0 OFF, 1 a tab of HOME, 2 the slices' place everywhere too) */
+{
+    uint32_t i;
+    kfxm.myk[17] = (uint16_t)((kfxm.myk[17] & ~6u) | (v ? 4u : 0u) | (v > 1u ? 2u : 0u));
+    if (!v) {                            /* (nothing of it goes on) */
+        for (i = 0; i < 16u; i++)
+            my_up(i);
+        my_lat = 0u;
+        my_lk = 0u;
+        ovl_push();
+    }
+    changed();
+    app_say(T_MYKEYS, MY_OPTS[v % 3u]);
+    ui.redraw |= RG_ALL;
+}
+#endif
 static void my_all_put(int on)
 {
-    kfxm.myk[17] = (uint16_t)((kfxm.myk[17] & ~2u) | (on ? 2u : 0u));
+    kfxm.myk[17] = (uint16_t)((kfxm.myk[17] & ~2u) | (on ? 6u : 4u));   /* (bit 2: the public's tab, there from then on) */
     changed();
     app_say("WHITE KEYS", WHK_NAME[on != 0]);
     ui.redraw |= RG_ALL;
@@ -64,20 +92,24 @@ static int my_out(int held)              /* (HOME let go: out of that part, once
 
 static uint32_t my_first(uint32_t i)
 {
-    static const uint8_t T[4] = {0u, 5u, 7u, 8u};   /* (TS_FIRST's: SNARE RUSH, PITCH DIVE, TAPE STOP, GATE CHOP) */
+    static const uint8_t B[4] = {PAD_ROLL16, PAD_ROLL32, PAD_REVERSE, PAD_TAPESTOP};
+#if LB_FX2
     static const uint8_t E[8] = {OV_RISE, OV_CHOP, OV_LOFI, OV_LCUT, OV_REPEAT - 16, OV_RUSH - 16, OV_SCRATCH - 16, OV_ECHO - 16};
-    return i < 4u ? MY_KICK | i << 3 : i < 8u ? MY_TRICK | tk_pack(ts_first(T[i - 4u])) << 3 : (i < 12u ? MY_FX : MY_FX2) | (uint32_t)E[i - 8u] << 3;
+#else
+    static const uint8_t E[8] = {OV_RISE, OV_CHOP, OV_LOFI, OV_LCUT, 0, 4, 8, 12};   /* (the last four: slices 1, 5, 9, 13) */
+#endif
+    return i < 4u ? MY_KICK | i << 3 : i < 8u ? MY_BLACK | (1u + B[i - 4u]) << 3 : (i < 12u ? MY_FX : LB_FX2 ? MY_FX2 : MY_SLICE) | (uint32_t)E[i - 8u] << 3;
 }
-static int my_offer(uint32_t f)          /* (1 + BKF_*: a function there; not ARP, NOTE nor TRICK, each black key's own, nor MY KEYS, which would take itself away: the first and the last are pages here) */
+static int my_offer(uint32_t f)          /* (1 + BKF_*: a function there; not ARP nor NOTE, each black key's own, nor MY KEYS, which would take itself away: the first and the last are pages here) */
 {
-    return f && f <= BKF_N && f != 1u + BKF_ARP && f != 1u + BKF_NTE && f != 1u + BKF_MYK && !KY_TRK(f);
+    return f && BK_THERE1(f) && f != 1u + BKF_ARP && f != 1u + BKF_NTE && f != 1u + BKF_MYK;
 }
 static uint32_t my_w(uint32_t i)
 {
     uint32_t w = kfxm.myk[i & 15u], s = w & 7u;
     if (kfxm.myk[16] != MY_TAG)
         return my_first(i & 15u);
-    return s >= MY_SRC || (s == MY_TRICK && !tk_open(w >> 3 & 2047u)) || (s == MY_FX2 && !ov_there(16u + (w >> 3 & 15u))) ||
+    return s >= MY_SRC || s == MY_GONE || (s == MY_FX2 && !ov_there(16u + (w >> 3 & 15u))) ||
         (s == MY_BLACK && !my_offer(w >> 3 & 127u)) ? 0u : w;
 }
 static uint32_t my_src(uint32_t i) { return my_w(i) & 7u; }
@@ -85,11 +117,6 @@ static uint32_t my_item(uint32_t i) { return my_w(i) >> 3 & 15u; }   /* (the rhy
 static uint32_t my_bk(uint32_t i) { return (my_w(i) >> 3 & 127u) - 1u; }   /* (its BKF_*, a BLACK KEYS key) */
 static uint32_t my_e(uint32_t i) { return my_item(i) + (my_src(i) == MY_FX2 ? 16u : 0u); }   /* (the effect's number) */
 static int my_isfx(uint32_t i) { return my_src(i) == MY_FX || my_src(i) == MY_FX2; }
-static uint32_t my_tcfg(uint32_t i)      /* (tricks.c ts_cfg: key i's trick; not one any more: any, let go) */
-{
-    return my_src(i) == MY_TRICK ? tk_open(my_w(i) >> 3 & 2047u) : ts_first(i & 15u);
-}
-static uint32_t my_kick(uint32_t i) { return my_src(i) == MY_TRICK ? my_w(i) >> 14 & 1u : 0u; }   /* (dsp/fx2_hits.h: the kick OUT under it) */
 static uint32_t my_fxbits(uint32_t lat)  /* the effects on; lat: the latched alone */
 {
     uint32_t i, m = 0u, on = lat ? my_lat : my_dn | my_lat;
@@ -98,6 +125,7 @@ static uint32_t my_fxbits(uint32_t lat)  /* the effects on; lat: the latched alo
             m |= 1u << my_e(i);
     return m;
 }
+#if LB_FX2
 static void my_once(uint32_t m)          /* (ov_poll: effects m played once, their latch goes) */
 {
     uint32_t i;
@@ -105,6 +133,7 @@ static void my_once(uint32_t m)          /* (ov_poll: effects m played once, the
         if (my_lat >> i & 1u && my_isfx(i) && m >> my_e(i) & 1u)
             my_lat &= (uint16_t)~(1u << i);
 }
+#endif
 static int32_t my_rhythm(void)           /* the key whose rhythm plays: pressed last, the highest held, the latched one; -1 none */
 {
     int32_t i, l = -1;
@@ -144,9 +173,12 @@ static uint32_t my_kicks(void)           /* the keys that are KICKS' */
         m |= (uint32_t)(my_src(i) == MY_KICK) << i;
     return m;
 }
-static void my_up(uint32_t i)            /* key i let go (a trick: tricks.c ts_poll sees it) */
+static void my_up(uint32_t i)            /* key i let go */
 {
     uint32_t j, s = my_src(i), n = my_item(i);
+#if LB_VIS
+    vw_k[i] = 0u;
+#endif
     if (!(my_dn >> i & 1u))
         return;
     my_dn &= (uint16_t)~(1u << i);
@@ -173,14 +205,13 @@ static void my_down(uint32_t i)          /* key i does its job */
         if (ui.rec)
             rec_slice(n);
         brk_key((int)n, 1);
-    } else if (s == MY_TRICK)
-        ts_press(MY_TS + i);
-    else if (s == MY_KICK && n == 15u)
+    } else if (s == MY_KICK && n == 15u)
         kk_press(15u);
     else if (s == MY_KICK) {
-        if (!playing_now())
-            midi_drum(DR_KICK);
-        else if (lat)
+        if (!playing_now()) {
+            if (!LB_KRK || !KICK_KILLED)
+                midi_drum(DR_KICK);
+        } else if (lat)
             my_lat = (uint16_t)((my_lat & b ? 0u : b) | (my_lat & ~my_kicks()));   /* (one rhythm at a time) */
         else
             my_kr = (int8_t)i;
@@ -196,6 +227,9 @@ static void my_down(uint32_t i)          /* key i does its job */
             if (!(my_lat & b && ov_again(e)))
                 my_lat ^= (uint16_t)b;
         }
+#if LB_VIS
+        vw_press(i, e);
+#endif
         ovl_push();
         app_say(OVL_NAME[e], !lat || e == OV_RISE ? "" : my_lat & b ? "LATCHED" : "OFF");
     }
@@ -213,10 +247,8 @@ static void my_word(uint32_t i, uint32_t w)   /* key i's word written, the other
 static void my_put(uint32_t i, uint32_t w)   /* key i is w; held while it changes: what it was lets go, what it is begins */
 {
     uint32_t dn = my_dn >> i & 1u, f = my_src(i) == MY_BLACK ? my_bk(i) : BKF_N, same = !((my_w(i) ^ w) & ((w & 7u) == MY_BLACK ? 0x3FFu : 0x7Fu));
-    if (!same) {
+    if (!same)
         my_up(i);
-        ts_forget(MY_TS + i);
-    }
     if (!same || !MY_LATCH(w))
         my_lat &= (uint16_t)~(1u << i);
     my_word(i, w);
@@ -226,22 +258,15 @@ static void my_put(uint32_t i, uint32_t w)   /* key i is w; held while it change
         my_down(i);
     ovl_push();
 }
-static void my_tput(uint32_t i, uint32_t c)   /* (tricks.c ts_put: key i's trick turned, its KICK as it is) */
-{
-    if (my_src(i) == MY_TRICK)
-        my_word(i, (my_w(i) & 0x4000u) | MY_TRICK | tk_pack(c) << 3);
-}
 static void my_clear(void)               /* (RESET, a save from before: the sixteen as they start) */
 {
     uint32_t i;
-    for (i = 0; i < 16u; i++) {
+    for (i = 0; i < 16u; i++)
         my_up(i);
-        ts_forget(MY_TS + i);
-    }
     my_lat = 0u;
     memset(kfxm.myk, 0, sizeof kfxm.myk);
 }
-static void my_poll(uint32_t keys)       /* (each pass, before KICKS' and TRICKS') */
+static void my_poll(uint32_t keys)       /* (each pass, before KICKS') */
 {
     static uint32_t was;
     uint32_t i;
@@ -263,18 +288,12 @@ static void my_poll(uint32_t keys)       /* (each pass, before KICKS' and TRICKS
         ui.redraw |= RG_BLOCKS | RG_FOOT;
     }
 }
-static int my_heard(uint32_t i, int *waits, const brk_status_t *st)   /* key i's: heard; or on and waiting (its START, another effect on the line) */
+static int my_heard(uint32_t i, int *waits, const brk_status_t *st)   /* key i's: heard; or on and waiting (another effect on the line) */
 {
-    int32_t n, h;
     uint32_t s = my_src(i), on = (my_dn | my_lat) >> i & 1u;
     *waits = 0;
     if (s == MY_BLACK)                   /* (as a black key: down, or on) */
         return my_bf[i] || bkf_lit(my_bk(i), st);
-    if (s == MY_TRICK) {
-        h = ts_on(&n);
-        *waits = n == (int32_t)(MY_TS + i);
-        return h == (int32_t)(MY_TS + i);
-    }
     if (s == MY_KICK && my_item(i) < 15u && playing_now()) {
         *waits = on && my_rhythm() != (int32_t)i;
         return my_rhythm() == (int32_t)i;
@@ -285,19 +304,18 @@ static int my_heard(uint32_t i, int *waits, const brk_status_t *st)   /* key i's
 }
 static int my_alive(void)                /* (its tab lit from HOME's others: something of it goes on) */
 {
-    int32_t n, h = ts_on(&n);
-    return my_lat || h >= (int32_t)MY_TS || n >= (int32_t)MY_TS || ts_lat >= (int8_t)MY_TS;
+    return my_lat != 0u;
 }
 
 /* its door. ASSIGN: PAGE, what of it, the setting most turned, PLAYS. SETTINGS: all of them. A card a line: what it turns */
-enum { MF_NO, MF_PAGE, MF_ITEM, MF_PLAYS, MF_T1, MF_START, MF_KOUT, MF_AMT, MF_TAKES, MF_K3, MF_SEQ, MF_TIM, MF_REP, MF_PIT, MF_S0, MF_S1, MF_S2, MF_S3 };
+enum { MF_NO, MF_PAGE, MF_ITEM, MF_PLAYS, MF_AMT, MF_TAKES, MF_K3, MF_SEQ, MF_TIM, MF_REP, MF_PIT, MF_S0, MF_S1, MF_S2, MF_S3 };
 static int my_hset(void) { return pg_row() == R_MY && pg_part() == 1u && my_src(my_hand) == MY_BLACK; }   /* (held.c held_nth) */
 static uint32_t my_f(uint32_t p, uint32_t k)
 {
     static const uint8_t F[MY_SRC + 1u][2][4] = {
         {{MF_PAGE, MF_NO, MF_NO, MF_NO}, {MF_NO, MF_NO, MF_NO, MF_NO}},
         {{MF_PAGE, MF_ITEM, MF_SEQ, MF_PLAYS}, {MF_SEQ, MF_NO, MF_NO, MF_PLAYS}},
-        {{MF_PAGE, MF_ITEM, MF_START, MF_PLAYS}, {MF_T1, MF_KOUT, MF_START, MF_PLAYS}},
+        {{MF_NO, MF_NO, MF_NO, MF_NO}, {MF_NO, MF_NO, MF_NO, MF_NO}},
         {{MF_PAGE, MF_ITEM, MF_AMT, MF_PLAYS}, {MF_AMT, MF_TAKES, MF_K3, MF_PLAYS}},
         {{MF_PAGE, MF_ITEM, MF_AMT, MF_PLAYS}, {MF_AMT, MF_TAKES, MF_K3, MF_PLAYS}},
         {{MF_PAGE, MF_ITEM, MF_S1, MF_S0}, {MF_S0, MF_S1, MF_S2, MF_S3}},
@@ -307,11 +325,11 @@ static uint32_t my_f(uint32_t p, uint32_t k)
     f = F[s == MY_KICK && my_item(my_hand) == 15u ? MY_SRC : s][p & 1u][k & 3u];
     if (f == MF_PLAYS && my_isfx(my_hand) && my_e(my_hand) == OV_RISE)
         return MF_NO;
-    return f == MF_T1 && !ts_kname(MY_TS + my_hand, 1u) ? MF_NO : f;
+    return f;
 }
 static const char *my_name(uint32_t p, uint32_t k)
 {
-    static const char *const W[MY_SRC] = {0, "RHYTHM", "TRICK", "EFFECT", "EFFECT", "SLICE", "FUNCTION"};
+    static const char *const W[MY_SRC] = {0, "RHYTHM", 0, "EFFECT", "EFFECT", "SLICE", "FUNCTION"};
     uint32_t f = my_f(p, k), e = my_e(my_hand);
     if (p == 2u)
         return home_name(k);
@@ -320,9 +338,6 @@ static const char *my_name(uint32_t p, uint32_t k)
     case MF_PAGE: return "PAGE";
     case MF_ITEM: return W[my_src(my_hand)];
     case MF_PLAYS: return "PLAYS";
-    case MF_T1: return ts_kname(MY_TS + my_hand, 1u);
-    case MF_START: return "START";
-    case MF_KOUT: return "KICK";
     case MF_AMT: return O2_K1_NAME(e);
     case MF_TAKES: return "TAKES";
     case MF_K3: return O2_K3_NAME(e, ovl_time_kind(e) == 1 ? "RATE" : ovl_time_kind(e) ? "SWEEP" : 0);
@@ -347,22 +362,12 @@ static void my_value(uint32_t p, uint32_t k, char *t)
     case MF_ITEM:
         if (s == MY_SLICE)
             int_text((int32_t)n + 1, t);
-        else if (s == MY_TRICK)
-            ts_kvalue(MY_TS + i, 0u, t);
         else if (s == MY_BLACK)
             text_cat(t, BKF_LONG[my_bk(i)]);
         else
             text_cat(t, s != MY_KICK ? OVL_NAME[e] : n > 14u ? "ONE KICK" : kr_name_s(n));
         break;
-    case MF_PLAYS:
-        if (s == MY_TRICK)
-            ts_kvalue(MY_TS + i, 3u, t);
-        else
-            text_cat(t, TS_PLAYS[MY_LATCH(my_w(i)) ? 2u : 0u]);
-        break;
-    case MF_T1: ts_kvalue(MY_TS + i, 1u, t); break;
-    case MF_START: ts_kvalue(MY_TS + i, 2u, t); break;
-    case MF_KOUT: text_cat(t, my_kick(i) ? "OUT" : "STAYS"); break;
+    case MF_PLAYS: text_cat(t, MY_LATCH(my_w(i)) ? "LATCH" : "HELD"); break;
     case MF_AMT:
         int_text((int32_t)ov_amt(e), t);
         text_cat(t, " %");
@@ -377,15 +382,17 @@ static void my_value(uint32_t p, uint32_t k, char *t)
     }
 }
 static float my_norm(uint32_t p, uint32_t k) { return p == 2u ? home_norm(k) : my_f(p, k) == MF_AMT ? (float)ov_amt(my_e(my_hand)) * 0.01f : -1.0f; }
+#if LB_FX2
 static const char *my_wait(uint32_t p, uint32_t k)   /* (as EFFECTS 2: made in one place, its TAKES is that one, always) */
 {
     uint32_t m = p < 2u && my_f(p, k) == MF_TAKES ? o2_only(my_e(my_hand)) : 0u;
     return m ? OV_ONLY[m - 1u] : 0;
 }
+#else
+static const char *my_wait(uint32_t p, uint32_t k) { (void)p, (void)k; return 0; }
+#endif
 static uint32_t my_new(uint32_t s, uint32_t i)   /* key i put on page s: that page's own key i */
 {
-    if (s == MY_TRICK)
-        return MY_TRICK | tk_pack(ts_cfg(i)) << 3 | ts_kick(i) << 14;   /* (as it is set there) */
     if (s == MY_BLACK)                   /* (ARP's KEYS' list: the rolls, REVERSE, FREEZE ..) */
         return MY_BLACK | (uint32_t)KY_FN[1u + i] << 3;
     return s ? s | (s == MY_FX2 && !ov_there(16u + i) ? 0u : i) << 3 : 0u;
@@ -402,15 +409,11 @@ static void my_turn(uint32_t p, uint32_t k, int32_t d)
     case MF_PAGE:
         for (j = 0; MY_ORD[j] != s; j++)
             ;
-        j = (uint32_t)by_one((int32_t)j, d, MY_SRC - 1);
+        j = (uint32_t)by_one((int32_t)j, d, (int32_t)sizeof MY_ORD - 1);
         if (MY_ORD[j] != s)
             my_put(i, my_new(MY_ORD[j], i));
         break;
     case MF_ITEM:
-        if (s == MY_TRICK) {
-            ts_kturn(MY_TS + i, 0u, d);
-            break;
-        }
         if (s == MY_BLACK) {
             j = my_bk(i) + 1u;
             do {                         /* (KEYS' order, round) */
@@ -430,19 +433,9 @@ static void my_turn(uint32_t p, uint32_t k, int32_t d)
         }
         break;
     case MF_PLAYS:
-        if (s == MY_TRICK)
-            ts_kturn(MY_TS + i, 3u, d);
-        else {
-            j = s == MY_KICK ? 0x100u : 0x80u;
-            my_put(i, d > 0 ? w | j : w & ~j);
-            app_say("PLAYS", d > 0 ? "A PRESS ON, A PRESS OFF" : "WHILE THE KEY IS HELD");
-        }
-        break;
-    case MF_T1: ts_kturn(MY_TS + i, 1u, d); break;
-    case MF_START: ts_kturn(MY_TS + i, 2u, d); break;
-    case MF_KOUT:
-        my_word(i, d > 0 ? w | 0x4000u : w & ~0x4000u);
-        app_say("KICK", d > 0 ? "OUT UNDER THE TRICK" : "PLAYS ON");
+        j = s == MY_KICK ? 0x100u : 0x80u;
+        my_put(i, d > 0 ? w | j : w & ~j);
+        app_say("PLAYS", d > 0 ? "A PRESS ON, A PRESS OFF" : "WHILE THE KEY IS HELD");
         break;
     case MF_AMT: ov_amt_put(e, by_pct((int32_t)ov_amt(e), d)); break;
     case MF_TAKES: arp_thru_turn(e, d); break;
@@ -494,7 +487,7 @@ static int my_sel_rec(void)
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
     return 1;
 }
-static uint32_t my_lit(const brk_status_t *st)   /* as TRICKS': 2 4 .. 16 lit, the empty ones out; heard: fast, waiting: on the beat */
+static uint32_t my_lit(const brk_status_t *st)   /* 2 4 .. 16 lit, the empty ones out; heard: fast, waiting: on the beat */
 {
     uint32_t i, m = 0u, fast = plat_ms() / 62u & 1u, slow = st->bar16 >= 0 ? (uint32_t)st->bar16 >> 1 & 1u : 0u;
     kk_ref = 0u;
@@ -511,15 +504,10 @@ static uint32_t my_lit(const brk_status_t *st)   /* as TRICKS': 2 4 .. 16 lit, t
 }
 static uint16_t my_col(uint32_t s)       /* a colour a page */
 {
-    return s == MY_KICK ? DR_COL[0] : s == MY_TRICK ? DR_COL[1] : s == MY_FX ? DR_COL[2] : s == MY_FX2 ? RGB(120, 220, 110) : s == MY_BLACK ? RGB(190, 130, 255) : C_GRAY;
+    return s == MY_KICK ? DR_COL[0] : s == MY_FX ? DR_COL[2] : s == MY_FX2 ? RGB(120, 220, 110) : s == MY_BLACK ? RGB(190, 130, 255) : C_GRAY;
 }
-static int my_strip(void)                /* (main.c: the strip is TRICKS' stage: one of ours heard or waiting, or in hand) */
-{
-    int32_t n, h = ts_on(&n);
-    return h >= 0 || n >= 0 || (my_src(my_hand) == MY_TRICK && !my_pf());
-}
-/* the picture: the sixteen, eight by two, as TRICKS: a sign in its page's colour (a rhythm its sixteen steps, a trick its own, an effect its amount, a slice its
- * wave), three letters under it, then a short line, HELD, or a whole one, LATCH; a ONCE none */
+/* the picture: the sixteen, eight by two: a sign in its page's colour (a rhythm its sixteen steps, an effect its amount, a slice its
+ * wave), three letters under it, then a short line, HELD, or a whole one, LATCH */
 static void my_draw(const brk_status_t *st, uint32_t now)
 {
     const int32_t H = (int32_t)(pg_end() - 88u) / 2;
@@ -546,13 +534,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
                 text_in(x + 1, 12, 26, 13, t, C_DIM, 0, 0);
                 continue;
             }
-            if (s == MY_TRICK) {
-                c = my_tcfg(i);
-                ts_sign(c & 31u, x + 3, 22, 19, 17, 0, 240, ink);
-                text_cat(t, TK_LAB[(c & 31u) - 1u]);
-                j = ts_plays(c);
-                j = j ? j == 2u ? 2u : 0u : 1u;
-            } else if (s == MY_KICK) {
+            if (s == MY_KICK) {
                 if (n < 15u)
                     kr_dots(x + 3, 2, 5, n, on, lit ? kk_now(st) : -1, ink, i & 1u ? C_BLOCK : C_LINE);
                 else
@@ -595,7 +577,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
         cv_put(88u + band * (uint32_t)H);
     }
 }
-static int my_here(uint32_t p) { return !my_lk || p == 2u; }   /* (PERFORM, once it stays, alone: ALGORITHM is then the break) */
+static int my_here(uint32_t p) { return MY_THERE && (!my_lk || p == 2u); }   /* (PERFORM, once it stays, alone: ALGORITHM is then the break) */
 static void my_in(uint32_t p) { (void)p, my_t = plat_ms(); }
 static void my_load(void) { my_lk = 0u; }
 static int my_view(void)                 /* (SEL + HOME: PERFORM's other view, for this part alone) */
@@ -617,7 +599,7 @@ static int my_probe(const char *name, int *v)   /* (host.c PROBE[]) mykey: the k
     else if (!strcmp(name, "mysrc"))
         *v = (int)my_src(my_hand);
     else if (!strcmp(name, "myitem"))
-        *v = my_src(my_hand) == MY_TRICK ? (int)(my_tcfg(my_hand) & 31u) : (int)my_item(my_hand) + 1;
+        *v = (int)my_item(my_hand) + 1;
     else if (!strcmp(name, "mydn"))
         *v = my_dn;
     else if (!strcmp(name, "mylat"))

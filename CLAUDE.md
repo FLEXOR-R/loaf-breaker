@@ -69,7 +69,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
 - **No setting of FLEXOR's in the public version either** (26 Dec 2026: "il y a des paramètres à moi que tu as laissés, et ça, il faut absolument pas le faire"): a new FM-1 starts plain, as 0.9.137's; theirs are the CUSTOMs' (factory.c `FACT_HIS`; evolution.md, *VERSION 12*).
 - Kicks, breaks and drums only: no melody. The public firmware keeps **at least five built-in breaks**, on an even grid, at
   -12 LUFS, never at 16 kHz.
-- Not to propose again: in kicks, vowels, FM / metal, room, width, "wah", acid; LOAF KICKER 2; HOME › ROLLS (tried, out); for room, the Studio's SysEx,
+- Not to propose again: in kicks, vowels, FM / metal, room, width, "wah", acid; LOAF KICKER 2; HOME › ROLLS (tried, out); TRICKS (28 Dec 2026, out); for room, the Studio's SysEx,
   the splash, FONT_B. When something new disappoints at first, make its settings reach further rather than take it out;
   functions leave the public firmware only with FLEXOR's yes, each with what it frees and what replaces it.
 - **A knob always turns** (FLEXOR, 25 Dec 2026: "J'aime pas trop le délire des paramètres grisés"): its value moves, shows and is saved whatever is off, the header says what isn't heard and why; grey only
@@ -91,7 +91,7 @@ OVERLAY is ARP; XBREED is CROSS; TAPESTOP is VINYL BREAK; "he" in older notes is
   BEGINNER. dev and `loaf` are the same firmware; the next releases number themselves 1.0.1, 1.0.2 ...; 1.1.0 for a big novelty takes a word of theirs (./LOAF_FROM). The way there, version by version: evolution.md.
 - The VST and VST-X stay in 0.x, numbers of their own (FLEXOR, 26 Dec 2026: "Le firmware va théoriquement donc passer en 1.0 mais les vst non").
 - What FLEXOR installs: the site's atelier. Its card **CUSTOM BLACK** is the new LOAF BREAKER's custom version (`next-black`: dev and one commit, custom_commit.py BLACK SPLASH SFX VINYL STUDIO DRUMS; force-pushed to
-  perso/next-black); the second, the next public version (perso/next, which is dev). ORANGE's card is out (FLEXOR, 26 Dec 2026). docs/TEST_NO is the number they are told (VERSION 33 now), one more at each firmware change.
+  perso/next-black); the second, the next public version (perso/next, which is dev). ORANGE's card is out (FLEXOR, 26 Dec 2026). docs/TEST_NO is the number they are told (VERSION 34 now), one more at each firmware change.
 - perso/custom-black (0.9.138's pages), perso/custom-orange and GK keep their branches, not rebuilt on dev. GK, KICKER and BREAK don't build on dev (the KICK's pages need MOTEUR 2).
 - **The VST 0.9.138 (the firmware 1.0.0 inside) and VST-X 0.1.4 are out** (26 Dec 2026, FLEXOR: "Publie absolument tout"). An older VST (0.9.136) must not send kicks to an FM-1 on 1.0. VST-X keeps its own engine
   of before MOTEUR 2 (a kick preset of FLEXOR's is out of it, that is all). S8, a borrowed page, is built and off (evolution.md, S9b).

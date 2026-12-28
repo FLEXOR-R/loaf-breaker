@@ -83,6 +83,12 @@ for (const d of ["SNARE", "HAT", "CLAP"]) { await tabTo("EDIT", d, "SOUND"); awa
 { let m = await go("tap FX"); for (let i = 0; i < 6 && m.on; i++) m = await go("turn SELECT -1"); await go("turn PRESET -30"); for (let i = 0; i < 14; i++) { m = await go(i ? "turn PRESET 1" : "wait 1"); note(m, `FX › ${m.tab === "FX1" ? "EMPTY" : m.tab}`); } }
 await tabTo("ARP", "EFFECTS"); await wheel("turn ALGO 1", 16);
 for (const l of ["PLAIN", "SEL +", "REC +"]) { await tabTo("ARP", "KEYS", l); await go("turn K3 -60"); await wheel("turn K3 1", 46); }
+{                                                    // MY KEYS, there once GLO › SETUP's PRESETS says so: a key of each kind, both parts, then PERFORM
+  await tabTo("GLO", "SETUP"); await go("turn PRESET 1");
+  for (const part of ["ASSIGN", "SETTINGS"]) for (const k of [0, 4, 8, 12, 9]) { await tabTo("HOME", "MY KEYS", part); note(await go(`tapkey w${k}`)); }
+  await tabTo("HOME", "MY KEYS", "ASSIGN"); await go("turn K1 -9"); note(await fm1.page()); note(await go("turn ALGO 1")); note(await go("turn ALGO 1"));
+  await go("tap HOME"); await tabTo("GLO", "SETUP"); await go("turn PRESET -1");
+}
 await go("motab 1"); { let m = await tabTo("ARP", "MOTION"); note(m); const f = m.part; for (let i = 0; i < 4; i++) { m = await go("turn ALGO 1"); if (m.part === f) break; note(m); } }
 fm1.close();
 

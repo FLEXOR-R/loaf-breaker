@@ -42,3 +42,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **The black keys that switch drums off** no longer undo each other: with LATCH on OFF, a key let go brings back only its own drums, not the ones another key has switched off.
 - **ENV › DROP, ROLLS, and your own roll keys**: a roll held through the build goes on after the drop, and tapping a roll in the build no longer stops the build's.
 - **The CHS key, LATCH on OFF**: SAVE pressed while it is held no longer leaves CHAOS on at the next power-on.
+- **MY KEYS, your own layout on the white keys** (off to start: GLO › SETUP, turn PRESETS): each of the sixteen plays what you give it, a slice, a kick rhythm, an effect or a black key's function. TAB puts the page in HOME; ALL also puts your sixteen in place of the slices everywhere.

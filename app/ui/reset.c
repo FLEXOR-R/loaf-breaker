@@ -191,9 +191,6 @@ static void reset_do(uint32_t w)
         b[BK_SEQ] &= 0xFEu;              /* (FOLLOW) */
         set.rsv6[2] &= 0xFBu;            /* (VNL's LATCH, beside NOTES IN) */
         selk_clear();
-#if LB_TRK
-        tkk_clear();
-#endif
 #if LB_MYK
         my_clear();
 #endif
@@ -307,9 +304,6 @@ static void reset_all(void)
     k2_keys_clear();
 #endif
     selk_clear();                        /* (0.9.49: no SEL layer) */
-#if LB_TRK
-    tkk_clear();
-#endif
     memset(kx2.rsv, 0, sizeof kx2.rsv);  /* (HOME's K4 SUB DECAY, KILL BREAK as it starts, no REC layer, KICK KEYS' key 16 plain; 24 Dec
                                           * 2026: whole, FLEXOR LAYOUT's mark with them: its own again below) */
     kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = undo_bn = 0u;   /* (28 Dec 2026: undo_bn: nothing SEL + SAVE could bring back from before) */ /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
@@ -505,9 +499,6 @@ static void rw_item(uint32_t w)
         rw_mark(kx2.px_rsv, 3u, 255u);   /* (YOURS's two effects, LAYOUT on FLEXOR: ui/ovl.c ky_layout) */
         RWM(kx2.wk);
         RWM(kx2.wks);
-#if LB_TRK
-        rw_mark(kx2.rsv4, 16u, 255u);    /* (the TRK keys', over selrec and rsv3) */
-#endif
         RWM(set2.oct);
         RWM(set2.nte);
         RWM(set2.hk4);
@@ -597,9 +588,6 @@ static void rw_play(void)                /* a much played FM-1: legal values all
     set.scrfx = 30u, set.sfx_kick = 31u, set.sfx_drop = 32u, set.sfx_len = 33u, set.sfx_on = 2u;
     set.leds[0] = 0xD3u, set.leds[1] = 2u, set.leds[2] = 1u, set.leds[3] = 2u;
     kx2.rsv[HK4_RSV] = HK4_TAG | 2u;
-#if LB_TRK
-    tkk_turn(3u, 0u, 2);
-#endif
     set2.hk4 = 5u, set2.kil_link = 2u, set2.rollv = 1u, set2.ptest[6] = 1u, set2.cpu1 = 1u;
     kx2.rsv[RL_RSV] = 0xA1u, kx2.px_rsv[0] = 0x9Cu, kx2.px_rsv[1] = 0x74u, kx2.px_rsv[2] = 5u;
     for (j = 1; j < 16u; j++)

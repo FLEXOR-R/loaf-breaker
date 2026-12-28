@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 34** (28 Dec 2026): MY KEYS in the public version, an option of GLO › SETUP, OFF to start; TRICKS out of the BLACK (custom.md, first entries); in the BLACK, a white key held on
+  EFFECTS and EFFECTS 2 has its effect's picture (keys.md), and KIL quiets the white keys' kick rhythms (kick-keys.md).
 - **1.0.0** (26 Dec 2026): VERSION 21's firmware, released on FLEXOR's "publie" (publishing.md, first entry).
 - **VERSION 21** (26 Dec 2026): BANGPHS 155 in AMEN05 158's place, TOASPC 175 in UPDOWN 165's, in the public version (breaks.md). The BLACK: the same.
 - **VERSION 20** (26 Dec 2026): the BLACK has its drums again, SNARE HAT CLAP, their LABs and MAKE, for SATAN 200 (custom.md, first entry). The public version: the same image but for the build's number.

@@ -68,9 +68,6 @@ static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
     /* HOME: PERFORM, KICKS, BRK SEQ */
     home_probe,
-#if LB_TRICKS
-    ts_probe,
-#endif
 #if LB_MYK
     my_probe,
 #endif
@@ -480,9 +477,6 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             const char *w;
             uint8_t r, p, x;             /* (its line, its part; a page of before that the line has taken in: 1 SCENE, 2 BRK CHAIN) */
         } GO[] = {{"PERFORM", R_PF, 0, 0}, {"KICKS", R_KK, 0, 0},
-#if LB_TRICKS
-            {"TRICKS", R_TS, 0, 0},
-#endif
 #if LB_MYK
             {"MY_KEYS", R_MY, 0, 0}, {"MY_SET", R_MY, 1, 0}, {"MY_PERFORM", R_MY, 2, 0},
 #endif
@@ -1519,12 +1513,10 @@ int app_expect(const char *what, int *got)
 #endif
     v[385] = (int)kk_ref;                /* (HOME › KICKS: the white keys lit as marks, a bit a key) */
     v[386] = kk_act + 1;                 /* (the key lit as playing, 1..16, 0 none) */
-    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS, 11 TRICKS; 0 not HOME; the
+    {                                    /* (HOME's tab, by its old number: 1 PERFORM, 9 KICKS, 3 SPLIT, 8 BRK SEQ, 5 CHAOS; 0 not HOME; the
                                           * button of the page x 10 + 1: 1 HOME, 2 SEQ, 3 ENV, 4 LFO, 5 GLO, 6 ARP; 0 EDIT, FX) */
 #if LB_MYK
         static const uint8_t HT[6] = {1u, 9u, 12u, 3u, 8u, 5u};   /* (12 MY KEYS) */
-#elif LB_TRICKS
-        static const uint8_t HT[6] = {1u, 9u, 11u, 3u, 8u, 5u};
 #else
         static const uint8_t HT[5] = {1u, 9u, 3u, 8u, 5u};
 #endif

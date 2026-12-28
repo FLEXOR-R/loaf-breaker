@@ -2,36 +2,34 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
-- **TRICKS, MY KEYS, EFFECTS, KICKS: WHAT THE SCREEN SAYS, REPAIRED** (28 Dec 2026, in the simulator; the BLACK alone, `LB_MYK` / `LB_FX2`; no sound moves):
+- **KIL quiets the white keys' rhythms of the kick** (28 Dec 2026, VERSION 34, `LB_KRK`): kick-keys.md, first entry.
+- **MY KEYS in the public firmware too, behind an option** (28 Dec 2026, VERSION 34, in the simulator; FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une petite option cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"). GLO › SETUP, the PRESETS wheel, `LB_MYOPT`:
+  - *OFF*, a new FM-1's and RESET's (KEYS AND KNOBS, EVERYTHING): nothing of it anywhere: no tab in HOME, no MYK in ARP › KEYS. Turned off while something is held or latched there, that lets go.
+  - *TAB*: HOME has the tab MY KEYS after KICKS, as the BLACK. *ALL*: the sixteen also take the slices' place on every page with no white keys of its own (the BLACK's WHITE KEYS). The black key MYK goes from one to the other.
+  - Its pages, K1 PAGE: SLICES, KICKS, EFFECTS (the sixteen of ARP), BLACK KEYS; EFFECTS 2 is the BLACK's alone. To start: keys 1 to 4 four rhythms, 5 to 8 ROLL 1/16, ROLL 1/32, REVERSE, VINYL BREAK, 9 to 12 RISE CHOP LO-FI LOW CUT, 13 to 16
+    slices 1 5 9 13. SETTINGS and PERFORM as in the BLACK.
+  - *Saved*: in the BLACK's own place, `kfxm.myk[17]` bit 1 ALL, bit 2 TAB (`MY_THERE`); a BLACK's save read here keeps its sixteen, those of EFFECTS 2 EMPTY; the tab there only if one of the bits is. The BLACK's tab is always there (`MY_THERE` 1).
+  - Scenario mypublic (tests/ci_list.txt).
+- **TRICKS IS OUT, FOR GOOD** (28 Dec 2026, VERSION 34; FLEXOR: "Supprime complètement tricks, on ne gardera pas cette page / fonctionnalité"). The page of ARP, the black key TRICK (TRK), MY KEYS' tricks, their engine (brk.c tk_*), app/ui/tricks.c, their tests and `LB_TRICKS`, `LB_TRK` are gone; every entry
+  below that speaks of them is history. **Not to propose again.**
+  - A save's TRK black key reads as none, a MY KEYS key with a trick as EMPTY (`BKF_GONE` keeps the number, never to be given to another function; `BK_THERE`). TRICKS' old bytes in kx2 are read by nobody.
+  - MY KEYS starts with ROLL 1/16, ROLL 1/32, REVERSE, VINYL BREAK where the four tricks were. HALF SPEED's click repair (brk.c) stays, it serves EFFECTS 2.
+  - Room: the BLACK 9,112 B lighter (575,412 -> 566,300).
+- **MY KEYS, EFFECTS, KICKS: WHAT THE SCREEN SAYS, REPAIRED** (28 Dec 2026, in the simulator; the BLACK's, `LB_MYK` / `LB_FX2`, and since VERSION 34 the public version's MY KEYS; no sound moves):
   - *Two rhythms latched, one on MY KEYS, one on KICKS*: MY KEYS' is heard (`my_rhy`, as before) and a key pressed on KICKS says MY KEYS, ITS RHYTHM PLAYS in place of its own steps (`kk_press`; its tile still lights: it is held, or latched); MY KEYS' let go names the one of KICKS that is heard again,
     OFF when there is none, or KICK KEYS at OFF (`my_down`). Scenario tworhythms.
-  - *Stopped, a trick's key tapped* left the strip as if the trick still came, and *after STOP* its line stayed where the break was: `ts_poll` asks for the strip when the trick heard, the one waiting or PLAY / STOP changes; `ts_strip` stopped has no line, a trick that waits stands at the 1. Scenarios trickrest, trickstop.
-  - *KBR holding the break out*: a trick's white key says THE BREAK IS KILLED: KBR (`ts_press`), as a TRK black key. Scenario trickkbr.
   - *An effect at AMOUNT 0*: a white key says ITS AMOUNT IS AT 0 (`WY_ARP0`), no knob: AMOUNT is K1 on EFFECTS and MY KEYS' SETTINGS, K3 on ASSIGN; an ARP black key keeps AMOUNT IS AT 0: K2. Scenario arpzero.
   - *An empty key of MY KEYS* says ASSIGN K1: ITS PAGE on both parts. K1 giving the page on SETTINGS too was not taken: at the first detent the key has a page and K1 becomes that page's first setting (a slice's LENGTH, PERFORM's own): the next detent of the same turn would change it. Scenario myempty.
   - *SEL's card* says REC X3: CLEAR THIS KEY on MY KEYS, nothing on its PERFORM part (`sel_own`). Scenario mycard.
-  - *A TRK black key's picture* follows K2 for FREEZE (PIECE), HALF SPEED and REVERSE (SPEED) (`fx_bar_of`'s SP; as they start, the picture of before). Not SLICE LOOP: its LENGTH says after how many 16ths its row of eight begins again, not how long a piece is (AUTO, 1/2 and 1 BAR are the
-    same hits, brk.c `tk_tok`): a period drawn from it would be false. Scenario trkpic.
-- **TRICKS' keys and the public version** (28 Dec 2026, public; in the simulator): HOME K4 turned there, then SAVE, wrote its byte for older firmwares over TRICKS' mark (`HK4_RSV`, 0xD2 or VERSION 14's 0xD1): back on the BLACK, the sixteen keys were at
-  their first. `home_k4_set` leaves those two alone; its own are 0xA0-0xBF and 0xC0-0xC2, and set2.hk4 is what is read. Scenario hk4keep. MY KEYS are still lost by a SAVE on a firmware without them.
 - **MY KEYS' SLICE GOES ON WHEN PERFORM IS LEFT** (28 Dec 2026, in the simulator, #96; scenario myslicego): as PERFORM is left, the slices of the white keys down are let go; those of keys held from another page were too (main.c, `input`'s end), so a slice held
   on MY KEYS stopped under the finger. Only a key pressed on the slices (`ui.pgw` 0) ends its own. In the public version the same line spares a MIDI note's slice (scenario midisame).
 - **MY KEYS: TWO MORE REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone; scenario myhand):
   - *A black key's function latched on a white key, the key then changed or emptied*: it stayed on with nothing to stop it. `my_put` lets go of what is latched (`bk_release_all`, as ARP's KEYS at each change) when no key at all does that function any more; one that
     another black key still does, on any layer, stays.
   - *ONE KICK held on PERFORM's part* took K1, K2 and K4 (TIMING, REPEAT, PITCH, saved with KICKS): `held_nth` gives them on KICKS, ASSIGN and SETTINGS alone.
-- **MY KEYS, TRICKS: REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone):
+- **MY KEYS, A REPAIR** (28 Dec 2026, in the simulator):
   - *A key of MY KEYS once a rhythm* went on playing a kick rhythm, the pattern's kicks out, when pressed as an effect, a slice or a trick; and on LATCH, on the press that puts it off while the finger was
     down: `my_up` lets `my_kr` go. Scenario mykeysghost.
-  - *One press in 64 did nothing* while the same trick was heard: the words' count gave the same number twice. `ts_n` goes round 1 to 63. Scenario trickcount (probe tkmiss counts it).
-  - *A ONCE played again by itself* when another trick was over, its finger still on the key: `ts_else` takes a key down only if it PLAYS HELD. (A ONCE put off by another key before it was heard doesn't come
-    back either: as a tap already did.) Scenario trickonce.
-  - *A trick latched at the BAR's or BREAK's END, another taken back over it, START turned meanwhile*: the engine began again from the last word it had been given, one without an effect; the trick was lost and
-    TRICKS' picture read TK_LAB[-1] (the simulator crashed). brk.c keeps each word as it was asked (`tk_req` the one waiting's, `tk_own` the one playing's) and begins again from that. Scenario trickback, test_tricks.
-  - *A trick heard lost its own setting (HALF SPEED's and REVERSE's SPEED, RANDOM's PITCH) as another key was pressed that waits*: `ts_pads` puts both on the pads, `ts_set` the one asked last, `ts_hrd` the one heard over
-    it (FREEZE takes its PIECE as it begins, so there the one asked has the last word). The same effect on both keys: the second's setting comes a pass of the main loop after it begins. Scenario trickset.
-  - *A HELD trick let go while another waits* went on, nobody holding it, until that one began (two bars at most): `brk_trick_end` ends the word heard and leaves what waits. Only when the other's START is over a BEAT:
-    to a BEAT or less it goes on to it, from one finger to the next, no hole. Scenario trickheld, test_tricks.
 - **MY KEYS, SETTINGS, NOTHING HELD: A TURN SWITCHES NOTHING ON** (28 Dec 2026, in the simulator; the BLACK alone): a CHAOS, BRK SEQ, KICK MODES or ROLL SUB key in hand, off by its own key: its knob put it on, on the break playing (held.c, "its own key held: heard").
   `held_turn`, nothing down: what has a card of its page is turned as on that page (`on_page`), the kick's modes and ROLL SUB have their switch put back; held, white or black, the knob still switches on. ROLL SUB's card is its amount, its key off or not (it said 0% while the knob moved it). Scenario myquiet.
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
