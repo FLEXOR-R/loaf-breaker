@@ -246,6 +246,12 @@ static void ts_forget(uint32_t i)        /* key i is another thing now: its tric
         ts_back(-2);
 }
 #endif
+/* ARP's DOUBLE plays the break: its steps go two or four a 16th, and a trick begins and ends on them (brk.c dt_play): no place is told */
+#if LB_FX2
+static int ts_dbl(void) { return ovl_live(OV_DOUBLE, LV_BREAK) != 0u; }
+#else
+#define ts_dbl() 0
+#endif
 #ifdef PLAT_HOST
 static void ts_watch(void);
 #endif
@@ -306,8 +312,8 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
         if (ui.msg_until && ui.msg_until == ts_msg && ts_msgk == i && ts_lat < 0 && (int32_t)(ts_msg - plat_ms()) < 100)
             ui.msg_until = ts_msg = plat_ms() + 100u;   /* (its name in the header until it is over; nothing else's) */
     }
-    i = (uint32_t)(h * 64 + n + 65) << 1 | (playing_now() != 0);
-    if (i != was) {                      /* (28 Dec 2026: PLAY, STOP too: the strip's line) */
+    i = (uint32_t)(h * 64 + n + 65) << 2 | (uint32_t)ts_dbl() << 1 | (playing_now() != 0);
+    if (i != was) {                      /* (28 Dec 2026: PLAY, STOP, DOUBLE too: the strip's line, its places) */
         was = (uint16_t)i;
         ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;   /* (the foot: its tab says it, from its row's others; the strip: stopped, nothing else draws it) */
     }
@@ -571,7 +577,8 @@ static void ts_place(uint32_t w, uint32_t how, int32_t s, int32_t N, int32_t *pa
 }
 /* THE STRIP, in the wave's 44 rows, one scale whatever is heard: the break's loop, the white line where it is. At rest the break and, where START is an
  * end, two rules over the place of the key in hand; a knob turned, that place in white with its sign. It comes: from the line to its place in the skin's
- * amber, a block a beat, its place solid; heard, that same block lit, dark behind the line; the whole strip if it goes on */
+ * amber, a block a beat, its place solid; heard, that same block lit, dark behind the line; the whole strip if it goes on.
+ * Under DOUBLE (28 Dec 2026) the whole strip, amber then lit, and no rules at rest */
 #ifdef PLAT_HOST
 static void ts_watch(void)               /* (each pass, whatever the page) does the one waiting begin, the one heard end, on the 16th ts_place says, never past the
                                           * loop's end? Probes tkseen, those seen to come, tkmiss, those elsewhere */
@@ -582,8 +589,8 @@ static void ts_watch(void)               /* (each pass, whatever the page) does 
     int32_t N = (int32_t)pat_len(), a, z;
     uint32_t n, w = brk_trick_on(&n);
     brk_status(&st);
-    if (!st.playing || st.step < 0 || st.step >= N || !st.pat_pos || st.pat_pos < p0 || (st.step != s0 && st.step != (s0 + 1) % N))
-        n0 = 0u, z0 = -1;                /* (stopped, begun again, the pattern changed) */
+    if (!st.playing || st.step < 0 || st.step >= N || !st.pat_pos || st.pat_pos < p0 || ts_dbl() || (st.step != s0 && st.step != (s0 + 1) % N))
+        n0 = 0u, z0 = -1;                /* (stopped, begun again, the pattern changed; DOUBLE: nothing said) */
     if (w && w != w0) {
         sent = ts_n;
         if (n0 && !((n0 ^ w) >> 20)) {
@@ -595,14 +602,14 @@ static void ts_watch(void)               /* (each pass, whatever the page) does 
     if (w0 && !w && z0 >= 0 && z0 % N != st.step)
         ts_miss++, printf("TRICKS: %08x over on the 16th %d of %d, said %d\n", (unsigned)w0, (int)st.step, (int)N, (int)(z0 % N));
     a0 = z0 = -1;
-    if (n) {
+    if (n && !ts_dbl()) {
         ts_place(n, 1u, st.step, N, &a0, &z);
         ts_miss += a0 < 0 || a0 >= N || z <= a0 || (z > N && (n >> 14 & 31u) >= BRK_TK_BAREND);
     }
-    if (w && !n && (w >> 19 & 1u || ((w >> 14 & 31u) >= BRK_TK_BAREND && sent == ts_n && ts_sent >= 0)))   /* (over by itself, no hand on it since) */
+    if (w && !n && !ts_dbl() && (w >> 19 & 1u || ((w >> 14 & 31u) >= BRK_TK_BAREND && sent == ts_n && ts_sent >= 0)))   /* (over by itself, no hand on it since) */
         ts_place(w, 2u, st.step, N, &a, &z0);
     w0 = w;
-    n0 = n;
+    n0 = ts_dbl() ? 0u : n;
     s0 = st.step;
     p0 = st.pat_pos;
 }
@@ -619,6 +626,8 @@ static void ts_strip(const brk_status_t *st, int32_t hand)   /* (hand: the key i
         ts_place(w, how, s, N, &a, &z);
     if (how == 2u && !(w >> 19 & 1u || (w >> 14 & 31u) >= BRK_TK_BAREND))
         a = 0, z = N, how = 3u;          /* (HELD, LATCH on the grid: it goes on, the whole strip) */
+    if (ts_dbl())
+        a = 0, z = how || hot ? N : 0, how += how == 2u;
     a = a * 240 / N;
     z = (z < N ? z : N) * 240 / N;
     cv_begin(240, 44, C_BLACK);

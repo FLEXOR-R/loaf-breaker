@@ -1,0 +1,87 @@
+# HOME, TRICKS under DOUBLE (28 Dec 2026; app/ui/tricks.c ts_strip, ts_dbl): it plays the break twice as fast or more, a trick begins on its steps: the strip tells no place,
+# all of it amber while the trick waits, all of it lit while it is heard; at rest no rules. DOUBLE let go, or on the KICK alone: its place again, the true one (tkmiss).
+# The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/trickdouble.txt app/build/scenarios
+master 4096
+wait 4300
+go PERFORM
+bkput 1 ARP
+arpfx 1 DOUBLE
+go TRICKS
+wait 200
+tapkey w4
+wait 60
+turn K3 5 20
+wait 60
+card K3 START=BREAK_END
+wait 1500
+# at rest: the rules, at the loop's end
+expect_ink 236 45 WHITE
+key b0 down
+wait 300
+expect_ink 236 45 BLACK
+key b0 up
+wait 300
+expect_ink 236 45 WHITE
+wait 1500
+tap PLAY
+wait 300
+key b0 down
+wait 200
+expect_ink 236 45 BLACK
+tapkey w4
+wait 120
+expect tknext 5
+expect_ink 200 46 AMB
+expect_ink 236 46 AMB
+expect_ink 4 46 AMB
+shot trickdouble_wait.png
+wait 480
+expect tkon 5
+expect_ink 4 46 HI
+expect_ink 130 46 HI
+expect_ink 236 46 HI
+shot trickdouble_on.png
+wait 1000
+expect tkon 0
+key b0 up
+wait 200
+# let go: its place, where it plays
+tap PLAY
+wait 300
+tap PLAY
+wait 300
+tapkey w4
+wait 120
+expect tknext 5
+expect_ink 236 46 AMB
+expect_ink 4 46 BLACK
+wait 2600
+expect tkon 0
+expect tkseen 1
+# on the KICK alone the break isn't doubled: its place too
+tap PLAY
+wait 300
+go ARP2
+tapkey w3
+wait 60
+turn K2 -1 20
+wait 60
+card K2 TAKES=KICK
+go TRICKS
+key b0 down
+wait 200
+shot trickdouble_kick.png
+tap PLAY
+wait 300
+tapkey w4
+wait 120
+expect tknext 5
+expect_ink 236 46 AMB
+expect_ink 4 46 BLACK
+wait 2600
+key b0 up
+wait 200
+expect tkon 0
+expect tkseen 2
+expect tkmiss 0
