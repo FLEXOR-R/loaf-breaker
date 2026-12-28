@@ -369,7 +369,13 @@ BRK_COLD static void piece(float spb)
 #if HAS(6)
     case KP_THROW:                       /* (ECHO under what plays, which goes on into it) */
     case KP_ECHO:                        /* what was just heard goes round, quieter; over a REPEAT, its loop */
-        if (first || (s.way && q != s.way)) {
+        if (!first && s.len == s.way && (q - s.way) * 8 < q) {   /* (the tempo turned, not K3: the same round, a longer beat ends in silence) */
+            for (j = ln[wr(s.from + s.len - 1)]; s.len < q; s.len++) {
+                j = j * 15 / 16;
+                ln[wr(s.from + s.len)] = (int16_t)j;
+            }
+            s.len = q;
+        } else if (first || (s.way && q != s.way)) {
             int32_t b = span(48u, spb);
             s.len = q;                   /* (it writes no more: what came just before the press) */
             if (first || wr(s.w - s.from) < q) {

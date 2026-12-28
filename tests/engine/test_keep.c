@@ -263,6 +263,12 @@ int main(void)
             w = most(w, most(held((float)k, (float)k - 10.0f, KP_REPEAT, 100u, KP_1_4, 0.3f, 6.0f), held((float)k, (float)k - 10.0f, KP_RUP, 50u, KP_1_4, 0.3f, 6.0f)));
         say("REPEAT, ROLL UP at 1/4, 10 BPM down: the largest step", w, 0.12f);
     }
+    {   /* ECHO OUT, DUB ALL, the tempo turned down: the same round and silence after it, no scrap of what else the line has (#73) */
+        float w = 0.0f;
+        for (k = 170u; k <= 220u; k += 5u)
+            w = most(w, most(held((float)k, (float)k - 10.0f, KP_ECHO, 50u, KP_1_16, 0.3f, 6.0f), most(held((float)k, (float)k - 10.0f, KP_ECHO, 50u, KP_1_4, 0.3f, 6.0f), held((float)k, (float)k - 10.0f, KP_THROW, 50u, KP_1_8, 0.3f, 6.0f))));
+        say("ECHO OUT, DUB ALL, 10 BPM down: the largest step", w, 0.3f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
