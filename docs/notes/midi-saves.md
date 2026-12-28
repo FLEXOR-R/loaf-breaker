@@ -86,7 +86,7 @@
   key held + SEL, slice by slice; never undone by itself (a saved setting never changes). Host command `choppah_first 0|1|2`; scenario alienfirst.
 - The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums
   se sont unmute"): set2.sw (its old rsv[2], set2's last bytes now): [0] SW_TAG 0x80 | bit 0 KIL (kick_hold), bit 1 KBR
-  (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] drum_mute (KDR KSN KHH KCP). app.c
+  (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] `drum_lat`, the switches (KDR KSN KHH KCP; 28 Dec 2026). app.c
   `sw_put` (store_all, before klab_save) / `sw_get` (power-on, set2 read; untagged: all on as before); a latched toggle
   sets set_dirty (AUTO SAVE takes it). Scenario drumkill (SAVE, reboot).
 - The player's breaks named in the save (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer

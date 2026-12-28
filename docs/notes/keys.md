@@ -3,7 +3,13 @@
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
 - **THE DRUMS A HELD KEY KEEPS OUT AREN'T SAVED** (28 Dec 2026, both editions, in the simulator, #98): KDR KSN KHH KCP with K1 LATCH OFF: SAVE pressed with the key down kept its drums switched off for good after a power-on, no key held.
-  `sw_put` (app.c) leaves out `drum_held()` (ui/main.c: asked at the save, nothing kept, so LATCH turned on under the finger is saved). A save already stuck: press the key once, SAVE. Scenario drumheld.
+  `sw_put` (app.c) saves the switches alone (`drum_lat`; LATCH turned on under the finger is one). A save already stuck: press the key once, SAVE. Scenario drumheld.
+- **A DRUM SWITCHED OFF BY ANOTHER KEY STAYS OFF** (28 Dec 2026, both editions, in the simulator, #100): one byte said what was out, whoever had it out: KSN's switch off, KDR with LATCH OFF held and let go, the snare played again. Now `drum_lat` is
+  the switches (LATCH ON), `drum_dn` the keys down with LATCH OFF (a bit a key), `drum_mute` the two together (ovl.c `drum_out`, each pass), what the render and the lights read. K1 LATCH turned with the key down (`drum_latch`, main.c) moves no
+  drum: to OFF, what the press took out is the key's, the switches as before that press (`drum_was`); to ON, what the key holds is its switch's. A drum off that no key switches any more (LATCH OFF, or no key: an older save) comes back when a LATCH OFF
+  key is let go, or as the layout changes (`drum_reach`). Scenarios drumtwo, drumheld, latchfree. +100 B in the BLACK.
+- **CHS WITH LATCH OFF, SAVE PRESSED WITH IT DOWN** (28 Dec 2026, both editions, in the simulator, #99): CHAOS was on by itself after a power-on. `store_all` saves `ch_sw` as the key let go leaves it (`chs_held`, main.c), the live one as it is. Not
+  read as off at power-on because LATCH is OFF: a style picked puts CHAOS on with no key down, and that is saved on. Scenario chaosheld.
 - **WHAT A KEY LATCHES CAN ALWAYS BE UNDONE** (28 Dec 2026, in the simulator; both editions but where said). app.c `bk_does(j, f)`: key j (11 OCT-, 12 OCT+) does f, alone or on a layer in use (REC's with REC MODE on BLACK KEYS, the
   BLACK's fourth); `bk_has`, the NTE keys (`ntk_is` before) and the ARP keys ask it.
   - *An ARP key on SEL +, REC + or SEL + REC* never latched: its effect stopped with the finger, every other press was silent; a plain one latched went out under its own SEL function. `arpk_on`. Its light is still the layer's in sight, as an NTE key's. Scenario arplayer.

@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **kl2/bugs ON VERSION 33** (28 Dec 2026): v11 merged in (the kick's EQs and third round), BLACK 578,368 B; four more faults (#96, #97, #99, #100: +224 B, public +256): **BLACK 578,592 B, 2,972 free, SRAM 9,464 free; public 538,208 B, 43,356 free, SRAM
+  26,424**. Stacks: BLACK main 4,632, interrupt 4,960, second core 1,496; public 4,244, 5,668, 1,476.
 - **THE FAULTS REPAIRED (kl2/bugs, 96 commits) ON VERSION 32** (28 Dec 2026): BLACK 574,600 B, SRAM 9,880 free; public 537,920 B, SRAM 26,440. `RAM_TEXTS_CUSTOM` is v11's again (5,640: `TEXTS` is False; the branch had taken it to 7,168 for want of room).
   Nine more the same day (custom.md *A third pass*, keys.md, midi-saves.md): **BLACK 575,188 B, 6,376 free, SRAM 9,752 free; public 537,952 B, 43,612 free, SRAM 26,440**. Stacks: main 4,520, interrupt 4,896, second core 1,496.
 - **VERSION 32 (28 Dec 2026): the plain part of the room below, and the black keys' pictures (`LB_VIS`) on it.** `R15`, `NEAR` and `TEXTS` are False in tools/room_on.py: only an FM-1 can prove them, and nothing needs them yet. BLACK 572,004 B,

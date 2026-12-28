@@ -39,3 +39,6 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **ARP › KEYS**: ARP's cell stands out among the black keys' functions, since it holds sixteen effects; the line says which of the sixteen the key has (K4 picks it).
 - **The black keys that switch drums off, LATCH on OFF**: SAVE pressed while one is held no longer leaves those drums silent at the next power-on.
 - **MIDI notes and your fingers on the same slice**: the slice you hold on its white key goes on when the note ends. It stopped.
+- **The black keys that switch drums off** no longer undo each other: with LATCH on OFF, a key let go brings back only its own drums, not the ones another key has switched off.
+- **ENV › DROP, ROLLS, and your own roll keys**: a roll held through the build goes on after the drop, and tapping a roll in the build no longer stops the build's.
+- **The CHS key, LATCH on OFF**: SAVE pressed while it is held no longer leaves CHAOS on at the next power-on.
