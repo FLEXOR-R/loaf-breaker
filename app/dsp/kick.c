@@ -3454,6 +3454,7 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
 #if LB_KM2
                !kv.hm &&                 /* MOTEUR 2: hit (none sounding still) */
 #endif
+               !(st_on && kv2.t == kv.t && kv2.last != 0.0f) &&   /* (STACK: the attack sounding still, before the hand-over) */
                (p_rbl <= 0.0f || kv.rb_t >= (uint32_t)p_spb)) {   /* (TEST: and no REVERSE BASS to come) */   /* (and the rumble
                                           * died away) */
 #if LB_KM2

@@ -508,6 +508,37 @@ static void test_revbass_end(void)
     kick_set_bass(0.0f, 0.0f, 0.37f, 0.5f);
 }
 
+/* STACK, the attack longer than the kick itself (TAIL's END before CROSS): it goes on to the end of its FADE (it was cut with the kick, at its height) */
+static void test_stack_end(void)
+{
+    static const uint8_t END[] = {3, 5, 8}, CROSS[] = {60, 70, 100};
+    uint32_t i, hit[4];
+    for (i = 0; i < 36u; i++) {
+        kit_t a, t;
+        uint32_t e, x;
+        plain(&a);
+        memset(&t, 0, sizeof t);
+        kick_preset(&t.k, i / 9u * 3u);
+        t.k.volume = 0.8f;
+        a.lab.end = END[i % 3u];
+        a.lab.src = 4u;
+        a.lab.cross = CROSS[i / 3u % 3u];
+        a.lab.fade = 50u;
+        x = (uint32_t)(kick_lab_ms(KLM_CROSS, a.lab.cross) * 44.1f);
+        kick_init();
+        kick_gone();
+        put(&a);
+        kick_set_stack(&t.k, t.syn, &t.lab);
+        beats(hit, 4u, 15562.0f);
+        run(hit[3] + 30000u, hit, 4u, 15562.0f, 0u, 0, 0);
+        e = over(hit[3] + 30000u);
+        CHECK(fabsf(out[e]) < 0.004f && (e > hit[3] + x || kick_lab_ms(KLM_END, a.lab.end) > kick_lab_ms(KLM_CROSS, a.lab.cross)),
+              "STACK, %s, END %.0f ms, CROSS %.0f: it ends at %.3f, %.0f ms after the hit", KICK_PRESET_NAME[i / 9u * 3u], (double)kick_lab_ms(KLM_END, a.lab.end),
+              (double)kick_lab_ms(KLM_CROSS, a.lab.cross), (double)fabsf(out[e]), (double)(e - hit[3]) / 44.1);
+    }
+    kick_set_stack(0, 0, 0);
+}
+
 int main(int argc, char **argv)
 {
     brk_fx_init();
@@ -519,6 +550,7 @@ int main(int argc, char **argv)
     test_tremolo();
     test_gone();
     test_revbass_end();
+    test_stack_end();
     test_new_subs(argc > 1 && !strcmp(argv[1], "all"));
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;
