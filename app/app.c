@@ -3482,7 +3482,7 @@ int app_backup_playing(void)             /* (a backup or a restore asked: playin
     lu_free_bu();                        /* (18 Dec 2026: a restore's scratch, not LEVEL's measure's) */
     return 0;
 }
-void app_backup_flush(void) { store_all(); }   /* (stopped: everything as it is now, saved first) */
+void app_backup_flush(void) { (void)save_now(); }   /* (stopped: everything as it is now, saved first) */
 void app_backup_hold(int on) { bu_held = (uint8_t)(on != 0); }
 void app_backup_restored(void) { plat_restart(); }   /* (everything read again, as at power-on) */
 /* LOAF BREAKER: the kick memory k's knobs from the ones playing (kx_put), the ones playing from k's (kx_get); kx_all:

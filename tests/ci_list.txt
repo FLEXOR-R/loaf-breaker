@@ -321,3 +321,4 @@ savefail                 # (a SAVE refused by the flash: still to save, AUTO SAV
 mixcard                  # (SEL's card on BRK SEQ's MIX: REC clears the PATTERN)
 pictempo                 # (the KICK's picture follows the tempo when its SUB does)
 headback                 # (stopped, a knob's message leaves the header when a black key says why it isn't heard)
+backupdirty              # (a backup saves everything first: nothing left to save after it)
