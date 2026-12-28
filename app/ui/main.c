@@ -443,6 +443,12 @@ static void break_poll(void)
     ui.redraw |= RG_ALL;
 }
 
+static void ksw_say(const char *n, uint32_t off)   /* (a black key switched something of the kick: heard, said, shown) */
+{
+    changed_kick();
+    app_say(n, off ? "OFF" : "ON");
+    ui.redraw |= RG_FOOT | RG_BLOCKS;
+}
 static void rec_toggle(void)
 {
     ui.rec ^= 1u;
@@ -1191,9 +1197,7 @@ static void input(void)
                 l->wet = 1.0f;
             set.selk_hi &= (uint8_t)~64u;
         }
-        app_say("SUB DRIVE", l->fx == KFX_DRIVE ? "ON" : "OFF");
-        changed_kick();
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+        ksw_say("SUB DRIVE", l->fx != KFX_DRIVE);
     }
     if (kdn & PAD_BIT(BKF_CHS)) {        /* LOAF BREAKER (0.9.76, FLEXOR: "une nouvelle assignation de touche noire avec
                                           * un on / off pour le chaos"): CHS, a switch: HOME › CHAOS heard or not, its
@@ -1229,10 +1233,7 @@ static void input(void)
                                           * switch: the kick's PRE EQ (PRE L, PRE M, PRE H) flat or back, nothing changed */
         kick_px_t *x = kpx_at(set.kslot);
         x->xoff ^= 2u;
-        changed_kick();
-        set_dirty = 1u;
-        app_say("PRE EQ", x->xoff & 2u ? "OFF" : "ON");
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+        ksw_say("PRE EQ", x->xoff & 2u);
     }
 #if LB_MYK
     if (kdn & PAD_BIT(BKF_MYK))
@@ -1242,10 +1243,7 @@ static void input(void)
                                           * rallumer"): MEQ, as PEQ, the kick's MID EQ flat or back, nothing changed */
         kick_px_t *x = kpx_at(set.kslot);
         x->xoff2 ^= KO2_MEQ;
-        changed_kick();
-        set_dirty = 1u;
-        app_say("MID EQ", x->xoff2 & KO2_MEQ ? "OFF" : "ON");
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+        ksw_say("MID EQ", x->xoff2 & KO2_MEQ);
     }
 #if LB_KM2
     if (kdn & PAD_BIT(BKF_MOD)) {        /* (22 Dec 2026, FLEXOR: "différents modes de kick"): MOD, a switch: the kick's
@@ -1286,9 +1284,7 @@ static void input(void)
                 kick_px_t *x = kpx_at(set.kslot);
                 uint8_t *b = f >= BKF_DEN ? &x->xoff2 : &x->xoff;
                 *b ^= KO_B[f - BKF_HRM];
-                changed_kick();
-                app_say(BKF_LONG[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
-                ui.redraw |= RG_FOOT | RG_BLOCKS;
+                ksw_say(BKF_LONG[f], *b & KO_B[f - BKF_HRM]);
             }
     }
     if (kdn & PAD_BIT(BKF_BRC)) {        /* (29 Nov 2026: BRC, HOME › BRKCORE's MOVE at this bar's end, or the next's) */
@@ -1357,9 +1353,7 @@ static void input(void)
                                           * key switches nothing: held.c says so) */
             x->xoff ^= 1u;               /* (FLEXOR: "un on off qui ne remet pas le sub split à 100hz, juste activation
                                           * désactivation, comme un mute": X FREQ never touched) */
-            changed_kick();
-            set_dirty = 1u;
-            app_say("XSUB", x->xoff & 1u ? "OFF" : "ON");
+            ksw_say("XSUB", x->xoff & 1u);
         }
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1417,16 +1411,12 @@ static void input(void)
     if (kdn & PAD_BIT(BKF_DST)) {        /* LOAF BREAKER: DST, a switch: the kick's DISTO used or not, its amount never
                                           * touched (0.265, FLEXOR: no more 50 % from nothing) */
         set.selk_hi ^= 16u;
-        app_say("DISTO", terror_off ? "OFF" : "ON");
-        changed_kick();
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+        ksw_say("DISTO", terror_off);
     }
     if (kdn & PAD_BIT(BKF_DRV)) {        /* LOAF BREAKER (0.9.43, FLEXOR): DRV, a switch: the kick's DRIVE (INTENSITY)
                                           * used or not, its amount never touched (as DST) */
         set.selk_hi ^= 32u;
-        app_say("DRIVE", drive_off ? "OFF" : "ON");
-        changed_kick();
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+        ksw_say("DRIVE", drive_off);
     }
     {                                    /* LOAF BREAKER (0.9.48, FLEXOR): X2, the kicks doubled (a kick on every odd step
                                           * of a bar with kicks); 0.9.55, FLEXOR: X4 (every step) and TRI (8th-note
