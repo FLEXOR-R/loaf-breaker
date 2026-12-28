@@ -98,6 +98,7 @@ BRK_COLD static void go(int32_t to, float v)
 {
     s.b = s.live ? (float)s.w : s.a;     /* (what comes in: the line where it writes) */
     s.bv = s.live ? 1.0f : s.v;
+    s.jump |= s.xf > 0;                  /* (a seam cut short) */
     s.xf = s.run ? FD : 0;               /* (the first: s.g brings it in) */
     s.a = (float)wr(to);
     s.v = v;
@@ -248,7 +249,8 @@ BRK_COLD static void piece(float spb)
         j = wr(s.w - s.from);            /* (what is kept) */
         if (!first && kind != KP_RUSH) {
             const int32_t all = s.rec ? N : j - 4 * FD - 4;   /* (the tempo turned down, a beat can be longer than what was kept: that, then silence, not the old sound after it) */
-            const int hush = s.e <= 0.0f;
+            const int hush = s.e < 0.001f;
+            const float was = s.e;
             int32_t h;
             float m = 1.0f;
             s.e = 1.0f;
@@ -272,10 +274,11 @@ BRK_COLD static void piece(float spb)
                 h = h < q - 2 * FD ? h : q - 2 * FD - 8;
                 if (e < h)
                     s.left = h - e;
-                else if (e < h + FD && !hush) {
-                    s.left = h + FD - e;
-                    s.de = s.e / (float)-FD;
-                    s.e = s.de * (float)-s.left;
+                else if (!hush) {
+                    e = h;               /* (from the level it has, wherever the tempo put it) */
+                    s.left = FD;
+                    s.e = was;
+                    s.de = was / (float)-FD;
                 } else
                     s.e = 0.0f;
                 e = (int32_t)((float)e * v);

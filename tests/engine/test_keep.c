@@ -257,6 +257,12 @@ int main(void)
             w = most(w, held(160.0f + (float)(k / 3u) * 5.0f, 0.0f, KP_RUP, 100u, D[k % 3u], 0.02f, 3.95f));
         say("ROLL UP, AMOUNT 100, a bar held: the largest step", w, 0.1f);
     }
+    {   /* a beat gone round, the tempo turned down: it ends in its fade wherever the beat now is (#72) */
+        float w = 0.0f;
+        for (k = 170u; k <= 220u; k += 5u)
+            w = most(w, most(held((float)k, (float)k - 10.0f, KP_REPEAT, 100u, KP_1_4, 0.3f, 6.0f), held((float)k, (float)k - 10.0f, KP_RUP, 50u, KP_1_4, 0.3f, 6.0f)));
+        say("REPEAT, ROLL UP at 1/4, 10 BPM down: the largest step", w, 0.12f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
