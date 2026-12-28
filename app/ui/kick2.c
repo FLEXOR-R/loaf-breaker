@@ -36,14 +36,48 @@ static const char *const K2_SAY[3][K2_MODES] = {
      "ROUGH ON THE HIT", "TWICE, LIKE A FLAM"},
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 #if LB_KM3
-/* (27 Dec 2026, the second round) LAST's characters (dsp/kick.h KLC_*), and what is heard */
-#if LB_KTN
-static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE", "TORN"},
-    {"THE LOWS PUSH IT", "BREATHES WITH THE SUB", "IT BREAKS UP"}};
-#else
-static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE"}, {"THE LOWS PUSH IT", "BREATHES WITH THE SUB"}};
+/* (27 and 28 Dec 2026, the second and third rounds) two knobs that pick a sound in a list, a detent each: LAST's TYPE (lch, dsp/kick.h KLC_*) and
+ * MOVE, TAIL's END K4 (mov, KICK_MV + 3 x which + place, kick.c mv_over): the byte saved, its name, what is heard. A byte that is no line's (another
+ * firmware's, one taken out: app/lb_custom.h) is the list's first */
+enum { K2_LX = 2 + LB_K4_TORN + LB_K4_RIPS, K2_LN = K2_LX + LB_K4_MOVE + 2 * LB_K4_SLAM + 2 * LB_K4_STROKES + LB_K4_CLIMB + LB_K4_332 };   /* (MOVE's
+                                          * first line; how many) */
+static const struct { const char *name, *say; uint32_t v; } K2_LIST[K2_LN] = {
+    {"ROUND", "THE LOWS PUSH IT", KLC_ROUND},
+    {"PULSE", "BREATHES WITH THE SUB", KLC_PULSE},
+#if LB_K4_TORN
+    {"TORN", "STICKS, THEN JUMPS", KLC_TORN},
 #endif
-static uint32_t k2_lch(void) { uint32_t c = k2_at(set.kslot)->lch; return c < KLC_N ? c : 0u; }
+#if LB_K4_RIPS
+    {"RIPS", "CRACKS UP TO THE NEXT", KLC_RIPS},
+#endif
+#if LB_K4_MOVE
+    {"OFF", "THE KICK AS IT WAS", 0u},
+#endif
+#if LB_K4_SLAM
+    {"SLAM 1/2", "DIRT GONE, THEN BACK", KICK_MV},
+    {"SLAM 3/4", "DIRT GONE, BACK LATER", KICK_MV + 2u},
+#endif
+#if LB_K4_STROKES
+    {"STROKES 3", "THREE HITS OF DIRT", KICK_MV + 3u},
+    {"STROKES 4", "FOUR HITS OF DIRT", KICK_MV + 4u},
+#endif
+#if LB_K4_CLIMB
+    {"CLIMB", "THE SUB BREAKS UP", KICK_MV + 8u},
+#endif
+#if LB_K4_332
+    {"3+3+2", "TWO BLOWS, UNEVEN", KICK_MV + 9u},
+#endif
+};
+#define K2_LISTS(id) ((id) == K2_LCH || (LB_K4_MOVE && (id) == K2_MOVE))
+static uint8_t *k2_lb(uint32_t id) { kick_src_t *s = k2_at(set.kslot); return LB_K4_MOVE && id == K2_MOVE ? &s->mov : &s->lch; }
+static uint32_t k2_line(uint32_t id)
+{
+    uint32_t i, e, a = LB_K4_MOVE && id == K2_MOVE ? K2_LX : 0u;
+    for (i = a, e = a ? K2_LN : K2_LX; i < e; i++)
+        if (K2_LIST[i].v == *k2_lb(id))
+            return i;
+    return a;
+}
 #endif
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
@@ -111,18 +145,10 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
     return id == K2_COL ? &s->col : id == K2_LAST ? &s->last : id == K2_ROLL ? &s->roll : id == K2_AIR ? &s->air : 0;
 }
 #if LB_KM3
-/* the two that go both ways from an OFF in their middle, -100 .. 100, 2 a detent, a moment there. EVOLVE (LAST's K3; dsp/kick.c la_out_of): right
- * LAST comes in along the tail, left it is the hit's alone. MOVE (TAIL's END K4; mv_make): right the dirt leaves and comes back before the
- * next beat, from KICK_MOVE_LOW on the lows too; left the growl opens into separate knocks */
-static uint8_t *k2_two(uint32_t id) { kick_src_t *s = k2_at(set.kslot); return id == K2_EVO ? &s->evo : LB_KMV && id == K2_MOVE ? &s->mov : 0; }
-static int32_t k2_way(uint32_t id) { int32_t v = (int8_t)*k2_two(id); return v < -100 || v > 100 ? 0 : v; }   /* (past them: another firmware's) */
-static const char *k2_way_say(uint32_t id)
-{
-    int32_t v = k2_way(id);
-    return !LB_KMV || id == K2_EVO ? (!v ? "LAST ALL ALONG" : v > 0 ? "LAST ON THE TAIL ONLY" : "LAST ON THE HIT ONLY") :
-           !v ? "THE KICK AS IT WAS" : v < 0 ? "KNOCKS, FURTHER APART" : v > KICK_MOVE_LOW ? "THE LOWS GO TOO" : "DIRT LEAVES, RETURNS";
-}
-#define K2_STOPS(id) ((id) == K2_END || (id) == K2_EVO || (LB_KMV && (id) == K2_MOVE))     /* (a turn stops at their OFF) */
+/* EVOLVE (LAST's K3; dsp/kick.c la_out_of) goes both ways from an OFF in its middle, -100 .. 100, 2 a detent, a moment there: right LAST comes in
+ * along the tail, left it is the hit's alone */
+static int32_t k2_evo(void) { int32_t v = (int8_t)k2_at(set.kslot)->evo; return v < -100 || v > 100 ? 0 : v; }   /* (past them: another firmware's) */
+#define K2_STOPS(id) ((id) == K2_END || (id) == K2_EVO)     /* (a turn stops at their OFF) */
 #else
 #define K2_STOPS(id) ((id) == K2_END)
 #endif
@@ -196,13 +222,13 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
 #if LB_KM3
-    if (id == K2_LCH) {
-        text_cat(t, K2_LCHN[0][k2_lch()]);
+    if (K2_LISTS(id)) {
+        text_cat(t, K2_LIST[k2_line(id)].name);
         return;
     }
-    if (k2_two(id)) {
-        int32_t n = k2_way(id);
-        text_cat(t, !n ? "OFF" : !LB_KMV || id == K2_EVO ? (n > 0 ? "TAIL " : "HIT ") : n > 0 ? "SWELL " : "KNOCKS ");
+    if (id == K2_EVO) {
+        int32_t n = k2_evo();
+        text_cat(t, !n ? "OFF" : n > 0 ? "TAIL " : "HIT ");
         if (n)
             int_text(n < 0 ? -n : n, t + text_n(t));
         return;
@@ -292,15 +318,19 @@ static float k2_norm(uint32_t id)
         return (float)k2_mode(id - K2_MSUB) / (float)(K2_MN[id - K2_MSUB] - 1u);
 #if LB_KM3
     if (id == K2_LCH)
-        return (float)k2_lch() * (1.0f / (float)(KLC_N - 1));
+        return (float)k2_line(id) * (1.0f / (float)(K2_LX - 1));
+#if LB_K4_MOVE
+    if (id == K2_MOVE)
+        return (float)(k2_line(id) - K2_LX) * (1.0f / (float)(K2_LN - K2_LX - 1));
+#endif
 #endif
     if (id >= K2_N)
         return 0.0f;                     /* (a function's empty knob) */
     if (id == K2_END)
         return s->air ? (float)s->air * 0.01f : (float)klab.cur.end * (1.0f / (float)KICK_END_MAX);
 #if LB_KM3
-    if (k2_two(id))
-        return 0.5f + 0.005f * (float)k2_way(id);
+    if (id == K2_EVO)
+        return 0.5f + 0.005f * (float)k2_evo();
 #endif
     return mk_norm(id);
 }
@@ -368,9 +398,9 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
         return;
     }
 #if LB_KM3
-    if (k2_two(id)) {
-        int32_t v = k2_way(id), n = clamp(v + d * 2, -100, 100);
-        *k2_two(id) = (uint8_t)(v && (v > 0) != (n > 0) ? 0 : n);
+    if (id == K2_EVO) {
+        int32_t v = k2_evo(), n = clamp(v + d * 2, -100, 100);
+        s->evo = (uint8_t)(v && (v > 0) != (n > 0) ? 0 : n);
         return;
     }
 #endif
@@ -409,10 +439,10 @@ static void k2_turn(uint32_t id, int32_t d)
             k2_mode_set(w, (uint32_t)n);
         app_say(K2_MODE[w][n], K2_SAY[w][n]);
 #if LB_KM3
-    } else if (id == K2_LCH) {
-        int32_t n = clamp((int32_t)k2_lch() + (d > 0 ? 1 : -1), 0, KLC_N - 1);
-        k2_cur()->lch = (uint8_t)n;
-        app_say(K2_LCHN[0][n], K2_LCHN[1][n]);
+    } else if (K2_LISTS(id)) {
+        int32_t a = id == K2_LCH ? 0 : K2_LX, n = clamp((int32_t)k2_line(id) + (d > 0 ? 1 : -1), a, a ? K2_LN - 1 : K2_LX - 1);
+        *k2_lb(id) = (uint8_t)K2_LIST[n].v;
+        app_say(K2_LIST[n].name, K2_LIST[n].say);
 #endif
     } else {
         if (!k2_name(id)[0])
@@ -425,9 +455,10 @@ static void k2_turn(uint32_t id, int32_t d)
             k2_turn_in(id, 0, d);
         k2_value(id, t);
 #if LB_KM3
-        if (k2_two(id)) {                /* (what it does, said with it) */
+        if (id == K2_EVO) {              /* (what it does, said with it) */
+            int32_t n = k2_evo();
             if (!sk_quiet)
-                app_say(t, k2_way_say(id));
+                app_say(t, !n ? "LAST ALL ALONG" : n > 0 ? "LAST ON THE TAIL ONLY" : "LAST ON THE HIT ONLY");
         } else if (id == K2_COL && k2_tt() && !k2_tmp() && !k2_cur()->col) {
             if (!sk_quiet)
                 app_say("COLOUR 0%", "LEFT: IN THE TEMPO");

@@ -34,7 +34,7 @@ static const uint8_t KN[KD_N][4] = {
     {K_(19, 1), K_(19, 2), K_(20, 2), K_(20, 3)},   /* BASS */
     {K_(5, 1), K_(5, 2), K_(5, 3), K_(5, 4)},       /* GRIT */
     {K_(28, 1), K_(29, 4), K_(29, 3), K_(1, 3)},    /* TAIL */
-#if LB_KMV
+#if LB_K4_MOVE
     {K_(28, 4), K_(29, 1), K_(29, 2), K_MOVE},      /* END */
 #else
     {K_(28, 4), K_(29, 1), K_(29, 2), K_NO},        /* END */
@@ -572,7 +572,7 @@ static float kp_norm(uint32_t p, uint32_t k)
                                   K_(36, 1), K_(38, 1), K_(49, 2), K_(40, 1), K_(41, 1), K_(42, 1), K_(40, 4), K_(51, 3), K_(46, 3),
                                   K_(15, 3), K_(16, 1), K_(46, 2), K_(15, 4),
 #if LB_KM3
-                                  K_EVO, K_MOVE,
+                                  K_EVO,
 #endif
                                   K_O + 2u};
     uint32_t a = kp_addr(p, k), i;
@@ -852,7 +852,7 @@ static uint32_t kp_ear(void)             /* the kick in hand as it sounds, stopp
                                           * GLUE's LAST after it (not its two effects): the samples' signature */
 {
     static const uint16_t AT[1] = {0u};
-    float b[256], st[LB_KM3 ? 19 : 16] = {0.0f};
+    float b[256], st[LB_K4_TEAR ? 24 : LB_KM3 ? 19 : 16] = {0.0f};
     uint32_t h = 0u, i;
     kick_apply();
     kick_pitches(0);                     /* (what app_render gives with each block: its own arrays, gone with it) */

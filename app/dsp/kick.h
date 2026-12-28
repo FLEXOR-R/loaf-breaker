@@ -153,13 +153,14 @@ typedef struct {
     int8_t dark;                         /* DARK / RAW, -100..100 (0 the kick as it is) */
     uint8_t fix;                         /* KICK_FIX_*: a bit a repaired knob this kick uses (0 as ever) */
 #if LB_KM3
-#define KICK_MOVE_LOW 42                 /* (.mov past it: the lows leave too) */
 #define KICK_TMP_N 6u
     /* (27 Dec 2026, the second round; the four bytes left free, 0 in every save: each at 0 is nothing, bit for bit) */
     uint8_t evo;                         /* LAST's EVOLVE, an int8_t: 1..100 it comes along the kick, -1..-100 it leaves (kick.c la_out_of) */
     uint8_t lch;                         /* LAST's TYPE, KLC_* */
     uint8_t tmp;                         /* REESE, GRAVEL on the tempo: 1 .. KICK_TMP_N, COLOUR's places left of its 0 % (0 and any other: none) */
-    uint8_t mov;                         /* MOVE, an int8_t, -100..100 (kick.c mv_make) */
+    uint8_t mov;                         /* MOVE, what the tail does up to the next kick: KICK_MV + 3 x which + place (kick.c mv_over), LB_KM4;
+                                          * -100..100 was the second round's: kept, not heard */
+#define KICK_MV 101u
 #else
     uint8_t rsv[4];
 #endif
@@ -174,12 +175,9 @@ float kick_knocks(uint32_t col);         /* (24 Dec 2026) CRACKLE's COLOUR: its 
 /* MOTEUR 2: hit */
 #include "brk.h"
 #if LB_KM3
-enum { KLC_ROUND, KLC_PULSE,
-#if LB_KTN
-       KLC_TORN,
-#endif
-       KLC_N };   /* LAST's characters (lch) */
-#define KICK_LAST_ST 9u                  /* (what kick_last_on keeps: floats) */
+enum { KLC_ROUND, KLC_PULSE, KLC_TORN, KLC_RIPS, KLC_N };   /* LAST's characters (lch); .. those that are there */
+#define KLC_HAS(c) ((c) < KLC_N && ((3u | LB_K4_TORN << KLC_TORN | LB_K4_RIPS << KLC_RIPS) >> (c) & 1u))
+#define KICK_LAST_ST (LB_K4_TEAR ? 14u : 9u)                  /* (what kick_last_on keeps: floats) */
 #else
 #define KICK_LAST_ST 3u
 #endif
