@@ -132,3 +132,4 @@ undoreset                # (RESET, EVERYTHING: SEL + SAVE on KICK KEYS brings no
 hitgone                  # (a SNARE out of a break that has none, or that is gone: its page says NONE, GONE; the CUSTOM BLACK alone)
 splitcards               # (HOME, SPLIT: its cards are the new break's as soon as it changes, playing)
 dubthen                  # (ECHO OUT, SCRATCH, RUSH once a DUB's echo has died away: at once; the CUSTOM BLACK alone)
+followroll               # (FOLLOW pressed over a held roll: no kick before the roll's next repeat; the CUSTOM BLACK alone)

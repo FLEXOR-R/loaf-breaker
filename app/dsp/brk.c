@@ -2299,8 +2299,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         }
     play:
 #if LB_FX2
-        if (hs_new && ovl_live(OV_FOLLOW, LV_KICK))   /* (a roll's, a ratchet's repeat: the kick goes with it) */
-            hs_put(b, i);
+        if (hs_new) {                    /* (a roll's, a ratchet's repeat: the kick goes with it; 28 Dec 2026: FOLLOW off, forgotten, or it came as
+                                          * FOLLOW was pressed) */
+            if (ovl_live(OV_FOLLOW, LV_KICK))
+                hs_put(b, i);
+            else
+                hs_new = 0u;
+        }
 #endif
         {
             float fxp = 0.0f;            /* the pads' own pitch: the roll's ramp, the freeze's offset */
