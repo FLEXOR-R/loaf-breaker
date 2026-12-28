@@ -102,3 +102,4 @@ linkback                 # (LINK back to PATTERN in the last bar: the next patte
 linkfree                 # (LINK to PATTERN and back to FREE in one bar: what plays stays)
 droppickown              # (a BRK SEQ pattern picked in a build: the drop's pattern's own, not the build's)
 loadreset                # (REC + PRESETS after a RESET: AS IT WAS is what is there now)
+resetscene               # (RESET, EVERYTHING: the patterns' own kick and break, the chains' THEN)

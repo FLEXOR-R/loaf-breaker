@@ -284,11 +284,10 @@ static void reset_all(void)
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
     memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */
+    memset(kfxm.sck, 0, sizeof kfxm - offsetof(kfxm_t, sck));   /* (28 Dec 2026: each pattern's own KICK and BREAK, the chains' THEN: they outlived it; to its
+                                          * end: the CUSTOM BLACK's fourth row, EFFECTS 2's K3) */
 #if LB_MYK
     my_clear();
-#endif
-#if LB_BK4
-    memset(kfxm.bk4, 0, sizeof kfxm.bk4);
 #endif
     memset(kfxm.bchn, 0, sizeof kfxm.bchn);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults) */
     memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);   /* (15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
@@ -623,6 +622,7 @@ static void rw_play(void)                /* a much played FM-1: legal values all
     kx2.kkb[1].m[2] ^= 0x0101u, kx2.kkb_sel = 2u;
     kx2.rsv[K16_RSV] = K16_TAG, kx2.rsv[K16_RSV + 1u] = 1u, kx2.rsv[K16_RSV + 2u] = 14u;
     kfxm.spg[1] = 0x5555u, kfxm.spd[0] = 2u, kfxm.spl[0] = 71u, kfxm.spc = 1u, kfxm.bchn[0][0] = 2u;
+    kfxm.sck[2] = 9u, kfxm.scb[2] = 3u, kfxm.cth[0] = 5u;
     for (k = 1; k < NPAT; k++) {
         pats.p[k].lane[LANE_KICK] = (uint16_t)(0x1111u << (k & 3u));
         pats.p[k].lane[LANE_SNARE] = 0x1010u;
