@@ -210,7 +210,7 @@ static void my_word(uint32_t i, uint32_t w)   /* key i's word written, the other
 }
 static void my_put(uint32_t i, uint32_t w)   /* key i is w; held while it changes: what it was lets go, what it is begins */
 {
-    uint32_t dn = my_dn >> i & 1u, same = !((my_w(i) ^ w) & ((w & 7u) == MY_BLACK ? 0x3FFu : 0x7Fu));
+    uint32_t dn = my_dn >> i & 1u, f = my_src(i) == MY_BLACK ? my_bk(i) : BKF_N, same = !((my_w(i) ^ w) & ((w & 7u) == MY_BLACK ? 0x3FFu : 0x7Fu));
     if (!same) {
         my_up(i);
         ts_forget(MY_TS + i);
@@ -218,6 +218,8 @@ static void my_put(uint32_t i, uint32_t w)   /* key i is w; held while it change
     if (!same || !MY_LATCH(w))
         my_lat &= (uint16_t)~(1u << i);
     my_word(i, w);
+    if (f < BKF_N && !bk_has(f))         /* (28 Dec 2026: no key does that function any more: what it had latched lets go, as on ARP's KEYS) */
+        bk_release_all();
     if (dn && !same && (w & 7u) != MY_BLACK)   /* (a function begins at the next press: the knobs would be its own) */
         my_down(i);
     ovl_push();
