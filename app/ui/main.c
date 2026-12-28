@@ -783,6 +783,7 @@ static uint32_t drum_held(void)          /* (28 Dec 2026, sw_put: the drums that
             m |= d ? KDR_BIT[d - 1u] : KDR_ALL;
     return m;
 }
+static int chs_held(void) { return set2.ch[4] & 1u && key_in(BKF_CHS); }   /* (store_all: CHS, LATCH OFF, down: let go, CHAOS is off) */
 KNOB_FN void key_foc(uint32_t f)
 {
     ui.pad_focus = (int8_t)f;

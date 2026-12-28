@@ -1,0 +1,58 @@
+# #99 (28 Dec 2026, both editions): CHS with K1 LATCH OFF (CHAOS while held): SAVE pressed with the key down, then a power-on: CHAOS is off, as when the key was
+# let go. It was on by itself. With the key up, CHAOS put on by a knob is saved on, whatever LATCH says; latched on, SAVE keeps it.
+master 4096
+wait 4500
+bkput 1 CHS
+key b0 down
+wait 60
+turn K1 -1
+wait 60
+turn K3 10
+wait 60
+key b0 up
+wait 200
+expect chsw 0
+key b0 down
+wait 100
+expect chsw 1
+expect dirty 1
+tap SAVE
+wait 300
+expect chsw 1
+expect dirty 0
+key b0 up
+wait 200
+expect chsw 0
+reboot
+wait 4500
+expect chsw 0
+# a style picked, no key held: CHAOS on, saved on, LATCH OFF or not
+go CHAOS
+wait 200
+turn PRESET 1 10
+wait 200
+expect chsw 1
+tap SAVE
+wait 300
+reboot
+wait 4500
+expect chsw 1
+key b0 down
+wait 60
+key b0 up
+wait 60
+expect chsw 0
+# a turn of LATCH to ON with the key down: a switch, kept as it is
+key b0 down
+wait 100
+expect chsw 1
+turn K1 1
+wait 60
+tap SAVE
+wait 300
+key b0 up
+wait 200
+expect chsw 1
+reboot
+wait 4500
+expect chsw 1
