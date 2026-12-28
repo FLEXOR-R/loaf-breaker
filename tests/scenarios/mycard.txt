@@ -1,0 +1,32 @@
+# SEL'S CARD ON HOME, MY KEYS (28 Dec 2026; app/ui/main.c sel_own): SEL + REC empties the key in hand, the card says so; on its PERFORM part it
+# clears nothing, and the card says nothing. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/mycard.txt app/build/scenarios
+master 4096
+wait 4500
+go MY_KEYS
+wait 300
+tapkey w5
+wait 1500
+press SEL
+wait 1500
+release SEL
+wait 300
+texts
+tap SEL
+wait 700
+expect_text CLEAR THIS
+expect_text KEY
+shot mycard.png
+tap SEL
+wait 700
+go MY_PERFORM
+wait 300
+press SEL
+wait 1500
+release SEL
+wait 300
+texts
+tap SEL
+wait 700
+expect_text HOLD SEL AND:
+expect_no_text CLEAR THIS
