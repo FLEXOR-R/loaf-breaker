@@ -183,7 +183,7 @@ static void reset_do(uint32_t w)
     } else if (w == RST_KEYS) {          /* ARP's pages, the white keys, HOME K4, the screen and the lights */
         uint8_t *b = set.bkeys.bk, h = b[BK_BHALF], q = b[BK_BROLL];
         bk_release_all();                /* (what a key had latched lets go: it may have no key any more) */
-        drum_mute = kbrk_hold = 0u;
+        drum_mute = 0u;
         ovl_latched = 0u;
         def_keys();
         b[BK_BHALF] = h;                 /* (BREAK TIME, a drop's break: among the keys' bytes, not theirs) */
@@ -315,7 +315,6 @@ static void reset_all(void)
                                           * 2026: whole, FLEXOR LAYOUT's mark with them: its own again below) */
     kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = 0u;   /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
     kk_lat = kk_cn = 0u;                 /* (its LATCH off, no key in its CHAIN) */
-    kbrk_hold = 0u;
     kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
     kmem_extras();                       /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole) */
     kx_all();                            /* (every kick's knobs as they start) */

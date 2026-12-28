@@ -208,9 +208,13 @@ static uint32_t ov_lit(const brk_status_t *st) { (void)st; return ovl_held | ovl
 /* ARP, KEYS (24 Dec 2026: one tab for the three pages of before, its parts): what each black key does alone (PLAIN), with SEL (SEL +) and with REC
  * (REC +). Its bytes, 0.9.138's: the plain ones set.bkeys.bk[2..12] (1 + them here), SEL's kx2.selk, REC's rl_at, OCT-'s and OCT+'s set2.oct; a
  * 0 on SEL + and REC +: the key's own */
-static void bk_release_all(void)         /* (the layout changes: whatever a key had on lets go) */
+static void bk_release_all(void)         /* (the layout has changed: whatever a key had on lets go) */
 {
     uint32_t i;
+    for (i = 0; i < 3u; i++)             /* (28 Dec 2026: a drum no key can switch any more, KILL BREAK below: they stayed out for good, on SAVE too) */
+        if (!bk_has(BKF_KDR) && !bk_has(BKF_KSN + i))
+            drum_mute &= (uint8_t)~KDR_BIT[i];
+    kbrk_hold = 0u;
     for (i = 0; i < BRK_NPADS; i++)
         brk_pad((int)i, 0);
     roll_held = 0xFFu;
@@ -355,7 +359,6 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     uint8_t *w = kx2.px_rsv;
     if (n == bk_preset())
         return;
-    bk_release_all();
     if (n != BKP_CUSTOM) {
         if (w[0] != FLAY_PTAG && w[0] != FLAY_PTAG + 1u)
             w[1] = (uint8_t)(O2_KEEP(O2_YOURS, arpk_fx(FLAY_KA)) | O2_KEEP(O2_YOURS + 1u, arpk_fx(FLAY_KB)) << 4);
@@ -372,6 +375,7 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     set.bkeys.bk[1] = (uint8_t)n;
     flexor_lay_fix(1);
     lay_fx(n);
+    bk_release_all();
     set_dirty = 1u;
 }
 static void bk_custom_of(void)           /* a ready layout edited: YOURS from here, its copy (0.9.78: FLEXOR LAYOUT's three layers) */
@@ -491,10 +495,10 @@ static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint
 }
 static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p does v */
 {
-    bk_release_all();
     if (j < 11u && (!p || ((!LB_BK4 || p < 3u) && ky_all3())))
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
+    bk_release_all();
     set_dirty = 1u;
 }
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */

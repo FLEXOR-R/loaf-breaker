@@ -306,3 +306,4 @@ buildsave                # (SAVE in a build that has its own kick: the kick befo
 revtail                  # (REV BASS on a CLEAN tail over before the beat: NOT HEARD, and why)
 onetwo                   # (a step's CHANCE 1:2: PLAY begins with it, each time)
 arplayer                 # (an ARP key with SEL: its LATCH; a plain one under its own SEL function)
+latchfree                # (KILL BREAK, the drums' switches: they let go when no key does them any more; DRV on SEL + OCT- alone)
