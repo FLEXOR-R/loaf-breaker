@@ -37,7 +37,7 @@ static const char *const K2_SAY[3][K2_MODES] = {
     {"THE CLICK, IN THE DIRT", "A KNOCK ON TOP", "A DRY SNAP ON TOP", "THE BREAK'S KICK", "THE BREAK'S SNARE"}};
 #if LB_KM3
 /* (27 and 28 Dec 2026, the second and third rounds) two knobs that pick a sound in a list, a detent each: LAST's TYPE (lch, dsp/kick.h KLC_*) and
- * MOVE, TAIL's END K4 (mov, KICK_MV + 3 x which + place, kick.c mv_over): the byte saved, its name, what is heard. A byte that is no line's (another
+ * MOVE, TAIL's END K4 (mov, KICK_MV + KMV_*, kick.c mv_over): the byte saved, its name, what is heard. A byte that is no line's (another
  * firmware's, one taken out: app/lb_custom.h) is the list's first */
 enum { K2_LX = 2 + LB_K4_TORN + LB_K4_RIPS, K2_LN = K2_LX + LB_K4_MOVE + 2 * LB_K4_SLAM + 2 * LB_K4_STROKES + LB_K4_CLIMB + LB_K4_332 };   /* (MOVE's
                                           * first line; how many) */
@@ -54,18 +54,18 @@ static const struct { const char *name, *say; uint32_t v; } K2_LIST[K2_LN] = {
     {"OFF", "THE KICK AS IT WAS", 0u},
 #endif
 #if LB_K4_SLAM
-    {"SLAM 1/2", "DIRT GONE, THEN BACK", KICK_MV},
-    {"SLAM 3/4", "DIRT GONE, BACK LATER", KICK_MV + 2u},
+    {"SLAM 1/2", "DIRT GONE, THEN BACK", KICK_MV + KMV_SLAM},
+    {"SLAM 3/4", "DIRT GONE, BACK LATER", KICK_MV + KMV_SLAM + 1u},
 #endif
 #if LB_K4_STROKES
-    {"STROKES 3", "THREE HITS OF DIRT", KICK_MV + 3u},
-    {"STROKES 4", "FOUR HITS OF DIRT", KICK_MV + 4u},
+    {"STROKES 3", "THREE HITS OF DIRT", KICK_MV + KMV_STROKES},
+    {"STROKES 4", "FOUR HITS OF DIRT", KICK_MV + KMV_STROKES + 1u},
 #endif
 #if LB_K4_CLIMB
-    {"CLIMB", "THE SUB BREAKS UP", KICK_MV + 8u},
+    {"CLIMB", "THE SUB BREAKS UP", KICK_MV + KMV_CLIMB},
 #endif
 #if LB_K4_332
-    {"3+3+2", "TWO BLOWS, UNEVEN", KICK_MV + 9u},
+    {"3+3+2", "TWO BLOWS, UNEVEN", KICK_MV + KMV_332},
 #endif
 };
 #define K2_LISTS(id) ((id) == K2_LCH || (LB_K4_MOVE && (id) == K2_MOVE))
