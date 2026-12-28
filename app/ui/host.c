@@ -200,7 +200,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         bk_custom_of();
         *ky_at(l, k) = (uint8_t)(f + (l != 0u));
-        set_dirty = 1u;
+        dirty();
         return 1;
     }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */
@@ -236,7 +236,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         char w[96];
         snprintf(w, sizeof w, "%s", strstr(plat_host_line, "tw") + 3);
         w[strcspn(w, "\r\n")] = 0;
-        printf("TW %d %d %d %s\n", (int)text_w(&FONT_XS, w), (int)text_w(&FONT_T, w), (int)text_w(&FONT_B, w), w);
+        printf("TW %d %d %d %s\n", (int)w_xs(w), (int)w_t(w), (int)w_b(w), w);
         return 1;
     }
     if (!strcmp(cmd, "pix")) {           /* pix keep: the picture between the tabs and what is under it (pg_top .. pg_end) as the screen
@@ -584,12 +584,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         uint32_t p;
         if (!f)
             return 1;
-        fprintf(f, "== KICK %u (preset %u) DST %s DRV %s SUB FX %s XSB %s PEQ %s\n", set.kslot % KICK_MEMS + 1u,
+        fprintf(f, "== KICK %u (preset %u) DST %s DRV %s SUB FX %s XSB %s PEQ %s\n", ks_now() + 1u,
                 (unsigned)kpre_mem(set.kslot), terror_off ? "OFF" : "on", drive_off ? "OFF" : "on",
-                subfx_off ? "OFF" : "on", kpx_at(set.kslot)->xoff & 1u ? "MUTED" : "on",
-                kpx_at(set.kslot)->xoff & 2u ? "FLAT" : "on");
-        if (kpx_at(set.kslot)->xo)
-            fprintf(f, "   X FREQ kept: %u HZ\n", 40u + 5u * (kpx_at(set.kslot)->xo - 1u));
+                subfx_off ? "OFF" : "on", kpx_now()->xoff & 1u ? "MUTED" : "on",
+                kpx_now()->xoff & 2u ? "FLAT" : "on");
+        if (kpx_now()->xo)
+            fprintf(f, "   X FREQ kept: %u HZ\n", 40u + 5u * (kpx_now()->xo - 1u));
 #if LB_KM3
         {                                /* (27 Dec 2026: the second round's four bytes, said until a page has them) */
             const kick_src_t *s = k2_cur();
@@ -634,7 +634,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
     }
     if (!strcmp(cmd, "kbytes")) {        /* kbytes: the kick selected whole, every byte ("kb I AT HEX": store I, 24 bytes a line
                                           * at the most; its FX section and its switches last); kbytes I AT HEX: put back, heard at once */
-        uint32_t i, j, k = set.kslot % KICK_MEMS, one = a[0] >= '0' && a[0] <= '9';
+        uint32_t i, j, k = ks_now(), one = a[0] >= '0' && a[0] <= '9';
         kfx_put(k);
         for (i = one ? (uint32_t)atoi(a) : 0u; i < (one ? (uint32_t)atoi(a) + 1u : MS_N + 2u) && i < MS_N + 2u; i++) {
             uint8_t *l = i < MS_N ? mk_live(i) : i == MS_N ? (uint8_t *)&kfxm.k[k] : &set.selk_hi;
@@ -710,7 +710,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         kq_b[0] = (uint8_t)w[0], kq_b[1] = (uint8_t)w[1], me_band = (uint8_t)w[2], mr_at = (uint8_t)mr;
         ui = u;
         changed_kick();
-        printf("%s kreach: KICK %u, %u settings%s\n", bad ? "FAIL" : "  ok", (unsigned)(set.kslot % KICK_MEMS + 1u), (unsigned)tot, bad ? ", some no card moves" : "");
+        printf("%s kreach: KICK %u, %u settings%s\n", bad ? "FAIL" : "  ok", (unsigned)(ks_now() + 1u), (unsigned)tot, bad ? ", some no card moves" : "");
         host_fails += (int)bad;
         return 1;
     }
@@ -747,7 +747,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             static const char *const SWN[12] = {"hrm", "scr", "sck", "d+", "wrk", "mbd", "den", "pnc", "grt", "clk", "meq", "mod"};
             static const uint8_t SWB[12] = {KO_HRM, KO_SCR, KO_SCK, KO_DPL, KO_WRK, KO_MBD, KO2_DEN, KO2_PNC, KO2_GRT, KO2_CLK,
                                             KO2_MEQ, KO2_MOD};
-            kick_px_t *x = kpx_at(set.kslot);
+            kick_px_t *x = kpx_now();
             uint32_t j;
             for (j = 0; j < 12u; j++)
                 if (!strcmp(a + 3, SWN[j])) {
@@ -755,7 +755,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                     *f = (uint8_t)((*f & ~SWB[j]) | (n ? 0u : SWB[j]));
                 }
         } else if (!strcmp(a, "sw.xsb") || !strcmp(a, "sw.peq")) {   /* (XSB / PEQ: 1 heard, 0 off) */
-            kick_px_t *x = kpx_at(set.kslot);
+            kick_px_t *x = kpx_now();
             uint8_t m = a[3] == 'x' ? 1u : 2u;
             x->xoff = (uint8_t)((x->xoff & ~m) | (n ? 0u : m));
         } else if (!strncmp(a, "wv.", 3)) {   /* (9 Dec 2026: DISTO's wavetable, wv.pos 0..80, wv.table 0..3, wv.scan
@@ -766,32 +766,32 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 dt_set((uint32_t)clamp(n, 0, (int32_t)KICK_WT_TABLES - 1), dt_pos());
             else {
                 dt_set(dt_table(), dt_pos());
-                kwv_at(set.kslot)->scan = (int8_t)clamp(n, -70, 70);
+                kwv_now()->scan = (int8_t)clamp(n, -70, 70);
             }
 #if LB_KM2
         } else if (!strcmp(a, "crk")) {        /* (22 Dec 2026: the CRACK key as pressed, its AMOUNT; 0 off) */
-            k2_crk = (uint8_t)clamp(n, 0, 100);
+            k2_crk = (uint8_t)c100(n);
             changed_kick();
         } else if (!strncmp(a, "src.", 4)) {   /* (22 Dec 2026, MOTEUR 2: src.sub|punch|hit N; src.col, src.p0..3, src.h0..3,
                                           * src.sc0..2, src.last|roll|air 0..100; src.dark -100..100; src.fix) */
-            kick_src_t *m = k2_at(set.kslot);
+            kick_src_t *m = k2_now();
             if (!strcmp(a, "src.sub")) m->sub = (uint8_t)n;
             else if (!strcmp(a, "src.punch")) m->punch = (uint8_t)n;
             else if (!strcmp(a, "src.hit")) m->hit = (uint8_t)n;
-            else if (!strncmp(a, "src.sc", 6) && a[6] >= '0' && a[6] <= '2') m->sc[a[6] - '0'] = (uint8_t)clamp(n, 0, 100);
-            else if (!strcmp(a, "src.last")) m->last = (uint8_t)clamp(n, 0, 100);
-            else if (!strcmp(a, "src.roll")) m->roll = (uint8_t)clamp(n, 0, 100);
-            else if (!strcmp(a, "src.air")) m->air = (uint8_t)clamp(n, 0, 100);
+            else if (!strncmp(a, "src.sc", 6) && a[6] >= '0' && a[6] <= '2') m->sc[a[6] - '0'] = (uint8_t)c100(n);
+            else if (!strcmp(a, "src.last")) m->last = (uint8_t)c100(n);
+            else if (!strcmp(a, "src.roll")) m->roll = (uint8_t)c100(n);
+            else if (!strcmp(a, "src.air")) m->air = (uint8_t)c100(n);
             else if (!strcmp(a, "src.dark")) m->dark = (int8_t)clamp(n, -100, 100);
             else if (!strcmp(a, "src.fix")) m->fix = (uint8_t)n;
-            else if (!strcmp(a, "src.col")) m->col = (uint8_t)clamp(n, 0, 100);
+            else if (!strcmp(a, "src.col")) m->col = (uint8_t)c100(n);
 #if LB_KM3                                /* (27 Dec 2026: src.evo, src.lch, src.tmp, src.mov, the byte as it is, -128..255) */
             else if (!strcmp(a, "src.evo")) m->evo = (uint8_t)n;
             else if (!strcmp(a, "src.lch")) m->lch = (uint8_t)n;
             else if (!strcmp(a, "src.tmp")) m->tmp = (uint8_t)n;
             else if (!strcmp(a, "src.mov")) m->mov = (uint8_t)n;
 #endif
-            else (a[4] == 'p' ? m->p : m->h)[a[5] & 3] = (uint8_t)clamp(n, 0, 100);
+            else (a[4] == 'p' ? m->p : m->h)[a[5] & 3] = (uint8_t)c100(n);
         } else if (!strncmp(a, "make.", 5)) {  /* (MAKE's K1, K2, K4 at place N: make.base, make.dirt, make.dice) */
             uint32_t id = a[5] == 'b' ? K2_BASE : a[6] == 'i' && a[7] == 'r' ? K2_DIRT : K2_DICE;
             int32_t g, c;
@@ -801,7 +801,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         } else if (!strncmp(a, "me.", 3) && a[3] && (a[3] == 'p' || a[3] == 'c' || a[3] == 'o' ||
                                                       (a[4] >= '0' && a[4] <= '3'))) {   /* (19 Dec 2026: the MID EQ's
                                           * me.gN / me.fN / me.qN, GLUE's me.push / me.clip / me.out; the raw values) */
-            kick_me_t *m = kme_at(set.kslot);
+            kick_me_t *m = kme_now();
             uint32_t j = (uint32_t)(a[4] - '0') & 3u;
             if (a[3] == 'g')
                 m->g[j] = (int8_t)clamp(n, -KICK_ME_DB, KICK_ME_DB);
@@ -816,13 +816,13 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             else
                 m->out = (int8_t)clamp(n, -24, 12);
         } else if (!strncmp(a, "wr.", 3)) {   /* (2 Dec 2026: WRECK, wr.type 0..8, wr.amt / wr.tone / wr.mix 0..100) */
-            kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
+            kick_wr_t *w = &set2.kwr[ks_now()];
             uint8_t *f = a[3] == 't' && a[4] == 'y' ? &w->type : a[3] == 'a' ? &w->amt : a[3] == 't' ? &w->tone : &w->mix;
             *f = (uint8_t)clamp(n, 0, f == &w->type ? KICK_WR_N - 1 : 100);
         } else if (!strncmp(a, "ps.", 3) && a[3] && a[4] >= '0' && a[4] <= '3') {   /* (2 Dec 2026: ps.qN the KICK EQ
                                           * shelves' Q (0 LOW, 1 HIGH), ps.hN HARMONICS, ps.eN DRIVE
                                           * ENV (MODE DEPTH TIME TARGET); the raw values) */
-            kick_ps_t *x = &set2.kps[set.kslot % KICK_MEMS];
+            kick_ps_t *x = &set2.kps[ks_now()];
             uint32_t j = (uint32_t)(a[4] - '0');
             if (a[3] == 'q' && j < 2u)
                 x->keq_q[j] = (int8_t)clamp(n, -8, 12);
@@ -831,12 +831,12 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             else if (a[3] == 'e')
                 x->de[j] = (uint8_t)clamp(n, 0, j == 0u ? KICK_DE_MODES - 1 : j == 3u ? 2 : 100);
         } else if (!strcmp(a, "disto"))
-            KICK_TERROR(k) = (uint8_t)clamp(n, 0, 100);
+            KICK_TERROR(k) = (uint8_t)c100(n);
         else if (!strcmp(a, "disto2"))
-            KICK_TERROR2(k) = (uint8_t)clamp(n, 0, 100);
+            KICK_TERROR2(k) = (uint8_t)c100(n);
         else if (!strcmp(a, "dtype")) {  /* (D+ TYPE as an older save holds it: CLASSIC's curve n, untagged) */
             KICK_T_TYPE(k) = (uint8_t)clamp(n, 0, (int32_t)KICK_T_TYPES - 1);
-            memset(kwv_at(set.kslot), 0, sizeof(kick_wv_t));
+            memset(kwv_now(), 0, sizeof(kick_wv_t));
         }
         else if (!strcmp(a, "drive"))
             k->intensity = v * 0.01f;
@@ -850,11 +850,11 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             if (n > 0 && s->wet < 0.05f)
                 s->wet = 1.0f;
         } else if (!strcmp(a, "tdrive"))
-            klab.cur.drive = (uint8_t)clamp(n, 0, 100);
+            klab.cur.drive = (uint8_t)c100(n);
         else if (!strcmp(a, "tmode"))
             klab.cur.mode = (uint8_t)clamp(n, 0, (int32_t)KTM_N - 1);
         else if (!strcmp(a, "tamt"))     /* (0.9.71: SPLIT's time, DIRTY's rise, 0..100) */
-            klab.cur.amt = (uint8_t)clamp(n, 0, 100);
+            klab.cur.amt = (uint8_t)c100(n);
         else if (!strcmp(a, "eqlow") || !strcmp(a, "eqmid") || !strcmp(a, "eqhigh"))
             set.keq[!strcmp(a, "eqlow") ? 0 : !strcmp(a, "eqmid") ? 1 : 2] = 0.5f + v / 24.0f;
         else if (!strcmp(a, "drop") || !strcmp(a, "dshape") || !strcmp(a, "hold"))
@@ -897,7 +897,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                              !strcmp(f, "end") ? &klab.cur.end : !strcmp(f, "filt") ? &klab.cur.filt :
                              !strcmp(f, "ftime") ? &klab.cur.ftime : 0;
                 if (p)
-                    *p = (uint8_t)clamp(n, 0, 100), ok = 1u;
+                    *p = (uint8_t)c100(n), ok = 1u;
             }
             if (!strncmp(a, "t.", 2) || !strncmp(a, "t2.", 3)) {
                 uint8_t *p = !strcmp(a, "t.sub") ? &KICK_T_SUB(k) : !strcmp(a, "t.fizz") ? &KICK_T_FIZZ(k) :
@@ -910,7 +910,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
             }
             if (!strncmp(a, "px.", 3)) { /* (0.9.82: the PRE EQ and SUB SPLIT raw, kick.h kick_px_t: px.low|mid|high dB,
                                           * px.lof|midf|hif semitones, px.q (MID's), px.ql, px.qh (0.9.87), px.xo 0..53, px.sg, px.sdrv, px.sdec) */
-                kick_px_t *x = kpx_at(set.kslot);
+                kick_px_t *x = kpx_now();
                 ok = 1u;
                 if (!strcmp(f, "low") || !strcmp(f, "mid") || !strcmp(f, "high"))
                     x->eq_g[f[0] == 'l' ? 0 : f[0] == 'm' ? 1 : 2] = (int8_t)clamp(n, -KICK_PX_DB, KICK_PX_DB);
@@ -920,8 +920,8 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 else if (!strcmp(f, "ql") || !strcmp(f, "qh")) x->eq_qe[f[1] == 'h'] = (int8_t)clamp(n, -8, 12);
                 else if (!strcmp(f, "xo")) x->xo = (uint8_t)clamp(n, 0, (int32_t)KICK_XO_N);
                 else if (!strcmp(f, "sg")) x->sg = (int8_t)clamp(n, -50, 50);
-                else if (!strcmp(f, "sdrv")) x->sdrv = (uint8_t)clamp(n, 0, 100);
-                else if (!strcmp(f, "sdec")) x->sdec = (uint8_t)clamp(n, 0, 100);
+                else if (!strcmp(f, "sdrv")) x->sdrv = (uint8_t)c100(n);
+                else if (!strcmp(f, "sdec")) x->sdec = (uint8_t)c100(n);
                 else ok = 0;
             }
             if (!ok) {
@@ -930,7 +930,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
                 return 1;
             }
         } else if (!strcmp(a, "csub"))
-            set.csub = (uint8_t)clamp(n, 0, 100);
+            set.csub = (uint8_t)c100(n);
         else {
             printf("  kset: no setting %s\n", a);
             host_fails++;
@@ -1265,7 +1265,7 @@ int app_expect(const char *what, int *got)
     v[216] = (int)ctl.mid_k;
     v[217] = ctl.msent;
     {                                    /* (0.9.82: the kick's PRE EQ and SUB SPLIT) */
-        const kick_px_t *x = kpx_at(set.kslot);
+        const kick_px_t *x = kpx_now();
         v[218] = x->eq_g[0];
         v[219] = x->eq_g[1];
         v[220] = x->eq_g[2];
@@ -1292,7 +1292,7 @@ int app_expect(const char *what, int *got)
     }
     v[236] = set.gate;                   /* (0.9.86: HOME's GATE; ARP › HOME K4's function) */
     v[237] = (int)home_k4();
-    v[235] = kpx_at(set.kslot)->xoff & 1u;   /* (0.9.86: the XSB switch off) */
+    v[235] = kpx_now()->xoff & 1u;   /* (0.9.86: the XSB switch off) */
     v[230] = (int)mo_of();               /* (0.9.85: MOTION: the pattern's, REC, its first lane's function + 1, its steps) */
     v[231] = mo_arm;
     v[232] = mo_cur() ? mo.fn[mo_cur() - 1u][0] : 0;   /* (0.9.86: the motion playing in its chain) */
@@ -1310,9 +1310,9 @@ int app_expect(const char *what, int *got)
         v[241] += rain[i].on;
         v[242] += rain[i].on && rain[i].hop;
     }
-    v[243] = kpx_at(set.kslot)->eq_qe[0];   /* (0.9.87: PRL's and PRH's Q) */
-    v[244] = kpx_at(set.kslot)->eq_qe[1];
-    v[245] = kpx_at(set.kslot)->xoff >> 1 & 1u;   /* (0.9.93: the PEQ switch off) */
+    v[243] = kpx_now()->eq_qe[0];   /* (0.9.87: PRL's and PRH's Q) */
+    v[244] = kpx_now()->eq_qe[1];
+    v[245] = kpx_now()->xoff >> 1 & 1u;   /* (0.9.93: the PEQ switch off) */
     v[246] = (int)rec_bk();              /* (0.9.93: REC MODE BLACK KEYS, REC locked, the key's REC function, REC + K1's,
                                           * black key 1's function as it plays now) */
     v[247] = rm_lock;
@@ -1396,10 +1396,10 @@ int app_expect(const char *what, int *got)
     v[307] = (int)pl_pick();           /* (2 Dec 2026: BRK SEQ's PICK) */
     v[308] = (int)fc_mask;             /* (2 Dec 2026: the foot's cards framed, a bit each) */
     v[306] = (int)ui.shown;            /* (the picture shown over the page: -1 none, a pad, 100 + a key) */
-    v[309] = (int)set2.kwr[set.kslot % KICK_MEMS].type;   /* (2 Dec 2026: WRECK) */
-    v[310] = (int)set2.kwr[set.kslot % KICK_MEMS].amt;
+    v[309] = (int)set2.kwr[ks_now()].type;   /* (2 Dec 2026: WRECK) */
+    v[310] = (int)set2.kwr[ks_now()].amt;
     {                                    /* (2 Dec 2026: the POST stages) */
-        const kick_ps_t *x = &set2.kps[set.kslot % KICK_MEMS];
+        const kick_ps_t *x = &set2.kps[ks_now()];
         const uint8_t *r = (const uint8_t *)x;
         uint32_t j, any = 0u;
         v[311] = x->keq_q[0];
@@ -1422,7 +1422,7 @@ int app_expect(const char *what, int *got)
     v[323] = kil_linked;                 /* (the slot it bypasses now, + 1; 0 none) */
     v[324] = set.clk_in;                 /* (issue #7: 0 OFF, 1 FOLLOW, 2 X2, 3 /2) */
     v[326] = ui.blocks;
-    v[327] = kpx_at(set.kslot)->xoff | kpx_at(set.kslot)->xoff2 << 8;   /* (4 Dec 2026: the sculpting keys' switches) */
+    v[327] = kpx_now()->xoff | kpx_now()->xoff2 << 8;   /* (4 Dec 2026: the sculpting keys' switches) */
     {                                    /* (and which of them are lit, a bit each from HRM) */
         uint32_t f;
         brk_status_t bs;
@@ -1535,11 +1535,11 @@ int app_expect(const char *what, int *got)
     v[398] = (int)kk_cn * 10 + (kick_rcn ? (int)(kick_rci % kick_rcn) + 1 : 0);   /* (CHAIN: keys x 10 + the one
                                           * playing, 1..4; 0 none) */
     v[400] = (int)brk_split_now();       /* (19 Dec 2026: the split's DISPO the engine plays, 0 none) */
-    v[401] = (int)kme_at(set.kslot)->g[0];   /* (19 Dec 2026: MID EQ's LOW GAIN, K1's band, GLUE's CLIP and PUSH) */
+    v[401] = (int)kme_now()->g[0];   /* (19 Dec 2026: MID EQ's LOW GAIN, K1's band, GLUE's CLIP and PUSH) */
     v[402] = (int)me_band;
-    v[403] = (int)kme_at(set.kslot)->clip;
-    v[404] = (int)kme_at(set.kslot)->push;
-    v[405] = (kpx_at(set.kslot)->xoff2 & KO2_MEQ) != 0u;   /* (20 Dec 2026: the MEQ key's switch, 1 off; lit) */
+    v[403] = (int)kme_now()->clip;
+    v[404] = (int)kme_now()->push;
+    v[405] = (kpx_now()->xoff2 & KO2_MEQ) != 0u;   /* (20 Dec 2026: the MEQ key's switch, 1 off; lit) */
     v[407] = (int)lw_on;                 /* (20 Dec 2026: D SPARE's LOW split heard in the last block) */
     v[408] = (int)spv_l;                 /* (20 Dec 2026: CHANGE BLEND's loops, 0 none or BY SPLIT; the loop of it) */
     v[409] = (int)spv_j;
@@ -1557,7 +1557,7 @@ int app_expect(const char *what, int *got)
         v[i] = 0;
 #if LB_KM2                                /* (22 Dec 2026: MOTEUR 2, the kick playing's; khash: every byte of its settings) */
     {
-        const kick_src_t *s = k2_at(set.kslot);
+        const kick_src_t *s = k2_now();
         v[412] = s->sub;
         v[413] = s->punch;
         v[414] = s->hit;
@@ -1573,7 +1573,7 @@ int app_expect(const char *what, int *got)
         v[429] = s->air;
         v[430] = s->dark;
         v[431] = k2_air;
-        v[432] = (kpx_at(set.kslot)->xoff2 & KO2_MOD) != 0u;
+        v[432] = (kpx_now()->xoff2 & KO2_MOD) != 0u;
         v[433] = mk_here() ? mk_here()->half[0] : 0;
         v[434] = mk_here() ? mk_here()->half[1] : 0;
         v[435] = mk_here() ? mk_here()->dice : 0;
@@ -1586,7 +1586,7 @@ int app_expect(const char *what, int *got)
     v[439] = k2_crk;
     v[441] = (int)k2_roll();             /* (23 Dec 2026: the ROLL SUB heard, the RSB key's word in it) */
     v[440] = (int)ck_hits;
-    v[442] = k2_at(set.kslot)->fix;      /* (23 Dec 2026: KICK_FIX_*, the repaired knobs a hand has turned on this kick) */
+    v[442] = k2_now()->fix;      /* (23 Dec 2026: KICK_FIX_*, the repaired knobs a hand has turned on this kick) */
 #else
     v[439] = v[440] = v[441] = v[442] = 0;
 #endif
@@ -1600,8 +1600,8 @@ int app_expect(const char *what, int *got)
     v[329] = set2.bc[2];                 /* (5 Dec 2026: SHRED's EVERY, 7 OFF) */
     v[325] = pl_own_get(pat_cur()) == PL_SAME ? 0u : pl_own_get(pat_cur()) + 1u;   /* (3 Dec 2026: the pattern's BRK SEQ pattern, 1 + its code, 0 none) */
     v[161] = set.vinyl & 3u;             /* (0.9.54: VINYL BREAK's THRU, 0 BOTH 1 BREAK 2 KICK) */
-    v[140] = kx2_at(set.kslot)->tok;     /* (0.9.45: the kick's TOK level) */
-    v[141] = kx2_at(set.kslot)->gate;    /* (its TAIL GATE's division) */
+    v[140] = kx2_now()->tok;     /* (0.9.45: the kick's TOK level) */
+    v[141] = kx2_now()->gate;    /* (its TAIL GATE's division) */
     for (i = 0; i < sizeof W / sizeof W[0]; i++)
         if (!strcmp(what, W[i])) {
             if (v[i] == V_NONE) {

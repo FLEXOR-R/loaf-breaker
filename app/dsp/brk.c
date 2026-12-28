@@ -686,7 +686,7 @@ BRK_COLD static void key_begin(lane_t *k, const brk_break_t *b, int32_t s)
 
 /* the key let go (or tapped): playing, lane 0's sound runs on into the loop; stopped (and the layer always), it ends
  * with its window */
-static void key_let_go(lane_t *k, const brk_break_t *b)
+BRK_COLD static void key_let_go(lane_t *k, const brk_break_t *b)
 {
     voice_t *c = &k->pv[*k->pc];
     int run = p_playing && k == K0;
@@ -1623,7 +1623,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
 }
 
 /* pads pressed and let go since the last render */
-static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
+BRK_COLD static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
 {
     uint32_t on = now & ~pads_now & ~(uint32_t)MFX_PADOFF, off = pads_now & ~now & ~(uint32_t)MFX_PADOFF;
     voice_t *c = &v[cur];
@@ -1977,6 +1977,10 @@ BRK_COLD static void dt_16th(const brk_break_t *b, float len)
         dt_play(b, 0u);
 }
 #endif
+BRK_COLD static float ratio_of(const brk_break_t *b)   /* (the break's own speed to the tempo's) */
+{
+    return (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) * (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+}
 BRK_COLD void brk_render(float *out, uint32_t n)
 {
     const brk_break_t *b = brk_now;
@@ -1993,17 +1997,17 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         b = swap_keep(&sk_po);
         sk_po = -1.0f;
     }
+    for (i = 0; i < n; i++) {            /* (27 Dec 2026, for room: here once; it was here with no break, and in each of the runs below) */
+        out[i] = 0.0f;
+        if (!MFX_NOSPARE && duck_part)
+            duck_part[i] = 0.0f;
+        if (send_echo)
+            send_echo[i] = 0.0f;
+        if (send_verb)
+            send_verb[i] = 0.0f;
+    }
     if (!b || !b->len || !b->nslices) {
         hs_cnt = 0u;
-        for (i = 0; i < n; i++) {
-            out[i] = 0.0f;
-            if (!MFX_NOSPARE && duck_part)
-                duck_part[i] = 0.0f;
-            if (send_echo)
-                send_echo[i] = 0.0f;
-            if (send_verb)
-                send_verb[i] = 0.0f;
-        }
         return;
     }
     role_gains(b);
@@ -2098,7 +2102,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                                           * as before: the break slower, its pitch kept (off: an octave down) */
     if (((pads & ~(uint32_t)MFX_PADOFF) >> PAD_REVERSE) & 1u)
         half *= brk_clampf(p_ps.rev_speed, 0.5f, 2.0f);
-    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) * (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+    ratio = ratio_of(b);
     for (i = 0; i < n; i += m) {
         /* (26 Dec 2026: the samples before the next thing that begins in one go, the same as one by one, bit for bit; while the tape
          * turns, VINYL BREAK's or BRKCORE's (ts), TV_N at most, each at its own speed) */
@@ -2141,15 +2145,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 if (p_swap && (!p_bhalf || !((steps_total - pat_org) & 1u))) {   /* a break waiting: in on this step
                                           * (the main loop asks at a bar's end) */
                     b = swap_now();
-                    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
-                            (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+                    ratio = ratio_of(b);
                 }
                 if (p_swap_loop && (!p_bhalf || !((steps_total - pat_org) & 1u)) &&
                     ((uint32_t)(step + 1)) % loop_steps(b) == 0u) {   /* (the loop's first step: the next break in,
                                           * the voices carried over) */
                     b = swap_keep(&sk_po);
-                    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
-                            (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+                    ratio = ratio_of(b);
                 }
                 hs_new = 0u;
 #if LB_FX2
@@ -2291,7 +2293,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 float pa = (p_pitch + step_pitch + fxp) * (1.0f / 12.0f);
                 if (pa != pf_arg) {
                     pf_arg = pa;
-                    pf_val = brk_exp2f(pa);
+                    pf_val = brk_exp2f_c(pa);
                 }
                 pf = pf_val;
             }
@@ -2315,20 +2317,11 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             }
             pf = keep ? pf * hmt : hmt;
         }
-        for (j = i; j < i + m; j++) {
-            out[j] = 0.0f;
-            if (!MFX_NOSPARE && duck_part)
-                duck_part[j] = 0.0f;
-            if (send_echo)
-                send_echo[j] = 0.0f;
-            if (send_verb)
-                send_verb[j] = 0.0f;
-        }
         for (j = 0; j < 2u; j++)
             if (v[j].active)
                 voice_run(b, &v[j], iv, ts, pf, out, i, m);
         if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
-            const float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f));
+            const float lpf = brk_exp2f_c((p_pitch + K1->pitch) * (1.0f / 12.0f));
             for (j = 0; j < (ts ? m : 1u); j++)
                 iv[j] = ratio * half * tv[j] * (keep ? 1.0f : lpf);
             for (j = 0; j < 2u; j++)
@@ -2399,12 +2392,12 @@ BRK_COLD void brk_render(float *out, uint32_t n)
     status.roll_slice = roll_slice;
     status.tape = tape;
     status.gate = gate_amp;
-    status.phase = step_in_len ? brk_clampf(step_age / (float)step_in_len, 0.0f, 1.0f) : 0.0f;
+    status.phase = step_in_len ? brk_c01(step_age / (float)step_in_len) : 0.0f;
     if (p_bhalf || p_bdbl || DT_ON) {    /* (16 Dec 2026) the tempo's 16th: to_next is what is left of it, its length
                                           * the loop's (swing); NORMAL's step is the 16th, phase itself (no RAM spare
                                           * for a count of its own) */
         float l16 = 2.0f * sl * (((steps_total - 1u - pat_org) & 1u) ? 1.0f - sw : sw);
-        status.phase16 = l16 > 0.0f ? brk_clampf(1.0f - to_next / l16, 0.0f, 1.0f) : 0.0f;
+        status.phase16 = l16 > 0.0f ? brk_c01(1.0f - to_next / l16) : 0.0f;
     } else
         status.phase16 = status.phase;
 #if LB_FX2
@@ -2419,13 +2412,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
     status.key_lo = K0->lo;
     status.key_w = K0->w;
     status.key_phase = K0->slice >= 0 && K0->steps > 0.0f
-                       ? brk_clampf(1.0f - K0->left / (K0->steps * bsl), 0.0f, 1.0f) : 0.0f;
+                       ? brk_c01(1.0f - K0->left / (K0->steps * bsl)) : 0.0f;
     status.key_n = (uint16_t)K0->n;
     status.layer = K1->slice;
     status.layer_lo = K1->lo;
     status.layer_w = K1->w;
     status.layer_phase = K1->slice >= 0 && K1->steps > 0.0f
-                         ? brk_clampf(1.0f - K1->left / (K1->steps * bsl), 0.0f, 1.0f) : 0.0f;
+                         ? brk_c01(1.0f - K1->left / (K1->steps * bsl)) : 0.0f;
     status.layer_pos = lv[lcur].active ? lv[lcur].pos : -1.0f;
     status.half = -1;
     status.resets = (uint8_t)reset_seen;

@@ -5,6 +5,7 @@
 /* the screen's maths: the engine's shared copies (brk_math.c), not an inline copy at every call (the flash is full) */
 #define brk_exp2f brk_exp2f_c
 #define brk_log2f brk_log2f_c
+#define brk_sin_turns brk_sin_turns_c
 
 /* (4 Dec 2026, FLEXOR: "un petit cran de sécurité qui dure quelques millisecondes pour que je puisse retourner à off
  * rapidement"; "tous les paramètres comme ça ... quand je reparte, ça me le mette à fond"): a setting with an OFF or
@@ -721,6 +722,15 @@ static void lb_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 #define cv_begin lb_begin
 #define cv_rect lb_rect
 #endif
+/* (27 Dec 2026, for room: 290 places gave the 240, the black, the 1) a strip h high, black, the whole width; it out at y; a line across, a line
+ * down; the whole screen black; n held in 0 .. 100 */
+#define DRAW_FN static __attribute__((noinline, unused))
+DRAW_FN void cv_new(uint32_t h) { cv_begin(240, h, C_BLACK); }
+DRAW_FN void cv_put(uint32_t y) { cv_blit(0, y); }
+DRAW_FN void cv_hl(int32_t x, int32_t y, int32_t w, uint16_t c) { cv_rect(x, y, w, 1, c); }
+DRAW_FN void cv_vl(int32_t x, int32_t y, int32_t h, uint16_t c) { cv_rect(x, y, 1, h, c); }
+DRAW_FN void lcd_black(void) { lcd_fill(0, 0, 240, 240, C_BLACK); }
+DRAW_FN int32_t c100(int32_t n) { return clamp(n, 0, 100); }
 
 /* ---------------------------------------------------------------- skins --- */
 /* GLOUPI BREAKS: the screen's colours, picked on GLOBAL's MORE page (K1) and saved (set.skin). fm1-base's palette
@@ -808,7 +818,7 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
     if (!m || h <= 0)
         return;
     if (st == WS_SERATO) {
-        cv_rect(x, mid - h, 1, 2 * h + 1, serato_col(lo, mi, hi, br));
+        cv_vl(x, mid - h, 2 * h + 1, serato_col(lo, mi, hi, br));
     } else if (st == WS_3BAND) {         /* (each band as tall as it is against the strongest, the lows behind) */
         static const uint8_t C[3][3] = {{36, 104, 255}, {255, 150, 40}, {245, 245, 245}};
         static const uint8_t K[3] = {150, 95, 45};   /* (the lows the widest, as rekordbox draws them) */
@@ -818,12 +828,12 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
             if (hh > h)
                 hh = h;
             if (hh > 0 || (j == 0u && v[j]))
-                cv_rect(x, mid - hh, 1, 2 * hh + 1, RGB(C[j][0] * br / 255u, C[j][1] * br / 255u, C[j][2] * br / 255u));
+                cv_vl(x, mid - hh, 2 * hh + 1, RGB(C[j][0] * br / 255u, C[j][1] * br / 255u, C[j][2] * br / 255u));
         }
     } else if (st == WS_BLUE) {          /* (dark blue, to pale blue-white with the highs) */
         uint32_t s = lo + mi + hi, r = s ? hi * 560u / s : 0u;
         r = r > 255u ? 255u : r;
-        cv_rect(x, mid - h, 1, 2 * h + 1, RGB((20u + 150u * r / 255u) * br / 255u, (70u + 155u * r / 255u) * br / 255u,
+        cv_vl(x, mid - h, 2 * h + 1, RGB((20u + 150u * r / 255u) * br / 255u, (70u + 155u * r / 255u) * br / 255u,
                                               (210u + 45u * r / 255u) * br / 255u));
     } else {
         uint32_t r = lo * 255u / m, g = mi * 255u / m, b = hi * 255u / m;
@@ -832,7 +842,7 @@ static void wave_col(int32_t x, int32_t mid, int32_t h, uint32_t lo, uint32_t mi
             g = g * g / 255u;
             b = b * b / 255u;
         }
-        cv_rect(x, mid - h, 1, 2 * h + 1, RGB(r * br / 255u, g * br / 255u, b * br / 255u));
+        cv_vl(x, mid - h, 2 * h + 1, RGB(r * br / 255u, g * br / 255u, b * br / 255u));
     }
 }
 /* a column of the scope's (scope[], wave_f[]: lows, mids, highs, peak) as PERFORM's wave has it: as tall as its peak (g of 256 of it), its colour
@@ -1128,6 +1138,13 @@ static LC_NOINLINE int32_t cv_text_pr(int32_t x, int32_t y, const felucca_font_t
     return x;
 }
 #define cv_text cv_text_pr
+/* (27 Dec 2026, for room: 170 places gave the font, 6 B each, and the colour on the stack) a text in FONT_XS, in FONT_T; its width in the three */
+#define SMALL_FN static __attribute__((noinline, unused))
+SMALL_FN int32_t cv_xs(int32_t x, int32_t y, const char *s, uint16_t c) { return cv_text(x, y, &FONT_XS, s, c); }
+SMALL_FN int32_t cv_t(int32_t x, int32_t y, const char *s, uint16_t c) { return cv_text(x, y, &FONT_T, s, c); }
+SMALL_FN int32_t w_xs(const char *s) { return text_w(&FONT_XS, s); }
+SMALL_FN int32_t w_t(const char *s) { return text_w(&FONT_T, s); }
+SMALL_FN int32_t w_b(const char *s) { return text_w(&FONT_B, s); }
 /* Text in a box (15 Dec 2026, FLEXOR: "que tout soit bien cadré ... une erreur qui ne se reproduise pas"): the letters'
  * own lit box (the glyphs' trimmed boxes, not the font's line), so a word sits centred on its ink, a pixel at least from
  * every side. text_ink: that box from the pen (x0 .. x1, y0 .. y1, ends excluded); `sq` pixels taken off each advance. */
@@ -1490,6 +1507,8 @@ static void text_cat(char *d, const char *s)
     *d = 0;
 }
 
+static __attribute__((noinline, unused)) const char *on_off(int on) { return on ? "ON" : "OFF"; }   /* (27 Dec 2026, for room: the two words once) */
+
 static void int_text(int32_t v, char *b)
 {
     char t[12];
@@ -1503,6 +1522,33 @@ static void int_text(int32_t v, char *b)
     while (n)
         *b++ = t[--n];
     *b = 0;
+}
+
+/* (27 Dec 2026, for room) the texts' usual pieces, a call each: a after what t holds, a number after it, b after that (0: none); a number, its unit */
+#define TEXT_FN static __attribute__((noinline, unused))
+TEXT_FN void cat_two(char *t, const char *a, const char *b)
+{
+    text_cat(t, a);
+    text_cat(t, b);
+}
+TEXT_FN void num_unit(int32_t v, char *t, const char *u)
+{
+    int_text(v, t);
+    text_cat(t, u);
+}
+TEXT_FN void num_cat(int32_t v, char *t)  /* (text_cat's, of a number) */
+{
+    while (*t)
+        t++;
+    int_text(v, t);
+}
+TEXT_FN void cat_num(char *t, const char *a, int32_t v, const char *b)
+{
+    if (a)
+        text_cat(t, a);
+    num_cat(v, t);
+    if (b)
+        text_cat(t, b);
 }
 
 static void tenths_text(int32_t v, char *b)   /* 1700 -> "170.0" */
@@ -1575,8 +1621,7 @@ static const char *nh_off(const char *name, const char *val)   /* DISTO IS OFF, 
 {
     static char t[24];
     t[0] = 0;
-    text_cat(t, name);
-    text_cat(t, off_is(val) ? NH_IS_OFF : NH_IS_0);
+    cat_two(t, name, off_is(val) ? NH_IS_OFF : NH_IS_0);
     return nh(t);
 }
 static void nh_say(const char *name, const char *val, const char *why)   /* the header's two small lines, 1.5 s after the last detent: the
@@ -1584,11 +1629,9 @@ static void nh_say(const char *name, const char *val, const char *why)   /* the 
 {
     static char a[48], b[48];            /* (head_say keeps their address) */
     a[0] = b[0] = 0;
-    text_cat(a, name);
-    text_cat(a, "  ");
+    cat_two(a, name, "  ");
     text_cat(a, val);
-    text_cat(b, NOT_HEARD);
-    text_cat(b, why);
+    cat_two(b, NOT_HEARD, why);
     ui.msg_until = 0u;                   /* (in place of what the turn said) */
     head_say(a, b, 1500u);
     head_ttl = 1u;
@@ -1669,8 +1712,7 @@ static void hear_poll(uint32_t now)
 static void say_int(const char *what, int32_t v, const char *unit)
 {
     char t[24];
-    int_text(v, t);
-    text_cat(t, unit);
+    num_unit(v, t, unit);
     app_say(what, t);
 }
 
@@ -1679,6 +1721,30 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
     v += (float)d * step;
     return v < lo ? lo : v > hi ? hi : v;
 }
+/* (27 Dec 2026, for room) a number with its sign, its unit after it (0: none); an amount, 0 OFF */
+TEXT_FN void num_sgn(int32_t v, char *t, const char *u) { cat_num(t, v > 0 ? "+" : 0, v, u); }
+TEXT_FN void off_pct(int32_t v, char *t)
+{
+    if (v)
+        num_unit(v, t, "%");
+    else
+        text_cat(t, "OFF");
+}
+/* (27 Dec 2026, for room) the same turns, on the setting where it is: a call each instead of its value read, bounded and put back */
+#define KNOB_FN static __attribute__((noinline, unused))
+KNOB_FN void u8_bit(uint8_t *p, uint32_t b, int32_t d) { *p = (uint8_t)(d > 0 ? *p | b : *p & ~b); }   /* (its bits b on to the right, off to the left) */
+/* (27 Dec 2026, for room) a setting changed, and the page's blocks and its foot to draw again: at 50 places */
+KNOB_FN void redraw_bf(void) { ui.redraw |= RG_BLOCKS | RG_FOOT; }
+KNOB_FN void changed_kick_bf(void) { redraw_bf(); changed_kick(); }
+KNOB_FN void changed_bf(void) { redraw_bf(); changed(); }
+KNOB_FN void dirty_bf(void) { redraw_bf(); dirty(); }
+KNOB_FN void f1_by(float *p, int32_t d, float step) { *p = knob_f(*p, d, step, 0.0f, 1.0f); }
+KNOB_FN void f1_pct(float *p, int32_t d) { f1_by(p, d, 0.02f); }
+KNOB_FN void u8_by(uint8_t *p, int32_t d, int32_t lo, int32_t hi) { *p = (uint8_t)clamp((int32_t)*p + d, lo, hi); }
+KNOB_FN int32_t by_one(int32_t v, int32_t d, int32_t hi) { return clamp(v + (d > 0 ? 1 : -1), 0, hi); }   /* (a place a turn, however fast, 0 to hi) */
+KNOB_FN int32_t by_pct(int32_t v, int32_t d) { return c100(v + d * 2); }
+KNOB_FN void u8_pct(uint8_t *p, int32_t d) { *p = (uint8_t)by_pct((int32_t)*p, d); }   /* (0 to 100, two a detent) */
+KNOB_FN void u8_one(uint8_t *p, int32_t d, int32_t hi) { *p = (uint8_t)by_one((int32_t)*p, d, hi); }
 
 /* ------------------------------------------------------------- the FX chain --- */
 
@@ -1691,8 +1757,7 @@ static void hz_text(float hz, char *t)   /* 340 -> "340HZ", 1234 -> "1.2KHZ" (LO
         tenths_text((int32_t)(hz / 100.0f + 0.5f), t);
         text_cat(t, "KHZ");
     } else {
-        int_text((int32_t)(hz + 0.5f), t);
-        text_cat(t, "HZ");
+        num_unit((int32_t)(hz + 0.5f), t, "HZ");
     }
 }
 
@@ -1700,8 +1765,7 @@ static void hundredths_text(float v, char *t)   /* 0.25 -> "0.25" (0..99.99) */
 {
     int32_t c = (int32_t)(v * 100.0f + 0.5f);
     char d[4];
-    int_text(c / 100, t);
-    text_cat(t, ".");
+    num_unit(c / 100, t, ".");
     d[0] = (char)('0' + c / 10 % 10);
     d[1] = (char)('0' + c % 10);
     d[2] = 0;
@@ -1714,8 +1778,7 @@ static void pct_text(float v, char *t)   /* 0.42 -> "42%" */
                                           * 0, never "-2147483648%" written past a caller's short buffer, as draw_tabs'
                                           * FX MIX; every real value is far inside) */
         v = 0.0f;
-    int_text((int32_t)(v * 100.0f + (v < 0.0f ? -0.5f : 0.5f)), t);
-    text_cat(t, "%");
+    num_unit((int32_t)(v * 100.0f + (v < 0.0f ? -0.5f : 0.5f)), t, "%");
 }
 static void signed_tenths(float v, const char *unit, char *t)   /* -1.5 -> "-1.5ST" */
 {
@@ -1731,15 +1794,8 @@ static void signed_tenths(float v, const char *unit, char *t)   /* -1.5 -> "-1.5
 }
 static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
 {
-    int32_t x = (int32_t)(v * 100.0f + 0.5f);
-    char d[8];
     t[0] = 'x';
-    int_text(x / 100, t + 1);
-    text_cat(t, ".");
-    d[0] = (char)('0' + x / 10 % 10);
-    d[1] = (char)('0' + x % 10);
-    d[2] = 0;
-    text_cat(t, d);
+    hundredths_text(v, t + 1);
 }
 
 /* ------------------------------------------------------------- start screen --- */
@@ -1748,6 +1804,15 @@ static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
 
 /* big text: a font at twice its size, each of its pixels a 2 x 2 block (blended as cv_text blends). It stands in for
  * a 31-pixel font: that one costs 20 KB of flash, which Bluetooth audio needed */
+/* (27 Dec 2026, for room: written out at 40 places) a text that ends at x; one in the middle of the screen */
+KNOB_FN void cv_right(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c) { cv_text(x - text_w(f, s), y, f, s, c); }
+KNOB_FN void cv_mid(int32_t y, const felucca_font_t *f, const char *s, uint16_t c) { cv_text((240 - text_w(f, s)) / 2, y, f, s, c); }
+/* (27 Dec 2026, for room: the two written out at 15 places) a box in `bg` and its text in `c`, as text_in's: how 0..2 its `big`, + 4 from the left */
+KNOB_FN void box_in(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, uint16_t bg, uint16_t c, uint32_t how)
+{
+    cv_rect(x, y, w, h, bg);
+    text_in(x, y, w, h, s, c, (int)(how & 3u), (int)(how >> 2));
+}
 static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text_w(f, s); }
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
 static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob that can't move, page_wait: grey) */

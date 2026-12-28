@@ -21,9 +21,7 @@ static void bp_value(uint32_t p, uint32_t k, char *t)
     else if (k || !pitch_keeps())
         text_cat(t, k ? SNAP_NAME[snap_index()] : "SPEED");
     else {
-        text_cat(t, "KEEP ");
-        num_cat(bp_grain(), t);
-        text_cat(t, "MS");
+        cat_num(t, "KEEP ", bp_grain(), "MS");
     }
 }
 static float bp_norm(uint32_t p, uint32_t k)
@@ -54,14 +52,14 @@ static void bp_draw(const brk_status_t *st, uint32_t now)   /* (over it the brea
 {
     char t[40], v[16];
     (void)st, (void)now;
-    cv_begin(240, 60, C_BLACK);          /* its pitch, OCT- and OCT+'s on every page, 0 at every start */
+    cv_new(60);          /* its pitch, OCT- and OCT+'s on every page, 0 at every start */
     t[0] = set.pitch > 0 ? '+' : 0;
     t[1] = 0;
     num_cat(set.pitch, t);
-    cv_text(cv_text2(6, 16, &FONT_B, t, set.pitch ? C_HI : C_WHITE) + 6, 32, &FONT_T, BP_PITCH, C_GRAY);
-    cv_blit(0, 88);
-    cv_begin(240, 44, C_BLACK);
-    cv_text(6, 4, &FONT_XS, BP_LEN[pitch_keeps()], C_GRAY);
+    cv_t(cv_text2(6, 16, &FONT_B, t, set.pitch ? C_HI : C_WHITE) + 6, 32, BP_PITCH, C_GRAY);
+    cv_put(88);
+    cv_new(44);
+    cv_xs(6, 4, BP_LEN[pitch_keeps()], C_GRAY);
     t[0] = 0;
     text_cat(t, snap_index() ? BP_LAND : BP_ONCE);
     if (snap_index()) {                  /* (in the tempo's time, as the engine has it: HALF twice, DOUBLE half) */
@@ -69,8 +67,8 @@ static void bp_draw(const brk_status_t *st, uint32_t now)   /* (over it the brea
         sixteenths_text(SNAP_SL[snap_index()] * key_sps(brk_get_break()) * (m == 3u ? 0.5f : m ? 2.0f : 1.0f), v);
         text_cat(t, v);
     }
-    cv_text(6, 22, &FONT_XS, t, C_GRAY);
-    cv_blit(0, 148);
+    cv_xs(6, 22, t, C_GRAY);
+    cv_put(148);
 }
 static const page_t BP_DOOR = {.say = BP_SAY, .name = bp_name, .value = bp_value, .norm = bp_norm, .turn = bp_turn, .draw = bp_draw};
 #ifdef PLAT_HOST
