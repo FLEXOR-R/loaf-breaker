@@ -8,7 +8,6 @@
 #define OV2_NAME(id, name, ...) , name
 const char *const OVL_NAME[OVL_N] = {"DIVE", "RISE", "RADIO", "CRUSH", "LO-FI", "DIST", "RING", "CHOP",
                                      "GATE", "DUCK", "PAN", "BOOM", "JET", "OCTAVE", "SMASH", "LOW CUT" OVL2_LIST(OV2_NAME)};
-const char *const OVL_RATE_NAME[4] = {"1/4", "1/8", "1/16", "1/32"};
 const char *const OVL_SWEEP_NAME[4] = {"1/4 BAR", "1/2 BAR", "1 BAR", "2 BARS"};
 
 #define SR ((float)BRK_SR)

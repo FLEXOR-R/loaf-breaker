@@ -250,7 +250,7 @@ static uint32_t brk_view(void);          /* (below: set is declared after) */
 enum { DS_SNARE, DS_KICK, DS_BOTH, DS_STUTTER, DS_SWEEP, DS_RANDOM, DS_N };
 static const uint8_t DROP_GAP[6] = {0u, 1u, 2u, 4u, 8u, 16u};   /* its steps: none, a 16th, an 8th, a beat, half a bar, a
                                           * bar (29 Nov 2026, FLEXOR: "1/2 bar, c'est pas assez") */
-static const float COMP_RATIO[8] = {1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f, 12.0f, 20.0f};
+#define COMP_RATIO BRK_PUNCH_RATIO        /* (the same eight: 1.5:1 .. 20:1) */
 static float att_ms(uint32_t v) { return 0.1f * brk_exp2f_c((float)(v > 100u ? 100u : v) * 0.0825f); }
 static float rel_ms(uint32_t v) { return 20.0f * brk_exp2f_c((float)(v > 100u ? 100u : v) * 0.0532f); }
 #define SET_SIZE_MIN offsetof(settings_t, rsv2)   /* the shortest save that loads: CHP7's first size */
@@ -1213,24 +1213,25 @@ static int pl_empty(const pl_pat_t *p, const plx_t *x)   /* (a POLY pattern with
  * fourteen schemes, read from the engine's own tables (brk_bcore_scheme): 64 steps, their G a SNARE step cut short */
 #define PL_NPRE 12u
 #define PL_NSCH 14u                      /* (BRK_BC_SCHEMES) */
-static const struct {
+static const struct {                    /* (28 Dec 2026, for room: 12 B a preset) */
     const char *name;
-    uint16_t m[3][2];                    /* KICK, SNARE, HAT: bar 1, bar 2 (step 1 bit 0; 0: bar 1 again) */
-    uint8_t rate[3], vary, gaps;
+    uint16_t m[3], r;                    /* KICK, SNARE, HAT (step 1 bit 0); r: SNARE's rate, HAT's << 3, vary << 6, bar 2 << 10: 0 bar 1 again, or
+                                          * PL_PRE2's line, from 1 */
 } PL_PRE[PL_NPRE] = {
-    {"AMEN", {{0x0C05u, 0x0405u}, {0x9290u, 0x4290u}, {0x5555u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
-    {"TWO STEP", {{0x0401u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
-    {"JUNGLE", {{0x0401u, 0x0409u}, {0x1010u, 0x5090u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, 4u, 0u},
-    {"BREAKBEAT", {{0x0509u, 0u}, {0x1010u, 0u}, {0x5555u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
-    {"HALFTIME", {{0x0809u, 0u}, {0x0100u, 0u}, {0x1111u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
-    {"GABBER", {{0x1111u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
-    {"3:3:2", {{0x4949u, 0u}, {0x1010u, 0u}, {0x4444u, 0u}}, {0u, 0u, 0u}, 0u, 0u},
-    {"STUTTER", {{0x0101u, 0u}, {0xF010u, 0u}, {0x5555u, 0u}}, {0u, 3u, 0u}, 0u, 0u},
-    {"TRIPLETS", {{0x0401u, 0u}, {0x4444u, 0u}, {0x5555u, 0u}}, {0u, 7u, 0u}, 0u, 0u},
-    {"BROKEN", {{0x0441u, 0u}, {0x9010u, 0u}, {0x4884u, 0u}}, {0u, 0u, 0u}, 6u, 0u},
-    {"DRILL", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 3u}, 3u, 0u},
-    {"ROLLER", {{0x0401u, 0u}, {0x1010u, 0u}, {0xFFFFu, 0u}}, {0u, 0u, 0u}, 8u, 0u},
+    {"AMEN", {0x0C05u, 0x9290u, 0x5555u}, 1u << 10},
+    {"TWO STEP", {0x0401u, 0x1010u, 0x5555u}, 0u},
+    {"JUNGLE", {0x0401u, 0x1010u, 0xFFFFu}, 4u << 6 | 2u << 10},
+    {"BREAKBEAT", {0x0509u, 0x1010u, 0x5555u}, 0u},
+    {"HALFTIME", {0x0809u, 0x0100u, 0x1111u}, 0u},
+    {"GABBER", {0x1111u, 0x1010u, 0x4444u}, 0u},
+    {"3:3:2", {0x4949u, 0x1010u, 0x4444u}, 0u},
+    {"STUTTER", {0x0101u, 0xF010u, 0x5555u}, 3u},
+    {"TRIPLETS", {0x0401u, 0x4444u, 0x5555u}, 7u},
+    {"BROKEN", {0x0441u, 0x9010u, 0x4884u}, 6u << 6},
+    {"DRILL", {0x0401u, 0x1010u, 0xFFFFu}, 3u << 3 | 3u << 6},
+    {"ROLLER", {0x0401u, 0x1010u, 0xFFFFu}, 8u << 6},
 };
+static const uint16_t PL_PRE2[2][3] = {{0x0405u, 0x4290u, 0u}, {0x0409u, 0x5090u, 0u}};   /* (AMEN, JUNGLE; 0: bar 1 again) */
 static const char *const PL_SCH_NAME[PL_NSCH] = {"AMEN CUT", "RUSH", "ODD 5/8", "REVERSE", "HALF DOUBLE",
                                                  "STUTTER 2", "HARD CUT", "SKIPPY", "FLIP", "STABS", "DOUBLE",
                                                  "PITCH JUMP", "KICK PUSH", "SNARE SPRAY"};
@@ -1324,10 +1325,9 @@ static uint8_t pl_scr_at = 0xFFu;        /* (the preset it is, 0xFF none: loaded
 static void pl_bit(uint8_t *b, uint32_t s) { b[s >> 3 & 7u] |= (uint8_t)(1u << (s & 7u)); }
 static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
 {
-    uint32_t l, s;
+    uint32_t l, s, r;
     pl_blank(p, x);
     if (i >= PL_NPRE + PL_NSCH) {        /* (3 Dec 2026: the new ones, each bar as written, an FX row's runs) */
-        uint32_t r;
         i -= PL_NPRE + PL_NSCH;
         if (i >= PL_NNEW)
             return;
@@ -1360,15 +1360,18 @@ static void pl_pre_load(pl_pat_t *p, plx_t *x, uint32_t i)
         }
         return;
     }
+    r = PL_PRE[i].r;
     for (l = 0; l < 3u; l++) {
-        p->st[l][0] = (uint8_t)PL_PRE[i].m[l][0];
-        p->st[l][1] = (uint8_t)(PL_PRE[i].m[l][0] >> 8);
-        p->st[l][2] = (uint8_t)(PL_PRE[i].m[l][1] ? PL_PRE[i].m[l][1] : PL_PRE[i].m[l][0]);
-        p->st[l][3] = (uint8_t)((PL_PRE[i].m[l][1] ? PL_PRE[i].m[l][1] : PL_PRE[i].m[l][0]) >> 8);
-        p->rate[l] = PL_PRE[i].rate[l];   /* (32 steps, a whole break: pl_blank's) */
+        uint32_t w = PL_PRE[i].m[l], v = r >> 10 ? PL_PRE2[(r >> 10) - 1u][l] : 0u;
+        w |= (v ? v : w) << 16;
+        p->st[l][0] = (uint8_t)w;
+        p->st[l][1] = (uint8_t)(w >> 8);
+        p->st[l][2] = (uint8_t)(w >> 16);
+        p->st[l][3] = (uint8_t)(w >> 24);
+        p->rate[l] = l ? (uint8_t)(r >> (l * 3u - 3u) & 7u) : 0u;   /* (32 steps, a whole break: pl_blank's) */
     }
-    p->vary = PL_PRE[i].vary;
-    p->gaps = PL_PRE[i].gaps;
+    p->vary = (uint8_t)(r >> 6 & 15u);
+    p->gaps = 0u;
 }
 static pl_pat_t *pl_now(void)            /* (what is in; THE BREAK: past the last preset, an empty one, on FOLLOW) */
 {
@@ -3625,10 +3628,9 @@ static struct {
     uint8_t on, want, wait;              /* the roll heard; the one waiting, for a step it can begin on: any (1), an 8th's (2), a beat's (4) */
     uint8_t tap;                         /* 1 let go while it waited, 2 its one step playing */
 } krl = {.next = -1};
-static float kr_16(void)                 /* the roll heard: its time, in 16ths (brk.c's ROLL_STEPS) */
+static float kr_16(void)                 /* the roll heard: its time, in 16ths */
 {
-    static const float RS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 6.0f, 3.0f, 1.5f};
-    return RS[(krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
+    return BRK_ROLL_STEPS[(krl.on == KR_TRI ? 5u : set.pads.roll_div[(krl.on - 1u) % 3u]) % BRK_ROLL_DIVS];
 }
 static void kr_go(uint32_t q, int32_t at)   /* roll q heard from there; 0, none */
 {

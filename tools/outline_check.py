@@ -13,11 +13,15 @@ and that the return address was on the stack wherever a call was put in.
 """
 import bisect
 import collections
+import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+import door_pass
+import tab_pass
 
 TC = Path(os.environ.get("JIELI_TOOLCHAIN") or Path.home() / ".jieli/toolchain")
 CC, LD, OBJDUMP, OBJCOPY = (TC / p for p in ("pi32v2/bin/clang", "pi32v2/bin/ld", "common/bin/objdump", "common/bin/objcopy"))
@@ -337,7 +341,13 @@ def main():
     if not asm.exists() or asm.stat().st_mtime < (out / "unity.ll").stat().st_mtime:
         print("  ok    outline_check: nothing shared in this build")   # (OUTLINE=0 or 2, or another ir_pass)
         return 0
-    bad, say = compare(Image(plain_image(out)), Image(elf))
+    whole = Image(elf)
+    bad, say = compare(Image(plain_image(out)), whole)
+    names = json.loads((out / "outline" / "doors.json").read_text())
+    odd, n = door_pass.check(whole, names, TEXT)
+    bad, say = bad + odd, say + f"; {len(names)} doors, their {n} places as the C code has them"
+    odd, n = tab_pass.check(whole, json.loads((out / "outline" / "tabs.json").read_text()), TEXT)
+    bad, say = bad + odd, say + f"; {n} tables decoded from it, the same"
     if bad:
         print(f"outline_check: {len(bad)} differences between the code and its shared form:")
         for b in bad[:20]:

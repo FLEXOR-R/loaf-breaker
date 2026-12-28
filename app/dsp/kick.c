@@ -645,7 +645,7 @@ uint32_t kick_fx_bits(float a) { return 15u - (uint32_t)(brk_clampf(a, 0.0f, 1.0
 
 /* (0.9.82) a PRE EQ bell, band b (80 / 600 / 3000 Hz), gd dB, fs semitones from there, qs its Q's step: Simper's SVF
  * bell's coefficients (2 Dec 2026: the POST EQ's too) */
-static const float KB_F0[3] = {80.0f, 600.0f, 3000.0f};
+const float KICK_EQ_F0[3] = {80.0f, 600.0f, 3000.0f};
 static const int8_t KB_FLO[3] = {-24, -59, -87}, KB_FHI[3] = {86, 51, 24};   /* (0.9.92: 20 Hz .. 12 kHz each) */
 BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, float *a1, float *a2, float *a3, float *m1)
 {
@@ -655,7 +655,7 @@ BRK_COLD static void bell_make(uint32_t b, int32_t gd, int32_t fs, int32_t qs, f
     qs = qs < -8 ? -8 : qs > 12 ? 12 : qs;
     q = b == 1u ? brk_exp2f_c((float)qs * 0.25f) : qs ? 0.8f * brk_exp2f_c((float)qs * 0.25f) : 0.8f;
     A = brk_exp2f_c((float)gd * 0.0830482f);   /* (10^(dB / 40)) */
-    g = brk_tan_pi_c(KB_F0[b] * brk_exp2f_c((float)fs * (1.0f / 12.0f)) / (float)BRK_SR);
+    g = brk_tan_pi_c(KICK_EQ_F0[b] * brk_exp2f_c((float)fs * (1.0f / 12.0f)) / (float)BRK_SR);
     k = 1.0f / (q * A);
     a1[b] = 1.0f / (1.0f + g * (g + k));
     a2[b] = g * a1[b];

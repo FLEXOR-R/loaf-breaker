@@ -97,6 +97,7 @@ enum { BRK_RS_GRID, BRK_RS_NOW, BRK_RS_8TH, BRK_RS_BEAT, BRK_RS_N };   /* (NEXT 
                                           * once, from where the break is; NEXT 1/8, NEXT BEAT: the next 8th / beat of the
                                           * break's own grid) */
 extern const char *const BRK_ROLL_DIV_NAME[BRK_ROLL_DIVS];
+extern const float BRK_ROLL_STEPS[BRK_ROLL_DIVS];     /* the time between two hits, in 16ths */
 extern const uint8_t BRK_ROLL_ORDER[BRK_ROLL_DIVS];   /* 3/8 1/4 3/16 1/8 3/32 1/16 1/32 1/64, the triplets */
 
 /* the white keys' own settings, tuned with K1-K4 while a key is held (PRD B-10a). Held, a key loops a window that
@@ -131,7 +132,7 @@ typedef struct {
     uint8_t level;                       /* the slice's level */
 } brk_slicefx_t;                         /* 4 bytes: a word to the render */
 extern const char *const BRK_KEY_MODE_NAME[BRK_KEY_MODES];
-extern const char *const BRK_GATE_DIV_NAME[BRK_GATE_DIVS];
+#define BRK_GATE_DIV_NAME (BRK_ROLL_DIV_NAME + 1)   /* (1/8 1/16 1/32, BRK_GATE_DIVS) */
 
 /* what the UI shows (a copy, read any time) */
 typedef struct {
@@ -309,6 +310,7 @@ int brk_bcore_peek(uint32_t pos, brk_step_t *s);   /* (main loop, PRINT: the sch
  * the pattern's start; 3 RANDOM, any of them, the same every time from the pattern's start) */
 #define BRK_PL_PICKS 4u
 #define BRK_PL_RATES 8u
+extern const uint8_t BRK_PL_DIV[BRK_PL_RATES];         /* (its 16ths) */
 void brk_poly(uint32_t lane, uint32_t packed);
 void brk_poly_steps(uint32_t lane, uint32_t w, uint32_t bits);
 /* (1 Dec 2026, FLEXOR: "que la fonction schemes soit retirée et adaptée au séquenceur plutôt qu'il y ait deux schemes"):

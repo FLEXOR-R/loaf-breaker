@@ -31,7 +31,7 @@ _Static_assert(OVL_N <= 32, "dsp/ovl2.h: sixteen lines at most");
 #define OV2_LINES(id, name, lab, amt, takes, k3, made, ...) | (uint32_t)((made) == O2_LINE) << id
 #define OVL_ECHO (0u OVL2_LIST(OV2_LINES))      /* (keep.c's, on the echo's line, one at a time) */
 extern const char *const OVL_NAME[OVL_N];
-extern const char *const OVL_RATE_NAME[4];   /* 1/4 1/8 1/16 1/32 */
+#define OVL_RATE_NAME BRK_ROLL_DIV_NAME       /* 1/4 1/8 1/16 1/32: brk.h's first four */
 extern const char *const OVL_SWEEP_NAME[4];  /* 1/4 BAR .. 2 BARS */
 
 #define OVL_LINE 212u                    /* JET's delay line: samples a side (0.9.58: 1024 until WOBBLE went; JET reads 209 back at most:

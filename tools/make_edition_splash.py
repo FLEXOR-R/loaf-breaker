@@ -4,8 +4,8 @@
 le press play"): art/loaf_breaker.webp's face and lettering, its letters cut and put together again.
 
   tools/make_edition_splash.py        # -> art/loaf_kicker.webp, art/loaf_breaker_break.webp
-  tools/make_egg.py art/loaf_kicker.webp app/splash_kicker.h --name SPLASH --trim --fit 240x228 --smooth --ac
-  tools/make_egg.py art/loaf_breaker_break.webp app/splash_break.h --name SPLASH --trim --fit 240x228 --smooth --ac
+  tools/make_egg.py art/loaf_kicker.webp app/splash_kicker.h --name SPLASH --trim --fit 240x228 --smooth --ac2
+  tools/make_egg.py art/loaf_breaker_break.webp app/splash_break.h --name SPLASH --trim --fit 240x228 --smooth --ac2
 
 LOAF KICKER: LOAF, then K I C K E R from BREAKER's K E R (the I K's stem, its arms cut; the C E without its middle
 arm; each cut given back a dark outline). LOAF BREAKER BREAK: LOAF BREAKER, BREAK under it (BREAKER's first five).

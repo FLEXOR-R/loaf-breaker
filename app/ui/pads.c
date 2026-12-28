@@ -1436,26 +1436,24 @@ static void vn_circle(int32_t r, float off, int32_t step, uint16_t c, int32_t to
         cs = t;
     }
 }
-static __attribute__((noinline)) void face_decode(uint8_t *face)   /* VINYL BREAK's face, two pixels a byte
-                                          * (its own frame, out of the drawing's: 2.6 KB of stack while it runs) */
+static __attribute__((noinline)) void face_decode(uint8_t *face)   /* VINYL BREAK's face, two pixels a byte */
 {
-    uint16_t pr[AC_CTX];
     ac_t a;
-    uint32_t i, left = 0u;
-    ac_open(&a, pr, FACE_AC, sizeof FACE_AC);
+    uint32_t i;
+    const uint8_t *c = 0;
+    lcd_sync();                          /* (the panel may still be reading the last strip) */
+    ac_open(&a, (ac_mem_t *)(void *)cv_px, FACE_AC);   /* (nothing drawn yet: the canvas for its reader) */
     for (i = 0; i < FACE_N * FACE_N; i++) {
-        uint32_t up = i >= FACE_N ? (face[(i - FACE_N) >> 1] >> (i & 1u ? 0 : 4)) & 15u : 0u;
-        left = ac_grey(&a, pr, i % FACE_N ? left : 0u, up);
-        face[i >> 1] = (uint8_t)(i & 1u ? (face[i >> 1] & 0xF0u) | left : left << 4);
+        if (!(i % FACE_N))
+            c = ac_row(&a, i / FACE_N, FACE_N);
+        face[i >> 1] = (uint8_t)(face[i >> 1] << 4 | c[i % FACE_N]);
     }
 }
-static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t top)   /* (noinline: its face's 2 KB
-                                          * out of app_frame's frame) */
+static __attribute__((noinline)) void vn_band(const brk_status_t *st, const uint8_t *face, int32_t top)
 {
     float tape = st->tape, ca = brk_sin_turns(0.25f - ui.reel), sa = brk_sin_turns(-ui.reel);
     int32_t r, x, y;
     char t[16];
-    uint8_t face[FACE_N * FACE_N / 2u];
     cv_new(FX_BAND);
     cv_oy = -top;
     fx_disc(VN_CX, VN_CY, VN_R + 2, C_BLOCK);
@@ -1466,8 +1464,6 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     for (r = VN_R - 25; r > 40; r -= 5)
         vn_circle(r, 0.0f, 3, C_LINE, top, 1);
     fx_disc(VN_CX, VN_CY, 36, C_HI);     /* the label: the face, turning with the record */
-    if (VN_CY + 32 > top && VN_CY - 32 < top + FX_BAND)
-        face_decode(face);               /* (its pixels decoded here: FACE_AC, 783 B) */
     for (y = VN_CY - 32; y < VN_CY + 32; y++) {
         if (y < top || y >= top + FX_BAND)
             continue;
@@ -1501,8 +1497,10 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
     cv_oy = 0;
     cv_put(44u + (uint32_t)top);
 }
-static void draw_vinyl(const brk_status_t *st, uint32_t now)
+static __attribute__((noinline)) void draw_vinyl(const brk_status_t *st, uint32_t now)   /* (noinline: its face's 2 KB out of
+                                          * app_frame's frame) */
 {
+    uint8_t face[FACE_N * FACE_N / 2u];
     static const float CREEP[4] = {0.6f, 0.0f, -0.5f, 1.1f};   /* (the 45's, 50 / 60 Hz rows creep; the 33's still) */
     static uint32_t last;
     float dt = (float)(now - last > 100u ? 33u : now - last) * 0.001f;
@@ -1513,8 +1511,9 @@ static void draw_vinyl(const brk_status_t *st, uint32_t now)
         if (vn_rows[r] < -1000.0f || vn_rows[r] > 1000.0f)
             vn_rows[r] = 0.0f;
     }
+    face_decode(face);                   /* (FACE_AC, 634 B; once a drawing, not once a band: 27 Dec 2026) */
     for (r = 0; r < 3; r++)
-        vn_band(st, r * FX_BAND);
+        vn_band(st, face, r * FX_BAND);
 }
 
 /* (drawn in two bands of FX_PB rows: the canvas is 60 rows) */
