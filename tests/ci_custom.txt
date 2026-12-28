@@ -98,3 +98,4 @@ heldkey                  # (a white key held from another page is not PERFORM's 
 myhand                   # (MY KEYS: a function latched on a key that changes; ONE KICK on PERFORM's part; keys held into other pages; the CUSTOM BLACK alone)
 row4rec                  # (the fourth row with REC first, REC MODE on RECORD: nothing recorded; the CUSTOM BLACK alone)
 pickown                  # (a BRK SEQ pattern picked in the last bar before a pattern change stays the pattern's it was picked on)
+linkback                 # (LINK back to PATTERN in the last bar: the next pattern keeps its own BRK SEQ pattern)
