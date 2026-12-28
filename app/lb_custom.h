@@ -99,12 +99,11 @@
                                           * (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
 #define LB_KM3 0
 #endif
-#ifndef LB_KMV                           /* (27 Dec 2026, FLEXOR's ear: SWELL to be done again, KNOCKS not answered) MOVE, the second round's: off
-                                          * everywhere until then, its byte (mov) kept and not heard */
-#define LB_KMV 0
-#endif
-#ifndef LB_KTN                           /* (the same day: TORN to be done again) LAST's third TYPE: off; a kick that has it (lch 2) is ROUND */
-#define LB_KTN 0
+#ifndef LB_KM4                           /* (28 Dec 2026, FLEXOR's ear on the second round: SWELL and TORN to be done again, KNOCKS not answered) the kick's third
+                                          * round, six sounds (docs/notes/kick-sound.md). The CUSTOM BLACK's alone (tools/custom_commit.py): 0, nothing
+                                          * of it. A line each under it: 0 instead of LB_KM4 takes that one out alone; its number (kick_src_t's mov, lch)
+                                          * stays its own, kept in a save and not heard */
+#define LB_KM4 0
 #endif
 #ifndef LB_KEQ                           /* (27 Dec 2026, FLEXOR: "améliorer les EQ de l'onglet eq du kick pour me permettre d'aller plus loin en terme de
                                           * sonorités") the bands of the PRE EQ and of the MID EQ, further. The CUSTOM BLACK's alone (tools/custom_commit.py):
@@ -117,6 +116,14 @@
 #define LB_KEQ_CLIP LB_KEQ               /* MID TYPE, a band of the MID EQ a CLIP: cut flat before the next one (dsp/kick.h kick_me_t's ty) */
 #define LB_KEQ_PHASE LB_KEQ              /* .. a PHASE: its wave turned round, its colour kept. The two at 0: no page MID TYPE */
 #define LB_KEQ_TY (LB_KEQ_CLIP || LB_KEQ_PHASE)
+#define LB_K4_SLAM LB_KM4                /* MOVE (TAIL, END): the dirt leaves, the SUB goes on bare, the dirt slams back in */
+#define LB_K4_STROKES LB_KM4             /* .. the dirt in strokes, each harder than the last */
+#define LB_K4_SWELL LB_KM4               /* .. the dirt leaves, the SUB itself breaks up, more and more */
+#define LB_K4_332 LB_KM4                 /* .. 3+3+2: two blows against the beat, the note falls again */
+#define LB_K4_TORN LB_KM4                /* LAST's TYPE (DIST, LAST): the wave sticks, then jumps */
+#define LB_K4_RIPS LB_KM4                /* .. it cracks closer and closer up to the next kick */
+#define LB_K4_MOVE (LB_K4_SLAM || LB_K4_STROKES || LB_K4_SWELL || LB_K4_332)
+#define LB_K4_TEAR (LB_K4_TORN || LB_K4_RIPS)
 #define LB_MYK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c) */
 #define LB_BK4 (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
 #define LB_BHIT (LB_FX2 && LB_CUSTOM_DRUMS)   /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum

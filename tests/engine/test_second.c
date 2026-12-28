@@ -2,7 +2,8 @@
 /* LOAF BREAKER, the CUSTOM BLACK's kick, second round (app/lb_custom.h LB_KM3; 27 Dec 2026). LAST's EVOLVE (kick_src_t's evo, dsp/kick.c
  * la_out_of): at 0, and past its travel, LAST as without it, sample for sample; right the hit is the kick as it is and the tail LAST's, left the
  * other way; no hit differs from another, no tick when it is turned. LAST's characters when the KICK's volume passes by 0; REESE in a tempo that
- * moves; what MOVE leaves where the kick ends. Built with -DLB_KM3=1 */
+ * moves; MOVE (LB_KM4): each of its sounds heard, every hit the same, a number nobody knows the kick as it is, no tick when it is turned, nothing
+ * left where the kick ends. Built with -DLB_KM3=1 -DLB_KM4=1 */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -147,7 +148,9 @@ int main(void)
         CHECK(!memcmp(dry, b, sizeof b), "TYPE %d: LAST off, EVOLVE is nothing", ch);
         kit(&z, 0.4f, ch, 70, 0);
         run(&z, spb, 0u, 0, all);
-        CHECK(unlike(dry + h, all + h, L) > -12.0, "TYPE %d is heard", ch);
+        u = unlike(dry + h, all + h, L);
+        CHECK(u > (ch > KLC_PULSE ? -26.0 : -12.0), "TYPE %d is heard, %.1f dB", ch, u);   /* (TORN and RIPS are laid on the kick, ROUND and PULSE in
+                                          * its place) */
         for (i = 0; i < 4u; i++) {
             kit(&w, 0.4f, ch, 70, BAD[i]);
             run(&w, spb, 0u, 0, b);
@@ -156,7 +159,8 @@ int main(void)
         for (i = 0; i < 2u; i++) {
             kit(&w, 0.4f, ch, 70, i ? -100 : 100);
             run(&w, spb, 0u, 0, b);
-            u = unlike((i ? all : dry) + h + 100u, b + h + 100u, e - 100u);
+            j = ch > KLC_PULSE ? 300u : 100u;   /* (what the last tear left fades in 7 ms) */
+            u = unlike((i ? all : dry) + h + j, b + h + j, e - j);
             CHECK(u < -60.0, "TYPE %d %s: the hit, %.1f dB", ch, i ? "HIT" : "TAIL", u);
             u = unlike((i ? dry : all) + h + f, b + h + f, L - f);
             CHECK(u < -60.0, "TYPE %d %s: the tail, %.1f dB", ch, i ? "HIT" : "TAIL", u);
@@ -189,13 +193,49 @@ int main(void)
         u = fizz(out + 300u + 16537u + 4000u, 12000u);
         CHECK(u < s * 1.2 + 0.0005, "REESE in the tempo, place %u: %.4f of %.4f over 5 kHz", i, u, s);
     }
+    for (d = 0; d < 2u * (KMV_N - 1u); d++) {   /* (MOVE) */
+        static const uint8_t NO[] = {1, 40, KICK_MV, KICK_MV + KMV_N, 120, 156, 216, 255};
+        uint32_t m = 1u + (d >> 1), L = (uint32_t)(44100.0f * 60.0f / BPM[d & 1u]), h = LEAD + L;
+        float spb = 44100.0f * 60.0f / BPM[d & 1u];
+        double top = 0.0, was = 0.0;
+        kit(&z, 0.4f, 0, 0, 0);
+        run(&z, spb, 0u, 0, dry);
+        w = z;
+        w.src.mov = NO[d % sizeof NO];
+        run(&w, spb, 0u, 0, b);
+        CHECK(!memcmp(dry, b, sizeof b), "MOVE: %u is the kick as it is", w.src.mov);
+        w.src.mov = (uint8_t)(KICK_MV + m);
+        run(&w, spb, 0u, 0, all);
+        u = unlike(dry + h, all + h, L);
+        CHECK(u > -20.0, "MOVE %u is heard, %.1f dB", m, u);
+        u = unlike(dry + h + 100u, all + h + 100u, L / 10u);
+        CHECK(u < -14.0, "MOVE %u: the hit as it was, %.1f dB", m, u);
+        u = unlike(all + h + 400u, all + LEAD + (uint32_t)(4.0f * spb) + 400u, L - 410u);
+        CHECK(u < -30.0, "MOVE %u: hit 5 is hit 2, %.1f dB", m, u);
+        for (i = 0; i < SEC; i++) {
+            top = fmax(top, fabs((double)all[i]));
+            was = fmax(was, fabs((double)dry[i]));
+        }
+        CHECK(top < was * 1.5, "MOVE %u: a peak of %.2f, of %.2f without it", m, top, was);
+        for (j = 0; j < 8u; j++) {       /* (turned in a tail) */
+            uint32_t kb = (h + L / 5u + j * L / 11u) / BLOCK;
+            double g = fmax(jump(dry, SEC), jump(all, SEC));
+            run(j & 1u ? &w : &z, spb, kb, j & 1u ? &z : &w, out);
+            u = jump(out + kb * BLOCK - 4u, 600u);
+            CHECK(u < g * 1.05 + 0.02, "MOVE %u: no tick at %u, %.3f of %.3f", m, j, u, g);
+        }
+        run(&w, spb, (h + L / 2u) / BLOCK, &z, b);
+        i = LEAD + (uint32_t)(3.0f * spb) + 400u;
+        u = unlike(dry + i, b + i, L - 410u);
+        CHECK(u < -40.0, "MOVE %u: off, the kick back, %.1f dB", m, u);
+    }
     for (i = 0; i < 20u; i++) {          /* (END stops it: no step) */
         kick_lab_t l;
         memset(&l, 0, sizeof l);
         l.end = (uint8_t)(2u + i);
         kick_set_lab(&l);
         kit(&w, 0.5f, 0, 0, 0);
-        w.src.mov = (uint8_t)(i & 1u ? 100 : -100);
+        w.src.mov = (uint8_t)(KICK_MV + 1u + i % (KMV_N - 1u));
         w.k.l[KL_SUB].pitch = i & 2u ? 0.45f : 0.05f;
         once = 1;
         odd(&w, 160u, 11504.0f, -1.0f, 0.0f);
@@ -205,6 +245,28 @@ int main(void)
         CHECK(fabs((double)out[j - 1u]) < 0.0008, "END %u, MOVE: %.4f before the silence", 2u + i, (double)out[j - 1u]);
         memset(&l, 0, sizeof l);
         kick_set_lab(&l);
+    }
+    for (i = 0; i < 4u; i++) {           /* (28 Dec 2026: a tear stops with its kick, and is the same at every hit) */
+        kick_lab_t l;
+        memset(&l, 0, sizeof l);
+        l.end = 14u;
+        kick_set_lab(&l);
+        kit(&w, 0.5f, KLC_PULSE + 1 + (int)(i & 1u), 0, 0);
+        once = 1;
+        odd(&w, 160u, 11504.0f, -1.0f, 0.0f);
+        for (j = 159u * BLOCK; j && out[j] == 0.0f; j--)
+            ;
+        w.src.last = i & 2u ? 60 : 100;
+        odd(&w, 160u, 11504.0f, -1.0f, 0.0f);
+        once = 0;
+        for (u = 0.0, j += 3528u; j < 160u * BLOCK; j++)
+            u = fmax(u, fabs((double)out[j]));
+        CHECK(u < 0.02, "TYPE %u: 80 ms after the kick has stopped, %.3f", KLC_PULSE + 1u + (i & 1u), u);
+        l.end = 0u;
+        kick_set_lab(&l);
+        run(&w, 44100.0f * 0.3f, 0u, 0, b);
+        u = unlike(b + LEAD + 13230u + 400u, b + LEAD + 4u * 13230u + 400u, 12000u);
+        CHECK(u < -30.0, "TYPE %u: hit 5 is hit 2, %.1f dB", KLC_PULSE + 1u + (i & 1u), u);
     }
     printf("test_second: %d checks, %d failed\n", checks, fails);
     return fails != 0;

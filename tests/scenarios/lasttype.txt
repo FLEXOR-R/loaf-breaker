@@ -1,6 +1,6 @@
 # LOAF BREAKER, the CUSTOM BLACK's LAST (27 Dec 2026, FLEXOR: "Plusieurs caractères pour LAST, qui n'en a qu'un aujourd'hui", "Un clip qui évolue
 # pendant le kick, par exemple dur sur l'attaque et rond sur la queue, ou l'inverse"; app/lb_custom.h LB_KM3): DIST, LAST: K1 how much, K2 its
-# TYPE (ROUND, as it ever was, PULSE TORN), K3 EVOLVE (TAIL: the hit as it is, then LAST; HIT: LAST on the hit, then gone; OFF: all along), K4 the
+# TYPE (ROUND, as it ever was, PULSE TORN RIPS), K3 EVOLVE (TAIL: the hit as it is, then LAST; HIT: LAST on the hit, then gone; OFF: all along), K4 the
 # CLIP before the KICK EQ; its PUSH and OUT in MORE. TYPE and EVOLVE turn with LAST at OFF (the header says they aren't heard), EVOLVE stops at
 # OFF, a value it doesn't know is ROUND, OFF
 #   app/build/host/loaf-breaker_host tests/scenarios/lasttype.txt app/build/scenarios
@@ -36,10 +36,21 @@ wait 1500
 card K2 TYPE=PULSE
 ear other
 pic other
-# (TORN, the third, is off: LB_KTN) a kick that has it is ROUND
+# (the third round, LB_KM4) TORN, RIPS: the knob's end
+turn K2 1
+wait 1500
+expect k2lch 2
+card K2 TYPE=TORN
+expect_msg TORN / STICKS, THEN JUMPS
+ear other
+pic other
+shot lasttorn.png
 turn K2 3 50
-wait 200
-expect k2lch 1
+wait 1500
+expect k2lch 3
+card K2 TYPE=RIPS
+expect_msg RIPS / CRACKS UP TO THE NEXT
+ear other
 shot lasttype.png
 kreach
 # one of another firmware's: ROUND, and the first detent goes on from there

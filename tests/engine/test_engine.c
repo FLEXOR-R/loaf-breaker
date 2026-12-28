@@ -3066,9 +3066,11 @@ static void test_kick_lab(void)
         }
         memset(&m, 0, sizeof m);
         m.g[2] = 9;
+#if !LB_KEQ                               /* (else kick_eq_db, the three EQs' own: test_eqband.c) */
         CHECK(fabsf(kick_me_db(&m, -1, 1000.0f) - 9.0f) < 0.05f && fabsf(kick_me_db(&m, -1, 30.0f)) < 0.5f,
               "MID EQ's curve: +9 dB at its 1 kHz, flat far from it (%.2f, %.2f)", kick_me_db(&m, -1, 1000.0f),
               kick_me_db(&m, -1, 30.0f));
+#endif
         memset(&m, 0, sizeof m);
         kick_set_me(&m);
     }
