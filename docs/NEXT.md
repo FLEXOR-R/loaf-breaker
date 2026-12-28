@@ -26,3 +26,9 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **EDIT's picture of a kick follows the tempo** when its SUB does (MOTOR ..). It kept the waves of the tempo before.
 - **A knob's message in the header**: stopped, it stayed there when you pressed a black key that does nothing at that moment. The break's name, the pattern and the BPM come back at once.
 - **After a backup, SAVE is no longer lit**: the backup saves everything first, and AUTO SAVE doesn't write it all again a minute later.
+- **A white key held while the break changes**: its cards (LENGTH, PITCH, MODE, DECAY) are the new break's at once.
+- **An ARP key latched** keeps its effect while you try another on ARP › EFFECTS, and the one you try ends with your finger. RISE stayed on for good.
+- **Two ARP keys, or two NTE keys**: let one go, and K1 to K4 are the settings of the one you still hold.
+- **REC MODE turned back to RECORD** lets go of what REC + a black key had latched (KICKS OFF, KILL BREAK, REVERSE): no key could stop it any more, and SAVE kept it.
+- **RESET › EVERYTHING** also stops an effect latched on ARP › EFFECTS, and both EVERYTHING and KEYS AND KNOBS free REC when it was locked.
+- **The breaks' order saved from the site** no longer saves half of a kick you had changed without SAVE.

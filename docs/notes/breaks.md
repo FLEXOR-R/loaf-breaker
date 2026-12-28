@@ -52,6 +52,8 @@
   `bord_step` (ALGORITHM's break_turn, DROP's DBRK_NEXT, SPLIT's B and split_b_of's default); none set or more than
   BORD_N 24 breaks (the VST's bank): the FM-1's own order. SysEx (zone 0) 0E ORDER read {1, n, set.brk, custom, the order,
   the names}, 0F ORDER written {n, the numbers} (n 0: as built; stopped only; klab_save at once): 7-13 are the Studio's.
+  (28 Dec 2026, both editions: the order alone goes into the object as it is saved, studio.c `bord_save`; the whole of it written from the RAM took the kicks' LABs, SYNTHs and trims not
+  saved with it, so a power-off gave the kick saved under those of another. No such object yet, or one from before the orders: a whole SAVE. Scenario orderkick)
   The site's BREAKS page: card 1's "The order on ALGORITHM", tiles dragged with pointer events (flip: the others slide
   aside), ‹ › for the keyboard, SAVE THE ORDER / BY TEMPO / AS BUILT. A real drag and drop since 2 Dec 2026 (FLEXOR: "vraiment avoir un
   effet drag & drop"): the tile taken follows the pointer (position fixed, the window's pointer events), a dashed place

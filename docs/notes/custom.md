@@ -30,6 +30,8 @@
     it (FREEZE takes its PIECE as it begins, so there the one asked has the last word). The same effect on both keys: the second's setting comes a pass of the main loop after it begins. Scenario trickset.
   - *A HELD trick let go while another waits* went on, nobody holding it, until that one began (two bars at most): `brk_trick_end` ends the word heard and leaves what waits. Only when the other's START is over a BEAT:
     to a BEAT or less it goes on to it, from one finger to the next, no hole. Scenario trickheld, test_tricks.
+- **MY KEYS, SETTINGS, NOTHING HELD: A TURN SWITCHES NOTHING ON** (28 Dec 2026, in the simulator; the BLACK alone): a CHAOS, BRK SEQ, KICK MODES or ROLL SUB key in hand, off by its own key: its knob put it on, on the break playing (held.c, "its own key held: heard").
+  `held_turn`, nothing down: what has a card of its page is turned as on that page (`on_page`), the kick's modes and ROLL SUB have their switch put back; held, white or black, the knob still switches on. ROLL SUB's card is its amount, its key off or not (it said 0% while the knob moved it). Scenario myquiet.
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
   les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
   neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.
