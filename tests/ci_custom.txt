@@ -35,6 +35,7 @@ trickkey                 # (TRK: one of TRICKS on a black key; the CUSTOM BLACK 
 trickout                 # (TRICKS, KICK OUT: the kick leaves under a trick; the CUSTOM BLACK alone)
 trickunder               # (TRICKS: one held under another, BREAK TIME; the CUSTOM BLACK alone)
 trickcount               # (TRICKS: every press a word of its own; the CUSTOM BLACK alone)
+trickonce                # (TRICKS: ONCE, one press one time, its finger left there; the CUSTOM BLACK alone)
 arplights                # (ARP, EFFECTS 1 and 2: one key in two lit, one tile in two lighter; the CUSTOM BLACK alone)
 arpover
 homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, whatever the tab)

@@ -196,10 +196,11 @@ static int32_t ts_on(int32_t *next)      /* the key heard, the one waiting; -1 n
     *next = ts_who(n);
     return ts_who(w);
 }
-static int32_t ts_else(void)             /* the one that goes on once another is let go: held, or latched; -1 none */
+static int32_t ts_else(void)             /* the one that goes on once another is let go: held, or latched; -1 none (28 Dec 2026: a ONCE has had
+                                          * its one time, its finger still there or not) */
 {
     int32_t a = (int32_t)TS_KEYS - 1;
-    while (a >= 0 && !(ts_isdn((uint32_t)a) && ts_plays(ts_cfg((uint32_t)a)) != 2u))
+    while (a >= 0 && !(ts_isdn((uint32_t)a) && !ts_plays(ts_cfg((uint32_t)a))))
         a--;
     return a >= 0 ? a : ts_lat;
 }

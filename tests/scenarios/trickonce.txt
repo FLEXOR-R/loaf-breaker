@@ -1,0 +1,54 @@
+# HOME, TRICKS (28 Dec 2026; app/ui/tricks.c ts_else): PLAYS ONCE is one press, one time: the finger left on SNARE RUSH after it has played, another trick tapped, or held and let go:
+# nothing more is heard. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/trickonce.txt app/build/scenarios
+wait 4300
+go TRICKS
+wait 300
+card K4 PLAYS=ONCE
+tap PLAY
+wait 700
+key w0 down
+wait 150
+expect tkon 1
+wait 600
+expect tkon 0
+tapkey w4
+wait 200
+expect tkon 5
+wait 560
+expect tkon 0
+wait 100
+expect tkon 0
+wait 100
+expect tkon 0
+wait 100
+expect tkon 0
+wait 400
+expect tkon 0
+key w0 up
+wait 200
+expect tkon 0
+tap PLAY
+wait 300
+# PITCH RISE on HELD, held and let go over it
+wait 60
+turn K4 -1 20
+wait 60
+card K1 EFFECT=PITCH_RISE
+card K4 PLAYS=HELD
+tap PLAY
+wait 700
+key w0 down
+wait 900
+expect tkon 0
+key w4 down
+wait 500
+expect tkon 5
+key w4 up
+wait 130
+expect tkon 0
+wait 600
+expect tkon 0
+key w0 up
+wait 300
+expect tkon 0
