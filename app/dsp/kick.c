@@ -2964,8 +2964,7 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
             G = 3.0f;
         }
     }
-    y = k ? 1.0f / (float)(n + (~(v->t - 1u) & (TP_N - 1u))) : 0.25f / (float)TP_N;   /* (there at the piece's end, 0.7 ms: no step; turned off by
-                                          * a hand, in 5) */
+    y = 0.25f / (float)TP_N;             /* (a quarter of the way in a piece: in 5 ms, no click, turned by a hand either) */
     G = (brk_exp2f_c(G) - b.g) * y;
     D = (D - b.d) * y;
     for (i = 0; i < n; i++) {
