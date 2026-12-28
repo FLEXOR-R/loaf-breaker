@@ -2,6 +2,16 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **TRICKS, MY KEYS, EFFECTS, KICKS: WHAT THE SCREEN SAYS, REPAIRED** (28 Dec 2026, in the simulator; the BLACK alone, `LB_MYK` / `LB_FX2`; no sound moves):
+  - *Two rhythms latched, one on MY KEYS, one on KICKS*: MY KEYS' is heard (`my_rhy`, as before) and a key pressed on KICKS says MY KEYS, ITS RHYTHM PLAYS in place of its own steps (`kk_press`; its tile still lights: it is held, or latched); MY KEYS' let go names the one of KICKS that is heard again,
+    OFF when there is none, or KICK KEYS at OFF (`my_down`). Scenario tworhythms.
+  - *Stopped, a trick's key tapped* left the strip as if the trick still came, and *after STOP* its line stayed where the break was: `ts_poll` asks for the strip when the trick heard, the one waiting or PLAY / STOP changes; `ts_strip` stopped has no line, a trick that waits stands at the 1. Scenarios trickrest, trickstop.
+  - *KBR holding the break out*: a trick's white key says THE BREAK IS KILLED: KBR (`ts_press`), as a TRK black key. Scenario trickkbr.
+  - *An effect at AMOUNT 0*: a white key says ITS AMOUNT IS AT 0 (`WY_ARP0`), no knob: AMOUNT is K1 on EFFECTS and MY KEYS' SETTINGS, K3 on ASSIGN; an ARP black key keeps AMOUNT IS AT 0: K2. Scenario arpzero.
+  - *An empty key of MY KEYS* says ASSIGN K1: ITS PAGE on both parts. K1 giving the page on SETTINGS too was not taken: at the first detent the key has a page and K1 becomes that page's first setting (a slice's LENGTH, PERFORM's own): the next detent of the same turn would change it. Scenario myempty.
+  - *SEL's card* says REC X3: CLEAR THIS KEY on MY KEYS, nothing on its PERFORM part (`sel_own`). Scenario mycard.
+  - *A TRK black key's picture* follows K2 for FREEZE (PIECE), HALF SPEED and REVERSE (SPEED) (`fx_bar_of`'s SP; as they start, the picture of before). Not SLICE LOOP: its LENGTH says after how many 16ths its row of eight begins again, not how long a piece is (AUTO, 1/2 and 1 BAR are the
+    same hits, brk.c `tk_tok`): a period drawn from it would be false. Scenario trkpic.
 - **TRICKS' keys and the public version** (28 Dec 2026, public; in the simulator): HOME K4 turned there, then SAVE, wrote its byte for older firmwares over TRICKS' mark (`HK4_RSV`, 0xD2 or VERSION 14's 0xD1): back on the BLACK, the sixteen keys were at
   their first. `home_k4_set` leaves those two alone; its own are 0xA0-0xBF and 0xC0-0xC2, and set2.hk4 is what is read. Scenario hk4keep. MY KEYS are still lost by a SAVE on a firmware without them.
 - **MY KEYS: TWO MORE REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone; scenario myhand):

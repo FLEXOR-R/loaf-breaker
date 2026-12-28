@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The KICK's picture follows the tempo** (28 Dec 2026, both editions, in the simulator): MOTOR, REESE and GRAVEL in the tempo, GATE: the picture kept the waves of the tempo it was made at until a setting was turned. `kv_sig_now` has the tempo in it (`kv_tx`, in a hole of `ag`: a
+  static of its own moved the compiler's block of variables, app_render + 278 B), taken again past 0.8 BPM only (an outside clock wobbles a tenth or two), and the picture begins a frame later, once the render has the new beat. Every kick is worked out again when the tempo moves, a slice a frame,
+  the page shown alone. Scenario pictempo.
 - **THE BLACK'S CARDS OF 27 DEC 2026** (`LB_KM3`, the CUSTOM BLACK's alone; what they do: kick-sound.md, first entry). No page more, no chip more:
   - *DIST › LAST*: LAST, TYPE (ROUND PULSE; TORN off, `LB_KTN`), EVOLVE (TAIL n right, HIT n left, OFF), CLIP. TYPE and EVOLVE turn with LAST at OFF, the header says NOT HEARD: LAST IS OFF. The CLIP before the KICK EQ keeps its card here; its PUSH and OUT are in PRESET › MORE, *CLIP* {50.1 50.2 50.3}, first in the list while the clip is on; the page's own
     sentence says so. The public's page as it was: LAST CLIP PUSH OUT (scenario lastpage: its lines stood in kickpages, kickwait and eqband, which both lists play).

@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The BLACK's room, a little of the reserve** (28 Dec 2026; tools/size_pass.py, the CUSTOMs alone; the public image is not concerned): nine repairs of the screen's words and pictures did not fit in the 32 B left. `OUT_CUSTOM` has bh_poll, hdr_brk_name, kpre_rest more (size_tune.py on the code as it is:
+  -136 B; what else it proposed gave the image nothing, kick_keys_poll made it larger: only the image line says so) and `RAM_TEXTS_CUSTOM` is 6,152 for 5,640: -272 B for 512 of SRAM. BLACK 581,532 -> 581,408 B with the nine in, SRAM free 6,568 -> 6,072.
 - **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
   No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
   - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of
