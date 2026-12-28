@@ -3724,14 +3724,22 @@ static uint32_t kk_mode_of(void)
 }
 #define kk_mode kk_mode_of()
 static const char *const KK_NAME[5] = {"OFF", "REPLACE", "KEYS ONLY", "ADD", "CHAIN"};
+#if LB_KRK
+static const uint8_t KK_ORD[5] = {0u, 1u, 3u, 2u, 4u};   /* (R KILL is REPLACE there) */
+#else
 static const uint8_t KK_ORD[6] = {0u, 1u, 5u, 3u, 2u, 4u};   /* (18 Dec 2026, FLEXOR: K2's order OFF, REPLACE, (R KILL,) ADD,
                                           * KEYS ONLY, CHAIN) */
+#endif
 /* (19 Dec 2026, FLEXOR: "mets Replace et R KILL ... Replace de base ... ne sera pas affecté par les kills ... R kill sera
  * affecté par le kill ... à part sur le play qui est sur la 16e touche blanche ... dès que j'enlève le kill kick, ça commence
  * à jouer selon les mesures de la white keys"; the CUSTOMs' until 24 Dec 2026): K2's R KILL, code 5 (kk_mode, and an older
  * firmware, read it as REPLACE): a held key's rhythm replaces the pattern's kicks as REPLACE's does, but KIL quiets it, its
  * 1/8T too; key 16 and its REPEAT never */
+#if LB_KRK
+#define kk_rkil() 0
+#else
 static uint32_t kk_rkil(void) { return kx2.kkb_rsv[0] == (KKM_TAG | 5u); }
+#endif
 /* (18 Dec 2026, FLEXOR: "une fonction qui permette ... de chain les patterns ... si j'appuie sur 1, 3, 5, 7 ... ces
  * patterns à la suite ... le premier qui joue, ou le carré ... clignote, et ensuite les autres ... dans l'ordre dans
  * lequel je les ai appuyés ... que 4 en même temps"): K2 CHAIN, keys 1-15 pressed join the chain (up to KK_CN 4, a key
@@ -6324,10 +6332,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 krm = krm >> s & 1u ? 2u : krm ? 1u : 0u;   /* (from here: 0 no rhythm held, 1 one, 2 its hit on this step) */
                 const uint32_t dk = drum_now[DR_KICK][bar];
                 if (krm == 2u && kmo == 2u && (fol || !(dk >> s & 1u)) && !krp)
-                    kh_put(&kh, off[k], x2_pm, 1u);   /* (ADD: the key's kick where the pattern has none) */
+                    kh_put(&kh, off[k], x2_pm, !LB_KRK);   /* (ADD: the key's kick where the pattern has none) */
                 if (krm && kmo != 2u) {  /* (18 Dec 2026, issue #10: the held key's rhythm, the last kick's note; R KILL: KIL quiets it) */
                     if (krm == 2u && !krp)
-                        kh_put(&kh, off[k], x2_pm, kmo != 3u);
+                        kh_put(&kh, off[k], x2_pm, !LB_KRK && kmo != 3u);
                 } else if (kmo == 1u || fol)    /* (KEYS ONLY: no key held, no kick) */
                     ;
                 else if (dk >> s & 1u && !krp) {   /* (a KICK ROLL: its hits instead) */
@@ -6341,7 +6349,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 } else if ((kxm & 2u || (kxm & 1u && !(s & 1u))) && !krp && dk)
                     kh_put(&kh, off[k], x2_pm, 0u);   /* (0.9.48, FLEXOR: X2, a kick on this odd step (1, 3 .. 15) of a bar with
                                           * kicks: four to the floor, eight; 0.9.55 X4: on every step, sixteen) */
-                if (krm == 2u && kmo == 2u)
+                if (!LB_KRK && krm == 2u && kmo == 2u)
                     (void)kh_key(&kh, off[k]);   /* (ADD: the pattern's kick on the key's step, the key's too: KIL leaves it) */
                 if (k16_n != k16_seen && k16q && !(s % k16q)) {   /* (HOME › KICKS's key 16 on its TIMING's grid; a kick there already: that one,
                                           * the key's too) */
@@ -6437,7 +6445,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 }
                 if (krl.next >= (int32_t)m)
                     krl.next -= (int32_t)m;
-                if (kil_k && krl.on == KR_TRI && (krq || kxm & 4u || !kick_rtri || kmo == 3u))   /* (R KILL: its 1/8T too) */
+                if (kil_k && krl.on == KR_TRI && (LB_KRK || krq || kxm & 4u || !kick_rtri || kmo == 3u))   /* (R KILL: its 1/8T too) */
                     nk = 0u;             /* (18 Dec 2026: KICK KEYS' 1/8T, a white key's, plays on) */             /* (0.9.57, FLEXOR: KIL quiets the triplets too, the ARP's KICK TRI as well;
                                           * a roll pad's KICK ROLL still plays) */
             }

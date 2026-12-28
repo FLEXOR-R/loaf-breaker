@@ -2424,6 +2424,7 @@ pg SETUP
 wait 400
 expect_text AUTO SAVE
 expect_no_text KICK EQ
-expect_no_text PRESETS
+# (MY KEYS on its wheel, 28 Dec 2026)
+expect_text PRESETS
 expect_no_text 2ND CORE
 cards

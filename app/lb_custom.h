@@ -136,6 +136,9 @@
 #define LB_MYK 0
 #endif
 #define LB_BK4 LB_BLACK                  /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
+#define LB_KRK LB_BLACK                  /* (28 Dec 2026, FLEXOR: "fais en sorte que les touches de séquence de kick (l'onglet kick et les assignations ailleurs) ne jouent
+                                          * rien si le kick est killed afin de pouvoir me préparer a jouer des séquences et tout lâcher pour jouer") KIL quiets a white
+                                          * key's rhythm whatever K2 says, so R KILL leaves the list; key 16's one kick plays through it, as before */
 #define LB_BHIT (LB_FX2 && LB_CUSTOM_DRUMS)   /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum
                                           * lab") the snare and the hat, any of any break's, whatever break plays (ui/perchit.c) */
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */

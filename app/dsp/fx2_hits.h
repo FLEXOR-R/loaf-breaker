@@ -177,7 +177,7 @@ static __attribute__((noinline)) uint32_t dbl_hits(uint32_t pos, int32_t off, ui
         took |= 1u << d;
         for (j = 0; j < n; j++) {
             const uint32_t p = (at + j) & 63u, s = p & 15u, si = (p >> 4) % drum_bars(pp, d) * 16u + s, key = d == DR_KICK ? krm >> s & 1u : 0u;
-            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? 2u | (key && kmo != 3u) : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
+            uint32_t on = drum_now[d][p >> 4] >> s & 1u, w = d == DR_KICK ? 2u | (!LB_KRK && key && kmo != 3u) : 1u << (d - 1u) | (d == DR_HAT && hat_open(set.pattern, si) ? 1u << PV_STAB : 0u);
             const int32_t t = off + (int32_t)j * len;
             float f = 1.0f;
             if (d == DR_KICK) {

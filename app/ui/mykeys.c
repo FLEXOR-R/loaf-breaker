@@ -206,9 +206,10 @@ static void my_down(uint32_t i)          /* key i does its job */
     } else if (s == MY_KICK && n == 15u)
         kk_press(15u);
     else if (s == MY_KICK) {
-        if (!playing_now())
-            midi_drum(DR_KICK);
-        else if (lat)
+        if (!playing_now()) {
+            if (!LB_KRK || !KICK_KILLED)
+                midi_drum(DR_KICK);
+        } else if (lat)
             my_lat = (uint16_t)((my_lat & b ? 0u : b) | (my_lat & ~my_kicks()));   /* (one rhythm at a time) */
         else
             my_kr = (int8_t)i;

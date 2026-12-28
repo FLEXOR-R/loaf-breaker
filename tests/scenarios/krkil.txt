@@ -1,0 +1,158 @@
+# LOAF BREAKER CUSTOM (28 Dec 2026, FLEXOR: "fais en sorte que les touches de séquence de kick (l'onglet kick et les assignations ailleurs) ne jouent rien si le kick
+# est killed afin de pouvoir me préparer a jouer des séquences et tout lâcher pour jouer"): KIL on, the rhythms of HOME, KICKS and of MY KEYS are quiet whatever K2 or
+# PATTERN says; KIL off with the key still down, or latched, the rhythm plays in its place in the bar. Key 16, one kick by hand, plays through it (FLEXOR, 19 Dec).
+# LB_KRK. khits: the kicks heard since the last look; key 3: every 16th at 170, 14 or 15 in 1.3 s
+wait 4500
+bkput 11 KIL
+go KICKS
+wait 300
+# stopped, KIL down: a rhythm's key nothing, key 16 its kick
+expect khits >-1
+key b10 down
+wait 200
+expect kickhold 1
+tapkey w2
+wait 200
+expect khits 0
+key b10 up
+wait 100
+expect kickhold 0
+tap PLAY
+wait 1300
+expect khits >-1
+# ADD
+turn K2 1 10
+wait 100
+expect_msg ADDED
+key b10 down
+wait 300
+expect kickhold 1
+expect khits >-1
+key w2 down
+wait 1300
+expect krhy 65535
+expect khits 0
+key b10 up
+wait 1300
+expect khits >12
+key w2 up
+wait 100
+# KEYS ONLY
+turn K2 1 10
+wait 100
+expect_msg KEYS ONLY
+key b10 down
+wait 300
+expect kickhold 1
+expect khits >-1
+key w2 down
+wait 1300
+expect krhy 65535
+expect khits 0
+key b10 up
+wait 1300
+expect khits >12
+key w2 up
+wait 100
+# REPLACE
+turn K2 -9 10
+wait 60
+turn K2 1 10
+wait 100
+expect_msg REPLACE
+key b10 down
+wait 300
+expect kickhold 1
+expect khits >-1
+key w2 down
+wait 1300
+expect krhy 65535
+expect khits 0
+key b10 up
+wait 1300
+expect khits >12
+key w2 up
+wait 100
+# its 1/8T
+key b10 down
+wait 300
+expect khits >-1
+key w3 down
+wait 1300
+expect khits 0
+key b10 up
+wait 1300
+expect khits >5
+key w3 up
+wait 100
+# CHAIN: two keys put in while KIL holds
+turn K2 9 10
+wait 100
+expect_msg CHAIN
+key b10 down
+wait 300
+expect khits >-1
+tapkey w2
+wait 100
+tapkey w1
+wait 1300
+expect khits 0
+key b10 up
+wait 1400
+expect khits >6
+turn K2 -9 10
+wait 60
+turn K2 1 10
+wait 100
+# LATCH: put in under KIL, let go, KIL let go: it plays
+turn K1 1 10
+key b10 down
+wait 300
+expect khits >-1
+tapkey w2
+wait 1300
+expect klatch 3
+expect khits 0
+key b10 up
+wait 1300
+expect khits >12
+tapkey w2
+wait 100
+turn K1 -1 10
+# key 16 through it
+key b10 down
+wait 300
+expect khits >-1
+tapkey w15
+wait 500
+expect khits 1
+key b10 up
+wait 100
+# MY KEYS: key 3, the same rhythm: in the pattern's place, then added
+go MY_KEYS
+wait 300
+tapkey w2
+key b10 down
+wait 300
+expect khits >-1
+key w2 down
+wait 1300
+expect krhy >0
+expect khits 0
+key b10 up
+wait 1300
+expect khits >3
+key w2 up
+wait 100
+turn K3 1
+wait 100
+key b10 down
+wait 300
+expect khits >-1
+key w2 down
+wait 1300
+expect khits 0
+key b10 up
+wait 1300
+expect khits >3
+key w2 up

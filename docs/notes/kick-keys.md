@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **KIL quiets every rhythm of the white keys** (28 Dec 2026, VERSION 34, the CUSTOM BLACK's alone, `LB_KRK`; FLEXOR: "Dans la custom fais en sorte que les touches de séquence de kick (l'onglet kick et les assignations
+  ailleurs) ne jouent rien si le kick est killed afin de pouvoir me préparer a jouer des séquences et tout lâcher pour jouer"). KIL held or latched (its WHAT KICKS or ALL, not DRUMS): a rhythm of HOME › KICKS (REPLACE, ADD,
+  KEYS ONLY, CHAIN, its 1/8T, under DOUBLE too) or of MY KEYS (in place or added) is silent; the key is lit, latched, in the chain as ever, and its rhythm plays in its place in the bar as KIL lets go. Stopped, such a key's one kick
+  is quiet under KIL too. Key 16 (KICKS' and MY KEYS'), one kick by hand and its REPEAT, plays through KIL, as FLEXOR asked on 19 Dec; the ROLL keys too. R KILL says what REPLACE does there, so K2's list has five (`KK_ORD`): a
+  saved R KILL (code 5) reads REPLACE and isn't written over. The public firmware is as before: REPLACE through KIL, R KILL quiet. Scenario krkil (ci_custom.txt); custom.txt's R KILL part is out.
 - **The tiles of the lit white keys are a little lighter** (26 Dec 2026, FLEXOR, of TRICKS, then "Fais sur kick aussi": "de la même façon que les white keys sont allumés par intermittence, il faudrait qu'il y ait une légère différence de couleur sur l'écran aussi"):
   REPLACE and R KILL, where 1 3 .. 15 are lit (`kk_lights`): their ground C_LINE, their empty 16ths C_BLOCK (screen.c `hk_tile`, seq.c `kr_dots`'s e). The other modes light no such marks: the tiles as before. Public and CUSTOMs.
 - **SEQ › KICK KEYS, their editor, on its door** (24 Dec 2026, step S1c: seq.c KQ_DOOR; it was SEQ's page 2): ALGORITHM the key (SELECT is the tabs), the white

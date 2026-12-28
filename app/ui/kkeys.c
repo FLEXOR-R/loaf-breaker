@@ -167,6 +167,7 @@ static void kick_keys_poll(uint32_t keys)   /* (each frame, after the white keys
     kick_rmode = (uint8_t)(on || r >= 0 ? (kk_rkil() ? 3u : kk_mode - 1u) : 0u);   /* (a latched rhythm on every page; R KILL: 3) */
 }
 
+#define KICK_KILLED (kick_hold && kil_what() != KIL_DRUMS)
 static void kk_press(uint32_t i)         /* white key i pressed, KICK KEYS on: 1-15 a rhythm (playing: while held, or latched, or in the
                                           * chain; stopped: one kick), 16 the kick once */
 {
@@ -193,7 +194,8 @@ static void kk_press(uint32_t i)         /* white key i pressed, KICK KEYS on: 1
         } else
             app_say("CHAIN", "FULL: 4 KEYS");
     } else if (i == 15u || !playing_now()) {
-        midi_drum(DR_KICK);
+        if (!LB_KRK || i == 15u || !KICK_KILLED)
+            midi_drum(DR_KICK);
         app_say("KICK", i == 15u ? "ONE SHOT" : kr_name_s(i));
         ui.aud_t = plat_ms();            /* (its card lit, as the keys stopped) */
         ui.aud_d = 0u;
@@ -255,9 +257,9 @@ static void kd_turn(uint32_t p, uint32_t k, int32_t d)
     } else {                             /* (FLEXOR: OFF, REPLACE, R KILL, ADD, KEYS ONLY, CHAIN) */
         int32_t at = 0;
         uint32_t c = kk_rkil() ? 5u : kk_mode;
-        while (at < 5 && KK_ORD[at] != c)
+        while (at < (int32_t)sizeof KK_ORD - 1 && KK_ORD[at] != c)
             at++;
-        kx2.kkb_rsv[0] = (uint8_t)(KKM_TAG | KK_ORD[clamp(at + d, LB_NOBRK ? 1 : 0, 5)]);
+        kx2.kkb_rsv[0] = (uint8_t)(KKM_TAG | KK_ORD[clamp(at + d, LB_NOBRK ? 1 : 0, (int32_t)sizeof KK_ORD - 1)]);
         app_say("KICK KEYS",
                 kk_rkil() ? "R KILL: KIL MUTES KEYS" : kk_mode == 1u ? "REPLACE WHILE HELD" : kk_mode == 2u ? "KEYS ONLY, NO SEQ" :
                 kk_mode == 3u ? "ADDED TO THE SEQ" : kk_mode == 4u ? "CHAIN: 4 KEYS, BAR EACH" : "OFF: THE SLICES");

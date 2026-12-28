@@ -83,29 +83,28 @@ wait 100
 expect klatch 9
 expect krhy 17473
 
-# R KILL, for everybody: KIL mutes the key's rhythm; ADD, KEYS ONLY, CHAIN after it
-turn K2 1 10
-wait 100
-expect_msg KICK KEYS / R KILL
-expect krmode 3
-expect klatch 9
-turn K2 1 10
-wait 100
-expect_msg KICK KEYS / ADDED
-expect krmode 2
-turn K2 1 10
-wait 100
-expect_msg KICK KEYS / KEYS ONLY
-expect krmode 1
-turn K2 1 10
+# ADD, KEYS ONLY, CHAIN, the list's end (R KILL before them, the public's: scenario kickkeys; the CUSTOM BLACK's KIL quiets every rhythm: krkil)
+turn K2 9 10
 wait 100
 expect_msg KICK KEYS / CHAIN
 expect klatch 0
+turn K2 -1 10
+wait 100
+expect_msg KICK KEYS / KEYS ONLY
+expect krmode 1
+turn K2 -1 10
+wait 100
+expect_msg KICK KEYS / ADDED
+expect krmode 2
+turn K2 9 10
+wait 100
 turn K1 -1 10
 wait 60
 expect footsay 1
 wait 2000
-turn K2 -4 10
+turn K2 -9 10
+wait 60
+turn K2 1 10
 wait 100
 expect kkmode 1
 
