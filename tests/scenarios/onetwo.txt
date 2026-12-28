@@ -1,0 +1,54 @@
+# SEQ, KICK: the 1 on CHANCE 1:2 (28 Dec 2026; app/app.c pat_cycle): every PLAY and HOME + PLAY begin with it, whatever was played before (it was one PLAY in two); four bars on it rests.
+#   app/build/host/loaf-breaker_host tests/scenarios/onetwo.txt app/build/scenarios
+master 4096
+wait 4300
+go SQ_KICK
+wait 200
+key w0 down
+wait 100
+turn K3 4 30
+wait 60
+card K3 CHANCE=1:2
+key w0 up
+wait 100
+tap PLAY
+wait 200
+expect khits 1
+tap PLAY
+wait 300
+expect khits 0
+tap PLAY
+wait 200
+expect khits 1
+tap PLAY
+wait 300
+expect khits 0
+tap PLAY
+wait 200
+expect khits 1
+# from bar 1, played on
+wait 600
+press HOME
+wait 30
+tap PLAY
+wait 30
+release HOME
+wait 170
+expect khits 1
+wait 100
+press HOME
+wait 30
+tap PLAY
+wait 30
+release HOME
+wait 170
+expect khits 1
+# four bars with it (64 16ths of 88 ms at 170 BPM: the pattern's two, twice), four without
+wait 5280
+expect khits 1
+wait 5600
+expect khits 0
+wait 400
+expect khits 1
+tap PLAY
+wait 100

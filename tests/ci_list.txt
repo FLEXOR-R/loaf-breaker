@@ -304,3 +304,4 @@ dropturn
 alienfirst LOAF_FRESH=1   # (the first start after CHOPPAH: its settings not read, a new FM-1's start)
 buildsave                # (SAVE in a build that has its own kick: the kick before it is the one kept)
 revtail                  # (REV BASS on a CLEAN tail over before the beat: NOT HEARD, and why)
+onetwo                   # (a step's CHANCE 1:2: PLAY begins with it, each time)

@@ -6183,7 +6183,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 if (!MS_NOCHAIN && !MS_NOLAND && ch_dm)               /* (a chain: the drop on its step, the loop's end no matter) */
                     lend = (uint16_t)(ab + 1u) == ch_dt;
                 if (!idx[k])
-                    pat_cycle++;
+                    pat_cycle = brk_play_n() ? pat_cycle + 1u : 0u;   /* (28 Dec 2026: PLAY, HOME + PLAY: the first of the two, 1:2 is heard) */
                 if (build_wait && s == 0u && build_bars && (!MS_NOCHAIN && !MS_NOLAND && ch_dm ? (uint16_t)(ab + 16u * build_bars) == ch_dt
                                                                   : (lpos + 16u * build_bars) % lp == 0u)) {   /* the build
                                           * asked for: from the bar that makes it end with the loop */

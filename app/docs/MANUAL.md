@@ -501,7 +501,7 @@ the rows, a bar at a time, round. **The white keys are the row's sixteen steps**
   while it plays, the bar in sight is whichever is playing: all of them are written, until you stop for eight seconds. That is PATTERN's
   way, where one bar is in sight; on an instrument's own tab each line is written by itself.
 - **Hold a step**, or several, and K1–K4 are theirs: the KICK's NOTE (−8 to +7), the HAT's OPEN; ROLL, two, three or four taps;
-  CHANCE, or one loop in two; NUDGE, late by a hair. Turned on an empty step, it comes on.
+  CHANCE, or 1:2, one time in two (four bars with it, then four without; PLAY begins with it, 2:2 the other way round); NUDGE, late by a hair. Turned on an empty step, it comes on.
 
 ### KICK, SNARE, HAT, CLAP, BREAK
 
