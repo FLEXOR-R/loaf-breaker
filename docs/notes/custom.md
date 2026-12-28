@@ -8,6 +8,8 @@
   - *One press in 64 did nothing* while the same trick was heard: the words' count gave the same number twice. `ts_n` goes round 1 to 63. Scenario trickcount (probe tkmiss counts it).
   - *A ONCE played again by itself* when another trick was over, its finger still on the key: `ts_else` takes a key down only if it PLAYS HELD. (A ONCE put off by another key before it was heard doesn't come
     back either: as a tap already did.) Scenario trickonce.
+  - *A trick latched at the BAR's or BREAK's END, another taken back over it, START turned meanwhile*: the engine began again from the last word it had been given, one without an effect; the trick was lost and
+    TRICKS' picture read TK_LAB[-1] (the simulator crashed). brk.c keeps each word as it was asked (`tk_req` the one waiting's, `tk_own` the one playing's) and begins again from that. Scenario trickback, test_tricks.
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
   les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
   neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.

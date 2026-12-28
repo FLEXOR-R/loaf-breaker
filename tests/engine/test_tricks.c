@@ -203,6 +203,17 @@ int main(int argc, char **argv)
         w2 = w3 = 0u;
         CHECK(!memcmp(k, b, sizeof k), "%s held, another taken back: on as it was", NAME[e]);
     }
+    for (e = 0; e < 2u; e++) {           /* (28 Dec 2026) LATCH at the BAR's or the BREAK's END, heard as another is asked and taken back: it comes again at each end, as if nothing had been (its word was
+                                          * lost, a trick without an effect began in its place) */
+        static float k[LEN];
+        uint32_t g = e ? BRK_TK_LOOPEND : BRK_TK_BAREND, w = BRK_TRICK(BRK_TK_RISE, 0u, g, 0u, 1u);
+        run(k, w, N16 * 3u, LEN + 1u);
+        w2 = BRK_TRICK(BRK_TK_SRUSH, 0u, 16u, 0u, 2u), at2 = N16 * 26u, w3 = 3u << 24 | 1u << 19, at3 = N16 * 28u;
+        run(b, w, N16 * 3u, LEN + 1u);
+        w2 = w3 = 0u;
+        CHECK(nev >= (e ? 5u : 11u), "LATCH, %s END, another taken back as it was heard: begins and ends %u times in six bars", e ? "BREAK" : "BAR", nev);
+        CHECK(!memcmp(k, b, sizeof k), "LATCH, %s END, another taken back as it was heard: again at each end, as it was", e ? "BREAK" : "BAR");
+    }
     for (half = 1u; half < 4u; half++)   /* BREAK TIME: HALF, DOUBLE, HALF FAST: START counts the break's own 16ths, the ends are the break's: over on the 1 */
         for (i = 0; i < 6u; i++) {
             static const uint32_t G[6] = {1u, 2u, 4u, 16u, BRK_TK_BAREND, BRK_TK_LOOPEND}, ON[6] = {6, 6, 8, 16, 8, 24};

@@ -1286,6 +1286,7 @@ static const uint8_t TK_SEQ[] = {
 static const uint8_t TK_AT[BRK_TK_SHUF] = {0, 0, 2, 4, 13, 22, 24, 26, 31, 33, 42, 47, 49};
 static volatile uint32_t p_tk;
 static uint32_t tk_seen, tk_w, tk_wait, tk_q, tk_pad;   /* (the word read; the one playing, its 16th; the one waiting; its black key's bit) */
+static uint32_t tk_req, tk_own;          /* (as they were asked, whole: the one waiting's word, the one playing's, 28 Dec 2026) */
 static uint8_t tk_tap;                   /* (1 let go while it waited, 2 its one step playing, 4 it has had its turn and waits for the next end) */
 BRK_COLD void brk_trick(uint32_t w) { p_tk = w; }
 BRK_COLD uint32_t brk_trick_on(uint32_t *next)
@@ -1307,14 +1308,14 @@ BRK_COLD static void tk_poll(void)       /* (once a render) a key pressed, or le
     if (!p_playing) {                    /* (STOP: nothing goes on; held, it begins with PLAY) */
         tk_end();
         tk_wait = w & 255u ? w : 0u;
-        tk_seen = w;
+        tk_seen = tk_req = w;
         return;
     }
     if (w == tk_seen)
         return;
     tk_seen = w;
     if (w & 255u) {
-        tk_wait = w;
+        tk_wait = tk_req = w;
         tk_tap = (uint8_t)(tk_tap & 2u);
         return;
     }
@@ -1369,10 +1370,10 @@ BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick ove
         DT_TK(dt_on);
 #endif
         if (tk_tap == 2u || ((tk_w >> 19 & 1u || TK_END(tk_w)) && ((tk_w & 255u) < BRK_TK_REV || TK_END(tk_w) ? tk_q >= tk_len(tk_w) : !(g & 15u)))) {
-            e = TK_END(tk_w) && !(tk_w >> 19 & 1u) && !tk_wait ? p_tk : 0u;   /* (HELD or LATCH with an end: over with it, and again at the next one) */
+            e = TK_END(tk_w) && !(tk_w >> 19 & 1u) && !tk_wait ? tk_own : 0u;   /* (HELD or LATCH with an end: over with it, and again at the next one) */
             tk_end();
             if (e)
-                tk_wait = e, tk_tap = 4u;
+                tk_wait = tk_req = e, tk_tap = 4u;
         }
     }
     if (tk_wait && tk_now(b, g)) {
@@ -1380,6 +1381,7 @@ BRK_COLD static void on_step_tk(const brk_break_t *b)   /* a step: the trick ove
         if (tk_w)
             tk_end();
         tk_w = tk_wait;
+        tk_own = tk_req;
         tk_tap = (uint8_t)(tap ? 2u : 0u);
         tk_wait = tk_q = 0u;
 #if LB_FX2
