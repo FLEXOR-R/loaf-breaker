@@ -999,13 +999,14 @@ static uint32_t key_tok(const char *q)   /* its length, 0: not one */
  * bit at a time), from a 32-bit word of the glyph's bits. gfx.c's font_cached and its 1,412 B of RAM no longer built
  * (app.h). A partial alpha's colour kept for the pixel it went over (text on a box: the same few), worked out by
  * gfx.c's formula, its / 15 as * 34953 >> 19 (the same for every value up to 65535). The same pixels as gfx.c's
- * cv_text, glyph for glyph. 27 Dec 2026: the three faces have one code between them (tools/font_cut.py), so one table here */
+ * cv_text, glyph for glyph. 27 Dec 2026: the three faces have one code between them (tools/font_cut.py), so one table here. 28 Dec 2026: a row
+ * that is the one above is a bit, and the code goes by the alpha above too: a glyph's rows are opened first (gt_decode), then drawn */
 #define GT_TEXT 1
 #define GT_K 6u
-static uint8_t gt_tab[3u << GT_K];       /* the code (after a 0, a 15, another alpha) and the next GT_K bits: the alpha | the code's length << 4,
-                                          * 0 a longer one */
+static uint8_t gt_tab[6u << GT_K];       /* the code (after a 0, another alpha, a 15; under one over 7: 3 more) and the next GT_K bits: the
+                                          * alpha | the code's length << 4, 0 a longer one */
 static uint8_t gt_ok;                    /* made */
-static const uint8_t GT_CX[16] = {0, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 64};
+static const uint8_t GT_CX[16] = {0, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 128};
 /* a code at the top of buf (t the code's table: gfx.c font_alpha's walk over the word's bits): its alpha (0..15,
  * gen_font.py's symbols) | its length << 4 */
 static __attribute__((noinline)) uint32_t gt_long(const uint8_t *t, uint32_t buf)
@@ -1028,7 +1029,7 @@ static const uint8_t *gt_tabs(void)
 {
     uint32_t e;
     if (!gt_ok) {
-        for (e = 0; e < (3u << GT_K); e++) {
+        for (e = 0; e < (6u << GT_K); e++) {
             uint32_t v = gt_long(FACE_CODE + FONT_HUF_SZ * (e >> GT_K), e << (32u - GT_K));
             gt_tab[e] = (uint8_t)(v >> 4 <= GT_K ? v : 0u);
         }
@@ -1036,31 +1037,47 @@ static const uint8_t *gt_tabs(void)
     }
     return gt_tab;
 }
-/* a glyph's next alpha into v: p its next byte, buf / nb the bits read (three bytes past the glyph at most: font_cut.py ends the faces with
- * them), t the code's table (tb the first) */
-#define GT_NEXT(v)                                                                                                     \
+/* 13 bits of the glyph at least in buf (a row's own, then the longest code): p its next byte, nb the bits there */
+#define GT_FILL()                                                                                                      \
     do {                                                                                                               \
-        uint32_t e_;                                                                                                   \
-        if (nb < 12)                     /* (12 bits at least: the longest code; none read past the face's data) */   \
+        if (nb < 13)                                                                                                   \
             for (; nb <= 24; nb += 8)                                                                                  \
                 buf |= (uint32_t)*p++ << (24 - nb);                                                                    \
-        e_ = t[buf >> (32u - GT_K)];                                                                                   \
-        if (!e_)                                                                                                       \
-            e_ = gt_long(FACE_CODE + FONT_HUF_SZ * (uint32_t)((t - tb) >> GT_K), buf);                                 \
-        buf <<= e_ >> 4;                                                                                               \
-        nb -= (int32_t)(e_ >> 4);                                                                                      \
-        v = e_ & 15u;                                                                                                  \
-        t = tb + GT_CX[v];                                                                                             \
     } while (0)
-/* the first n alphas of a glyph (p its coded rows) into a */
-static void gt_decode(const uint8_t *p, uint8_t *a, uint32_t n)
+/* the first rows of a glyph (p its coded rows, w wide) into a, which begins with a row of nothing: the alphas from a + w on (three bytes read past the
+ * glyph at most: font_cut.py ends the faces with them) */
+static void gt_decode(const uint8_t *p, uint8_t *a, uint32_t w, uint32_t rows)
 {
-    const uint8_t *tb = gt_tabs(), *t = tb;
-    uint32_t buf = 0u, v;
+    const uint8_t *tb = gt_tabs(), *up = a;
+    uint32_t buf = 0u, v, j;
     int32_t nb = 0;
-    for (; n; n--) {
-        GT_NEXT(v);
-        *a++ = (uint8_t)v;
+    for (v = 0; v < w; v++)
+        *a++ = 0u;
+    for (j = 0; j < rows; j++) {
+        const uint8_t *e = a + w, *t = tb;
+        GT_FILL();
+        if (j) {
+            v = buf >> 31;
+            buf <<= 1;
+            nb--;
+            if (v) {                     /* (the row above again) */
+                while (a < e)
+                    *a++ = *up++;
+                continue;
+            }
+        }
+        while (a < e) {
+            GT_FILL();
+            if (*up++ & 8u)
+                t += 3u << GT_K;
+            v = t[buf >> (32u - GT_K)];
+            if (!v)
+                v = gt_long(FACE_CODE + FONT_HUF_SZ * (uint32_t)((t - tb) >> GT_K), buf);
+            buf <<= v >> 4;
+            nb -= (int32_t)(v >> 4);
+            *a++ = (uint8_t)(v &= 15u);
+            t = tb + GT_CX[v];
+        }
     }
 }
 /* gfx.c's blend of colour (r, g, b) over the stored pixel v at alpha a */
@@ -1091,14 +1108,12 @@ static __attribute__((noinline)) uint16_t gt_mix(uint32_t r, uint32_t g, uint32_
 #ifdef PLAT_HOST
 static int host_fails;                   /* (host.c's) */
 #endif
-/* gfx.c's cv_text (its cached path: the glyph's box clipped once, nothing decoded for a glyph out of sight); a glyph
- * whole across and from its top drawn as it is decoded */
+/* gfx.c's cv_text (its cached path: the glyph's box clipped once, nothing decoded for a glyph out of sight) */
 static int32_t gt_text(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c)
 {
     uint32_t r = c >> 11, g = (c >> 5) & 63u, b = c & 31u, mv = ~0u, mm = 0u;
     uint16_t sc = swap16(c), mr[16];
-    uint8_t ab[FONT_BOX_MAX];
-    const uint8_t *tb = gt_tabs();
+    uint8_t ab[FONT_BOX_MAX + FONT_BOX_W];
     for (; *s; s++) {
         face_gl_t g_;
         uint32_t w;
@@ -1112,29 +1127,16 @@ static int32_t gt_text(int32_t x, int32_t y, const felucca_font_t *f, const char
 #endif
         int32_t bx = x - f->pad + g_.l, by = y + g_.t + cv_oy, rows = g_.h;
         int32_t x0 = bx < 0 ? -bx : 0, x1 = bx + (int32_t)w > (int32_t)cv_w ? (int32_t)cv_w - bx : (int32_t)w;
-        int32_t y0 = by < cv_y0 ? cv_y0 - by : 0, y1 = by + rows > cv_y1 ? cv_y1 - by : rows, i, j;
+        int32_t y0 = by < cv_y0 ? cv_y0 - by : 0, y1 = by + rows > cv_y1 ? cv_y1 - by : rows, j;
         x += g_.adv;
         if (x0 >= x1 || y0 >= y1)
             continue;
-        if (!x0 && x1 == (int32_t)w && !y0) {
-            const uint8_t *p = g_.p, *t = tb;
-            uint32_t buf = 0u, v;
-            int32_t nb = 0;
-            for (j = 0; j < y1; j++) {
-                uint16_t *q = &cv_px[(uint32_t)(by + j) * cv_w + (uint32_t)bx];
-                for (i = 0; i < (int32_t)w; i++, q++) {
-                    GT_NEXT(v);
-                    GT_PUT(q, v);
-                }
-            }
-            continue;
-        }
-        gt_decode(g_.p, ab, w * (uint32_t)y1);
+        gt_decode(g_.p, ab, w, (uint32_t)y1);
         for (j = y0; j < y1; j++) {
-            const uint8_t *ar = ab + (uint32_t)j * w;
+            const uint8_t *ar = ab + (uint32_t)(j + 1) * w, *e = ar + x1;
             uint16_t *q = &cv_px[(uint32_t)(by + j) * cv_w + (uint32_t)(bx + x0)];
-            for (i = x0; i < x1; i++, q++) {
-                uint32_t a = ar[i];
+            for (ar += x0; ar < e; q++) {
+                uint32_t a = *ar++;
                 GT_PUT(q, a);
             }
         }
@@ -1890,8 +1892,8 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
                                           * font_pack (9 Dec) the rows are Huffman-coded; read as nibbles they were noise.
                                           * Decoded as cv_text does: by gt_decode's tables, else in turn) */
 #ifdef GT_TEXT
-        uint8_t ca[FONT_BOX_MAX];
-        gt_decode(gd, ca, w * rows);
+        uint8_t ca[FONT_BOX_MAX + FONT_BOX_W];
+        gt_decode(gd, ca, w, rows);
 #else
         uint32_t bit = 0, prev = 0;
 #endif
@@ -1901,7 +1903,7 @@ static LC_NOINLINE int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *
             for (gx = 0; gx < w; gx++) {
 #ifdef FONT_PACK
 #ifdef GT_TEXT
-                uint32_t a = ca[gy * w + gx], k;
+                uint32_t a = ca[(gy + 1u) * w + gx], k;
 #else
                 uint32_t a = font_alpha(f->data + FONT_HUF_SZ * (prev == 0u ? 0u : prev == 15u ? 1u : 2u), gd, &bit), k;
                 prev = a;

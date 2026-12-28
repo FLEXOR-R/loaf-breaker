@@ -12,7 +12,8 @@ A text with a letter that isn't here has a hole in it: the build stops on one in
 faces() (27 Dec 2026, for room: 600 B less, the same letters to the pixel): then the three faces laid out together (FONT_FACES), for ui/common.c face_gl
 and gt_text. One code of the alphas for the three (FACE_CODE, the first bytes of FACE_DATA), the letters' bits after it and three bytes to read past the
 last; each different box (left, top, rows, width) once (FACE_BOX); a letter two bytes (FONT_x_BW: its box's number, its bits' place after its eight's),
-eight letters one place (FONT_x_OFF, in FACE_DATA).
+eight letters one place (FONT_x_OFF, in FACE_DATA). 28 Dec 2026, 430 B less again: a row that is the one above says so in a bit (from the second on),
+and an alpha's code goes by the one on its left in the row (0, another, 15) and by the one above it, over 7 or not: six codes, not three.
 
   font_cut.py HEADER       (base/tools/gen_font.py's; written again)
 """
@@ -43,21 +44,32 @@ def texts():
 
 def faces(g, text, packed):
     """gen_font's header with KEEP's faces laid out together, the faces the app doesn't draw with gone (one named in the code: it doesn't build); their bytes"""
-    freq = [dict.fromkeys(range(16), 0) for _ in range(g.HUF_CODES)]
+    def coded(alphas, w):
+        """a letter in turn: (None, a bit: this row is the one above) or (the code, the alpha)"""
+        up = [0] * w
+        for j in range(0, len(alphas), max(w, 1)):
+            row = list(alphas[j:j + w])
+            if j:
+                yield None, int(row == up)
+            if not j or row != up:
+                for i, a in enumerate(row):
+                    left = row[i - 1] if i else 0
+                    yield (left > 0) + (left == 15) + 3 * (up[i] > 7), a
+            up = row
+    width = {f: [int(v) for v in re.search(rf"FONT_{f}_BW\[\d+\] = \{{(.*?)\}}", text).group(1).split(",")] for f in KEEP}
+    freq = [dict.fromkeys(range(16), 0) for _ in range(6)]
     for f in KEEP:
-        for alphas in {(tuple(h), tuple(a)): a for h, a in packed[f]}.values():
-            prev = 0
-            for a in alphas:
-                freq[g.ctx_of(prev)][a] += 1
-                prev = a
+        for alphas, w in {(tuple(h), tuple(a)): (a, w) for (h, a), w in zip(packed[f], width[f])}.values():
+            for k, a in coded(alphas, w):
+                if k is not None:
+                    freq[k][a] += 1
     made = [g.huff_code(g.huff_lengths(c)) for c in freq]
     data, codes = [b for t, _ in made for b in t], [c for _, c in made]
     box, arrays, small = {}, [], len(data)
     out = [ln for ln in text.split("\n")]
     for f in KEEP:
-        bw = [int(v) for v in re.search(rf"FONT_{f}_BW\[\d+\] = \{{(.*?)\}}", text).group(1).split(",")]
         at, places, kinds = {}, [], []
-        for (head, alphas), w in zip(packed[f], bw):
+        for (head, alphas), w in zip(packed[f], width[f]):
             if len(alphas) != w * head[2]:
                 raise SystemExit(f"font_cut: a letter's box in {f}")
             b = (*head, w) if alphas else (0, 0, 0, 0)
@@ -67,10 +79,10 @@ def faces(g, text, packed):
                 continue
             k = (b, tuple(alphas))
             if k not in at:
-                at[k], acc, nb, prev = len(data), 0, 0, 0
-                for a in alphas:
-                    code, n = codes[g.ctx_of(prev)][a]
-                    acc, nb, prev = acc << n | code, nb + n, a
+                at[k], acc, nb = len(data), 0, 0
+                for c, a in coded(alphas, w):
+                    code, n = (a, 1) if c is None else codes[c][a]
+                    acc, nb = acc << n | code, nb + n
                 acc <<= -nb % 8
                 data += acc.to_bytes((nb + 7) // 8, "big")
             places.append(at[k])
@@ -96,7 +108,7 @@ def faces(g, text, packed):
         else:
             keep.append(ln)
     first = next(i for i, ln in enumerate(keep) if ln.startswith("static const uint8_t FONT_"))
-    lines = ["#define FONT_FACES 1  /* the faces laid out together (tools/font_cut.py faces) */", f"static const uint8_t FACE_DATA[{len(data)}] = {{"]
+    lines = [f"#define FONT_BOX_W {max(b[3] for b in box)}u", "#define FONT_FACES 1  /* the faces laid out together (tools/font_cut.py faces) */", f"static const uint8_t FACE_DATA[{len(data)}] = {{"]
     lines += ["    " + ", ".join(f"0x{b:02x}" for b in data[i:i + 24]) + "," for i in range(0, len(data), 24)]
     lines += ["};", "#define FACE_CODE FACE_DATA", f"static const uint8_t FACE_BOX[{len(box)}][4] = {{" + ", ".join("{%d, %d, %d, %d}" % b for b in box) + "};"]
     return "\n".join(keep[:first] + lines + arrays + keep[first:]), len(data) + 4 * len(box) + small - 84
