@@ -40,6 +40,8 @@ images (fm1.toml boot_pack), and no code changes. 0 in the public firmware: noth
 (RAM_TEXTS_CUSTOM, by app/lb_custom.h's LB_CUSTOM) 5,640 B and RAM_TABLES' 2,360, the BLACK's image 570,416 -> 565,572 B, its SRAM 8,064 less; the
 public one keeps its 0 until an FM-1 has started one of them so. A text read before the start has unpacked them stays in the flash (before_unpack:
 none today). SIZE_PASS_RAM_TEXTS=N ./build.sh takes another number, in either build (0: as before). The table: docs/notes/room-cores.md.
+27 Dec 2026: 0 in the CUSTOMs too, their 5,640 B of SRAM given back: tools/text_pass.py keeps the texts coded in the flash, half their size, which
+takes less than the packed ones did. RAM_TABLES stay there.
 RAM_TABLES: the tables that go with them, on top of the number, because they repeat themselves: packed, a byte of them takes 0.13 to 0.37 of the
 flash, a text's 0.43. No table of functions: a wild write there would be a jump. The unity's and the engine's; a name no longer there does nothing.
 
@@ -57,7 +59,7 @@ CALL = re.compile(r"\bcall [^@]*?@([\w.$]+)\(")
 GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
-RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 5640
+RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 0
 RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI"}
 TABLE = re.compile(r"^@([\w.$]+) = internal constant .*(, align \d+)$")
 TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
@@ -181,7 +183,7 @@ def main():
     unit = sys.argv[3] if len(sys.argv) > 3 else None
     lines = open(src).read().split("\n")
     room = int(os.environ.get("SIZE_PASS_RAM_TEXTS", RAM_TEXTS_CUSTOM if custom() else RAM_TEXTS))
-    for i, ln in enumerate(lines if room else ()):
+    for i, ln in enumerate(lines if room or custom() else ()):
         m = TABLE.match(ln)
         if m and m[1] in RAM_TABLES:
             lines[i] = ln[:m.start(2)] + ', section ".data.texts"' + m[2]

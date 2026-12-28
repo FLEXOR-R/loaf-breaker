@@ -78,6 +78,27 @@ def free_cycles(dis, words, irs, bounds):
     return [f"{f} ({' > '.join(r['cycles'].get(f, []))})" for f in r["notes"]["recursion"]]
 
 
+def openers(dis, words, irs):
+    """the way from an interrupt, the audio or the second core to tx_open (tools/text_pass.py: the screens' texts, the main loop's alone), or nothing: the
+    same analysis with no frame but tx_open's, on the image itself (28 Dec 2026). The crash screen's left out: nothing runs after it, and tx_open hands
+    its plain texts back at once."""
+    was = stack_depth.parse
+
+    def parse(d):
+        fns = {k: {**v, "frame": int(k.split("#")[0] == "tx_open")} for k, v in was(d).items()}
+        fns.get("fm1_fault_c", {})["calls"] = set()
+        return fns
+    try:
+        stack_depth.parse = parse
+        r = stack_depth.analyse(dis, words, irs, {})
+    finally:
+        stack_depth.parse = was
+    if not r["main"][0]:
+        return []                                  # (an image without it)
+    more = [r["depth"]("fm1_cpu1_main")] if "fm1_cpu1_main" in r["frames"] else []
+    return next((p for _, d, p in [*r["irq"], *[("cpu1", *m) for m in more]] if d), [])
+
+
 def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "app/build")
     conf = tomllib.loads((HERE / "app/fm1.toml").read_text())
@@ -100,6 +121,9 @@ def main():
         print(f"stack_calls: {line}")
         if need > size:
             bad.append(f"{line}: {need:,} B wanted (fm1.toml {'main' if what == 'main' else 'irq'}_stack)")
+    way = openers(dis, words, irs)
+    if way:
+        bad.append(f"a coded text opened outside the main loop: {' > '.join(way)}")
     c2 = r["depth"]("fm1_cpu1_main")[0] if "fm1_cpu1_main" in r["frames"] else 0
     print(f"stack_calls: {n} calls in conditional blocks counted; the second core's stack {c2:,} B at most of "
           f"{conf.get('cpu2_stack', 0) - 256:,}")
