@@ -1246,7 +1246,7 @@ BRK_COLD static void src_make(kc_t *c, const volatile int8_t *syn, float sb)
 #if LB_K4_MOVE
 BRK_COLD static void mv_make(kc_t *c, float sb)
 {
-    const uint32_t out = !LB_K4_SLAM * 3u << KMV_SLAM | !LB_K4_STROKES * 3u << KMV_STROKES | (uint32_t)!LB_K4_CLIMB << KMV_CLIMB |
+    const uint32_t out = !LB_K4_SLAM * 3u << KMV_SLAM | !LB_K4_STROKES * 3u << KMV_STROKES | (uint32_t)!LB_K4_SWELL << KMV_SWELL |
                          (uint32_t)!LB_K4_332 << KMV_332;   /* (the sounds taken out) */
     uint32_t m = (uint32_t)p_src.mov - KICK_MV;
     c->mvt = m < KMV_N && !(out >> m & 1u) ? m : 0u;   /* (any other number: nothing) */
@@ -2910,7 +2910,7 @@ BRK_COLD static void tp_seg(kv_t *v, const kc_t *c)
  * than a beat, again. kick_src_t mov, dsp/kick.h KMV_*:
  * SLAM    the kick's own dirt back at once at 1/2 or 3/4 of the beat, 18 dB further into the clip
  * STROKES that dirt in strokes, 3 or 4 a beat (the hit is the first), each driven further than the last, to 27 dB
- * CLIMB   the SUB alone, into the clip further and further up to the next kick, 36 dB: it breaks up by itself (the kick's own dirt doesn't
+ * SWELL   the SUB alone, into the clip further and further up to the next kick, 36 dB: it breaks up by itself (the kick's own dirt doesn't
  *         come back: with it, and from 1/2 on, it was SLAM 3/4 on half of the kicks)
  * 3+3+2   two blows: the SUB falls onto its note once more, 0.6 of its DROP and faster (25 ms: the whole of it dug the SUB by 12 dB, and read as a
  *         wah), so the drive, DISTO, SCREAM make the blow's dirt as they made the hit's, 14 dB further into the clip at first; between them the dirt
@@ -2958,7 +2958,7 @@ BRK_COLD static void mv_over(kv_t *v, const kc_t *c, float *out, uint32_t n)   /
                 D = 1.0f;
                 G = x * (4.5f / (y - 1.0f));
             }
-        } else if (LB_K4_CLIMB && k == KMV_CLIMB)
+        } else if (LB_K4_SWELL && k == KMV_SWELL)
             G = 6.0f * q;
         else if (LB_K4_SLAM && q > 0.25f * (float)(k - KMV_SLAM + 2u)) {
             D = 1.0f;

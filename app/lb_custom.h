@@ -107,11 +107,11 @@
 #endif
 #define LB_K4_SLAM LB_KM4                /* MOVE (TAIL, END): the dirt leaves, the SUB goes on bare, the dirt slams back in */
 #define LB_K4_STROKES LB_KM4             /* .. the dirt in strokes, each harder than the last */
-#define LB_K4_CLIMB LB_KM4               /* .. the dirt leaves, the SUB itself breaks up, more and more */
+#define LB_K4_SWELL LB_KM4               /* .. the dirt leaves, the SUB itself breaks up, more and more */
 #define LB_K4_332 LB_KM4                 /* .. 3+3+2: two blows against the beat, the note falls again */
 #define LB_K4_TORN LB_KM4                /* LAST's TYPE (DIST, LAST): the wave sticks, then jumps */
 #define LB_K4_RIPS LB_KM4                /* .. it cracks closer and closer up to the next kick */
-#define LB_K4_MOVE (LB_K4_SLAM || LB_K4_STROKES || LB_K4_CLIMB || LB_K4_332)
+#define LB_K4_MOVE (LB_K4_SLAM || LB_K4_STROKES || LB_K4_SWELL || LB_K4_332)
 #define LB_K4_TEAR (LB_K4_TORN || LB_K4_RIPS)
 #define LB_MYK (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c) */
 #define LB_BK4 (LB_FX2 && LB_TRICKS)     /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */

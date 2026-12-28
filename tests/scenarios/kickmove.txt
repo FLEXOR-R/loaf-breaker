@@ -1,5 +1,5 @@
 # LOAF BREAKER, the CUSTOM BLACK's kick, third round (28 Dec 2026; app/lb_custom.h LB_KM4): MOVE, TAIL's END K4 (kick_src_t mov, KICK_MV + KMV_*;
-# dsp/kick.c mv_make, mv_over): what the dirt does up to the next kick. A list: OFF, SLAM 1/2 and 3/4, STROKES 3 and 4, CLIMB, 3+3+2, each saying what
+# dsp/kick.c mv_make, mv_over): what the dirt does up to the next kick. A list: OFF, SLAM 1/2 and 3/4, STROKES 3 and 4, SWELL, 3+3+2, each saying what
 # it plays. The kick heard (ear) changes with each and is back, bit for bit, at OFF; a number no knob makes (the second round's SWELL and KNOCKS were -100..100)
 # plays nothing and is kept; a card reaches the byte (kreach). The CUSTOM BLACK's CI alone.
 #   app/build/host/loaf-breaker_host tests/scenarios/kickmove.txt app/build/scenarios
@@ -41,7 +41,7 @@ shot kmv_strokes.png
 turn K4 1
 wait 100
 expect k2mov 105
-expect_msg CLIMB / THE SUB BREAKS UP
+expect_msg SWELL / THE SUB BREAKS UP
 wait 1500
 ear other
 # its end: 3+3+2

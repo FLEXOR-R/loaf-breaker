@@ -39,7 +39,7 @@ static const char *const K2_SAY[3][K2_MODES] = {
 /* (27 and 28 Dec 2026, the second and third rounds) two knobs that pick a sound in a list, a detent each: LAST's TYPE (lch, dsp/kick.h KLC_*) and
  * MOVE, TAIL's END K4 (mov, KICK_MV + KMV_*, kick.c mv_over): the byte saved, its name, what is heard. A byte that is no line's (another
  * firmware's, one taken out: app/lb_custom.h) is the list's first */
-enum { K2_LX = 2 + LB_K4_TORN + LB_K4_RIPS, K2_LN = K2_LX + LB_K4_MOVE + 2 * LB_K4_SLAM + 2 * LB_K4_STROKES + LB_K4_CLIMB + LB_K4_332 };   /* (MOVE's
+enum { K2_LX = 2 + LB_K4_TORN + LB_K4_RIPS, K2_LN = K2_LX + LB_K4_MOVE + 2 * LB_K4_SLAM + 2 * LB_K4_STROKES + LB_K4_SWELL + LB_K4_332 };   /* (MOVE's
                                           * first line; how many) */
 static const struct { const char *name, *say; uint32_t v; } K2_LIST[K2_LN] = {
     {"ROUND", "THE LOWS PUSH IT", KLC_ROUND},
@@ -61,8 +61,8 @@ static const struct { const char *name, *say; uint32_t v; } K2_LIST[K2_LN] = {
     {"STROKES 3", "THREE HITS OF DIRT", KICK_MV + KMV_STROKES},
     {"STROKES 4", "FOUR HITS OF DIRT", KICK_MV + KMV_STROKES + 1u},
 #endif
-#if LB_K4_CLIMB
-    {"CLIMB", "THE SUB BREAKS UP", KICK_MV + KMV_CLIMB},
+#if LB_K4_SWELL
+    {"SWELL", "THE SUB BREAKS UP", KICK_MV + KMV_SWELL},
 #endif
 #if LB_K4_332
     {"3+3+2", "TWO BLOWS, UNEVEN", KICK_MV + KMV_332},

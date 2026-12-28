@@ -174,7 +174,7 @@ uint32_t kick_motor_rate(uint32_t col);  /* MOTOR's COLOUR: 0 1/32, 1/16T, 1/16,
 float kick_knocks(uint32_t col);         /* (24 Dec 2026) CRACKLE's COLOUR: its knocks a second */
 /* MOTEUR 2: hit */
 #include "brk.h"
-enum { KMV_SLAM = 1, KMV_STROKES = 3, KMV_CLIMB = 5, KMV_332, KMV_N };   /* (SLAM 1/2, 3/4; STROKES 3, 4) */
+enum { KMV_SLAM = 1, KMV_STROKES = 3, KMV_SWELL = 5, KMV_332, KMV_N };   /* (SLAM 1/2, 3/4; STROKES 3, 4) */
 #if LB_KM3
 enum { KLC_ROUND, KLC_PULSE, KLC_TORN, KLC_RIPS, KLC_N };   /* LAST's characters (lch); .. those that are there */
 #define KLC_HAS(c) ((c) < KLC_N && !((!LB_K4_TORN << KLC_TORN | !LB_K4_RIPS << KLC_RIPS) >> (c) & 1))
