@@ -42,7 +42,7 @@ static struct {
     int32_t dir, turn;                   /* REVERSE: which way along the line; what is left to turn round. 0 ECHO, 2 the others */
     float k, lp;                         /* ECHO's repeat, its low-pass */
     float top;                           /* its share at most (AMOUNT, those that have no other use for it) */
-    float e, de;                         /* MIRROR's level, how it moves a sample: down on the way there, up on the way back */
+    float e, de;                         /* MIRROR's level, how it moves a sample: down on the way there, up on the way back; THROW: how much of what plays goes in */
     uint8_t thr;                         /* THROW: 1 what plays goes in, 2 let go, dying away */
     float hp, z1, z2;                    /* RUSH's high-pass (z1: REVERSE's rounding too) */
     float yl, df;                        /* REV TAIL, SCRATCH: the last sample out; what is left of the jump K3 turned under the finger made */
@@ -563,9 +563,9 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
 #if HAS(5) || HAS(6)
     if (s.dir != 2) {                    /* REVERSE, ECHO: read and written in one place */
         const int32_t dir = s.dir ? s.dir : 1, rev = s.dir != 0;
-        const float k = s.k, in = s.thr == 1u ? 0.15f + 0.007f * (float)(s.key >> 8 & 255u) : 0.0f, dk = DUCK_E, fr = s.dir || s.run >= s.len ? 1.0f : s.thr ? 0.0f : s.k;   /* (the first round: THROW's nothing of before the press, ECHO's an echo already) */
+        const float k = s.k, in = 0.15f + 0.007f * (float)(s.key >> 8 & 255u), on = s.thr == 1u ? 1.0f : 0.0f, dk = DUCK_E, fr = s.dir || s.run >= s.len ? 1.0f : s.thr ? 0.0f : s.k;   /* (the first round: THROW's nothing of before the press, ECHO's an echo already) */
         const uint32_t thr = s.thr;
-        float lp = s.lp, z = s.z1, z2 = s.z2, env = s.env;
+        float lp = s.lp, z = s.z1, z2 = s.z2, env = s.env, e = s.e;
         int32_t a = (int32_t)s.a, lf = s.left;
         for (i = 0; i < n; i++, lf--) {
             float y = (float)ln[a] * fr, x = (l[i] + r[i]) * 8192.0f, av = 0.0f;
@@ -577,7 +577,8 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
                 y -= z2;
                 if (HAS(12) && thr) {
                     float v = (l[i] + r[i]) * 0.5f;
-                    x += v * 16384.0f * in;
+                    e += (on - e) * 0.01f;   /* (28 Dec 2026: let go, what goes in fades, 2 ms: cut dead, a click came round) */
+                    x += v * 16384.0f * in * e;
                     av = v = brk_fabsf(v);
                     env += (v - env) * (v > env ? 0.02f : 0.0006f);
                     v = 1.0f - dk * env;
@@ -602,6 +603,7 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
         }
         s.z2 = z2;
         s.env = env;
+        s.e = e;
         s.a = (float)a;
         s.lp = lp;
         s.z1 = z;

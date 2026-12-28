@@ -269,6 +269,14 @@ int main(void)
             w = most(w, most(held((float)k, (float)k - 10.0f, KP_ECHO, 50u, KP_1_16, 0.3f, 6.0f), most(held((float)k, (float)k - 10.0f, KP_ECHO, 50u, KP_1_4, 0.3f, 6.0f), held((float)k, (float)k - 10.0f, KP_THROW, 50u, KP_1_8, 0.3f, 6.0f))));
         say("ECHO OUT, DUB ALL, 10 BPM down: the largest step", w, 0.3f);
     }
+    {   /* DUB ALL let go: what went in stops in a fade, no click a round later nor at the next ones (28 Dec 2026, #90) */
+        float w = 0.0f;
+        for (k = 0u; k < 24u; k++) {
+            run(&(run_t){.bpm = 170.0f + (float)(k % 3u) * 15.0f, .kind = KP_THROW, .amt = 50u, .div = KP_1_8, .at = 0.1f, .hold = 1.0f + (float)k * 0.043f, .play = SINE});
+            w = most(w, step_of(t0 + 200, n - 1));
+        }
+        say("DUB ALL let go: the largest step", w, 0.04f);
+    }
     if (fails)
         printf("%d FAIL\n", fails);
     return fails != 0;
