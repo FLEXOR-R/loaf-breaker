@@ -36,10 +36,12 @@
 #define KCM0 0x00045800u  /* the kick's pages out, a bit a KP_* (ui/kick.c): 0..31: KNOBS and its four PRESETs (steps.kpre), K1-K4 SET,
                            * STYLE, TOOLS (MACRO is in: DIST's DRIVE, KICK EQ's HIGH, 24 Dec 2026); 0: all in but STYLE, whose code is out
                            * (git show 60771380:app/ui/selk.c) */
-#define KCM1 (LB_CUSTOM ? 0u : 0x00000004u)   /* 32..: CPU (the CUSTOMs keep it: MORE's SYSTEM); WAVE is in again; 0: all in */
+#define KCM1 (LB_CUSTOM || LAY_CPU ? 0u : 0x00000004u)   /* 32..: CPU (the CUSTOMs keep it: MORE's SYSTEM); WAVE is in again; 0: all in */
 #define CUT_VIEWS 1       /* EDIT VIEW, WAVE, CLASSIC, DRUM ZOOM: one picture, in colour (draw_drums: evo/b0) */
 #define LAY_EQ_BAND 1     /* PRE EQ and KICK EQ a page each, BAND on K4, for a page a band (S2) */
+#ifndef LAY_CPU
 #define LAY_CPU (LB_CUSTOM && !LB_NOKICK)   /* the kick's CPU page, METER and 2ND CORE: the CUSTOMs' (MORE's SYSTEM, S2) */
+#endif
 
 /* ---- the drums (S3). Their LABs' twenty-two pages, MAKE and ROOM's knob are out; what a save holds of them plays as it was, until FLEXOR has said
  * whether it goes (SPEC 12, question 4): 1, a line each, a drum of a LAB plays its base sound, a drum with ROOM is dry */

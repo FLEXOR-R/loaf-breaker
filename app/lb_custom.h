@@ -56,10 +56,12 @@
 #define LB_AG 0                          /* (GK, BREAK) */
 #endif
 #endif
+#ifndef LB_HQ
 #define LB_HQ (LB_CUSTOM && !LB_NOKICK && !LB_GABBER)   /* (20 Dec 2026, FLEXOR, after the HQ listening page: "pousse
                                           * dans les customs pour l'instant avec un interrupteur") DISTO and SCREAM worked
                                           * out at twice the rate, each kick's switch (KICK › MORE › CPU K4): the CUSTOMs'
                                           * (not GK's, its kick GABBERKIX's; not BREAK's, no kick) */
+#endif
 #if !LB_NOKICK && !LB_GABBER
 #define LB_KM2 1                         /* (22 Dec 2026, FLEXOR: "différents modes de punch ... différents modes de kick ...
                                           * pouvoir changer ... comment fonctionne le sub, comment est-ce que c'est généré
@@ -104,17 +106,37 @@
                                           * others as they are; a kick saved with it keeps its bytes and plays as its band was before */
 #define LB_KEQ 0
 #endif
+#ifndef LB_KEQ_GAIN
 #define LB_KEQ_GAIN LB_KEQ               /* PRE EQ, K1 DB: to +-30 dB (18 before) */
+#endif
+#ifndef LB_KEQ_SHELF
 #define LB_KEQ_SHELF LB_KEQ              /* .. K3 Q, under the widest bell: a SHELF, all under its FREQ (dsp/kick.h KICK_EQ_SH) */
+#endif
+#ifndef LB_KEQ_CLIP
 #define LB_KEQ_CLIP LB_KEQ               /* MID TYPE, a band of the MID EQ a CLIP: cut flat before the next one (dsp/kick.h kick_me_t's ty) */
+#endif
+#ifndef LB_KEQ_PHASE
 #define LB_KEQ_PHASE LB_KEQ              /* .. a PHASE: its wave turned round, its colour kept. The two at 0: no page MID TYPE */
+#endif
 #define LB_KEQ_TY (LB_KEQ_CLIP || LB_KEQ_PHASE)
+#ifndef LB_K4_SLAM
 #define LB_K4_SLAM LB_KM4                /* MOVE (TAIL, END): the dirt leaves, the SUB goes on bare, the dirt slams back in */
+#endif
+#ifndef LB_K4_STROKES
 #define LB_K4_STROKES LB_KM4             /* .. the dirt in strokes, each harder than the last */
+#endif
+#ifndef LB_K4_SWELL
 #define LB_K4_SWELL LB_KM4               /* .. the dirt leaves, the SUB itself breaks up, more and more */
+#endif
+#ifndef LB_K4_332
 #define LB_K4_332 LB_KM4                 /* .. 3+3+2: two blows against the beat, the note falls again */
+#endif
+#ifndef LB_K4_TORN
 #define LB_K4_TORN LB_KM4                /* LAST's TYPE (DIST, LAST): the wave sticks, then jumps */
+#endif
+#ifndef LB_K4_RIPS
 #define LB_K4_RIPS LB_KM4                /* .. it cracks closer and closer up to the next kick */
+#endif
 #define LB_K4_MOVE (LB_K4_SLAM || LB_K4_STROKES || LB_K4_SWELL || LB_K4_332)
 #define LB_K4_TEAR (LB_K4_TORN || LB_K4_RIPS)
 #if LB_FX2 && LB_CUSTOM && !LB_KICKER && !LB_BREAK && !LB_GABBER
@@ -125,7 +147,7 @@
 /* (27 Dec 2026) HOME's MY KEYS: a white key any white key of another page (ui/mykeys.c). The CUSTOM BLACK's, always there; since 28 Dec 2026 the public
  * firmware's too, behind an option (FLEXOR: "Il faut rajouter dans GLO quelque part, l'activation du mode MY KEYS pour la version publique une petite option
  * cachée mais ouverte a n'importe qui qui voudrait avoir un layout bien custom"): LB_MYOPT, GLO, SETUP, PRESETS: OFF, TAB, ALL. Not the VST's core */
-#if !LB_CUSTOM && !LB_BIG && !LB_FX2
+#if !LB_CUSTOM && !LB_BIG
 #define LB_MYOPT 1
 #else
 #define LB_MYOPT 0
@@ -135,10 +157,16 @@
 #else
 #define LB_MYK 0
 #endif
+#ifndef LB_BK4
 #define LB_BK4 LB_BLACK                  /* (27 Dec 2026) the black keys' fourth row, SEL and REC both under a finger; the clear three presses of the two */
+#endif
+#ifndef LB_KRK
 #define LB_KRK LB_BLACK                  /* (28 Dec 2026, FLEXOR: "fais en sorte que les touches de séquence de kick (l'onglet kick et les assignations ailleurs) ne jouent
                                           * rien si le kick est killed afin de pouvoir me préparer a jouer des séquences et tout lâcher pour jouer") KIL quiets a white
                                           * key's rhythm whatever K2 says, so R KILL leaves the list; key 16's one kick plays through it, as before */
+#endif
+#ifndef LB_BHIT
 #define LB_BHIT (LB_FX2 && LB_CUSTOM_DRUMS)   /* (27 Dec 2026, FLEXOR: "que les snares et hh soient des instruments que je peux choisir dans le drum
                                           * lab") the snare and the hat, any of any break's, whatever break plays (ui/perchit.c) */
+#endif
 #include "lb_layout.h"                 /* (what left the pages, a switch a line) */
