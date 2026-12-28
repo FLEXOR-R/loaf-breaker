@@ -539,6 +539,65 @@ static void test_stack_end(void)
     kick_set_stack(0, 0, 0);
 }
 
+/* STACK on a kick whose tail reaches the next one: what was heard as it was hit fades out under it, as without STACK (it stopped in one sample).
+ * The steps' hits and a key's (kick_hit), a roll whose hits come before the hand-over, SOLO, STACK taken off as the fade runs. The attack begins at 0:
+ * a step there is the tail's */
+static void test_stack_hit(void)
+{
+    uint32_t i, j;
+    for (i = 0; i < 96u; i++) {
+        uint32_t way = i / 12u, h = LEAD, n = 0u, b, hit[40];   /* (way: 0, 1 CROSS short, long; 2, 3 the same on a key's hits; 4 a roll; 5, 6 SOLO; 7 STACK off) */
+        float w = 0.0f, was = 0.0f, gap = way == 4u ? 2600.0f : 15562.0f;
+        kit_t a, t;
+        memset(&a, 0, sizeof a);
+        kick_preset(&a.k, i % 12u);
+        a.k.volume = 0.8f;
+        a.k.l[KL_SUB].decay = 0.8f;
+        a.lab.src = 1u;
+        a.lab.cross = way & 1u ? 70u : 35u;
+        a.lab.fade = 50u;
+        t = a;
+        memset(&t.lab, 0, sizeof t.lab);
+        kick_preset(&t.k, 0u);
+        t.k.volume = 0.8f;
+        t.k.l[KL_CLICK].level = 0.0f;
+        kick_init();
+        kick_gone();
+        put(&a);
+        kick_set_stack(&t.k, t.syn, &t.lab);
+        kick_set_solo(way == 5u ? 1u : way == 6u ? 2u : 0u);
+        for (b = 0; b < 500u; b++) {
+            uint16_t at = 0u;
+            uint32_t nat = 0u;
+            if (n < 40u && h < (b + 1u) * BLOCK) {
+                hit[n++] = way / 2u == 1u ? b * BLOCK : h;
+                if (way / 2u == 1u)
+                    kick_hit();
+                else
+                    at = (uint16_t)(h - b * BLOCK), nat = 1u;
+                h += (uint32_t)gap + n * 137u % 400u;
+            }
+            if (way == 7u) {             /* (off a block after each hit, on again later) */
+                if (n && b == hit[n - 1u] / BLOCK + 1u)
+                    kick_set_stack(0, 0, 0);
+                else if (n && b == hit[n - 1u] / BLOCK + 40u)
+                    kick_set_stack(&t.k, t.syn, &t.lab);
+            }
+            kick_set_beat(15562.0f);
+            kick_pitches(0);
+            kick_render(out + b * BLOCK, BLOCK, &at, nat);
+        }
+        for (j = 1u; j < n; j++) {
+            float s = fabsf(out[hit[j]] - out[hit[j] - 1u]);
+            if (s > w)
+                w = s, was = out[hit[j] - 1u];
+        }
+        CHECK(w < 0.08f, "STACK on %s, way %u: a step of %.3f at a hit, from %.3f", KICK_PRESET_NAME[i % 12u], way, (double)w, (double)was);
+    }
+    kick_set_stack(0, 0, 0);
+    kick_set_solo(0u);
+}
+
 int main(int argc, char **argv)
 {
     brk_fx_init();
@@ -551,6 +610,7 @@ int main(int argc, char **argv)
     test_gone();
     test_revbass_end();
     test_stack_end();
+    test_stack_hit();
     test_new_subs(argc > 1 && !strcmp(argv[1], "all"));
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;

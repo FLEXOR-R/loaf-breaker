@@ -3205,6 +3205,8 @@ void kick_pitches(const float *pm) { ks_pm = pm; }
  * either alone). (26 Dec 2026) `out`, its next n samples or fewer, how many said: a run of the kick's voice, then the same
  * samples of the attack's, KK_N at a time (they share nothing but the note), where each sample was two calls into the RAM's
  * code: the same samples, bit for bit, STACK's two voices a tenth less work */
+static float st_dc;                      /* (28 Dec 2026) what was heard as the kick was hit, fading out over both: in the kick's own voice it waited for the
+                                          * hand-over at 0, so a tail stopped in one sample at each hit */
 #define KK_N 16u                         /* (64 B of the interrupt's stack; 32: 0.3 % less work, its margin gone) */
 static uint32_t kk_run(const kc_t *c, const kc_t *c2, float *out, uint32_t n)
 {
@@ -3214,6 +3216,8 @@ static uint32_t kk_run(const kc_t *c, const kc_t *c2, float *out, uint32_t n)
                                           * attack left half way when it went off goes on from there, as it always did) */
         m = st_on && kv2.t > t ? kv2.t - t : n;
         n = n < m ? n : m;
+        kv.declick += st_dc;             /* (the rest of it, with that voice) */
+        st_dc = 0.0f;
         kv_go(&kv, c, out, n);
         if (solo == 1u)
             for (i = 0; i < n; i++)
@@ -3230,11 +3234,18 @@ static uint32_t kk_run(const kc_t *c, const kc_t *c2, float *out, uint32_t n)
     kv_go(&kv2, c2, a, n);
     for (i = 0; i < n; i++, t++) {
         float x = t <= c->x0 ? 0.0f : (float)(t - c->x0) / (float)(c->x1 - c->x0);
-        out[i] = (solo == 2u ? 0.0f : a[i] * (1.0f - x)) + (solo == 1u ? 0.0f : out[i] * x);
+        out[i] = (solo == 2u ? 0.0f : a[i] * (1.0f - x)) + (solo == 1u ? 0.0f : out[i] * x) + st_dc;
+        st_dc *= 0.985f;
     }
-    if (t > c->x1)                       /* (handed over: its voice left, nothing to fade in at the next hit) */
-        kv2.last = kv2.declick = 0.0f;
+    if (t > c->x1)                       /* (handed over: its voice left) */
+        kv2.last = 0.0f;
     return n;
+}
+BRK_COLD static void st_hit(float heard) /* (the attack hit with the kick, just hit) */
+{
+    kv_hit(&kv2);
+    kv.declick = kv2.declick = 0.0f;
+    st_dc = heard;
 }
 #if LB_HQ
 BRK_COLD static void hq_fresh(kv_t *v, const kc_t *c)   /* (the render's voices: HQ off, its half-bands cleared, once) */
@@ -3394,7 +3405,7 @@ BRK_COLD void kick_gone(void)            /* no kick has ever sounded: the next o
     kv.rb_t = 0xFFFFFFFFu;
     kv.pl = kv.gend = kv.fenv = 1.0f;
     if (!CUT_STACK) kv2 = kv;            /* (STACK's attack: the same, silent) */
-    ks_last = 0.0f;
+    ks_last = st_dc = 0.0f;
     ks_on = 0u;
     kick_rumble_buf(rum_buf, rum_cap);
 #if LB_KM2
@@ -3448,7 +3459,7 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         kr_hit();
         kv.pm = kv.pm_t = 1.0f;
         if (st_on)
-            kv_hit(&kv2);
+            st_hit(ks_last);
     } else if (!nat && kv.env[KL_SUB] < 3e-5f && kv.env[KL_PUNCH] < 3e-5f && kv.env[KL_GRIT] < 3e-5f &&
                kv.env[KL_CLICK] < 3e-5f && brk_absf(kv.declick) < 1e-5f && kv.rlvl < 1e-4f &&
 #if LB_KM2
@@ -3476,7 +3487,7 @@ void kick_render(float *out, uint32_t n, const uint16_t *at, uint32_t nat)
         }
         kr_age += n;                     /* (MOTEUR 2: dirt) */
 #endif
-        kv.last = ks_last = 0.0f;
+        kv.last = ks_last = st_dc = 0.0f;
         ks_on = 0u;
 #if LB_KM2
         tn_on = TN_OFF;                  /* MOTEUR 2: subtorn: (nothing to fade: the next hit's mode from its start) */
@@ -3554,7 +3565,7 @@ again:                                   /* (MOTEUR 2: live: a hit, its own sett
             float np = ks_pm ? ks_pm[j] : 1.0f;
             kr_hit();
             if (st_on)
-                kv_hit(&kv2);
+                st_hit(ks_sp ? ks_b : i ? out[i - 1u] : ks_last);
 #if LB_KM2
             np = brk_absf(np);           /* (MOTEUR 2: live: below 0, by hand) */
 #endif
