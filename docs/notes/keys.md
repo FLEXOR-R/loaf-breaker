@@ -14,8 +14,11 @@
 - **TO DO LATER: ARP STANDS OUT IN THE CHOICE OF A BLACK KEY** (27 Dec 2026, FLEXOR: "Il faudrait faire ressortir ARP dans les sélections de touche noire (fais le plus tard) car
   ce n'est pas un simple effet, c'est 32 effets différents"): ARP › KEYS' grid (ui/ovl.c KY_FN, ky_cell), where ARP is one cell like the others.
 - **A black key's function on a white key of MY KEYS** (27 Dec 2026, VERSION 29, the BLACK): custom.md, first entry. `bkf_mask`, `bk_has`, `bk_knobs_held` and `held_nth` know of them.
-- **KNOWN, NOT REPAIRED: A TRICK UNDER DOUBLE** (27 Dec 2026, found by random play on MY KEYS; the same in VERSION 24): while DOUBLE (EFFECTS 2) plays the break twice as fast, its place goes on by two 16ths at once, and the strip can say a
-  trick's beginning or end one 16th late (probe tkmiss). The eleven others of EFFECTS 2's first twelve, tried one by one, and the last four: nothing.
+- **A TRICK UNDER DOUBLE: THE STRIP TELLS NO PLACE** (28 Dec 2026, in the simulator; the BLACK alone; known since VERSION 24, thought one 16th late at most: up to 9, measured). While DOUBLE (EFFECTS 2) plays the break, a trick begins and ends on DOUBLE's own steps, two or four a 16th
+  (START BREAK END: at the tempo's 15th 16th of 32 where the strip said the 24th). What is heard hasn't changed: the strip no longer says a place it doesn't know (tricks.c `ts_dbl`, `ovl_live(OV_DOUBLE, LV_BREAK)`): all of it amber while the trick waits, all of it lit while it is heard, no rules at rest. DOUBLE let go, or
+  its TAKES on KICK: the places again, the true ones (60 random hands pressing and letting go of both: tkmiss 0). The probes tkseen and tkmiss count nothing under it. Scenario trickdouble.
+- **THE HEADER AFTER A BLACK KEY THAT ISN'T HEARD** (28 Dec 2026, both editions, in the simulator): stopped, a knob's message (RATE 1/16) stayed in the header until PLAY when a key that says why it does nothing was pressed within its 1.3 s: `held_press` ended the message (`ui.msg_until = 0`) without asking for the header (RG_HEAD).
+  Whoever ends a message so asks for the header too (`head_say` does). Scenario headback.
 - REC + PRESETS on BRK SEQ loads a ready one into the BP again (27 Dec 2026: brkseq-chaos.md, first entry).
 - **DECIDED, FOR THE BLACK'S VERSION 24: HOME › TRICKS' NEW PAGE** (27 Dec 2026, FLEXOR: "Mets cette page", after its screens, before and after, and a short text of what each part does). What they saw and said yes to: the strip
   showing where the trick lands (purple coming, orange heard), the keys eight by two with a sign, a colour a family and three letters, ALL KEYS (START and PLAYS of the sixteen together), KICK OUT off to start, a lit key pressed again: OFF. The CUSTOM alone. How KICK OUT sounds

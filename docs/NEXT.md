@@ -24,3 +24,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **RESET › EVERYTHING** also clears each pattern's own KICK and BREAK, and the chains' THEN. They came back with the empty patterns.
 - **SAVE or AUTO SAVE that says FAILED**: SAVE stays lit, and AUTO SAVE tries again a minute later.
 - **EDIT's picture of a kick follows the tempo** when its SUB does (MOTOR ..). It kept the waves of the tempo before.
+- **A knob's message in the header**: stopped, it stayed there when you pressed a black key that does nothing at that moment. The break's name, the pattern and the BPM come back at once.
