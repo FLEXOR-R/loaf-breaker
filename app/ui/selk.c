@@ -148,7 +148,7 @@ static void home_k4_set(uint32_t f)
                                           * firmware's) */
 #endif
     set2.hk4 = (uint8_t)(f + 1u);
-    set_dirty = 1u;
+    dirty();
 }   /* (EDIT KICK's KNOBS) */
 static const char *sk_kname(uint32_t f, int i) { return SKN_NAME[SK_KNOB[f % SK_N][i & 3]]; }
 static int sk_live(uint32_t f) { return f != 0u && f != 2u && f != 9u; }   /* (a function a SEL + knob may have;
@@ -565,8 +565,7 @@ static void selk_turn(uint32_t f, int i, int32_t d)
     else if (f == 20u)
         changed_fx();
     else
-        changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+        changed_kick_bf();
 }
 static void sk_set_norm(uint32_t f, float want)   /* a knob's function to a value (0..1), turned there quietly */
 {

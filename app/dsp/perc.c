@@ -24,19 +24,19 @@ BRK_INL float soft(float x) { return x / (1.0f + brk_absf(x)); }
 static float onepole(float hz) { return 1.0f - brk_exp2f_c(-9.0647f * hz / (float)BRK_SR); }
 BRK_COLD float perc_tune_hz(uint32_t voice, float t)
 {
-    t = brk_clampf(t, 0.0f, 1.0f);
+    t = brk_c01(t);
     return voice == PV_SNARE ? 120.0f * brk_exp2f_c(t * 1.737f) : voice == PV_CLAP ? 700.0f * brk_exp2f_c(t * 1.8f)
            : 100.0f * brk_exp2f_c(t * 3.0f);
 }
 BRK_COLD float perc_decay_ms(uint32_t voice, float d)
 {
-    d = brk_clampf(d, 0.0f, 1.0f);
+    d = brk_c01(d);
     return voice == PV_SNARE ? 60.0f + 640.0f * d * d : voice == PV_CLAP ? 60.0f + 840.0f * d * d
            : 15.0f + 885.0f * d * d;
 }
 BRK_COLD float perc_sample_ms(float d)
 {
-    d = brk_clampf(d, 0.0f, 1.0f);
+    d = brk_c01(d);
     return d >= 0.99f ? 0.0f : 30.0f + 1500.0f * d * d;
 }
 
@@ -122,9 +122,9 @@ static void lab_hit0(lab_v_t *l, uint32_t lon);
 BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume, pc_t *c)
 {
     const volatile uint8_t *x = p_x[voice];
-    float snap = brk_clampf(s->snap, 0.0f, 1.0f), tone = brk_clampf(s->tone, 0.0f, 1.0f);
-    float dr = brk_clampf(s->drive, 0.0f, 1.0f);
-    c->lvl = brk_clampf(s->level, 0.0f, 1.0f) * brk_clampf(volume, 0.0f, 1.0f);
+    float snap = brk_c01(s->snap), tone = brk_c01(s->tone);
+    float dr = brk_c01(s->drive);
+    c->lvl = brk_c01(s->level) * brk_c01(volume);
     c->g = 1.0f + 15.0f * dr * dr;
     c->make = (1.0f + c->g) / c->g;
     c->dirt = x[PX_DIRT] % DIRT_N;
@@ -159,7 +159,7 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
     if (c->src) {
         float ms = perc_sample_ms(s->decay);
         c->pick = x[PX_RSV] == PX_BREAK ? (uint8_t)(x[PX_PRE] - PP_BRK) : 0u;
-        c->sstep = (1.0f / (float)BRK_SR) * brk_exp2f_c((brk_clampf(s->tune, 0.0f, 1.0f) - 0.5f) * 2.0f);
+        c->sstep = (1.0f / (float)BRK_SR) * brk_exp2f_c((brk_c01(s->tune) - 0.5f) * 2.0f);
 #if DRF_SMP || DRF_BANK
 #if LB_BHIT
         if (x[PX_RSV] == PX_HIT && voice < 2u)
@@ -179,7 +179,7 @@ BRK_COLD static void pc_make(uint32_t voice, const perc_voice_t *s, float volume
         if (bk) {                        /* (a built-in one) */
             c->sdat = DRB + bk->at;
             c->slen = bk->len;
-            c->sstep = (22050.0f / (float)BRK_SR) * brk_exp2f_c((brk_clampf(s->tune, 0.0f, 1.0f) - 0.5f) * 2.0f);
+            c->sstep = (22050.0f / (float)BRK_SR) * brk_exp2f_c((brk_c01(s->tune) - 0.5f) * 2.0f);
         }
 #endif
 #endif
@@ -502,7 +502,7 @@ static uint32_t pc_gen;
 #if DRF_BRK
 static const brk_break_t *hb;            /* (the break the hits sounding come from) */
 #endif
-void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who, uint32_t nat)
+BRK_COLD void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who, uint32_t nat)
 {
     uint16_t ta[9];
     uint8_t tw[9];

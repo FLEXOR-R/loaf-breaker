@@ -15,3 +15,4 @@ BRK_COLD float brk_tan_pi_c(float f_over_sr)   /* (27 Dec 2026, for room: brk_ta
 /* (16 Dec 2026, for room: kick.c and perc.c had a copy each) the factor a sample that falls 40 dB (where a sound is heard
  * as gone) in ms milliseconds */
 BRK_COLD float brk_decay_c(float ms) { return brk_exp2f_c(-6.644f / (ms * 0.001f * (float)BRK_SR)); }
+BRK_COLD float brk_c01(float v) { return brk_clampf(v, 0.0f, 1.0f); }

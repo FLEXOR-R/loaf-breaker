@@ -199,7 +199,7 @@ static void lu_turn(int i, int32_t d)
         ag_post();
     } else
         changed_kick();
-    set_dirty = 1u;
+    dirty();
     lu_value(i, t);
     app_say(i == 1 ? AG_SAY[ag_mode()] : n, i == 1 && !ag_mode() ? "KICKS AS THEY WERE"
                                             : (i & 1) && set.drums_chain ? AG_THRU : i == 1 ? "ALL QUIETER: MASTER UP" : t);

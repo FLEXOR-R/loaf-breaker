@@ -58,7 +58,7 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
             if (din > 0 && din <= 8) {
                 char d[16] = "DROP IN ";
                 int_text(din, d + 8);
-                cv_text(232 - text_w(&FONT_XS, d), 6, &FONT_XS, d, din <= 1 ? C_WHITE : C_AMB);   /* (clear of the playhead) */
+                cv_right(232, 6, &FONT_XS, d, din <= 1 ? C_WHITE : C_AMB);   /* (clear of the playhead) */
             }
         }
     }
@@ -68,8 +68,7 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
         int_text(s16 / 4 + 1, u);
         text_cat(t, u);
         x = text_w(&FONT_XS, t) + 6;
-        cv_rect(1, 4, x, 16, C_BLACK);   /* (24 Dec 2026: white on a light wave it wasn't read) */
-        text_in(1, 4, x, 16, t, C_WHITE, 0, 0);
+        box_in(1, 4, x, 16, t, C_BLACK, C_WHITE, 0u);   /* (24 Dec 2026: white on a light wave it wasn't read) */
     }
 }
 static void draw_cdj(const brk_status_t *st)

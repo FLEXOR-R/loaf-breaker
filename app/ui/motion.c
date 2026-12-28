@@ -28,7 +28,7 @@ static uint8_t mo_latched;               /* (LATCH: the lanes touched since REC 
 static uint8_t mo_clr_n, mo_cp;          /* (and COPY's: its count, the pair, 0..55) */
 static uint32_t mo_clr_t;
 static uint32_t mo_set(void) { return (mo.rsv[0] & 0xF8u) == MO_SET_TAG ? mo.rsv[0] & 7u : 0u; }
-static void mo_set_put(uint32_t v) { mo.rsv[0] = (uint8_t)(MO_SET_TAG | (v & 7u)); set_dirty = 1u; }
+static void mo_set_put(uint32_t v) { mo.rsv[0] = (uint8_t)(MO_SET_TAG | (v & 7u)); dirty(); }
 static int mo_off(void) { return (mo_set() & 4u) != 0u; }   /* (the MOT key: the motions not played) */
 static uint32_t mo_of(void)              /* the pattern's kind: 0 OFF, 1..7 */
 {
@@ -112,7 +112,7 @@ static void mo_write(uint32_t m, uint32_t kn, uint32_t step)   /* lane kn of mot
         mo.fn[m][kn] = (uint8_t)(f + 1u);
     }
     mo.v[m][kn][step % MO_STEPS] = (uint8_t)(sk_norm(f, 0) * 254.0f + 0.5f);
-    set_dirty = 1u;
+    dirty();
 }
 static void mo_rec(uint32_t kn)          /* SEL + K(kn + 1) turned: written, REC on and playing */
 {
@@ -200,7 +200,7 @@ static void mo_turn(int i, int32_t d)
             ;
         o = (uint32_t)by_one((int32_t)(o % MO_KINDS), d, (int32_t)MO_KINDS - 1);
         mo.pat[pat_cur() % NPAT_ALL] = MO_ORD[o];
-        set_dirty = 1u;
+        dirty();
     } else if (i == 1)
         mo_arm = d > 0;
     else if (i == 2)
@@ -226,7 +226,7 @@ static void mo_turn(int i, int32_t d)
             for (m = 0; m < mo_len(mo_of()) / MO_STEPS; m++)
                 mo_clear(mo_base(mo_of()) + m, mo_lane);
         }
-        set_dirty = 1u;
+        dirty();
         app_say(mo_lane >= MO_LANES ? "MOTION" : "LANE", "CLEARED");
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
@@ -351,7 +351,7 @@ static void ms_turn(int i, int32_t d)
             memcpy(mo.fn[b], mo.fn[a], sizeof mo.fn[a]);
             memcpy(mo.v[b], mo.v[a], sizeof mo.v[a]);
         }
-        set_dirty = 1u;
+        dirty();
         ms_cp_text(t);
         app_say("COPIED", t);
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -375,7 +375,7 @@ static void draw_mset(const brk_status_t *st)
             if (k) {
                 t[0] = 0;
                 num_unit((int32_t)(mo_len(k) / 16u), t, " BARS");
-                cv_text(238 - text_w(&FONT_T, t), 1, &FONT_T, t, C_DIM);
+                cv_right(238, 1, &FONT_T, t, C_DIM);
             }
             if (mo_off())
                 cv_text(110, 1, &FONT_T, "MOT OFF", C_AMB);

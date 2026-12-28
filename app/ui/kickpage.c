@@ -586,7 +586,7 @@ static float kp_norm(uint32_t p, uint32_t k)
     if (a == K_BAND)
         return (float)kq_b[p == KD_EQ] / (p == KD_EQ ? 3.0f : 2.0f);
     if (a == K_(16, 4))
-        return brk_clampf(2.0f * ka_norm(a), 0.0f, 1.0f);   /* (D+ TAIL ends at 0: selk.c) */
+        return brk_c01(2.0f * ka_norm(a));   /* (D+ TAIL ends at 0: selk.c) */
     return l && !ld_on(l) ? 0.0f : ka_norm(a);
 }
 static void kp_turn(uint32_t p, uint32_t k, int32_t d)
@@ -625,7 +625,7 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
             ld_turn(l, d);
         else
             wr_type(wheel_step(set2.kwr[set.kslot % KICK_MEMS].type, d, WR_W, sizeof WR_W));
-        set_dirty = 1u;
+        dirty();
         changed_kick();
     } else {
         ka_turn(a, d);
@@ -692,9 +692,8 @@ static int kp_clear(void)                /* SEL + REC: an EQ's band flat, an eff
         u.t = back ? 0u : plat_ms() | 1u;
         kp_value(p, 0u, t);
         app_say(back ? t : "FLAT", back ? "BACK" : CLR_BTN ": UNDO");
-        set_dirty = 1u;
-        changed_kick();
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        dirty();
+        changed_kick_bf();
     } else
         foot_say(K_WHOLE);
     return 1;
@@ -736,8 +735,7 @@ static void kp_over(void)                /* over the picture: what is off, one s
         }
         i = (uint32_t)text_w(&FONT_B, t) + 12u;
         i = i > 232u ? 232u : i;
-        cv_rect(120 - (int32_t)i / 2, 78, (int32_t)i, 20, C_BLACK);
-        text_in(120 - (int32_t)i / 2, 78, (int32_t)i, 20, t, C_WHITE, 2, 0);
+        box_in(120 - (int32_t)i / 2, 78, (int32_t)i, 20, t, C_BLACK, C_WHITE, 2u);
         t[0] = 0;
     }
     for (i = k = 0u; i < OF_N; i++) {

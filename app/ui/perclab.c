@@ -156,7 +156,7 @@ static void snl_mutate(void)             /* MUTATE: the snare a little elsewhere
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
+        *P[j] = brk_c01(*P[j] + (float)snl_draw(-6, 6) * 0.01f);
     for (j = 0; j < 4u; j++)
         if (x[XV[j]])
             u8_by(&x[XV[j]], snl_draw(-8, 8), 1, 100);
@@ -307,7 +307,7 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
         if (i == 0) {
             set2.sl_style = (uint8_t)by_one((int32_t)(set2.sl_style % SNL_STYLE_N), d, SNL_STYLE_N - 1);
             app_say("STYLE", SNL_STYLE_NAME[set2.sl_style]);
-            set_dirty = 1u;
+            dirty();
             ui.redraw |= RG_FOOT;
             return;
         }
@@ -334,8 +334,7 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
                 app_say("CLAP IN", "THE CLAP LAYERED");
             }
         }
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed();
+        changed_bf();
         return;
     }
     j = SNL_AT[pg % (SNL_PAGES - 1u)][i & 3];
@@ -361,8 +360,7 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
     }
     snl_value(pg, i, t);
     app_say(SNL_KNOB[pg % SNL_PAGES][i & 3], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 
 /* ---- the HAT LAB's and the CLAP LAB's knobs (29 Nov 2026): each byte's value, its turn, its bar; MAKE's tools */
@@ -481,7 +479,7 @@ static void xl_mutate(uint32_t v)        /* MUTATE: the drum a little elsewhere 
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
+        *P[j] = brk_c01(*P[j] + (float)snl_draw(-6, 6) * 0.01f);
     if (x[PX_LIFT])
         u8_by(&x[PX_LIFT], snl_draw(-8, 8), 1, 100);
     if (x[PX_ROOM])
@@ -647,7 +645,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
             uint8_t *s = xl_style(v);
             *s = (uint8_t)by_one((int32_t)(*s % XL_STYLE_N), d, XL_STYLE_N - 1);
             app_say("STYLE", XL_STYLE_NAME[c][*s]);
-            set_dirty = 1u;
+            dirty();
             ui.redraw |= RG_FOOT;
             return;
         }
@@ -674,8 +672,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
                 app_say("RESET", c ? "THE CLAP AS IT IS" : "THE HAT AS IT IS");
             }
         }
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed();
+        changed_bf();
         return;
     }
     j = (pg % XL_MAKE) * 4u + ((uint32_t)i & 3u);
@@ -708,8 +705,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
     }
     xl_value(v, pg, i, t);
     app_say(XL_KNOB[c][pg % XL_PAGES][i & 3], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 
 /* ---- the door's: a drum's page of its LAB, 0 its first */

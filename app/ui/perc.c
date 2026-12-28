@@ -258,8 +258,7 @@ static void perc_mem_turn(uint32_t v, int32_t d)
     perc_go(v, perc_next(v, d));
     int_text((int32_t)*perc_slot(v) + 1, t);
     app_say(PERC_VOICE_NAME[v], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 static void dr_lab(uint32_t v)           /* (a drum made in a LAB of 0.9.138 says what it plays, once a power-on) */
 {
@@ -514,7 +513,7 @@ static void perc_picture(int32_t top)
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     t[0] = 0;
     text_cat(t, pp_now(v));
-    cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
+    cv_right(234, 4, &FONT_XS, t, C_AMB);
     if (!dr_wrote(v)) {                  /* (what is turned here is heard once, and isn't in this pattern: NO SNARE IN P1: SEQ, under the wave) */
         t[0] = 0;
         cat_two(t, "NO ", PERC_VOICE_NAME[v]);

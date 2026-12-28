@@ -50,7 +50,7 @@ BRK_COLD float brk_fx_brk_hz(float pos, uint32_t t)
 #if MFX_FLT1
     t = BRK_DFT_CLASSIC;
 #endif
-    float a = brk_clampf(brk_absf(pos), 0.0f, 1.0f);
+    float a = brk_c01(brk_absf(pos));
     if (t == BRK_DFT_SMOOTH || t == BRK_DFT_SOFT)
         a *= 0.4f + 0.6f * a;
     return pos > 0.0f ? 20.0f * brk_exp2f_c(a * 8.2f) : 18000.0f * brk_exp2f_c(-a * 7.8f);
@@ -498,7 +498,7 @@ BRK_COLD static void dl_settings(dl_c_t *c, uint32_t div, float fb, float tone, 
     if (dl.time_s <= 0.0f)
         dl.time_s = c->time;
     c->fb = brk_clampf(fb, 0.0f, 0.95f);
-    tone = brk_clampf(tone, 0.0f, 1.0f);
+    tone = brk_c01(tone);
     c->tone = 0.08f + 0.9f * tone * tone;
     c->ret = ret;
     c->lc = 0.0f;
@@ -767,7 +767,7 @@ BRK_COLD float brk_fx_drum_hz(float pos, uint32_t t)
 #endif
     static const float LO[BRK_DFTS] = {50.0f, 30.0f, 30.0f, 50.0f}, HI[BRK_DFTS] = {18000.0f, 20000.0f, 20000.0f, 18000.0f};
     static const float OHP[BRK_DFTS] = {7.0f, 7.0f, 6.0f, 7.0f}, OLP[BRK_DFTS] = {7.8f, 7.0f, 6.3f, 7.8f};
-    float a = brk_clampf(brk_absf(pos), 0.0f, 1.0f);
+    float a = brk_c01(brk_absf(pos));
     t = t < BRK_DFTS ? t : BRK_DFT_CLASSIC;
     if (t == BRK_DFT_SMOOTH || t == BRK_DFT_SOFT)
         a *= 0.4f + 0.6f * a;            /* (a mixer's taper: the first part of the turn moves it little) */
@@ -898,7 +898,7 @@ BRK_COLD void brk_fx_set_kick_eq(const float *p)
 {
     uint32_t i;
     for (i = 0; i < 8u; i++)
-        p_keq[i] = brk_clampf(p[i], 0.0f, 1.0f);
+        p_keq[i] = brk_c01(p[i]);
 }
 BRK_COLD void brk_fx_kick_eq(float *x, uint32_t n) { brk_fx_kick_eq_on(x, n, (float *)keq_s); }
 BRK_COLD void brk_fx_kick_eq_on(float *x, uint32_t n, float *st)
@@ -1026,7 +1026,7 @@ BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
 {
     brk_fxslot_t *f = fslot(k);
 #if !MFX_NOMODE
-    float depth = (brk_clampf(x[FXX_DEPTH], 0.0f, 1.0f) - 0.5f) * 2.0f, m, *t;
+    float depth = (brk_c01(x[FXX_DEPTH]) - 0.5f) * 2.0f, m, *t;
 #endif
     float *pm = (float *)(void *)((uint8_t *)f + __builtin_offsetof(brk_fxslot_t, p));   /* (p[0..2], then mix) */
     uint32_t i;
@@ -1043,7 +1043,7 @@ BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
     }
     md[k].env += (md[k].pk_in - md[k].env) * (md[k].pk_in > md[k].env ? 0.6f : 0.08f);
     if (shape == MOD_ENV)
-        m = md[k].env > 0.0001f ? brk_clampf((6.0206f * c_log2(md[k].env) + 36.0f) * (1.0f / 36.0f), 0.0f, 1.0f) : 0.0f;
+        m = md[k].env > 0.0001f ? brk_c01((6.0206f * c_log2(md[k].env) + 36.0f) * (1.0f / 36.0f)) : 0.0f;
     else
         m = shape == MOD_SH ? md[k].sh : brk_mod_wave(shape, md[k].ph);
     md[k].mod = m;
@@ -1065,7 +1065,7 @@ BRK_COLD static void mod_block(uint32_t k, uint32_t n, const float *x)
     if (depth < -0.01f || depth > 0.01f) {
         i = brk_idx(x[FXX_TARGET], 4u);
         t = i < 3u ? &f->p[i] : &f->mix;
-        *t = brk_clampf(*t + 0.5f * depth * m, 0.0f, 1.0f);
+        *t = brk_c01(*t + 0.5f * depth * m);
     }
 #endif
     for (i = 0; i < 3u; i++)
@@ -1078,9 +1078,9 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
     const brk_fxslot_t *f = fslot(k);
     slot_st_t *s = &st[k];
     slot_c_t *c = &sc[k];
-    float p0 = brk_clampf(f->p[0], 0.0f, 1.0f), p1 = brk_clampf(f->p[1], 0.0f, 1.0f), p2 = brk_clampf(f->p[2], 0.0f, 1.0f);
-    float x0 = brk_clampf(x[0], 0.0f, 1.0f), x1 = brk_clampf(x[1], 0.0f, 1.0f), x2 = brk_clampf(x[2], 0.0f, 1.0f);
-    float x3 = brk_clampf(x[3], 0.0f, 1.0f);
+    float p0 = brk_c01(f->p[0]), p1 = brk_c01(f->p[1]), p2 = brk_c01(f->p[2]);
+    float x0 = brk_c01(x[0]), x1 = brk_c01(x[1]), x2 = brk_c01(x[2]);
+    float x3 = brk_c01(x[3]);
     uint32_t t = f->type < BRK_NFXT ? f->type : FXT_EMPTY;
     if (k >= BRK_FX_SLOTS && (t == FXT_REVERB || t == FXT_DELAY))
         t = FXT_EMPTY;                   /* (LOAF BREAKER: KICK FX has no reverb or delay of its own) */
@@ -1100,7 +1100,7 @@ BRK_COLD static void slot_block(uint32_t k, const float *x)
     }
     c->type = (uint8_t)t;
     c->on = (uint8_t)(f->on && t != FXT_EMPTY);
-    c->mix = brk_clampf(f->mix, 0.0f, 1.0f);   /* (0.9.92: smoothed with the knobs, mod_block) */
+    c->mix = brk_c01(f->mix);   /* (0.9.92: smoothed with the knobs, mod_block) */
     switch (t) {
 #if !(MFX_OFF >> 1 & 1)   /* FILTER */
     case FXT_FILTER:                     /* the cutoff glides (no zipper noise, PRD A-41) */
@@ -1792,7 +1792,7 @@ static void (*volatile fx_samples_p)(const fx_q_t *, const float *, const float 
 
 #if LB_CPU2K
 static fx_q_t pre_q;                     /* (brk_fx_pre's block settings, for brk_fx_post: stage 2) */
-static void fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
+BRK_COLD static void fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
                        float *l, float *r, uint32_t n, uint32_t pads, float *room)
 #else
 void brk_fx_process(const float *in, const float *thru, const float *echo, const float *verb, const float *post,
@@ -1963,7 +1963,7 @@ void brk_fx_post(const float *in, const float *echo, const float *verb, const fl
 /* LOAF BREAKER: KICK FX on the kick (in place), its slots' settings once a block; while the chain sheds slots (the
  * render over), the kick's go last (9 Dec 2026, FLEXOR; first until then): FX2, then FX1, only once every slot of the
  * chain is off */
-void brk_fx_kick(float *x, uint32_t n, uint32_t hit)
+BRK_COLD void brk_fx_kick(float *x, uint32_t n, uint32_t hit)
 {
     uint32_t k, any = 0u, sk = shed_k;
     for (k = 0; k < BRK_KFX_SLOTS; k++)

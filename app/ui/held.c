@@ -123,7 +123,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
             *(s->roll ? &s->roll : &dx.rsa) = (uint8_t)clamp((int32_t)r + d * 5, 5, 100);
             dx.rs = RS_ON;
             changed_kick();
-            set_dirty = 1u;
+            dirty();
         }
         v[0] = 0;
         pct_text((float)k2_roll() * 0.01f, d ? v : t);
@@ -153,7 +153,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
         (void)bk_k2(pad, k, 0, v);
         app_say(k == 3 ? "LATCH" : k ? "LENGTH" : BKF_LONG[pad], v);
         changed_kick();
-        set_dirty = 1u;
+        dirty();
     }
     return 1;
 }
@@ -321,11 +321,11 @@ static void hk_kil_turn(int f, int k, int32_t d)
             kil_link_turn(d);
         return;
     }
-    set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);   /* (LATCH: right on, held now: it stays
+    u8_bit(&set.half_mt_off, 4u, d);   /* (LATCH: right on, held now: it stays
                                           * quiet; left off) */
     if (d > 0)
         kick_hold = 1u;
-    set_dirty = 1u;
+    dirty();
     app_say("KIL LATCH", on_off(d > 0));
     ui.redraw |= RG_FOOT;
 }
@@ -340,12 +340,12 @@ static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on
     }
 #endif
     (void)k;
-    set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off & ~lb : set.half_mt_off | lb);
+    u8_bit(&set.half_mt_off, lb, d <= 0);
     if (d > 0) {
         kick_x2 = (uint8_t)(kick_x2 | 1u << q);
         x2_solo(q);
     }
-    set_dirty = 1u;
+    dirty();
     app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", on_off(d > 0));
     ui.redraw |= RG_FOOT;
 }

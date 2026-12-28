@@ -200,7 +200,7 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
         }
         bk_custom_of();
         *ky_at(l, k) = (uint8_t)(f + (l != 0u));
-        set_dirty = 1u;
+        dirty();
         return 1;
     }
 #if defined(PLAT_HOST) && !defined(PLAT_WEB) && !LB_BIG   /* (the framing check's copy of the screen: common.c lc_fb) */

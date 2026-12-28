@@ -227,8 +227,7 @@ static void rs_draw(const brk_status_t *st, uint32_t now)
         cv_oy = -(int32_t)s * 60;
         for (i = 0; i < NRST; i++)
             if (rst_has(i)) {
-                cv_rect(2, y, 84, 13, i == w ? C_HI : C_BLOCK);
-                text_in(2, y, 84, 13, RS_WHAT[i], i == w ? C_BLACK : C_GRAY, 0, 0);
+                box_in(2, y, 84, 13, RS_WHAT[i], i == w ? C_HI : C_BLOCK, i == w ? C_BLACK : C_GRAY, 0u);
                 y += 14;
             }
         y = 5;
@@ -264,7 +263,7 @@ static void draw_lobotomy(void)
         cv_begin(240, 60, C_BLACK);
         cv_oy = -top;
         cv_text2((240 - text2_w(&FONT_B, RS_NEW)) / 2, 96, &FONT_B, RS_NEW, C_HI);
-        cv_text((240 - text_w(&FONT_XS, RS_CAME)) / 2, 132, &FONT_XS, RS_CAME, C_GRAY);
+        cv_mid(132, &FONT_XS, RS_CAME, C_GRAY);
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
     }

@@ -605,6 +605,7 @@ static perc_voice_t *perc_mem(uint32_t v, uint32_t i)   /* its memory i */
     return v == PV_STAB ? &set.smem[i] : &set.pmem[v][i];
 }
 static uint8_t set_dirty;
+static __attribute__((noinline)) void dirty(void) { set_dirty = 1u; }   /* (27 Dec 2026, for room: a call is 4 B, the store 10; at 100 places) */
 static uint8_t foot_dirty;               /* a setting changed: the slicer's foot shows the new value */
 
 /* LOAF BREAKER: the KICK LAB (EDIT KICK's LAB section: TAIL, TAIL +, STACK, TOOLS), the kick playing's and each kick
@@ -2588,20 +2589,20 @@ static uint8_t apply_due, apply_kick, apply_fx;   /* LOAF BREAKER: a change wait
                                           * kick's or the FX chain's part alone (apply_flush) */
 static void changed(void)
 {
-    set_dirty = 1u;
+    dirty();
     foot_dirty = 1u;
     apply_due = 1u;                      /* (TEST: applied once a pass, after the input: a knob turned fast, its many
                                           * detents one settings_apply, not one each) */
 }
 static void changed_kick(void)          /* (a change to the kick alone: its part applied) */
 {
-    set_dirty = 1u;
+    dirty();
     foot_dirty = 1u;
     apply_kick = 1u;
 }
 static void changed_fx(void)            /* (a change to the FX chain alone: its part applied) */
 {
-    set_dirty = 1u;
+    dirty();
     foot_dirty = 1u;
     apply_fx = 1u;
 }

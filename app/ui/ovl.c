@@ -140,7 +140,7 @@ static void ov_hand(uint32_t e)
 {
     arpk_set_fx(arpk_focus(), e);        /* (0.9.45: the ARP key touched last plays it) */
     ovl_last_put(e);
-    set_dirty = 1u;
+    dirty();
 }
 static int ov_white(uint32_t i, uint32_t down)
 {
@@ -330,14 +330,14 @@ static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR: set once on an FM-1
     if (!rl_ok()) {                      /* (0.9.93: its REC layer at once, where REC MODE was never set: 0.9.138 asks its bit) */
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] |= 1u;
-        set_dirty = 1u;
+        dirty();
     }
     if (!force && kx2.rsv[52] == FLAY_TAG)
         return;
     arpk_set_fx(FLAY_A);
     arpk_set_fx(FLAY_B);
     kx2.rsv[52] = FLAY_TAG;
-    set_dirty = 1u;
+    dirty();
 }
 static void lay_fx(uint32_t n)           /* (26 Dec 2026: LOAF's and FLEXOR's ARP keys, as they are picked) */
 {
@@ -372,7 +372,7 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     set.bkeys.bk[1] = (uint8_t)n;
     flexor_lay_fix(1);
     lay_fx(n);
-    set_dirty = 1u;
+    dirty();
 }
 static void bk_custom_of(void)           /* a ready layout edited: YOURS from here, its copy (0.9.78: FLEXOR LAYOUT's three layers) */
 {
@@ -495,7 +495,7 @@ static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p doe
     if (j < 11u && (!p || ((!LB_BK4 || p < 3u) && ky_all3())))
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
-    set_dirty = 1u;
+    dirty();
 }
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */
 {
@@ -578,7 +578,7 @@ static void ky_turn(uint32_t p, uint32_t k, int32_t d)
             ovl_last_put(f);
         ovl_push();
     }
-    set_dirty = 1u;
+    dirty();
 }
 static int ky_black(uint32_t i)          /* (a black key pressed picks itself and does its job, the part shown's, pads.c bk_layer: OCT- and OCT+ where
                                           * they have one) */
@@ -811,7 +811,7 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
     } else if (!strcmp(cmd, "ksw"))
         ksw_put((uint32_t)atoi(a));
     else if (!strcmp(cmd, "arpoff"))
-        set.ovl_pad = (uint8_t)(atoi(a) ? set.ovl_pad | 32u : set.ovl_pad & ~32u);
+        u8_bit(&set.ovl_pad, 32u, atoi(a));
     else if (!strcmp(cmd, "recbtn"))
         kx2.rsv[50] = (uint8_t)atoi(a);
     else if (!strcmp(cmd, "arpold"))     /* (arpold: the ARP effects' numbers as a save of 0.9.55 to VERSION 13 has them, 13-15 the kick's) */
@@ -848,3 +848,8 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
     return 1;
 }
 #endif
+/* (27 Dec 2026, for room: written out at four places) the black key i lit, its function being f */
+static __attribute__((noinline)) int key_lit(uint32_t f, uint32_t i, const brk_status_t *st)
+{
+    return f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, st);
+}

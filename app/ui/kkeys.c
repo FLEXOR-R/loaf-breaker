@@ -96,7 +96,7 @@ static void k16_turn(uint32_t n, int32_t d)
         int_text(p, t + (p > 0));
         app_say("KEY 16 PITCH", t);
     }
-    set_dirty = 1u;
+    dirty();
     ui.redraw |= RG_FOOT;
 }
 static void k16_value(uint32_t n, char *t)
@@ -280,7 +280,7 @@ static int kd_view(void)
 {
     kkv_put(pl_v16(), (kkv_view() + 1u) % KKV_N);
     app_say("KICKS VIEW", KKV_NAME[kkv_view()]);
-    set_dirty = 1u;
+    dirty();
     return 1;
 }
 static void kd_draw(const brk_status_t *st, uint32_t now)

@@ -75,7 +75,7 @@ static void arpk_set_latch(uint32_t j, int on)
     arpk_own();
     b = j < 8u ? &set.rsv2[7] : &set.rsv2[6];
     m = (uint8_t)(1u << (j < 8u ? j : j - 4u));
-    *b = (uint8_t)(on ? *b | m : *b & ~m);
+    u8_bit(b, m, on);
 }
 static int arpk_on(uint32_t j)           /* (ARP key j sounding its effect) */
 {
@@ -523,7 +523,7 @@ static void kil_what_turn(int32_t d)
     int32_t w = (int32_t)kil_what() + (d > 0 ? 1 : -1);
     w = w < KIL_KICKS ? KIL_KICKS : w > KIL_ALL ? KIL_ALL : w;
     set.half_mt_off = (uint8_t)((set.half_mt_off & 0x3Fu) | (uint32_t)w << 6);
-    set_dirty = 1u;
+    dirty();
     app_say("KIL MUTES", KIL_NAME[w]);
     ui.redraw |= RG_FOOT;
 }
@@ -534,8 +534,8 @@ static void kil_lfx_turn(int32_t d)      /* (5 Dec 2026, FLEXOR: "sur K3 ... lin
                                           * LINK FX: OFF the linked slot bypassed while the kicks are out (as before), ON
                                           * on while they are out and bypassed while they play */
 {
-    set2.kil_link = (uint8_t)(d > 0 ? set2.kil_link | KIL_LON : set2.kil_link & ~KIL_LON);
-    set_dirty = 1u;
+    u8_bit(&set2.kil_link, KIL_LON, d);
+    dirty();
     app_say("KIL LINK FX", set2.kil_link & KIL_LON ? "ON: FX ON, KICKS OUT" : "OFF: FX OFF, KICKS OUT");
     ui.redraw |= RG_FOOT;
 }
@@ -557,7 +557,7 @@ static void kil_link_turn(int32_t d)
     char t[24];
     v = v < 0 ? 0 : v > (int32_t)BRK_FX_SLOTS ? (int32_t)BRK_FX_SLOTS : v;
     set2.kil_link = (uint8_t)((set2.kil_link & KIL_LON) | (uint32_t)v);
-    set_dirty = 1u;
+    dirty();
     kil_link_text(t);
     app_say("KIL LINK TO", t);
     ui.redraw |= RG_FOOT;
@@ -820,7 +820,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         if (k == 0) p->half_speed = knob_f(p->half_speed, d, 0.05f, 0.25f, 0.75f);
         else if (k == 1) set.half_mt_off = (uint8_t)((set.half_mt_off & ~1u) | (d < 0 ? 1u : 0u));
         else if (k == 3) {               /* LOAF BREAKER: K4 LATCH, right on (held now: it stays on), left off */
-            set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 2u : set.half_mt_off & ~2u);
+            u8_bit(&set.half_mt_off, 2u, d);
             half_lat = (uint8_t)(d > 0 && ui.pad_focus == PAD_HALF);
         }
         break;
@@ -887,7 +887,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
             int tk = ovl_time_kind(e), dir = d > 0 ? 1 : -1;
             if (set.ovl_pad & 32u && k < 2) {   /* (saved OFF: this detent has it back, no more) */
                 set.ovl_pad &= (uint8_t)~32u;
-                set_dirty = 1u;
+                dirty();
                 ovl_push();
                 app_say("ARP", "ON");
                 return;
@@ -918,7 +918,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
                 if (d < 0)
                     arp_lat &= (uint16_t)~(1u << arpk_focus());   /* (latched on: off with it) */
             }
-            set_dirty = 1u;
+            dirty();
         }
         ovl_push();
         ui.redraw |= RG_FOOT;
@@ -939,7 +939,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
                 nte_lat = (uint16_t)(1u << nte_foc);
             }
         }
-        set_dirty = 1u;
+        dirty();
         ui.redraw |= RG_FOOT;
         break;
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
@@ -955,11 +955,11 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         if (k == 1)
             { if (!MFX_NOKILW) kil_what_turn(d); }
         else {
-            set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);
+            u8_bit(&set.half_mt_off, 4u, d);
             if (d > 0 && ui.kil_focus)
                 kick_hold = 1u;
         }
-        set_dirty = 1u;
+        dirty();
         ui.redraw |= RG_FOOT;
         break;
     case BKF_KDR: case BKF_KSN: case BKF_KHH: case BKF_KCP:   /* (1 Dec 2026, FLEXOR: "un latch contextuel": K1
@@ -967,8 +967,8 @@ static void pad_knob_turn(int pad, int k, int32_t d)
                                           * set2.ch[4] bits 2-5) */
         if (k == 0) {
             uint32_t b = 4u << ((uint32_t)pad - BKF_KDR);
-            set2.ch[4] = (uint8_t)(d > 0 ? set2.ch[4] & ~b : set2.ch[4] | b);
-            set_dirty = 1u;
+            u8_bit(&set2.ch[4], b, d <= 0);
+            dirty();
             ui.redraw |= RG_FOOT;
         }
         break;
@@ -981,16 +981,15 @@ static void pad_knob_turn(int pad, int k, int32_t d)
             u8_by(&kx2.chaos[3], d, 0, 99);
             chaos_push();
         } else if (k == 0)
-            set2.ch[4] = (uint8_t)(d > 0 ? set2.ch[4] & ~1u : set2.ch[4] | 1u);
-        set_dirty = 1u;
-        ui.redraw |= RG_FOOT | RG_BLOCKS;
+            u8_bit(&set2.ch[4], 1u, d <= 0);
+        dirty_bf();
         break;
     case BKF_X2: case BKF_X4: case BKF_TRI: {   /* (K1 LATCH, right on, left off; as held.c's x2_focus) */
         uint8_t lb = (uint8_t)(8u << (pad - BKF_X2));
-        set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off & ~lb : set.half_mt_off | lb);
+        u8_bit(&set.half_mt_off, lb, d <= 0);
         if (d > 0 && ui.x2_focus == (uint8_t)(pad - BKF_X2 + 1))
             kick_x2 = (uint8_t)(kick_x2 | 1u << (pad - BKF_X2));
-        set_dirty = 1u;
+        dirty();
         ui.redraw |= RG_FOOT;
         break;
     }
@@ -1056,8 +1055,7 @@ static int32_t fx_label(int32_t x, const char *t, uint16_t c)   /* words over a 
 {
     int32_t w = text_w(&FONT_XS, t) + 6;
     x = x < 0 ? 240 + x - w : x;
-    cv_rect(x, 4, w, 16, C_BLACK);
-    text_in(x, 4, w, 16, t, c, 0, 0);
+    box_in(x, 4, w, 16, t, C_BLACK, c, 0u);
     return x + w;
 }
 
@@ -1098,18 +1096,18 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
         cv_text(20, FX_SY + 11, &FONT_XS, KD[kbm], C_GRAY);
         if (kbm == KB_BAR)
             cv_text(20, FX_SY + 22, &FONT_XS, kb_echo() ? "ITS LAST 8TH INTO THE ECHO AND REVERB" : "ITS LAST 8TH INTO THE REVERB", C_GRAY);
-        cv_text(234 - text_w(&FONT_XS, kbrk_hold ? "OUT" : "BACK"), 2, &FONT_XS, kbrk_hold ? "OUT" : "BACK",
+        cv_right(234, 2, &FONT_XS, kbrk_hold ? "OUT" : "BACK",
                 kbrk_hold ? C_HI : C_GRAY);
     } else if (pad == BKF_BMX) {
         const char *w = BMX_ACT_NAME[bmx_act()];
         bmx_faders(22, 70, (uint32_t)bmx_heard());
-        cv_text(234 - text_w(&FONT_XS, w), 2, &FONT_XS, w, bmx_act() ? C_WHITE : C_GRAY);
+        cv_right(234, 2, &FONT_XS, w, bmx_act() ? C_WHITE : C_GRAY);
     } else if (pad == BKF_ARP) {
         uint32_t e = arpk_fx(arpk_focus());
         int on = arpk_on(arpk_focus());
         const char *n = OVL_NAME[e];
         cv_rect(6, 30, 228, 40, on ? C_HI : C_BLOCK);
-        cv_text((240 - text_w(&FONT_B, n)) / 2, 38, &FONT_B, n, on ? C_BLACK : C_GRAY);
+        cv_mid(38, &FONT_B, n, on ? C_BLACK : C_GRAY);
         cv_rect(6, 72, 228, 3, C_BLOCK); /* (LOAF BREAKER: its amount) */
         cv_rect(6, 72, (int32_t)ov_amt(e) * 228 / 100, 3, on ? C_HI : C_GRAY);
         cv_text(6, 78, &FONT_XS, set.ovl_pad & 32u ? WY_ARP
@@ -1117,7 +1115,7 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
         if (arpk_count() > 1u) {         /* (0.9.45: several ARP keys: which one, each its own effect) */
             char k[12] = "KEY ";
             int_text((int32_t)arpk_focus() + 1, k + 4);
-            cv_text(234 - text_w(&FONT_XS, k), 16, &FONT_XS, k, C_HI);
+            cv_right(234, 16, &FONT_XS, k, C_HI);
         }
     }
 }
@@ -1359,7 +1357,7 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
         }
         cv_rect((int32_t)xc, 22, 2, 72, C_WHITE);
         dj_text(dj, t);
-        cv_text(234 - text_w(&FONT_XS, t), 2, &FONT_XS, t, C_WHITE);
+        cv_right(234, 2, &FONT_XS, t, C_WHITE);
         break;
     }
 #endif
@@ -1497,9 +1495,9 @@ static __attribute__((noinline)) void vn_band(const brk_status_t *st, int32_t to
         signed_tenths(12.0f * brk_log2f(tape), " ST", t);
     else
         text_cat(t, "STOP");
-    cv_text(236 - text_w(&FONT_B, t), 40, &FONT_B, t, C_HI);
-    cv_text(236 - text_w(&FONT_XS, "33 1/3 RPM"), 112, &FONT_XS, "33 1/3 RPM", C_GRAY);
-    cv_text(236 - text_w(&FONT_XS, THRU_NAME[set.vinyl & 3u]), 126, &FONT_XS, THRU_NAME[set.vinyl & 3u], C_GRAY);
+    cv_right(236, 40, &FONT_B, t, C_HI);
+    cv_right(236, 112, &FONT_XS, "33 1/3 RPM", C_GRAY);
+    cv_right(236, 126, &FONT_XS, THRU_NAME[set.vinyl & 3u], C_GRAY);
     cv_oy = 0;
     cv_blit(0, 44u + (uint32_t)top);
 }

@@ -1707,6 +1707,12 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
 }
 /* (27 Dec 2026, for room) the same turns, on the setting where it is: a call each instead of its value read, bounded and put back */
 #define KNOB_FN static __attribute__((noinline, unused))
+KNOB_FN void u8_bit(uint8_t *p, uint32_t b, int32_t d) { *p = (uint8_t)(d > 0 ? *p | b : *p & ~b); }   /* (its bits b on to the right, off to the left) */
+/* (27 Dec 2026, for room) a setting changed, and the page's blocks and its foot to draw again: at 50 places */
+KNOB_FN void redraw_bf(void) { ui.redraw |= RG_BLOCKS | RG_FOOT; }
+KNOB_FN void changed_kick_bf(void) { redraw_bf(); changed_kick(); }
+KNOB_FN void changed_bf(void) { redraw_bf(); changed(); }
+KNOB_FN void dirty_bf(void) { redraw_bf(); dirty(); }
 KNOB_FN void f1_by(float *p, int32_t d, float step) { *p = knob_f(*p, d, step, 0.0f, 1.0f); }
 KNOB_FN void f1_pct(float *p, int32_t d) { f1_by(p, d, 0.02f); }
 KNOB_FN void u8_by(uint8_t *p, int32_t d, int32_t lo, int32_t hi) { *p = (uint8_t)clamp((int32_t)*p + d, lo, hi); }
@@ -1780,6 +1786,15 @@ static void times_text(float v, char *t) /* 0.5 -> "x0.50" */
 
 /* big text: a font at twice its size, each of its pixels a 2 x 2 block (blended as cv_text blends). It stands in for
  * a 31-pixel font: that one costs 20 KB of flash, which Bluetooth audio needed */
+/* (27 Dec 2026, for room: written out at 40 places) a text that ends at x; one in the middle of the screen */
+KNOB_FN void cv_right(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c) { cv_text(x - text_w(f, s), y, f, s, c); }
+KNOB_FN void cv_mid(int32_t y, const felucca_font_t *f, const char *s, uint16_t c) { cv_text((240 - text_w(f, s)) / 2, y, f, s, c); }
+/* (27 Dec 2026, for room: the two written out at 15 places) a box in `bg` and its text in `c`, as text_in's: how 0..2 its `big`, + 4 from the left */
+KNOB_FN void box_in(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, uint16_t bg, uint16_t c, uint32_t how)
+{
+    cv_rect(x, y, w, h, bg);
+    text_in(x, y, w, h, s, c, (int)(how & 3u), (int)(how >> 2));
+}
 static int32_t text2_w(const felucca_font_t *f, const char *s) { return 2 * text_w(f, s); }
 static int32_t cv_textn(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, uint32_t n);
 static uint8_t fc_dim;                   /* (24 Dec 2026: the card of a knob that can't move, page_wait: grey) */

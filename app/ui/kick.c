@@ -178,8 +178,7 @@ static void kick_mem_go(uint32_t n)      /* (LOAF BREAKER: KICK n, 0..9, as abov
         ab_take();
     int_text((int32_t)set.kslot + 1, t);
     app_say("KICK", t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed_kick();
+    changed_kick_bf();
 }
 /* LOAF BREAKER (0.9.32, FLEXOR): a built-in kick's part outside kick_t, after the SYNTH and the LAB zeroed (app.c
  * kt_extra: its SYNTH, LAB, KICK EQ; 0.9.39 every preset's but ROTTERDAM's and DISTORTO's, which leave the EQ as it was) */
@@ -461,8 +460,7 @@ static void kx2_turn(int i, int32_t d)
     }
     kx2_value(i, t);
     app_say(KN_KICK[ui.kpage % KPAGES][i], t);
-    changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    changed_kick_bf();
 }
 /* LOAF BREAKER (0.9.82, FLEXOR: "l'eq avant la disto (fonction très importante pour la variété des kicks) et le sub
  * séparé"): DIST's PRE EQ (K1 LOW, K2 LO FREQ, K3 MID, K4 MID FREQ), PRE EQ + (K1 HIGH, K2 HI FREQ, K3 MID Q; 0.9.83), three
@@ -603,8 +601,7 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
         u8_pct(&x->sdec, d);
     kpx_value(i, t);
     app_say(KN_KICK[ui.kpage % KPAGES][i], t);
-    changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    changed_kick_bf();
 }
 /* (2 Dec 2026, FLEXOR: "ok pour les distos ... n'y a il pas d'autres types de drive") DIST's WRECK: K1 TYPE, K2 AMOUNT,
  * K3 TONE (each type's colour), K4 MIX; each kick memory its own (set2.kwr, kick.h kick_wr_t); a type picked from OFF
@@ -677,9 +674,8 @@ static void wr_turn(int i, int32_t d)
         *(i == 1 ? &w->amt : i == 2 ? &w->tone : &w->mix) = (uint8_t)clamp(wr_v(i) + d * 2, w->type ? 0 : 2, 100);
     wr_value(i, t);
     app_say(KN_KICK[KP_WRECK][i & 3], t);
-    set_dirty = 1u;
-    changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty();
+    changed_kick_bf();
 }
 /* (19 Dec 2026, FLEXOR: "mélanger un petit peu les bonnes idées des deux ... le moteur de kick ultime", GABBERKIX's
  * ideas in our own code) DIST's MID EQ: four bells between the drive and DISTO (what the distortion bites on), K1 BAND,
@@ -784,9 +780,8 @@ static void me_turn(int i, int32_t d)
     n[5] = (char)('1' + b);
     text_cat(n, KQ_NAME[(i - 1) & 3]);
     app_say(gl_page() ? KN_KICK[KP_GLUE][i & 3] : n, t);
-    set_dirty = 1u;
-    changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty();
+    changed_kick_bf();
 }
 /* (9 Dec 2026, FLEXOR: "une wavetable de distorsion ... changerait radicalement la façon dont je peux faire des
  * kicks"; "dans la Wavetable ... tous les types de disto qu'il y a déjà dans Disto Plus ... remplacer complètement cet
@@ -855,9 +850,8 @@ static void wv_turn(int i, int32_t d)
         wv_set(i, d);
     wv_value(i, t);
     app_say(KN_KICK[KP_WAVE][i & 3], t);
-    set_dirty = 1u;
-    changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty();
+    changed_kick_bf();
 }
 
 /* (10 Dec 2026, FLEXOR: "un onglet avec une vision d'ensemble des paramètres et de leur pourcentage ... pour pouvoir en
@@ -1345,9 +1339,8 @@ static void ps_turn(int i, int32_t d)
         x->de[i] = (uint8_t)clamp(de_v(i) + d * 2, x->de[0] ? 0 : 2, 100);
     ps_value(i, t);
     app_say(KN_KICK[ui.kpage % KPAGES][i], t);
-    set_dirty = 1u;
-    changed_kick();
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty();
+    changed_kick_bf();
 }
 /* LOAF BREAKER: OUT's K2 TERROR, K3 TERROR 2 (kick.h), 0..100 each; SEL + K4 and SEL + K3 on any page (selk.c) */
 static uint8_t *kick_hc(kick_t *k, int i) { return i == 2 ? &KICK_TERROR2(k) : &KICK_TERROR(k); }
@@ -1659,8 +1652,7 @@ static void kick_knob_turn(int i, int32_t d)
         w[0] = 0;
         cat_two(w, "KICK ", KN_KICK[ui.kpage % KPAGES][i & 3]);
         app_say(w, t);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed_kick();
+        changed_kick_bf();
         return;
     }
     if (kick_preset_knob(i)) {           /* (OWN, the built-in kicks: make2.c) */
@@ -1875,7 +1867,7 @@ static float k2_knob_f(int i)
 {
     const k2_rg_t *r = k2_rg(i);
     float v = kick_knob_f(i);
-    return r ? brk_clampf((v * 100.0f - (float)r->lo) / (float)(r->hi - r->lo), 0.0f, 1.0f) : v;
+    return r ? brk_c01((v * 100.0f - (float)r->lo) / (float)(r->hi - r->lo)) : v;
 }
 #define kick_knob_turn k2_knob_turn
 #define kick_knob_f k2_knob_f
@@ -2381,7 +2373,7 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
             text_cat(t, u);
             cv_text(6, 32, &FONT_XS, t, MB_COL[2]);
         }
-        cv_text(234 - text_w(&FONT_XS, "> DRIVE + DISTO"), 22, &FONT_XS, "> DRIVE + DISTO", MB_COL[0]);
+        cv_right(234, 22, &FONT_XS, "> DRIVE + DISTO", MB_COL[0]);
         mx = kpx_x(fc);                  /* where it crosses: a white line under the words (25 Dec 2026: it went through CLEAN SUB), its Hz in a
                                           * box beside it (held off: kp_over's words there) */
         cv_rect(mx, 46, 2, 44, C_WHITE);
@@ -2466,7 +2458,7 @@ static void wv_picture(void)
     }
     tx[0] = 0;
     wv_pos_text(tb, (int32_t)p, tx);
-    cv_text(234 - text_w(&FONT_B, tx), 108, &FONT_B, tx, on ? C_AMB : C_GRAY);
+    cv_right(234, 108, &FONT_B, tx, on ? C_AMB : C_GRAY);
 }
 
 
@@ -2501,7 +2493,7 @@ static void co_picture(void)
     cv_text(6, 18, &FONT_T, t, live ? C_WHITE : C_GRAY);
     t[0] = 0;
     text_cat(t, live ? "% OF THE CPU" : "% OF THE KICK");
-    cv_text(234 - text_w(&FONT_T, t), 18, &FONT_T, t, C_AMB);
+    cv_right(234, 18, &FONT_T, t, C_AMB);
     cv_rect(4, 31, 232, 1, C_LINE);
     cv_rect(119, CO_Y0, 1, 8 * CO_RH, C_LINE);
     for (j = 0; j < KICK_CO_N; j++) {
@@ -2529,7 +2521,7 @@ static void co_picture(void)
             else
                 text_cat(t, "<0.1%");
         }
-        cv_text(x0 + 111 - text_w(&FONT_T, t), y0, &FONT_T, t, sel ? C_BLACK : off ? C_AMB : used ? C_WHITE : C_DIM);
+        cv_right(x0 + 111, y0, &FONT_T, t, sel ? C_BLACK : off ? C_AMB : used ? C_WHITE : C_DIM);
         cv_rect(x0 + CO_BX, y0 + 6, CO_BW, 1, sel ? C_BLACK : C_LINE);   /* (the bar's track, its letters' middle) */
         bw = tot && used && !off ? (w[s] * CO_BW + tot / 2u) / tot : 0u;
         if (bw)
@@ -2662,7 +2654,7 @@ static void kick_picture(int32_t top)
 #if LB_AG
     if (!ag.roll)                        /* (LEVEL hears another kick than the one named: not its note) */
 #endif
-    cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
+    cv_right(234, 4, &FONT_XS, t, C_AMB);
     if (!kfq_page() && kv_ms() != 500u) {   /* (the picture's time, where it isn't half a second: at its end) */
         t[0] = 0;
         num_unit((int32_t)kv_ms(), t, " MS");
@@ -3020,10 +3012,10 @@ static void mutate(int32_t d)
         for (j = 0; j < 4u; j++) {       /* (level, pitch, decay, tone: +-0.04 each) */
             float *p = j == 0u ? &k->l[i].level : j == 1u ? &k->l[i].pitch : j == 2u ? &k->l[i].decay : &k->l[i].tone;
             mut_rng = mut_rng * 1664525u + 1013904223u;
-            *p = brk_clampf(*p + ((float)(mut_rng >> 9) * (1.0f / 8388608.0f) - 0.5f) * 0.08f, 0.0f, 1.0f);
+            *p = brk_c01(*p + ((float)(mut_rng >> 9) * (1.0f / 8388608.0f) - 0.5f) * 0.08f);
         }
     mut_rng = mut_rng * 1664525u + 1013904223u;
-    k->intensity = brk_clampf(k->intensity + ((float)(mut_rng >> 9) * (1.0f / 8388608.0f) - 0.5f) * 0.06f, 0.0f, 1.0f);
+    k->intensity = brk_c01(k->intensity + ((float)(mut_rng >> 9) * (1.0f / 8388608.0f) - 0.5f) * 0.06f);
     if (mut_n < 99u)
         mut_n++;
     {
@@ -3110,16 +3102,14 @@ static void klab_turn(int i, int32_t d)
         break;
     case KP_TOOLS * 4: if (KCUT(KP_TOOLS)) break;
         mutate(d);
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed_kick();
+        changed_kick_bf();
         return;
     case KP_TOOLS * 4 + 1: if (KCUT(KP_TOOLS)) break;
         if ((d > 0) != (ab_b != 0u))     /* (right: B, left: A) */
             ab_swap();
         else
             app_say("A/B", ab_b ? "B: AS SAVED" : "A: AS EDITED");
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed_kick();
+        changed_kick_bf();
         return;
     case KP_TOOLS * 4 + 2: if (KCUT(KP_TOOLS)) break;               /* EDIT VIEW: the picture, left the WHOLE kick, right the PART edited */
         set.kfocus = d > 0 ? 1u : 0u;
@@ -3138,8 +3128,7 @@ static void klab_turn(int i, int32_t d)
     }
     klab_value(i, t);
     app_say(kick_knob_name(i), t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed_kick();
+    changed_kick_bf();
 }
 
 #include "kickpage.c"                    /* (24 Dec 2026: the KICK's door, D_KP) */

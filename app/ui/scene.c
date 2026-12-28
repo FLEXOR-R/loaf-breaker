@@ -95,7 +95,7 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
         if (pat_go(drop_tpick - 1u))
             pat_apply();
         pat_next = -1;
-        set_dirty = 1u;
+        dirty();
         drop_tpick = drop_bpick = 0u;
         ui.redraw |= RG_HEAD | RG_BLOCKS | RG_FOOT;
     }
@@ -213,7 +213,7 @@ static void drop_ppick_in(void)          /* (the pattern picked, in now) */
     pl_set(drop_ppick - 1u);
     pl_assign();
     pbp_drop = playing_now() ? 1u : 0u;
-    set_dirty = 1u;
+    dirty();
     drop_ppick = 0u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -237,7 +237,7 @@ static void pbp_poll(void)
         pbp_drop = 0u;
         seen = (int32_t)p;
         pl_assign();
-        set_dirty = 1u;
+        dirty();
         return;
     }
     seen = (int32_t)p;
@@ -336,7 +336,7 @@ static void break_ask(uint32_t i)
     brk_next = (int32_t)i;
     brk_again = 1u;
     if (MS_NOCHAIN || !brk_by_drop || ch_run < 0)   /* (a chain's drop's: the chain's own, nothing to keep) */
-        set_dirty = 1u;
+        dirty();
     app_say(held ? "AT THE DROP" : playing_now() ? "NEXT BREAK" : "BREAK", break_name(i));
     ui.redraw |= RG_HEAD;
 }
@@ -388,7 +388,7 @@ static int env_cmd(const char *cmd, const char *a, const char *b)
         kfxm.cth[0] = 6u;
         dx_lens();
         pat_apply();
-        set_dirty = 1u;
+        dirty();
     } else if (!strcmp(cmd, "splitb"))   /* (splitb A B: break A's split, its B the break B, from 0) */
         sp_put((uint32_t)atoi(a), SP_ON | ((uint32_t)atoi(b) + 1u));
     else if (!strcmp(cmd, "own")) {      /* (own N: N breaks of the player's, silent, as the site writes them; read at the next reboot) */

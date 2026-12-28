@@ -434,9 +434,8 @@ static void k2_turn(uint32_t id, int32_t d)
         if (!sk_quiet)
             app_say(k2_name(id), t);
     }
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed_kick();
+    dirty();
+    changed_kick_bf();
 }
 static const char *k2_words(void)        /* (the picture's few words where a mode is on or picked; 0: the page's) */
 {

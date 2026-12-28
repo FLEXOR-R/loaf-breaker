@@ -67,7 +67,7 @@ static int pf_view(void)
     set.bkeys.bk[BK_VIEW] = (uint8_t)!ui.blocks;
     pf_load();
     app_say("PERFORM VIEW", ui.blocks ? "SLICES" : "WAVEFORM");
-    set_dirty = 1u;
+    dirty();
     return 1;
 }
 #ifdef PLAT_HOST

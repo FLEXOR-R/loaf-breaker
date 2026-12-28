@@ -466,8 +466,7 @@ static void kpre_turn(int32_t d)
     t[0] = 0;
     kpre_text(t);
     app_say("KICK PRESET", n ? t : "THE KICK AS IT WAS");
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed_kick();
+    changed_kick_bf();
 }
 /* KICK 1 + k made whole (24 Dec 2026, a new FM-1's: factory.c): BASE and DIRT, 1 + their place in the lists (0 its own half), the same
  * bytes as K1 and K2 turned there on it; the kick that was in hand put away first, this one its own now, in hand: whoever goes to another

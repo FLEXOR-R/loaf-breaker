@@ -64,8 +64,7 @@ static void bmx_turn(int i, int32_t d)
         return;
     bmx_value(i, t);
     app_say(i == 3 ? "BRK MIX WHEN" : mx_name(M_BX, (uint32_t)i), t);
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty_bf();
     changed_fx();
 }
 /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
@@ -106,8 +105,7 @@ static void xb_turn(int i, int32_t d)
         xb_set(0u, i, d);
     xb_value(0u, i, t);
     app_say(i == 0 ? "CROSS AMOUNT" : mx_name(M_CR, (uint32_t)i), t);
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty_bf();
 }
 static float xb_norm(int i)
 {
@@ -607,7 +605,7 @@ static void spd_draw(const brk_status_t *st, uint32_t now)   /* what goes in, li
         cv_begin(240, 52, C_BLACK);
         cv_oy = -top;
         cv_text(4, 0, &FONT_B, SP_NAME[spc_room()], spc_lit() && !w ? C_HI : C_GRAY);
-        cv_text(236 - text_w(&FONT_XS, SP_TAKE[spc_at(SP_T)]), 1, &FONT_XS, SP_TAKE[spc_at(SP_T)], C_GRAY);
+        cv_right(236, 1, &FONT_XS, SP_TAKE[spc_at(SP_T)], C_GRAY);
         cv_rect(4, 18, 6, 68, in ? C_WHITE : C_DIM);
         for (i = 0; i < 222; i++) {
             cv_rect(14 + i, 86 - (int32_t)r, 1, (int32_t)r, C_DIM);
@@ -615,7 +613,7 @@ static void spd_draw(const brk_status_t *st, uint32_t now)   /* what goes in, li
         }
         for (i = 4 + dt; i < 230; i += dt) {
             cv_rect(i, 86 - (int32_t)h, 6, (int32_t)h, w ? C_DIM : C_HI);
-            h *= brk_clampf(set.fx.dub_fb, 0.0f, 1.0f);
+            h *= brk_c01(set.fx.dub_fb);
         }
         cv_rect(0, 86, 240, 1, C_LINE);
         if (w || !spc_lit())
@@ -827,7 +825,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
 }
 
 /* LOAF BREAKER: each effect's settings remembered (pats.mem): put as a slot leaves it, got back as one turns to it */
-static uint16_t fxm_q(float v) { return (uint16_t)(brk_clampf(v, 0.0f, 1.0f) * 65535.0f + 0.5f); }
+static uint16_t fxm_q(float v) { return (uint16_t)(brk_c01(v) * 65535.0f + 0.5f); }
 static float fxm_f(uint16_t q) { return (float)q * (1.0f / 65535.0f); }
 static void fx_mem_put(const brk_fxslot_t *sl, const brk_fxx_t *x)
 {
@@ -966,8 +964,7 @@ static void fx_reset(void)
             pats.mem.fx_ok &= (uint16_t)~(1u << t);
         app_say(fx_name(k), PL_UNDO);
     }
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 static void fx_switch(int on)            /* the effect in hand on, off (SEL + FX; the Studio's) */
 {
@@ -994,8 +991,7 @@ static void fx_move(int32_t d)
     ui.fx_focus = (uint8_t)b;
     int_text((int32_t)(b - base) + 1, n);
     app_say("MOVED TO", n);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 static int delay_slot(void)              /* the chain's DELAY in use (the first one on), -1 none */
 {
@@ -1013,7 +1009,7 @@ static mb_eff_t mb_eff(uint32_t slot, uint32_t b)
 {
     const brk_fxslot_t *sl = fx_sl(slot);
     const brk_mbc_t *m = mbc_at(slot);
-    float amt = brk_clampf(sl->p[b % MB_BANDS], 0.0f, 1.0f);
+    float amt = brk_c01(sl->p[b % MB_BANDS]);
     mb_eff_t e;
     e.thr = brk_mb_thr_db(m->thr[b]) * amt;
     e.ratio = 1.0f + (brk_mb_ratio(m->ratio[b]) - 1.0f) * amt;
@@ -1032,7 +1028,7 @@ static void fx_chips(const char *const *nm, uint32_t n, uint32_t sel, int32_t w,
         cv_text(cx + (w - text_w(&FONT_T, nm[b])) / 2, 0, &FONT_T, nm[b], on ? C_BLACK : C_GRAY);
     }
     if (st)
-        cv_text(237 - text_w(&FONT_T, st), 0, &FONT_T, st, stc);
+        cv_right(237, 0, &FONT_T, st, stc);
 }
 
 static const char *const SLOT_NUM[4] = {"1", "2", "3", "4"};   /* (the FX page's chain, the tabs: main.c) */
@@ -1112,7 +1108,7 @@ static void draw_mbcomp(uint32_t now)
         cv_text(x0 + 4, 1, &FONT_T, MB_BAND_NAME[b], col);
         if (grdb[b] >= 0.1f) {           /* its reduction now */
             signed_tenths(-grdb[b], "DB", t);
-            cv_text(x0 + 76 - text_w(&FONT_T, t), 1, &FONT_T, t, C_WHITE);
+            cv_right(x0 + 76, 1, &FONT_T, t, C_WHITE);
         }
         {                                /* its level in (up from the floor), the threshold marked */
             int32_t h = (int32_t)((in_db + 48.0f) * (34.0f / 48.0f) + 0.5f), ty;
@@ -1316,8 +1312,7 @@ static void draw_xview(uint32_t now)
         nm[0] = 0;
         cat_two(nm, SLOT_NUM[i], " ");
         text_cat(nm, o->type ? fx_name(j) : "-");
-        cv_rect(2 + (int32_t)i * 60, 0, 56, 12, j == k ? C_HI : C_BLOCK);
-        text_in(2 + (int32_t)i * 60, 0, 56, 12, nm, j == k ? C_BLACK : o->on ? C_GRAY : C_DIM, 0, 1);
+        box_in(2 + (int32_t)i * 60, 0, 56, 12, nm, j == k ? C_HI : C_BLOCK, j == k ? C_BLACK : o->on ? C_GRAY : C_DIM, 4u);
     }
 #if !MFX_NOMOD
     cv_rect(0, 14, 176, 38, C_BLOCK);    /* the modulator: its cycle, where it is, what it moves */
@@ -1356,7 +1351,7 @@ static void draw_xview(uint32_t now)
 static int32_t meter_px(float lv, int32_t h)   /* a level's height on an h-pixel meter: -48..0 dBFS */
 {
     float db = lv > 0.0039f ? 6.0206f * brk_log2f(lv) : -48.0f;
-    return (int32_t)(brk_clampf((db + 48.0f) * (1.0f / 48.0f), 0.0f, 1.0f) * (float)h + 0.5f);
+    return (int32_t)(brk_c01((db + 48.0f) * (1.0f / 48.0f)) * (float)h + 0.5f);
 }
 /* FX's first four tabs: the chain's four slots under the names of what is in them, a door of four (SPEC 2.5) */
 static const char *fxd_name(uint32_t p, uint32_t k)

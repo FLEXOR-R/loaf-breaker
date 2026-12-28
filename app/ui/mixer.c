@@ -60,7 +60,7 @@ static void mx_value(uint32_t p, uint32_t k, char *t)
     } else if (p == M_LV && k == 3u && fx_mute)
         text_cat(t, FX_MUTED);
     else {
-        v = p == M_LV ? k ? (int32_t)(brk_clampf(*lv_at(k), 0.0f, 1.0f) * 100.0f + 0.5f) : set.brk_level : k == 1u ? -(int32_t)max_out_db() : set2.freso;
+        v = p == M_LV ? k ? (int32_t)(brk_c01(*lv_at(k)) * 100.0f + 0.5f) : set.brk_level : k == 1u ? -(int32_t)max_out_db() : set2.freso;
         num_unit(v, t, p == M_MA && k == 1u ? " DB" : "%");
     }
 }
@@ -129,7 +129,7 @@ static void mix_meter(int32_t x, float lv)
 }
 static void mix_fader(int32_t x, float v, int on)   /* 0..1 from the bottom */
 {
-    int32_t h = (int32_t)(brk_clampf(v, 0.0f, 1.0f) * (float)MX_H + 0.5f);
+    int32_t h = (int32_t)(brk_c01(v) * (float)MX_H + 0.5f);
     cv_rect(x, MX_Y, 14, MX_H, C_BLOCK);
     if (h)
         cv_rect(x + 2, MX_Y + MX_H - h, 10, h, on ? C_HI : C_DIM);
@@ -151,8 +151,7 @@ static void bmx_faders(int32_t FY, int32_t FH, uint32_t on)   /* BRK MIX's three
 }
 static void mix_box(int32_t x, int32_t y, int32_t w, int32_t h, const char *s, int on)   /* a list's word in its box, the one taken lit */
 {
-    cv_rect(x, y, w, h, on ? C_BLOCK_HI : C_BLOCK);
-    text_in(x, y, w, h, s, on ? C_BLACK : C_GRAY, 1, 0);
+    box_in(x, y, w, h, s, on ? C_BLOCK_HI : C_BLOCK, on ? C_BLACK : C_GRAY, 1u);
 }
 /* DUCK: a beat from a kick on: the drums, the break, its lows, each as loud as what the kick leaves of it, what it takes in its colour; the
  * snare or the hat TAKES leaves alone stands. (The CUSTOM: no drums, two rows) */

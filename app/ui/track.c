@@ -607,7 +607,7 @@ static void chain_keep(int moved)
     if (v != ch_kept || (moved && v != (set2.chp & 15u))) {
         ch_kept = v;
         set2.chp = (uint8_t)((set2.chp & 0x80u) | v);
-        set_dirty = 1u;
+        dirty();
     }
     if (ch_song) {
         ch_song = 0u;
@@ -830,7 +830,7 @@ static void cn_turn(uint32_t p, uint32_t k, int32_t d)
     } else
         u8_by(c, d, 0, (int32_t)NPAT_ALL);
     if (k > 1u)
-        set_dirty = 1u;
+        dirty();
     cn_say(k);
     if (k == 2u && !CHN_BRK && chain_count(ui.chn_c) != was) {   /* (15 Dec 2026: 4 or 8 patterns to play) */
         char t[16];
@@ -897,8 +897,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
             t[1] = '/';
             t[2] = n < 4u ? '4' : '8';
             t[3] = 0;
-            cv_rect(x, 129, 28, 14, dr ? C_AMB : C_BLOCK);
-            text_in(x, 129, 28, 14, ok ? TS[v] : t, dr ? C_BLACK : v && ok ? C_WHITE : C_GRAY, 0, 0);
+            box_in(x, 129, 28, 14, ok ? TS[v] : t, dr ? C_AMB : C_BLOCK, dr ? C_BLACK : v && ok ? C_WHITE : C_GRAY, 0u);
         }
     }
 }
@@ -985,7 +984,7 @@ static int dp_presets(int32_t d)
 {
     char t[4];
     drop_go((drop_sel() + (d > 0 ? 1u : NDROPS - 1u)) % NDROPS);
-    set_dirty = 1u;
+    dirty();
     int_text((int32_t)drop_sel() + 1, t);
     app_say("DROP", t);
     return 1;
@@ -1004,8 +1003,7 @@ static void drop_picture(void)
     for (i = 0; i < NDROPS; i++) {
         s[0] = (char)('1' + i);
         s[1] = 0;
-        cv_rect(76 + (int32_t)i * 20, 2, 18, 15, i == drop_sel() ? C_HI : C_BLOCK);
-        text_in(76 + (int32_t)i * 20, 2, 18, 15, s, i == drop_sel() ? C_BLACK : C_GRAY, 0, 0);
+        box_in(76 + (int32_t)i * 20, 2, 18, 15, s, i == drop_sel() ? C_HI : C_BLOCK, i == drop_sel() ? C_BLACK : C_GRAY, 0u);
     }
     for (i = 0; i < 4u; i++) {
         y = 23 + (int32_t)i * 26;

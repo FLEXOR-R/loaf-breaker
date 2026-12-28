@@ -43,7 +43,7 @@ static void ask_input(uint32_t kdn, uint32_t bdn, int32_t d)
         return;
     hint_put(!c);
     ask_drawn = 0u;
-    set_dirty = 1u;
+    dirty();
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = RG_ALL;
 }
@@ -95,7 +95,7 @@ static int tut_press(uint32_t btn, uint32_t bdn)   /* the buttons, before anythi
         return 0;
     ui.tap_combo = 1u;                   /* (SEL + GLO: SEL let go is no tap) */
     tut_to(0xFEu);
-    set_dirty = 1u;
+    dirty();
     app_say("TUTORIAL OFF", "GLO, SETUP, K4");
     return 1;
 }
@@ -160,7 +160,7 @@ static void hint_frame(uint32_t now)     /* each frame: is the step done, what i
             hn.ok = now;
         if (now - hn.ok >= TUT[s].wait * 100u) {
             tut_to(s + 1u < TUT_N ? 0x81u + s : 0xFEu);
-            set_dirty = 1u;
+            dirty();
             return;
         }
     } else {
@@ -224,7 +224,7 @@ static void news_done(void)
     if (!playing_now() && !wiped)
         (void)klab_save();
     else
-        set_dirty = 1u;
+        dirty();
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = RG_ALL;
 }
@@ -275,11 +275,10 @@ static void news_draw(void)              /* (two lines, seven boxes with theirs,
                 l = NEWS_SAVE[news_save()];
             if (b[0]) {
                 int32_t y = 42 + 15 * (int32_t)i;
-                cv_rect(8, y - 2, 44, 13, C_BLOCK);
-                text_in(8, y - 2, 44, 13, b, C_HI, 0, 0);
+                box_in(8, y - 2, 44, 13, b, C_BLOCK, C_HI, 0u);
                 cv_text(58, y - 3, &FONT_XS, l, C_WHITE);
             } else
-                cv_text((240 - text_w(&FONT_XS, l)) / 2, LY[i < 2u ? i : i - 7u], &FONT_XS, l, i < 2u ? C_WHITE : i < 12u ? C_AMB : C_GRAY);
+                cv_mid(LY[i < 2u ? i : i - 7u], &FONT_XS, l, i < 2u ? C_WHITE : i < 12u ? C_AMB : C_GRAY);
         }
         cv_oy = 0;
         cv_blit(0, (uint32_t)top);
@@ -423,7 +422,7 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
 static void txt_logo(uint32_t y)         /* (the CUSTOM: no picture, its name in words, LOAF BREAKER and CUSTOM) */
 {
     cv_begin(240, 44, C_BLACK);         /* (CUSTOM over LOAF, BREAKER under it: 76 rows) */
-    cv_text((240 - text_w(&FONT_T, "CUSTOM")) / 2, 0, &FONT_T, "CUSTOM", C_AMB);
+    cv_mid(0, &FONT_T, "CUSTOM", C_AMB);
     cv_text2((240 - 2 * text_w(&FONT_B, "LOAF")) / 2, 10, &FONT_B, "LOAF", C_HI);
     cv_blit(0, y);
     cv_begin(240, 32, C_BLACK);
@@ -461,7 +460,7 @@ void app_splash(void)
         char t[24];                     /* (a TEST's "0.268 TEST 12" too) */
         version_text(t);
         cv_begin(240, 240 - SPLASH_H, C_BLACK);
-        cv_text(234 - text_w(&FONT_T, t), 1, &FONT_T, t, C_GRAY);
+        cv_right(234, 1, &FONT_T, t, C_GRAY);
         cv_blit(0, 0);
     }
     splash_t = plat_ms() | 1u;
@@ -471,7 +470,7 @@ void app_splash(void)
         char t[24];
         version_text(t);
         cv_begin(240, 20, C_BLACK);
-        cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
+        cv_mid(2, &FONT_T, t, C_GRAY);
         cv_blit(0, 210);
     }
 #endif
@@ -508,7 +507,7 @@ static void intro_draw(uint32_t now)
         const brk_break_t *b = brk_get_break();
         cv_begin(240, 20, C_BLACK);      /* the version, at the top */
         version_text(t);
-        cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
+        cv_mid(2, &FONT_T, t, C_GRAY);
         cv_blit(0, 16);
 #if CH_LOGO                              /* LOAF BREAKER: its lettering */
         grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
@@ -519,8 +518,8 @@ static void intro_draw(uint32_t now)
         cv_begin(240, 50, C_BLACK);
         t[0] = 0;
         text_cat(t, LB_NOBRK ? hdr_brk_name() : b ? b->name : "");   /* (LOAF KICKER: the kick, its break unheard) */
-        cv_text((240 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, C_GRAY);
-        cv_text((240 - text_w(&FONT_T, "PRESS PLAY")) / 2, 20, &FONT_T, "PRESS PLAY", C_AMB);
+        cv_mid(2, &FONT_XS, t, C_GRAY);
+        cv_mid(20, &FONT_T, "PRESS PLAY", C_AMB);
         cv_text((240 - text_w(&FONT_T, "BY FLEXOR - BASED ON CHOPPAH")) / 2, 36, &FONT_T,   /* (0.268, FLEXOR: his
                                           * own firmware now, CHOPPAH credited) */
                 "BY FLEXOR - BASED ON CHOPPAH", C_DIM);
@@ -674,8 +673,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 if (poly_heard() && x + g + 4 + text_w(&FONT_T, PL_CHIP) <= end) {   /* (26 Dec 2026, FLEXOR: "un moyen de savoir qu'il y a un pattern
                                           * de break allumé": a lit chip before its name) */
                     int32_t cw = text_w(&FONT_T, PL_CHIP) + 4;
-                    cv_rect(x + g - 1, 8, cw, 12, C_HI);
-                    text_in(x + g - 1, 8, cw, 12, PL_CHIP, C_BLACK, 1, 0);
+                    box_in(x + g - 1, 8, cw, 12, PL_CHIP, C_HI, C_BLACK, 1u);
                     x += cw + 1;
                 }
                 int32_t room = end - (x + g - 1);
@@ -709,7 +707,7 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
             if (ui.rec)
                 cv_text(x + 5, 10, &FONT_T, "REC", C_AMB);
         }
-        cv_text(222 - text_w(&FONT_B, tp), 6, &FONT_B, tp,   /* (LOAF BREAKER: 10 left, the battery's room; TEST: white
+        cv_right(222, 6, &FONT_B, tp,   /* (LOAF BREAKER: 10 left, the battery's room; TEST: white
                                           * on each beat) */
                 st->playing && st->bar16 >= 0 && !(st->bar16 & 3) ? C_WHITE : C_HI);
         cv_text(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, ext_active() ? "EXT" : "BPM"), 10, &FONT_T,
@@ -859,8 +857,7 @@ LC_NOINLINE static void hk_tile(uint32_t k, int32_t x, uint32_t keys, int32_t no
     text_in(x + 2, 31, co ? 13 : 24, 16, t, on ? C_BLACK : kk_mode ? C_AMB : C_LINE, 0, 1);
     if (co) {                            /* (its place in the chain, boxed at the right) */
         char c2[2] = {(char)('0' + co), 0};
-        cv_rect(x + 14, 33, 10, 13, on ? C_BLACK : C_WHITE);
-        text_in(x + 14, 33, 10, 13, c2, on ? C_WHITE : C_BLACK, 0, 0);
+        box_in(x + 14, 33, 10, 13, c2, on ? C_BLACK : C_WHITE, on ? C_WHITE : C_BLACK, 0u);
     }
 }
 static int32_t kk_now(const brk_status_t *st) { return st->playing && st->bar64 >= 0 ? st->bar64 & 15 : -1; }
