@@ -218,7 +218,10 @@ static int gl_algo(int32_t d)            /* (25 Dec 2026: SCREEN's ROLL VIEW, it
 {
 #if !defined(LB_BIG) || !LB_BIG          /* (the VST has no REC to hold) */
     if (pg_part() == 1u) {
+        uint32_t was = rec_bk();
         rec_bk_put(d > 0);
+        if (was && !rec_bk())            /* (28 Dec 2026: what REC + a key had latched lets go, no key stops it any more) */
+            bk_release_all();
         rec_layer_off();
         changed();
         app_say("REC MODE", RM_NAME[d > 0]);

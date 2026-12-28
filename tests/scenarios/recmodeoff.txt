@@ -1,0 +1,60 @@
+# REC MODE TURNED TO RECORD (28 Dec 2026; app/ui/global.c gl_algo): what REC + a black key had latched lets go, no key could stop it any more: KIL, KILL BREAK, a REVERSE stayed on, on
+# SAVE too. A plain key's roll stays as it is when the mode doesn't change. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/recmodeoff.txt app/build/scenarios
+master 4096
+wait 4500
+recmode 1
+bkput 11 R8
+bkput R1 REV
+bkput R2 KIL
+bkput R3 KBR
+tap PLAY
+wait 600
+press REC
+wait 100
+key b0 down
+wait 100
+turn K4 1
+wait 60
+key b0 up
+wait 100
+key b1 down
+wait 100
+turn K1 1
+wait 60
+key b1 up
+wait 60
+key b2 down
+wait 100
+turn K4 1
+wait 60
+key b2 up
+wait 100
+release REC
+wait 1500
+expect kickhold 1
+expect kbrk 1
+expect kbgain 0
+expect pads 8
+go SETUP
+wait 200
+# BLACK KEYS already: nothing lets go
+turn ALGO 1
+wait 200
+expect recmode 1
+expect kickhold 1
+expect kbrk 1
+expect pads 8
+turn ALGO -1
+wait 2500
+expect recmode 0
+expect kickhold 0
+expect kbrk 0
+expect kbgain 100
+expect pads 0
+tap SAVE
+wait 1200
+reboot
+wait 4500
+expect kickhold 0
+expect kbrk 0
