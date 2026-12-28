@@ -58,8 +58,7 @@ static void kick_clip(void)
     }
     kick_copy_from((uint32_t)clip_kick);
     int_text(clip_kick + 1, t + 5);
-    text_cat(t, " > ");
-    int_text((int32_t)cur + 1, t + text_n(t));
+    cat_num(t, " > ", (int32_t)cur + 1, 0);
     app_say("PASTED", t);
     clip_kick = -1;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -78,8 +77,7 @@ static void drop_clip(void)
     memcpy(steps.dm[cur], steps.dm[clip_drop % NDROPS], DM_N);   /* (the copied one's memory is its own: not selected) */
     dm_get(steps.dm[cur]);
     int_text(clip_drop + 1, t + 5);
-    text_cat(t, " > ");
-    int_text((int32_t)cur + 1, t + text_n(t));
+    cat_num(t, " > ", (int32_t)cur + 1, 0);
     app_say("PASTED", t);
     clip_drop = -1;
     changed();
@@ -99,8 +97,7 @@ static void perc_clip(void)
     }
     drum_put(v, &clip_drum);
     drum_name(v, (uint32_t)clip_ps, t);
-    text_cat(t, " > ");
-    num_cat((int32_t)s + 1, t);
+    cat_num(t, " > ", (int32_t)s + 1, 0);
     app_say("PASTED", t);
     clip_pv = -1;
     changed();
@@ -1180,7 +1177,7 @@ static void input(void)
                 l->wet = 1.0f;
             set.selk_hi &= (uint8_t)~64u;
         }
-        app_say("SUB DRIVE", l->fx == KFX_DRIVE ? "ON" : "OFF");
+        app_say("SUB DRIVE", on_off(l->fx == KFX_DRIVE));
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1197,7 +1194,7 @@ static void input(void)
         kx2.ch_sw = (uint8_t)(CH_SW | (heard ? 1u : 0u));
         chaos_push();
         set_dirty = 1u;
-        app_say("CHAOS", set2.ch[4] & 1u ? "WHILE HELD" : heard ? "OFF" : "ON");
+        app_say("CHAOS", set2.ch[4] & 1u ? "WHILE HELD" : on_off(!heard));
         ui.pad_focus = (int8_t)BKF_CHS;  /* (0.9.95: held, K1 LATCH, K2 SEED) */
         ui.pad_since = now;
         ui.redraw |= RG_FOOT | RG_BLOCKS;
@@ -1210,7 +1207,7 @@ static void input(void)
     if (kdn & PAD_BIT(BKF_MOT)) {        /* LOAF BREAKER (0.9.86, FLEXOR: "une touche noire motion on off"): MOT, a switch:
                                           * the motions played or not (M SET's bit 2), what they hold kept, REC as ever */
         mo_set_put(mo_set() ^ 4u);
-        app_say("MOTION", mo_off() ? "OFF" : "ON");
+        app_say("MOTION", on_off(!mo_off()));
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_PEQ)) {        /* LOAF BREAKER (0.9.93, FLEXOR: "un setting touche noire on / off pour la totalité
@@ -1220,7 +1217,7 @@ static void input(void)
         x->xoff ^= 2u;
         changed_kick();
         set_dirty = 1u;
-        app_say("PRE EQ", x->xoff & 2u ? "OFF" : "ON");
+        app_say("PRE EQ", on_off(!(x->xoff & 2u)));
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
 #if LB_MYK
@@ -1233,7 +1230,7 @@ static void input(void)
         x->xoff2 ^= KO2_MEQ;
         changed_kick();
         set_dirty = 1u;
-        app_say("MID EQ", x->xoff2 & KO2_MEQ ? "OFF" : "ON");
+        app_say("MID EQ", on_off(!(x->xoff2 & KO2_MEQ)));
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
 #if LB_KM2
@@ -1245,7 +1242,7 @@ static void input(void)
             x->xoff2 &= (uint8_t)~KO2_MOD;
         else {
             x->xoff2 ^= KO2_MOD;
-            app_say("KICK MODES", x->xoff2 & KO2_MOD ? "OFF" : "ON");
+            app_say("KICK MODES", on_off(!(x->xoff2 & KO2_MOD)));
         }
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
@@ -1276,7 +1273,7 @@ static void input(void)
                 uint8_t *b = f >= BKF_DEN ? &x->xoff2 : &x->xoff;
                 *b ^= KO_B[f - BKF_HRM];
                 changed_kick();
-                app_say(BKF_LONG[f], *b & KO_B[f - BKF_HRM] ? "OFF" : "ON");
+                app_say(BKF_LONG[f], on_off(!(*b & KO_B[f - BKF_HRM])));
                 ui.redraw |= RG_FOOT | RG_BLOCKS;
             }
     }
@@ -1319,7 +1316,7 @@ static void input(void)
                                           * snare, the hat and the clap off (any on: all off), the next press all back;
                                           * (1 Dec 2026, FLEXOR: "un latch contextuel") its K1 LATCH OFF: off while held */
         drum_mute = KDR_LAT_OFF(0) ? KDR_ALL : drum_mute == KDR_ALL ? 0u : KDR_ALL;
-        app_say("DRUMS", KDR_LAT_OFF(0) ? "OFF WHILE HELD" : drum_mute ? "OFF" : "ON");
+        app_say("DRUMS", KDR_LAT_OFF(0) ? "OFF WHILE HELD" : on_off(!drum_mute));
         set_dirty = 1u;                  /* (2 Dec 2026: the switches kept with SAVE, set2.sw) */
         ui.pad_focus = (int8_t)BKF_KDR;  /* (held: K1 LATCH) */
         ui.pad_since = now;
@@ -1339,7 +1336,7 @@ static void input(void)
                     drum_mute |= KDR_BIT[d];
                 else
                     drum_mute ^= KDR_BIT[d];
-                app_say(KN[d], KDR_LAT_OFF(d + 1u) ? "OFF WHILE HELD" : drum_mute & KDR_BIT[d] ? "OFF" : "ON");
+                app_say(KN[d], KDR_LAT_OFF(d + 1u) ? "OFF WHILE HELD" : on_off(!(drum_mute & KDR_BIT[d])));
                 set_dirty = 1u;
                 ui.pad_focus = (int8_t)(BKF_KSN + d);
                 ui.pad_since = now;
@@ -1362,7 +1359,7 @@ static void input(void)
                                           * désactivation, comme un mute": X FREQ never touched) */
             changed_kick();
             set_dirty = 1u;
-            app_say("XSUB", x->xoff & 1u ? "OFF" : "ON");
+            app_say("XSUB", on_off(!(x->xoff & 1u)));
         }
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -1379,7 +1376,7 @@ static void input(void)
             sp_put(set.brk, v);
             break_ask(set.brk);
             set_dirty = 1u;
-            app_say("SPLIT", v & SP_ON ? "ON" : "OFF");
+            app_say("SPLIT", on_off(v & SP_ON));
             ui.redraw |= RG_FOOT | RG_BLOCKS;
         }
     }
@@ -1420,14 +1417,14 @@ static void input(void)
     if (kdn & PAD_BIT(BKF_DST)) {        /* LOAF BREAKER: DST, a switch: the kick's DISTO used or not, its amount never
                                           * touched (0.265, FLEXOR: no more 50 % from nothing) */
         set.selk_hi ^= 16u;
-        app_say("DISTO", terror_off ? "OFF" : "ON");
+        app_say("DISTO", on_off(!terror_off));
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
     if (kdn & PAD_BIT(BKF_DRV)) {        /* LOAF BREAKER (0.9.43, FLEXOR): DRV, a switch: the kick's DRIVE (INTENSITY)
                                           * used or not, its amount never touched (as DST) */
         set.selk_hi ^= 32u;
-        app_say("DRIVE", drive_off ? "OFF" : "ON");
+        app_say("DRIVE", on_off(!drive_off));
         changed_kick();
         ui.redraw |= RG_FOOT | RG_BLOCKS;
     }
@@ -2404,14 +2401,11 @@ void app_frame(void)
             if (LAY_CPU && ui.meter_on) {
                 char a[24] = "CPU ", v[24] = "IMG ", n[8];
                 int_text((int32_t)(m_sum / m_n), n);
-                text_cat(a, n);
-                text_cat(a, "% PK ");
+                cat_two(a, n, "% PK ");
                 int_text((int32_t)m_pk, n);
-                text_cat(a, n);
-                text_cat(a, CPU2_ON && plat_cpu2_on() ? "% 2C" : "% 1C");   /* (30 Nov 2026: the cores at work) */
+                cat_two(a, n, CPU2_ON && plat_cpu2_on() ? "% 2C" : "% 1C");   /* (30 Nov 2026: the cores at work) */
                 int_text((int32_t)(ui_blits - m_blits), n);
-                text_cat(v, n);
-                text_cat(v, " FR ");
+                cat_two(v, n, " FR ");
                 int_text((int32_t)m_frames, n);
                 text_cat(v, n);
                 app_say(a, v);
@@ -2487,8 +2481,7 @@ void app_frame(void)
                                           * breaks browsed: their names were wiped until ALGORITHM rested, since 9 Dec 2026) */
         char t[8];
         ui.build_said = now;
-        int_text((int32_t)(build_p * 100.0f + 0.5f), t);
-        text_cat(t, "%");
+        num_unit((int32_t)(build_p * 100.0f + 0.5f), t, "%");
         if (drop_tpick && drop_last == 4u)
             drop_tpick_say();            /* (24 Dec 2026: the pattern it lands on, turned last) */
         else if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))

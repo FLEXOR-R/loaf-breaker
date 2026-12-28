@@ -159,7 +159,7 @@ static void snl_mutate(void)             /* MUTATE: the snare a little elsewhere
         *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
     for (j = 0; j < 4u; j++)
         if (x[XV[j]])
-            x[XV[j]] = (uint8_t)clamp((int32_t)x[XV[j]] + snl_draw(-8, 8), 1, 100);
+            u8_by(&x[XV[j]], snl_draw(-8, 8), 1, 100);
     for (j = 0; j < sizeof MV; j++) {
         int32_t n = snl_get(l, MV[j]);
         if (n)                           /* (off stays off; a signed one at 0 stays as it always was) */
@@ -217,8 +217,7 @@ static void snl_value(uint32_t pg, int i, char *t)
         if (!n)
             text_cat(t, "OFF");
         else {
-            int_text(n, t);
-            text_cat(t, "%");
+            num_unit(n, t, "%");
         }
         break;
     case SNL_CTONE:
@@ -244,7 +243,7 @@ static void snl_value(uint32_t pg, int i, char *t)
     case SNL_WIDTH:
         if (n > 0)
             text_cat(t, "+");
-        int_text(n, t + text_n(t));
+        num_cat(n, t);
         break;
     case SNL_RHZ:
         hz_text(150.0f * brk_exp2f_c((float)n * 0.0332f), t);
@@ -306,7 +305,7 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
     char t[16];
     if (pg == SNL_MAKE) {
         if (i == 0) {
-            set2.sl_style = (uint8_t)clamp((int32_t)(set2.sl_style % SNL_STYLE_N) + (d > 0 ? 1 : -1), 0, SNL_STYLE_N - 1);
+            set2.sl_style = (uint8_t)by_one((int32_t)(set2.sl_style % SNL_STYLE_N), d, SNL_STYLE_N - 1);
             app_say("STYLE", SNL_STYLE_NAME[set2.sl_style]);
             set_dirty = 1u;
             ui.redraw |= RG_FOOT;
@@ -324,9 +323,8 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
                 snl_make();
                 snl_n++;
                 t[0] = 0;
-                text_cat(t, SNL_STYLE_NAME[set2.sl_style % SNL_STYLE_N]);
-                text_cat(t, " #");
-                int_text(snl_n, t + text_n(t));
+                cat_two(t, SNL_STYLE_NAME[set2.sl_style % SNL_STYLE_N], " #");
+                num_cat(snl_n, t);
                 app_say("MADE", t);
             } else if (i == 2) {
                 snl_mutate();
@@ -485,9 +483,9 @@ static void xl_mutate(uint32_t v)        /* MUTATE: the drum a little elsewhere 
     for (j = 0; j < 5u; j++)
         *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
     if (x[PX_LIFT])
-        x[PX_LIFT] = (uint8_t)clamp((int32_t)x[PX_LIFT] + snl_draw(-8, 8), 1, 100);
+        u8_by(&x[PX_LIFT], snl_draw(-8, 8), 1, 100);
     if (x[PX_ROOM])
-        x[PX_ROOM] = (uint8_t)clamp((int32_t)x[PX_ROOM] + snl_draw(-8, 8), 1, 100);
+        u8_by(&x[PX_ROOM], snl_draw(-8, 8), 1, 100);
     for (j = 0; j < 20u; j++) {
         int32_t n = xl_get(v, l, j);
         if (n && !xl_list(v, j))
@@ -550,7 +548,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
         case HHL_SPREAD:
             if (n > 0)
                 text_cat(t, "+");
-            int_text(n, t + text_n(t));
+            num_cat(n, t);
             return;
         case HHL_VOICES:
             int_text(n < 2 ? 6 : n, t);
@@ -601,7 +599,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
         case CPL_WIDTH:
             if (n > 0)
                 text_cat(t, "+");
-            int_text(n, t + text_n(t));
+            num_cat(n, t);
             return;
         case CPL_BAND2:
             if (n)
@@ -627,8 +625,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
     if (!n)                              /* (the amounts: OFF, or n %) */
         text_cat(t, "OFF");
     else {
-        int_text(n, t);
-        text_cat(t, "%");
+        num_unit(n, t, "%");
     }
 }
 static float xl_norm(uint32_t v, uint32_t pg, int i)   /* (its card's bar, 0..1) */
@@ -648,7 +645,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
     if (pg == XL_MAKE) {
         if (i == 0) {
             uint8_t *s = xl_style(v);
-            *s = (uint8_t)clamp((int32_t)(*s % XL_STYLE_N) + (d > 0 ? 1 : -1), 0, XL_STYLE_N - 1);
+            *s = (uint8_t)by_one((int32_t)(*s % XL_STYLE_N), d, XL_STYLE_N - 1);
             app_say("STYLE", XL_STYLE_NAME[c][*s]);
             set_dirty = 1u;
             ui.redraw |= RG_FOOT;
@@ -666,9 +663,8 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
                 xl_make(v);
                 snl_n++;
                 t[0] = 0;
-                text_cat(t, XL_STYLE_NAME[c][*xl_style(v) % XL_STYLE_N]);
-                text_cat(t, " #");
-                int_text(snl_n, t + text_n(t));
+                cat_two(t, XL_STYLE_NAME[c][*xl_style(v) % XL_STYLE_N], " #");
+                num_cat(snl_n, t);
                 app_say("MADE", t);
             } else if (i == 2) {
                 xl_mutate(v);

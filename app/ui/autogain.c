@@ -48,9 +48,7 @@ static void ag_go(uint32_t k)            /* (kick k, to be heard in silence) */
     kick_mem_go(k);                      /* (to the engine at the next pass, apply_flush) */
     ag.moved = 1u;
     t[0] = 0;
-    text_cat(t, "KICK ");
-    int_text(ag.roll, t + 5);
-    text_cat(t, " OF 20");
+    cat_num(t, "KICK ", ag.roll, " OF 20");
     app_say("LISTENING", t);
 }
 static void lu_poll(void)                /* (each frame, from kv_poll) */
@@ -178,7 +176,7 @@ static void lu_turn(int i, int32_t d)
         return;
     o = ag_own();
     if (i == 0)
-        set.kick.volume = knob_f(set.kick.volume, d, lvl_step(d), 0.0f, 1.0f);
+        f1_by(&set.kick.volume, d, lvl_step(d));
     else if (i == 1) {
         set2.agm = (uint8_t)(AG_SET | (uint32_t)clamp((int32_t)ag_mode() + d, 0, 3));
         ag.ask = !ag_code(set.kslot);

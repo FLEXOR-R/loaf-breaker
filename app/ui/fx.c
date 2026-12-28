@@ -44,7 +44,7 @@ static void bmx_turn(int i, int32_t d)
 {
     char t[16];
     if (i == 3) {
-        bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 5);
+        bmx_b[3] = (uint8_t)by_one((int32_t)bmx_act(), d, 5);
         if (bmx_b[3])
             bmx_last = (uint8_t)bmx_b[3];
     } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
@@ -79,12 +79,10 @@ static void xb_value(uint32_t c, uint8_t i, char *t)
         if (!xb_amt())
             text_cat(t, "OFF");
         else {
-            int_text((int32_t)xb_amt() * 5, t);
-            text_cat(t, "%");
+            num_unit((int32_t)xb_amt() * 5, t, "%");
         }
     } else if (i == 1 || i == 2) {
-        int_text(XB_MS[i == 1 ? xb_len() : xb_ret()], t);
-        text_cat(t, " MS");
+        num_unit(XB_MS[i == 1 ? xb_len() : xb_ret()], t, " MS");
     } else
         text_cat(t, XB_ON_NAME[xb_on()]);
 }
@@ -93,11 +91,11 @@ static void xb_set(uint32_t c, uint8_t i, int32_t d)
     (void)c;
     xb_tag();
     if (i == 0)
-        set2.ptest[1] = (uint8_t)clamp((int32_t)xb_amt() + (d > 0 ? 1 : -1), 0, 20);
+        set2.ptest[1] = (uint8_t)by_one((int32_t)xb_amt(), d, 20);
     else if (i == 1 || i == 2)
-        set2.ptest[i + 1] = (uint8_t)clamp((int32_t)(i == 1 ? xb_len() : xb_ret()) + (d > 0 ? 1 : -1), 0, (int32_t)XB_N - 1);
+        set2.ptest[i + 1] = (uint8_t)by_one((int32_t)(i == 1 ? xb_len() : xb_ret()), d, (int32_t)XB_N - 1);
     else if (i == 3)
-        set2.ptest[4] = (uint8_t)clamp((int32_t)xb_on() + (d > 0 ? 1 : -1), 0, (int32_t)XB_ONS - 1);
+        set2.ptest[4] = (uint8_t)by_one((int32_t)xb_on(), d, (int32_t)XB_ONS - 1);
 }
 static void xb_turn(int i, int32_t d)
 {
@@ -282,16 +280,15 @@ static void mb_knob_turn(int i, int32_t d)
     char t[16], n[24];
     i &= 3;
     if (ui.fx_page == MBP_GAIN && i == 3)
-        m->solo = (uint8_t)clamp((int32_t)m->solo + (d > 0 ? 1 : -1), 0, MB_BANDS);
+        u8_one(&m->solo, d, MB_BANDS);
     else {
         float *v = mb_knob_val(m, i);
-        *v = knob_f(*v, d, MB_STEP[ui.fx_page % NMBP][i], 0.0f, 1.0f);
+        f1_by(v, d, MB_STEP[ui.fx_page % NMBP][i]);
     }
     mb_value(i, t);
     n[0] = 0;
     if (ui.fx_page >= MBP_LOW && ui.fx_page <= MBP_HIGH) {   /* "LOW RATIO" */
-        text_cat(n, MB_BAND_NAME[ui.fx_page - MBP_LOW]);
-        text_cat(n, " ");
+        cat_two(n, MB_BAND_NAME[ui.fx_page - MBP_LOW], " ");
     } else if (ui.fx_page == MBP_GAIN && i < 3)
         text_cat(n, "GAIN ");
     text_cat(n, mb_knob_name(i));
@@ -453,7 +450,7 @@ static void x_knob_turn(int i, int32_t d)
     char t[16];
     if (ui.fx_page == XP_MORE && !k)
         return;
-    x->x[j] = knob_f(x->x[j], d, n ? 1.0f / (float)(n - 1u) : 0.02f, 0.0f, 1.0f);
+    f1_by(&x->x[j], d, n ? 1.0f / (float)(n - 1u) : 0.02f);
     x_value(i, t);
     app_say(x_name(i), t);
     ui.redraw |= RG_BLOCKS;
@@ -571,7 +568,7 @@ static void spd_turn(uint32_t p, uint32_t k, int32_t d)
     if (k == 1u)
         set.fx.dub_div = (uint8_t)clamp((int32_t)(set.fx.dub_div % BRK_DUB_DIVS) + d, 0, (int32_t)BRK_DUB_DIVS - 1);
     else
-        set2.space[i] = (uint8_t)(1 + clamp((int32_t)spc_at(i) + d * 2, 0, 100));
+        set2.space[i] = (uint8_t)(1 + by_pct((int32_t)spc_at(i), d));
     spd_value(p, k, t);
     app_say(spd_name(p, k), t);
     changed_fx();
@@ -809,11 +806,11 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
                                           * FX puts it on; the kick's two have no such switch: SWITCHED OFF: TURN A KNOB) */
         sl->on = 1u;
     if (sl->type == FXT_DRIVE && i == 1)
-        fxx_of(slot)->x[0] = knob_f(fxx_of(slot)->x[0], d, 1.0f / 3.0f, 0.0f, 1.0f);
+        f1_by(&fxx_of(slot)->x[0], d, 1.0f / 3.0f);
     else if (sl->type == FXT_DRIVE && i == 2)
-        sl->p[1] = knob_f(sl->p[1], d, 0.02f, 0.0f, 1.0f);
+        f1_pct(&sl->p[1], d);
     else if (i == 3)
-        sl->mix = knob_f(sl->mix, d, 0.02f, 0.0f, 1.0f);
+        f1_pct(&sl->mix, d);
     else {
         if (sl->type == FXT_FILTER && i == 2)
             step = 0.5f;                 /* LP, BP, HP */
@@ -821,7 +818,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
             step = 1.0f / (float)(BRK_TREM_DIVS - 1u);
         else if (sl->type == FXT_DELAY && i == 0)
             step = 1.0f / (float)(BRK_DLY_DIVS - 1u);
-        sl->p[i] = knob_f(sl->p[i], d, step, 0.0f, 1.0f);
+        f1_by(&sl->p[i], d, step);
     }
     fx_value(slot, i, t);
     app_say(fx_param_name(slot, i), t);
@@ -978,7 +975,7 @@ static void fx_switch(int on)            /* the effect in hand on, off (SEL + FX
     if (!fx_ty(k) || on == fx_on(k))
         return;
     fx_sl(k)->on = on != 0;
-    app_say(fx_name(k), on ? "ON" : "OFF");
+    app_say(fx_name(k), on_off(on));
     fx_wake(k);
 }
 
@@ -1317,8 +1314,7 @@ static void draw_xview(uint32_t now)
             break;
         o = fx_sl(j);
         nm[0] = 0;
-        text_cat(nm, SLOT_NUM[i]);
-        text_cat(nm, " ");
+        cat_two(nm, SLOT_NUM[i], " ");
         text_cat(nm, o->type ? fx_name(j) : "-");
         cv_rect(2 + (int32_t)i * 60, 0, 56, 12, j == k ? C_HI : C_BLOCK);
         text_in(2 + (int32_t)i * 60, 0, 56, 12, nm, j == k ? C_BLACK : o->on ? C_GRAY : C_DIM, 0, 1);
@@ -1340,8 +1336,7 @@ static void draw_xview(uint32_t now)
         cv_rect(x, 14, 1, 38, C_GRAY);
         cv_rect(x - 2, y - 2, 5, 5, C_WHITE);
         nm[0] = 0;
-        text_cat(nm, "> ");
-        text_cat(nm, base_param_name(k, (int)brk_idx(xx[FXX_TARGET], 4u)));
+        cat_two(nm, "> ", base_param_name(k, (int)brk_idx(xx[FXX_TARGET], 4u)));
         cv_text(4, 14, &FONT_T, nm, MB_COL[1]);
     }
 #else

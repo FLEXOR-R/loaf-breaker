@@ -55,15 +55,13 @@ static void mx_value(uint32_t p, uint32_t k, char *t)
         b = dft_kind();
         text_cat(t, a == b ? DFT_NAME[a] : S[a]);
         if (a != b) {
-            text_cat(t, "/");
-            text_cat(t, S[b]);
+            cat_two(t, "/", S[b]);
         }
     } else if (p == M_LV && k == 3u && fx_mute)
         text_cat(t, FX_MUTED);
     else {
         v = p == M_LV ? k ? (int32_t)(brk_clampf(*lv_at(k), 0.0f, 1.0f) * 100.0f + 0.5f) : set.brk_level : k == 1u ? -(int32_t)max_out_db() : set2.freso;
-        int_text(v, t);
-        text_cat(t, p == M_MA && k == 1u ? " DB" : "%");
+        num_unit(v, t, p == M_MA && k == 1u ? " DB" : "%");
     }
 }
 static float mx_norm(uint32_t p, uint32_t k)
@@ -103,9 +101,9 @@ static void mx_turn(uint32_t p, uint32_t k, int32_t d)
         if (k == 3u)
             fx_mute = 0u;                /* (SEL + FX's silence ends, at the fader's end too) */
         if (k)
-            *lv_at(k) = knob_f(*lv_at(k), d, lvl_step(d), 0.0f, 1.0f);
+            f1_by(lv_at(k), d, lvl_step(d));
         else
-            set.brk_level = (uint8_t)clamp((int32_t)set.brk_level + d * (lvl_fast ? 5 : 2), 0, 100);
+            u8_by(&set.brk_level, d * (lvl_fast ? 5 : 2), 0, 100);
     } else if (p == M_DK)
         tk_put(wheel_step((set.duck_what % 3u) * DSP_N + dspare(), d, TK_ORD, sizeof TK_ORD));
     else if (k == 1u)
@@ -113,7 +111,7 @@ static void mx_turn(uint32_t p, uint32_t k, int32_t d)
     else if (k == 2u)
         ft_put(wheel_step(set2.bft % BRK_DFTS | dft_kind() << 2, d, FT_ORD, sizeof FT_ORD));
     else
-        set2.freso = (uint8_t)clamp((int32_t)set2.freso + d * 2, 0, 100);
+        u8_pct(&set2.freso, d);
     mx_value(p, k, t);
     app_say(p == M_DK ? "DUCK TAKES" : mx_name(p, k), t);
     changed();

@@ -231,8 +231,7 @@ static void selk_value(uint32_t f, int i, char *t)
             if (!set.gate || set.gate >= 100u)
                 text_cat(t, "OFF");
             else {
-                int_text(set.gate, t);
-                text_cat(t, "%");
+                num_unit(set.gate, t, "%");
             }
         } else if (f == SK_XO) {
             if (!x->xo)
@@ -283,23 +282,17 @@ static void selk_value(uint32_t f, int i, char *t)
             int_text(x, t + (x > 0 ? 1 : 0));
             text_cat(t, " ST");
         } else if (f == 10u && i == 0) {
-            int_text((int32_t)(kick_decay_ms(KL_SUB, set.kick.l[KL_SUB].decay) + 0.5f), t);
-            text_cat(t, " MS");
+            num_unit((int32_t)(kick_decay_ms(KL_SUB, set.kick.l[KL_SUB].decay) + 0.5f), t, " MS");
         } else if (f == 11u && i < 3) {
-            int_text(set.kbass[1 + i], t);
-            text_cat(t, "%");
+            num_unit(set.kbass[1 + i], t, "%");
         } else if (f == 12u && i == 0) {
-            int_text((int32_t)((float)set.kbass[0] * (float)set.kbass[0] * 0.04f + 0.5f), t);
-            text_cat(t, " MS");
+            num_unit((int32_t)((float)set.kbass[0] * (float)set.kbass[0] * 0.04f + 0.5f), t, " MS");
         } else if (f == 13u && i == 0) {
-            int_text(set.csub, t);
-            text_cat(t, "%");
+            num_unit(set.csub, t, "%");
         } else if (f == 14u && i == 0) {
-            int_text(set.kmorph, t);
-            text_cat(t, "%");
+            num_unit(set.kmorph, t, "%");
         } else if (f == 14u && i == 1) {
-            text_cat(t, "KICK ");
-            int_text((int32_t)(set.kmorph_to % KICK_MEMS) + 1, t + 5);
+            cat_num(t, "KICK ", (int32_t)(set.kmorph_to % KICK_MEMS) + 1, 0);
         }
         return;
     }
@@ -321,8 +314,7 @@ static void selk_value(uint32_t f, int i, char *t)
         if (!v)
             text_cat(t, "OFF");
         else {
-            int_text((int32_t)(500.0f * brk_exp2f_c((float)v * 0.0332f) + 0.5f), t);
-            text_cat(t, " HZ");
+            num_unit((int32_t)(500.0f * brk_exp2f_c((float)v * 0.0332f) + 0.5f), t, " HZ");
         }
     } else if (sk_signed(f, i) && !(i == 1 || (f == 1u && i == 2))) {
         if (sv > 0)
@@ -335,8 +327,7 @@ static void selk_value(uint32_t f, int i, char *t)
             tenths_text(-(int32_t)v * 36 / 10, t);
             text_cat(t, " DB");
         } else {
-            int_text(v, t);
-            text_cat(t, "%");
+            num_unit(v, t, "%");
         }
     } else if (f == 0u)
         if (i == 3)
@@ -355,8 +346,7 @@ static void selk_value(uint32_t f, int i, char *t)
         } else
             ms_text(i == 2 ? att_ms(v) : rel_ms(v), t);
     } else {                             /* SUB, SCREAM: about their frequency */
-        int_text((int32_t)((i == 1 ? 110.0f * brk_exp2f_c((float)sv * 0.024f) : 620.0f * brk_exp2f_c((float)sv * 0.04f)) + 0.5f), t);
-        text_cat(t, " HZ");
+        num_unit((int32_t)((i == 1 ? 110.0f * brk_exp2f_c((float)sv * 0.024f) : 620.0f * brk_exp2f_c((float)sv * 0.04f)) + 0.5f), t, " HZ");
     }
 }
 static float sk_norm(uint32_t f, int i)  /* a setting 0..1, as its bar */
@@ -482,32 +472,32 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         else if (f == 17u && i == 0) {
             uint32_t j;
             for (j = 0; j < KM_N; j++)
-                *kick_macro(1, j) = knob_f(*kick_macro(1, j), d, 0.02f, 0.0f, 1.0f);
+                f1_pct(kick_macro(1, j), d);
         } else if (f == 19u && i == 0)
             ks_add(KS_HOLD, d);
         else if (f == 20u && i < 2)
-            set.kfx[i].mix = knob_f(set.kfx[i].mix, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&set.kfx[i].mix, d);
         else if (f == 21u && i == 0) {   /* (0.9.62, FLEXOR: SUB DRIVE's gain; 0.9.66, FLEXOR: "indépendant du switch
                                           * on-off": the gain alone, SDR switches it on and off) */
             kick_layer_t *l = &set.kick.l[KL_SUB];
-            l->fa = knob_f(l->fa, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&l->fa, d);
         } else
             return;
     } else if (f >= 9u) {                /* LOAF BREAKER: TUNE, DECAY, REV BASS, GLIDE, CLEAN SUB, MORPH */
         if (f == 9u && i == 0)
             set.ksyn[KS_TUNE] = (int8_t)clamp((int32_t)set.ksyn[KS_TUNE] + (d > 0 ? 1 : -1), -12, 12);
         else if (f == 10u && i == 0)
-            set.kick.l[KL_SUB].decay = knob_f(set.kick.l[KL_SUB].decay, d, sk_home ? 0.04f : 0.02f, 0.0f, 1.0f);
+            f1_by(&set.kick.l[KL_SUB].decay, d, sk_home ? 0.04f : 0.02f);
         else if (f == 11u && i < 3)
-            set.kbass[1 + i] = (uint8_t)clamp((int32_t)set.kbass[1 + i] + d * 2, 0, 100);
+            u8_pct(&set.kbass[1 + i], d);
         else if (f == 12u && i == 0)
-            set.kbass[0] = (uint8_t)clamp((int32_t)set.kbass[0] + d * 2, 0, 100);
+            u8_pct(&set.kbass[0], d);
         else if (f == 13u && i == 0)
-            set.csub = (uint8_t)clamp((int32_t)set.csub + d * 2, 0, 100);
+            u8_pct(&set.csub, d);
         else if (f == 14u && i == 0)
-            set.kmorph = (uint8_t)clamp((int32_t)set.kmorph + d * 2, 0, 100);
+            u8_pct(&set.kmorph, d);
         else if (f == 14u && i == 1)
-            set.kmorph_to = (uint8_t)clamp((int32_t)(set.kmorph_to % KICK_MEMS) + (d > 0 ? 1 : -1), 0, KICK_MEMS - 1);
+            set.kmorph_to = (uint8_t)by_one((int32_t)(set.kmorph_to % KICK_MEMS), d, KICK_MEMS - 1);
         else
             return;
     } else if (f >= 6u) {                /* (T+ TYPE, SCREECH, TAIL alone) */
@@ -517,7 +507,7 @@ static void selk_turn(uint32_t f, int i, int32_t d)
     } else if (f == 5u) {                /* DRIVE */
         if (i)
             return;
-        set.kick.intensity = knob_f(set.kick.intensity, d, 0.02f, 0.0f, 1.0f);
+        f1_pct(&set.kick.intensity, d);
     } else {
         uint8_t *b = sk_byte(f, i);
         if (sk_signed(f, i))
@@ -531,16 +521,16 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         else if (f == 0u && i == 3) {    /* (0.9.64, FLEXOR: BREAK, PERC, BOTH; stored 0, 2, 1: an older save's 1
                                           * stays BOTH) */
             static const uint8_t POS[3] = {0u, 2u, 1u};   /* (its place from its code, and back: the same) */
-            *b = POS[clamp((int32_t)POS[*b % 3u] + (d > 0 ? 1 : -1), 0, 2)];
+            *b = POS[by_one((int32_t)POS[*b % 3u], d, 2)];
         }
         else if (f == 2u && i == 1)
-            *b = (uint8_t)clamp((int32_t)*b + (d > 0 ? 1 : -1), 0, 7);
+            u8_one(b, d, 7);
         else
 #if LB_KM2                                /* (22 Dec 2026, FLEXOR's: SCREAM stops at 60, SCREECH too; a value saved past it
                                           * stays, comes down, and is found again: kick.c k2_end) */
-            *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, sk_top(f, i) > 60 ? 100 : (int32_t)k2_end(K2_ENDS + (f == 1u ? 1u : 3u), (float)*b, 60.0f));
+            u8_by(b, d * 2, 0, sk_top(f, i) > 60 ? 100 : (int32_t)k2_end(K2_ENDS + (f == 1u ? 1u : 3u), (float)*b, 60.0f));
 #else
-            *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+            u8_pct(b, d);
 #endif
     }
 #if LB_KM2                                /* (22 Dec 2026: two knobs repaired, D+ TAIL that did nothing and CLEAN SUB that took the
@@ -566,8 +556,7 @@ static void selk_turn(uint32_t f, int i, int32_t d)
         n[0] = 0;
         text_cat(n, SK_NAME[f == 4u && i ? 5u + (uint32_t)i : f % SK_N]);   /* (DISTO's four, each its own name) */
         if (i && f != 4u) {
-            text_cat(n, " ");
-            text_cat(n, SKN_NAME[SK_KNOB[f % SK_N][i & 3]]);
+            cat_two(n, " ", SKN_NAME[SK_KNOB[f % SK_N][i & 3]]);
         }
         app_say(n, t);
     }

@@ -320,7 +320,7 @@ static void ld_turn(kick_layer_t *l, int32_t d)
             l->wet = 1.0f;
         l->fa = 0.0f;
     }
-    l->fa = knob_f(l->fa, d, 0.02f, 0.0f, 1.0f);
+    f1_pct(&l->fa, d);
     if (d < 0 && l->fa <= 0.0f)
         l->fx = KFX_OFF;
 }
@@ -509,8 +509,7 @@ static const char *kp_wait(uint32_t p, uint32_t k)
     if (kp_morph(a)) {
         o[0] = t[0] = 0;
         ka_value(K_(26, 3), t);
-        text_cat(o, NH_MORPH);
-        text_cat(o, t);
+        cat_two(o, NH_MORPH, t);
         return nh(o);
     }
     if (a == K_(20, 1)) {                /* (GLIDE: from a step's note to the next one's) */
@@ -548,7 +547,7 @@ static void kp_value(uint32_t p, uint32_t k, char *t)
         int_text(me_band + 1, t);
 #if LAY_CPU
     else if (a == K_METER || a == K_CORE2 || a == K_(47, 4))
-        text_cat(t, (a == K_METER ? ui.meter_on : a == K_CORE2 ? !set2.cpu1 : hq_on()) ? "ON" : "OFF");
+        text_cat(t, on_off((a == K_METER ? ui.meter_on : a == K_CORE2 ? !set2.cpu1 : hq_on())));
 #endif
     else if (l && l->fx != KFX_OFF && l->fx != KFX_DRIVE)
         text_cat(t, KICK_FX_NAME[l->fx % KICK_FX]);   /* (another effect is in its place: MORE has it) */
@@ -615,7 +614,7 @@ static void kp_turn(uint32_t p, uint32_t k, int32_t d)
 #endif
     if (a == K_BAND) {
         uint8_t *b = &kq_b[p == KD_EQ];
-        *b = (uint8_t)clamp((int32_t)*b + d, 0, p == KD_EQ ? 3 : 2);
+        u8_by(b, d, 0, p == KD_EQ ? 3 : 2);
         kp_go(R_KFX - 1u - R_KP, p - KD_PRE);   /* (the picture's band) */
     } else if (a == K_(1, 2) && klab.cur.note) {   /* (25 Dec 2026: the SUB's PITCH with a NOTE set turns that note, a semitone a detent, as
                                           * NOTE's own card on BODY, PITCH; OFF is that card's) */

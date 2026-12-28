@@ -300,7 +300,7 @@ static void mk_value(uint32_t id, char *t)
     if (id == K2_DARK) {
         text_cat(t, v < 0 ? "DARK " : v ? "RAW " : "0");
         if (v)
-            int_text(v < 0 ? -v : v, t + text_n(t));
+            num_cat(v < 0 ? -v : v, t);
     } else if (!n)
         text_cat(t, "OWN");
     else if (h < 2u)
@@ -350,7 +350,7 @@ static void mk_turn(uint32_t id, int32_t d)
         return;
     }
     j = m ? h < 2u ? m->half[h] : m->dice : 0u;
-    n = (uint32_t)clamp((int32_t)j + (d > 0 ? 1 : -1), 0, h < 2u ? (int32_t)MK_NB(h) : 999);
+    n = (uint32_t)by_one((int32_t)j, d, h < 2u ? (int32_t)MK_NB(h) : 999);
     if (n == j)
         return;                          /* (an end of the list: the kick as it is, what was turned by hand on it too) */
     m = mk_own(h == 1u);
@@ -389,7 +389,7 @@ static void kpre_text(char *t)
     uint32_t n = kpre_n();
     text_cat(t, n >= KPRE_CP ? "COPY K" : n ? KICK_PRESET_NAME[KICK_PRESET_ORD[n - 1u]] : "OWN");
     if (n >= KPRE_CP)
-        int_text((int32_t)(n - KPRE_CP + 1u), t + text_n(t));
+        num_cat((int32_t)(n - KPRE_CP + 1u), t);
 }
 static float kpre_norm(void) { return (float)kpre_n() / (float)(KICK_PRESETS_ON + KICK_MEMS); }
 /* what a copy brings that a built-in leaves alone, FX1, FX2, the knobs' functions: this kick's own put by before the first copy, back after the

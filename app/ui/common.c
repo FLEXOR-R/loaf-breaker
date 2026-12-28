@@ -1490,6 +1490,8 @@ static void text_cat(char *d, const char *s)
     *d = 0;
 }
 
+static __attribute__((noinline, unused)) const char *on_off(int on) { return on ? "ON" : "OFF"; }   /* (27 Dec 2026, for room: the two words once) */
+
 static void int_text(int32_t v, char *b)
 {
     char t[12];
@@ -1503,6 +1505,33 @@ static void int_text(int32_t v, char *b)
     while (n)
         *b++ = t[--n];
     *b = 0;
+}
+
+/* (27 Dec 2026, for room) the texts' usual pieces, a call each: a after what t holds, a number after it, b after that (0: none); a number, its unit */
+#define TEXT_FN static __attribute__((noinline, unused))
+TEXT_FN void cat_two(char *t, const char *a, const char *b)
+{
+    text_cat(t, a);
+    text_cat(t, b);
+}
+TEXT_FN void num_unit(int32_t v, char *t, const char *u)
+{
+    int_text(v, t);
+    text_cat(t, u);
+}
+TEXT_FN void num_cat(int32_t v, char *t)  /* (text_cat's, of a number) */
+{
+    while (*t)
+        t++;
+    int_text(v, t);
+}
+TEXT_FN void cat_num(char *t, const char *a, int32_t v, const char *b)
+{
+    if (a)
+        text_cat(t, a);
+    num_cat(v, t);
+    if (b)
+        text_cat(t, b);
 }
 
 static void tenths_text(int32_t v, char *b)   /* 1700 -> "170.0" */
@@ -1575,8 +1604,7 @@ static const char *nh_off(const char *name, const char *val)   /* DISTO IS OFF, 
 {
     static char t[24];
     t[0] = 0;
-    text_cat(t, name);
-    text_cat(t, off_is(val) ? NH_IS_OFF : NH_IS_0);
+    cat_two(t, name, off_is(val) ? NH_IS_OFF : NH_IS_0);
     return nh(t);
 }
 static void nh_say(const char *name, const char *val, const char *why)   /* the header's two small lines, 1.5 s after the last detent: the
@@ -1584,11 +1612,9 @@ static void nh_say(const char *name, const char *val, const char *why)   /* the 
 {
     static char a[48], b[48];            /* (head_say keeps their address) */
     a[0] = b[0] = 0;
-    text_cat(a, name);
-    text_cat(a, "  ");
+    cat_two(a, name, "  ");
     text_cat(a, val);
-    text_cat(b, NOT_HEARD);
-    text_cat(b, why);
+    cat_two(b, NOT_HEARD, why);
     ui.msg_until = 0u;                   /* (in place of what the turn said) */
     head_say(a, b, 1500u);
     head_ttl = 1u;
@@ -1669,8 +1695,7 @@ static void hear_poll(uint32_t now)
 static void say_int(const char *what, int32_t v, const char *unit)
 {
     char t[24];
-    int_text(v, t);
-    text_cat(t, unit);
+    num_unit(v, t, unit);
     app_say(what, t);
 }
 
@@ -1679,6 +1704,15 @@ static float knob_f(float v, int32_t d, float step, float lo, float hi)
     v += (float)d * step;
     return v < lo ? lo : v > hi ? hi : v;
 }
+/* (27 Dec 2026, for room) the same turns, on the setting where it is: a call each instead of its value read, bounded and put back */
+#define KNOB_FN static __attribute__((noinline, unused))
+KNOB_FN void f1_by(float *p, int32_t d, float step) { *p = knob_f(*p, d, step, 0.0f, 1.0f); }
+KNOB_FN void f1_pct(float *p, int32_t d) { f1_by(p, d, 0.02f); }
+KNOB_FN void u8_by(uint8_t *p, int32_t d, int32_t lo, int32_t hi) { *p = (uint8_t)clamp((int32_t)*p + d, lo, hi); }
+KNOB_FN int32_t by_one(int32_t v, int32_t d, int32_t hi) { return clamp(v + (d > 0 ? 1 : -1), 0, hi); }   /* (a place a turn, however fast, 0 to hi) */
+KNOB_FN int32_t by_pct(int32_t v, int32_t d) { return clamp(v + d * 2, 0, 100); }
+KNOB_FN void u8_pct(uint8_t *p, int32_t d) { *p = (uint8_t)by_pct((int32_t)*p, d); }   /* (0 to 100, two a detent) */
+KNOB_FN void u8_one(uint8_t *p, int32_t d, int32_t hi) { *p = (uint8_t)by_one((int32_t)*p, d, hi); }
 
 /* ------------------------------------------------------------- the FX chain --- */
 
@@ -1691,8 +1725,7 @@ static void hz_text(float hz, char *t)   /* 340 -> "340HZ", 1234 -> "1.2KHZ" (LO
         tenths_text((int32_t)(hz / 100.0f + 0.5f), t);
         text_cat(t, "KHZ");
     } else {
-        int_text((int32_t)(hz + 0.5f), t);
-        text_cat(t, "HZ");
+        num_unit((int32_t)(hz + 0.5f), t, "HZ");
     }
 }
 
@@ -1700,8 +1733,7 @@ static void hundredths_text(float v, char *t)   /* 0.25 -> "0.25" (0..99.99) */
 {
     int32_t c = (int32_t)(v * 100.0f + 0.5f);
     char d[4];
-    int_text(c / 100, t);
-    text_cat(t, ".");
+    num_unit(c / 100, t, ".");
     d[0] = (char)('0' + c / 10 % 10);
     d[1] = (char)('0' + c % 10);
     d[2] = 0;
@@ -1714,8 +1746,7 @@ static void pct_text(float v, char *t)   /* 0.42 -> "42%" */
                                           * 0, never "-2147483648%" written past a caller's short buffer, as draw_tabs'
                                           * FX MIX; every real value is far inside) */
         v = 0.0f;
-    int_text((int32_t)(v * 100.0f + (v < 0.0f ? -0.5f : 0.5f)), t);
-    text_cat(t, "%");
+    num_unit((int32_t)(v * 100.0f + (v < 0.0f ? -0.5f : 0.5f)), t, "%");
 }
 static void signed_tenths(float v, const char *unit, char *t)   /* -1.5 -> "-1.5ST" */
 {

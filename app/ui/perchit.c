@@ -181,8 +181,7 @@ static void bh_name(uint32_t v, char *t)   /* AMEN10 SN 3 */
     for (k = 0; n[k] && n[k] != ' '; k++)
         t[k] = n[k];
     t[k] = 0;
-    text_cat(t, v ? " HH " : " SN ");
-    num_cat(perc_x(v)[PX_PRE] + 1, t);
+    cat_num(t, v ? " HH " : " SN ", perc_x(v)[PX_PRE] + 1, 0);
 }
 static void bh_value(uint32_t v, uint32_t f, char *t)
 {
@@ -193,8 +192,7 @@ static void bh_value(uint32_t v, uint32_t f, char *t)
     else {
         num_cat(perc_x(v)[PX_PRE] + 1, t);
         if (bh_n(v)) {
-            text_cat(t, "/");
-            num_cat((int32_t)bh_n(v), t);
+            cat_num(t, "/", (int32_t)bh_n(v), 0);
         }
     }
 }
@@ -209,7 +207,7 @@ static void bh_turn(uint32_t v, uint32_t f, int32_t d)
     uint32_t a = perc_hb(v) ? x[PX_DTIME] : 0u, b;
     if (f == DF_HIT) {
         if (a)
-            x[PX_PRE] = (uint8_t)clamp((int32_t)x[PX_PRE] + d, 0, bh_n(v) ? (int32_t)bh_n(v) - 1 : 31);
+            u8_by(&x[PX_PRE], d, 0, bh_n(v) ? (int32_t)bh_n(v) - 1 : 31);
         return;
     }
     b = (uint32_t)clamp((int32_t)a + d, 0, (int32_t)n_breaks);

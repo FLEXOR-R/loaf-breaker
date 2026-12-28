@@ -204,14 +204,13 @@ static void k2_value(uint32_t id, char *t)
         int32_t n = k2_way(id);
         text_cat(t, !n ? "OFF" : !LB_KMV || id == K2_EVO ? (n > 0 ? "TAIL " : "HIT ") : n > 0 ? "SWELL " : "KNOCKS ");
         if (n)
-            int_text(n < 0 ? -n : n, t + text_n(t));
+            num_cat(n < 0 ? -n : n, t);
         return;
     }
 #endif
     if (id == K2_END) {                  /* (left of OFF, AIR: the tail over before the next kick, by a share of the gap) */
         if (s->air) {
-            int_text((int32_t)s->air, t);
-            text_cat(t, "%");
+            num_unit((int32_t)s->air, t, "%");
         } else if (klab.cur.end)
             ms_text(kick_lab_ms(KLM_END, klab.cur.end), t);
         else
@@ -275,8 +274,7 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
     int_text((int32_t)v, u);
-    text_cat(t, u);
-    text_cat(t, "%");
+    cat_two(t, u, "%");
 }
 static float k2_norm(uint32_t id)
 {
@@ -344,7 +342,7 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
     kick_src_t *s = k2_cur();
     (void)i;
     if (id == K2_COL && k2_grid()) {     /* (its six, a detent each) */
-        *b = K2_MOTC[clamp((int32_t)kick_motor_rate(*b) + (d > 0 ? 1 : -1), 0, 5)];
+        *b = K2_MOTC[by_one((int32_t)kick_motor_rate(*b), d, 5)];
         return;
     }
 #if LB_KM3
@@ -377,7 +375,7 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
     if (id == K2_ROLL && !sk_quiet)      /* (23 Dec 2026: its own knob turned: the RSB key's word over, the kick's back) */
         dx.rs = RS_OWN;
     if (b)
-        *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+        u8_pct(b, d);
     if (id >= K2_SC0 && id <= K2_SC2)    /* (the three back at 0: no jump to SCREAM as it was) */
         s->fix |= KICK_FIX_SCREAM;
 }
@@ -403,14 +401,14 @@ static void k2_turn(uint32_t id, int32_t d)
             app_say(id == K2_DARK ? "TONE" : K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
-        int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
+        int32_t n = by_one((int32_t)m, d, (int32_t)K2_MN[w] - 1);
         k2_foc = (uint8_t)(1u + w);
         if ((uint32_t)n != m)
             k2_mode_set(w, (uint32_t)n);
         app_say(K2_MODE[w][n], K2_SAY[w][n]);
 #if LB_KM3
     } else if (id == K2_LCH) {
-        int32_t n = clamp((int32_t)k2_lch() + (d > 0 ? 1 : -1), 0, KLC_N - 1);
+        int32_t n = by_one((int32_t)k2_lch(), d, KLC_N - 1);
         k2_cur()->lch = (uint8_t)n;
         app_say(K2_LCHN[0][n], K2_LCHN[1][n]);
 #endif

@@ -396,7 +396,7 @@ static void my_turn(uint32_t p, uint32_t k, int32_t d)
     case MF_PAGE:
         for (j = 0; MY_ORD[j] != s; j++)
             ;
-        j = (uint32_t)clamp((int32_t)j + (d > 0 ? 1 : -1), 0, MY_SRC - 1);
+        j = (uint32_t)by_one((int32_t)j, d, MY_SRC - 1);
         if (MY_ORD[j] != s)
             my_put(i, my_new(MY_ORD[j], i));
         break;
@@ -438,13 +438,13 @@ static void my_turn(uint32_t p, uint32_t k, int32_t d)
         my_word(i, d > 0 ? w | 0x4000u : w & ~0x4000u);
         app_say("KICK", d > 0 ? "OUT UNDER THE TRICK" : "PLAYS ON");
         break;
-    case MF_AMT: ov_amt_put(e, clamp((int32_t)ov_amt(e) + d * 2, 0, 100)); break;
+    case MF_AMT: ov_amt_put(e, by_pct((int32_t)ov_amt(e), d)); break;
     case MF_TAKES: arp_thru_turn(e, d); break;
     case MF_K3:
         if (e > 15u)
             o2_k3_turn(e, d);
         else if (ovl_time_kind(e) == 1)
-            set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + d, 0, 3);
+            u8_by(&set.ovl_rate, d, 0, 3);
         else
             sweep_turn(d);
         break;

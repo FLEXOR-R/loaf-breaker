@@ -373,8 +373,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
             int_text((cr & 7) + 1, c + 5);
             if (cr >= 8)                 /* (BRK CHAIN's place: its BRK SEQ pattern) */
                 pl_name((uint32_t)kfxm.bchn[bch_run][cr & 7] - 1u, t);
-            text_cat(c, " ");
-            text_cat(c, t);
+            cat_two(c, " ", t);
             ch_drow = (int8_t)cr;
             ch_dt = cat;
             ch_dm = 1u;
@@ -829,7 +828,7 @@ static void cn_turn(uint32_t p, uint32_t k, int32_t d)
         int32_t w = clamp((*c ? (int32_t)pl_pos(*c - 1u) + 1 : 0) + d, 0, (int32_t)PL_WHEEL);
         *c = (uint8_t)(w ? pl_ord((uint32_t)w - 1u) + 1u : 0u);
     } else
-        *c = (uint8_t)clamp((int32_t)*c + d, 0, (int32_t)NPAT_ALL);
+        u8_by(c, d, 0, (int32_t)NPAT_ALL);
     if (k > 1u)
         set_dirty = 1u;
     cn_say(k);
@@ -935,13 +934,11 @@ static void dp_value(uint32_t p, uint32_t k, char *t)
     else if (q == 0u && v)
         int_text((int32_t)DROP_BARS[v % 5u], t);
     else if (q == 4u && v) {             /* (NEXT says where it lands) */
-        text_cat(t, v == 1u ? HD_NEXT : "P");
-        int_text((int32_t)(v == 1u ? drop_lands() + 1u : v - 1u), t + text_n(t));
+        cat_num(t, v == 1u ? HD_NEXT : "P", (int32_t)(v == 1u ? drop_lands() + 1u : v - 1u), 0);
     } else if (q == 6u && v > 1u)
         text_cat(t, break_name(v - 2u));
     else if ((q == 7u || q == 9u) && v) {
-        int_text((int32_t)(q == 9u ? 2u * v : v), t);
-        text_cat(t, "%");
+        num_unit((int32_t)(q == 9u ? 2u * v : v), t, "%");
     } else
         text_cat(t, q == 1u ? DS_NAME[v % DS_N] : q == 2u ? DP_ROLL[v] : q == 3u ? DP_GAP[v % 6u] : q == 8u ? SWEEP_NAME[v & 3u]
                  : q == 10u ? GAPM_NAME[v] : q == 0u ? "NONE" : q == 4u ? "SAME" : q == 6u ? v ? "NEXT" : "SAME" : "OFF");

@@ -176,7 +176,7 @@ static int ov_white(uint32_t i, uint32_t down)
             ovl_latched ^= b;
         else
             ovl_held |= b;
-        app_say(OVL_NAME[i], lat ? (ovl_latched & b ? "ON" : "OFF") : "");
+        app_say(OVL_NAME[i], lat ? (on_off(ovl_latched & b)) : "");
     }
     ovl_push();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -632,8 +632,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
                 text_cat(t, KY_ITS ": ");
             text_cat(t, !f ? (s > 11u ? "PITCH UP" : "PITCH DOWN") : BKF_LONG[f - 1u]);
             if (f == 1u + BKF_ARP && s < 11u) {
-                text_cat(t, " ");
-                text_cat(t, OVL_NAME[arpk_fx(s)]);
+                cat_two(t, " ", OVL_NAME[arpk_fx(s)]);
             }
 #if LB_TRK
             if (KY_TRK(f) && s < 11u) {
@@ -691,19 +690,18 @@ static void ov_value(uint32_t p, uint32_t k, char *t)
 {
     (void)p;
     if (!k) {
-        int_text(ov_amt(ov_e(p)), t);
-        text_cat(t, " %");
+        num_unit(ov_amt(ov_e(p)), t, " %");
         return;
     }
     text_cat(t, k == 1u ? ARP_THRU[arp_route(ov_e(p))] : k == 2u ? O2_K3_TEXT(ov_e(p), ovl_time_kind(ov_e(p)) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] :
-             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ov_e(p) == OV_RISE ? rise_ret_name() : OV_LAT(ov_e(p)) ? "ON" : "OFF");
+             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ov_e(p) == OV_RISE ? rise_ret_name() : on_off(OV_LAT(ov_e(p))));
 }
 static float ov_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : (float)ov_amt(ov_e(p)) * 0.01f; }
 static void ov_turn(uint32_t p, uint32_t k, int32_t d)
 {
     (void)p;
     if (!k)
-        ov_amt_put(ov_e(p), clamp((int32_t)ov_amt(ov_e(p)) + d * 2, 0, 100));
+        ov_amt_put(ov_e(p), by_pct((int32_t)ov_amt(ov_e(p)), d));
     else if (k == 1u)                    /* (0.9.50, FLEXOR: each effect its own) */
         arp_thru_turn(ov_e(p), d);
     else if (k == 2u) {
@@ -713,7 +711,7 @@ static void ov_turn(uint32_t p, uint32_t k, int32_t d)
         else
 #endif
         if (ovl_time_kind(ov_e(p)) == 1)
-            set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + d, 0, 3);
+            u8_by(&set.ovl_rate, d, 0, 3);
         else
             sweep_turn(d);
     } else if (ov_e(p) == OV_RISE)

@@ -201,8 +201,7 @@ static void drum_put(uint32_t v, const drum_t *o)
 static void drum_name(uint32_t v, uint32_t m, char *t)   /* SNARE 3 */
 {
     t[0] = 0;
-    text_cat(t, PERC_VOICE_NAME[v]);
-    text_cat(t, " ");
+    cat_two(t, PERC_VOICE_NAME[v], " ");
     num_cat((int32_t)m + 1, t);
 }
 static struct { drum_t d; uint8_t kept; } dr_own[3];
@@ -421,8 +420,7 @@ static void dr_value(uint32_t p, uint32_t k, char *t)
     } else if (f < DF_NO)
         pct_text(x, t);
     if (ms > 0.0f) {
-        num_cat((int32_t)(ms + 0.5f), t);
-        text_cat(t, " MS");
+        cat_num(t, 0, (int32_t)(ms + 0.5f), " MS");
     }
 }
 static void dr_turn(uint32_t p, uint32_t k, int32_t d)
@@ -519,11 +517,8 @@ static void perc_picture(int32_t top)
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
     if (!dr_wrote(v)) {                  /* (what is turned here is heard once, and isn't in this pattern: NO SNARE IN P1: SEQ, under the wave) */
         t[0] = 0;
-        text_cat(t, "NO ");
-        text_cat(t, PERC_VOICE_NAME[v]);
-        text_cat(t, DR_INP);
-        int_text((int32_t)pat_cur() + 1, t + text_n(t));
-        text_cat(t, WY_KICK2);
+        cat_two(t, "NO ", PERC_VOICE_NAME[v]);
+        cat_num(t, DR_INP, (int32_t)pat_cur() + 1, WY_KICK2);
         cv_text(4, 114, &FONT_XS, t, C_HI);
     }
     cv_oy = 0;

@@ -120,8 +120,7 @@ static void kn_draw(const brk_status_t *st, uint32_t now)
         }
         t[0] = 0;
         if (!p) {
-            text_cat(t, "KICK ");
-            int_text((int32_t)(set.kslot % KICK_MEMS) + 1, t + 5);
+            cat_num(t, "KICK ", (int32_t)(set.kslot % KICK_MEMS) + 1, 0);
         }
         text_cat(t, p ? KN_ALL : KN_OWN);
         text_in(136, 44, 104, 10, t, C_WHITE, 0, 0);

@@ -64,8 +64,7 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
     }
     if (!top) {                          /* the bar and the beat, as a CDJ counts them */
         char t[12], u[4];
-        int_text((int32_t)(st->bar % 999u) + 1, t);
-        text_cat(t, ".");
+        num_unit((int32_t)(st->bar % 999u) + 1, t, ".");
         int_text(s16 / 4 + 1, u);
         text_cat(t, u);
         x = text_w(&FONT_XS, t) + 6;

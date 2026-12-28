@@ -21,9 +21,7 @@ static void bp_value(uint32_t p, uint32_t k, char *t)
     else if (k || !pitch_keeps())
         text_cat(t, k ? SNAP_NAME[snap_index()] : "SPEED");
     else {
-        text_cat(t, "KEEP ");
-        num_cat(bp_grain(), t);
-        text_cat(t, "MS");
+        cat_num(t, "KEEP ", bp_grain(), "MS");
     }
 }
 static float bp_norm(uint32_t p, uint32_t k)

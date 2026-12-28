@@ -32,13 +32,13 @@ static void slx_knob_turn(int key, int k, int32_t d)
     brk_slicefx_t *f = &set.slx[key & 15];
     char t[16];
     if (k == 0)
-        f->type = (uint8_t)clamp((int32_t)f->type + (d > 0 ? 1 : -1), 0, BRK_SLX - 1);
+        u8_one(&f->type, d, BRK_SLX - 1);
     else if (k == 1)
-        f->amount = (uint8_t)clamp((int32_t)f->amount + d * 2, 0, 100);
+        u8_pct(&f->amount, d);
     else if (k == 2)
-        f->tone = (uint8_t)clamp((int32_t)f->tone + d * 2, 0, 100);
+        u8_pct(&f->tone, d);
     else if (k == 3)
-        f->level = (uint8_t)clamp((int32_t)f->level + d * 2, 0, 100);
+        u8_pct(&f->level, d);
     else
         return;
     ui.key_turned = 1u;
@@ -83,8 +83,7 @@ static void sixteenths_text(float steps, char *t)
         float n = steps * (float)DEN[i] / 16.0f;
         if (n - (float)(int32_t)(n + 0.001f) < 0.01f && n >= 0.99f) {
             char d[8];
-            int_text((int32_t)(n + 0.5f), t);
-            text_cat(t, "/");
+            num_unit((int32_t)(n + 0.5f), t, "/");
             int_text((int32_t)DEN[i], d);
             text_cat(t, d);
             return;
@@ -109,8 +108,7 @@ static void key_knob_value(int key, int k, char *t)
     else if (!(ks->start >> 4))          /* (0.9.50: DECAY, OFF or its time) */
         text_cat(t, "OFF");
     else {
-        int_text((int32_t)(brk_key_decay_ms(ks->start >> 4u) + 0.5f), t);
-        text_cat(t, " MS");
+        num_unit((int32_t)(brk_key_decay_ms(ks->start >> 4u) + 0.5f), t, " MS");
     }
 }
 
@@ -131,7 +129,7 @@ static void key_knob_turn(int key, int k, int32_t d)
     else if (k == 1)
         ks->pitch = (int8_t)clamp((int32_t)ks->pitch + d, -12, 12);
     else if (k == 2)
-        ks->mode = (uint8_t)clamp((int32_t)ks->mode + d, 0, BRK_KEY_MODES - 1);
+        u8_by(&ks->mode, d, 0, BRK_KEY_MODES - 1);
     else if (k == 3)                     /* (0.9.50: DECAY, its old START sixteenths cleared) */
         ks->start = (uint8_t)(clamp((int32_t)(ks->start >> 4) + d, 0, 15) << 4);
     else

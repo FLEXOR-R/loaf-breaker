@@ -177,18 +177,16 @@ static void mo_value(int i, char *t)
     if (i == 0)
         text_cat(t, MO_KIND_NAME[mo_of()]);
     else if (i == 1)
-        text_cat(t, mo_arm ? "ON" : "OFF");
+        text_cat(t, on_off(mo_arm));
     else if (i == 2) {
         if (mo_lane >= MO_LANES)
             text_cat(t, "ALL");
         else {
-            text_cat(t, "K");
-            int_text((int32_t)mo_lane + 1, t + 1);
+            cat_num(t, "K", (int32_t)mo_lane + 1, 0);
         }
     } else {
         if (mo_clr_n && plat_ms() - mo_clr_t < 2000u) {
-            int_text((int32_t)(MO_CLR_N - mo_clr_n), t);
-            text_cat(t, " MORE >");
+            num_unit((int32_t)(MO_CLR_N - mo_clr_n), t, " MORE >");
         } else
             text_cat(t, "TURN 5X >");
     }
@@ -200,13 +198,13 @@ static void mo_turn(int i, int32_t d)
         uint32_t o;
         for (o = 0; o < MO_KINDS && MO_ORD[o] != mo_of(); o++)
             ;
-        o = (uint32_t)clamp((int32_t)(o % MO_KINDS) + (d > 0 ? 1 : -1), 0, (int32_t)MO_KINDS - 1);
+        o = (uint32_t)by_one((int32_t)(o % MO_KINDS), d, (int32_t)MO_KINDS - 1);
         mo.pat[pat_cur() % NPAT_ALL] = MO_ORD[o];
         set_dirty = 1u;
     } else if (i == 1)
         mo_arm = d > 0;
     else if (i == 2)
-        mo_lane = (uint8_t)clamp((int32_t)mo_lane + (d > 0 ? 1 : -1), 0, (int32_t)MO_LANES);
+        u8_one(&mo_lane, d, (int32_t)MO_LANES);
     else {
         uint32_t now = plat_ms();
         if (d < 0 || !mo_of() || now - mo_clr_t >= 2000u)
@@ -254,8 +252,7 @@ static void draw_motion(const brk_status_t *st)
             cv_rect(0, y, 240, h, C_BLOCK);
             cv_rect(0, y, 43, h, on ? C_BLOCK_HI : C_BLOCK);
             t[0] = 0;
-            text_cat(t, "K");
-            int_text((int32_t)k + 1, t + 1);
+            cat_num(t, "K", (int32_t)k + 1, 0);
             cv_text(3, y - 1, &FONT_T, t, on ? C_BLACK : C_DIM);
             if (k == 0u && m && mo_chain(mo_of())) {   /* (a chain: which of it) */
                 t[0] = 'M';
@@ -341,8 +338,7 @@ static void ms_turn(int i, int32_t d)
             {
                 char n[4];
                 int_text((int32_t)(MO_CLR_N - mo_clr_n), n);
-                text_cat(t, ": ");
-                text_cat(t, n);
+                cat_two(t, ": ", n);
                 text_cat(t, " MORE");
             }
             app_say("COPY", t);
@@ -373,15 +369,12 @@ static void draw_mset(const brk_status_t *st)
             if (!k)
                 text_cat(t, "NO MOTION ON THIS PATTERN");
             else {
-                text_cat(t, "LENGTH ");
-                int_text((int32_t)mo_len(k), t + 7);
-                text_cat(t, " STEPS");
+                cat_num(t, "LENGTH ", (int32_t)mo_len(k), " STEPS");
             }
             cv_text(2, 1, &FONT_T, t, C_WHITE);
             if (k) {
                 t[0] = 0;
-                int_text((int32_t)(mo_len(k) / 16u), t);
-                text_cat(t, " BARS");
+                num_unit((int32_t)(mo_len(k) / 16u), t, " BARS");
                 cv_text(238 - text_w(&FONT_T, t), 1, &FONT_T, t, C_DIM);
             }
             if (mo_off())

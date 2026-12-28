@@ -30,8 +30,7 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
         char t[20] = "", n[8];
         plat_data_erase(wipe_at);
         int_text((int32_t)((wipe_at - WIPE_LO) / 0x1000u + 1u), n);
-        text_cat(t, n);
-        text_cat(t, " / 40");
+        cat_two(t, n, " / 40");
         app_say("WIPING", t);
         wipe_at += 0x1000u;
         return;

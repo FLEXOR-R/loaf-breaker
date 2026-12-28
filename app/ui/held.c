@@ -35,12 +35,11 @@ static void bk_kick_knob(int pad, int k, int32_t d, char *t)
         kick_layer_t *l = &set.kick.l[KL_PUNCH + (pad - (int)BKF_PNC)];
         char v[12];
         if (d) {
-            l->level = knob_f(l->level, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&l->level, d);
             changed_kick();
         }
         v[0] = 0;
-        int_text((int32_t)(l->level * 100.0f + 0.5f), v);
-        text_cat(v, "%");
+        num_unit((int32_t)(l->level * 100.0f + 0.5f), v, "%");
         if (d)
             app_say(BKF_LONG[pad], v);
         else {
@@ -144,7 +143,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
         if (*on)
             *on = n;
     } else if (k == 3)
-        text_cat(t, (dx.airl >> cr & 1u) ^ cr ? "ON" : "OFF");
+        text_cat(t, on_off((dx.airl >> cr & 1u) ^ cr));
     else if (k == 1)
         ms_text(40.0f * brk_exp2f_c((float)k2_crk_time() * 0.0332193f), t);
     else
@@ -327,7 +326,7 @@ static void hk_kil_turn(int f, int k, int32_t d)
     if (d > 0)
         kick_hold = 1u;
     set_dirty = 1u;
-    app_say("KIL LATCH", d > 0 ? "ON" : "OFF");
+    app_say("KIL LATCH", on_off(d > 0));
     ui.redraw |= RG_FOOT;
 }
 static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on, left off; 0.9.55 X4, TRI; 22 Dec 2026: K2 ROLL SUB) */
@@ -347,7 +346,7 @@ static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on
         x2_solo(q);
     }
     set_dirty = 1u;
-    app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
+    app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", on_off(d > 0));
     ui.redraw |= RG_FOOT;
 }
 /* why black key f, just pressed, does nothing (24 Dec 2026), from what its own code tests; 0: it does something */
@@ -362,9 +361,7 @@ static const char *no_kick_why(void)     /* (no kick in the pattern playing, nor
     if (kick_rhy | kick_rtri | kick_rcn | k16_rep)
         return 0;
     t[0] = 0;
-    text_cat(t, WY_KICK);
-    int_text((int32_t)pat_cur() + 1, t + text_n(t));
-    text_cat(t, WY_KICK2);
+    cat_num(t, WY_KICK, (int32_t)pat_cur() + 1, WY_KICK2);
     return t;
 }
 static const char *pad_mute_why(int f)

@@ -121,14 +121,12 @@ static void tut_line(uint32_t s, int play)   /* what to say: the step's own, or 
     if (tut_here(s))
         return;
     tut_btn = 0u, tut_keys = 0u;
-    text_cat(wb, "TO ");
-    text_cat(wb, TUT[s].at == TN_KICK ? "THE KICK" : TUT[s].at == TN_FX ? "THE EFFECTS" : ROW[to].tab);
+    cat_two(wb, "TO ", TUT[s].at == TN_KICK ? "THE KICK" : TUT[s].at == TN_FX ? "THE EFFECTS" : ROW[to].tab);
     if (r < ROWS && ROW[to].btn != B_HOME && ROW[r].btn == ROW[to].btn && ROW[r].grp == ROW[to].grp)
         text_cat(wa, "TURN SELECT");
     else {
         tut_btn = (uint16_t)(1u << ROW[to].btn);
-        text_cat(wa, "PRESS ");
-        text_cat(wa, pg_btn(to));
+        cat_two(wa, "PRESS ", pg_btn(to));
         if (r < ROWS && ROW[r].btn == ROW[to].btn)
             text_cat(wa, " AGAIN");
     }
@@ -191,9 +189,8 @@ static int tut_head(void)                /* the header's, 1 drawn: the step's nu
     if (!hint_on() || !tut_a)
         return 0;
     cv_rect(0, 0, 216, 27, C_HI);
-    int_text((int32_t)tut_step() + 1, t);
-    text_cat(t, "/");
-    int_text(TUT_N, t + text_n(t));
+    num_unit((int32_t)tut_step() + 1, t, "/");
+    num_cat(TUT_N, t);
     text_in(2, 1, 32, 25, t, C_BLACK, 1, 0);
     cv_rect(35, 3, 1, 21, C_BLACK);
     text_in(40, 0, 174, 13, tut_a, C_BLACK, 1, 1);

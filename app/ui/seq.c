@@ -240,8 +240,7 @@ static void pat_copy_paste(void)
     pat_give(&clip_pat, cur);
     int_text(clip_from + 1, t + 1);
     int_text((int32_t)all + 1, u);
-    text_cat(t, " > P");
-    text_cat(t, u);
+    cat_two(t, " > P", u);
     clip_from = -1;
     app_say("PASTED", t);
 }
@@ -297,9 +296,8 @@ static void step_say_n(const char *what, uint32_t n, const char *v)   /* ("ROLL 
 {
     char t[16];
     t[0] = 0;
-    text_cat(t, what);
-    text_cat(t, " ");
-    int_text((int32_t)n, t + text_n(t));
+    cat_two(t, what, " ");
+    num_cat((int32_t)n, t);
     app_say(t, v);
 }
 static void lane_say(uint32_t sl, uint32_t i)   /* ("KICK 5", "OFF 5") */
@@ -334,9 +332,8 @@ static int playing_now(void)
 static void rec_at_text(char *t)         /* ("7 / 32", after what t says: the step REC writes next) */
 {
     uint32_t n = pat_len();
-    int_text((int32_t)(rec_step % n) + 1, t + text_n(t));
-    text_cat(t, " / ");
-    int_text((int32_t)n, t + text_n(t));
+    num_cat((int32_t)(rec_step % n) + 1, t);
+    cat_num(t, " / ", (int32_t)n, 0);
 }
 static void rec_say(const char *what)
 {
@@ -387,8 +384,7 @@ static void step_say(const char *what)
     uint32_t r = sroll_of(set.pattern, rec_step % pat_len());
     rec_at_text(t);
     if (r) {                             /* (on a step with a ROLL: its rate) */
-        text_cat(t, "  ROLL ");
-        text_cat(t, SROLL_NAME[r]);
+        cat_two(t, "  ROLL ", SROLL_NAME[r]);
     }
     app_say(what, t);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -427,8 +423,7 @@ static void step_write(uint32_t v, int key)   /* (v: st[k][0], 0 a REST, 2 + a s
     rec_step = (uint8_t)((k + 1u) % n);
     t[0] = 0;
     if (v >= 2u) {
-        text_cat(t, "SLICE ");
-        int_text((int32_t)v - 1, t + 6);
+        cat_num(t, "SLICE ", (int32_t)v - 1, 0);
     }
     step_say(v >= 2u ? t : "REST");
 }
@@ -440,7 +435,7 @@ static void step_roll(uint32_t k, int32_t d)
     uint32_t r = sroll_of(set.pattern, k);
     if (!r && b[2] & 6u && d < 0)
         return;
-    r = !r && b[2] & 6u ? 0u : (uint32_t)clamp((int32_t)r + (d > 0 ? 1 : -1), 0, (int32_t)BRK_SROLL_N - 1);
+    r = !r && b[2] & 6u ? 0u : (uint32_t)by_one((int32_t)r, d, (int32_t)BRK_SROLL_N - 1);
     b[2] = (uint8_t)(b[2] & ~6u);
     sroll_set(set.pattern, k, r);
     pat_step_out(k);
@@ -532,7 +527,7 @@ static void step_knob(uint32_t on, uint32_t at, int i, int32_t d)
     char t[16];
     if (!i && dr != DR_KICK && dr != DR_HAT)
         return;                          /* (the snare, the clap: no note) */
-    v = i ? clamp((int32_t)((*stepb(set.pattern, dr, b + at) & bits) >> SH[i & 3]) + (d > 0 ? 1 : -1), 0, TOP[i & 3])
+    v = i ? by_one((int32_t)((*stepb(set.pattern, dr, b + at) & bits) >> SH[i & 3]), d, TOP[i & 3])
         : dr == DR_KICK ? kick_note(pat_now(), b + at) + (d > 0 ? 1 : -1) : d > 0;
     for (s = 0; s < 16u; s++)
         if (on >> s & 1u) {
@@ -569,7 +564,7 @@ static void lane_knob(int i, int32_t d)
     }
     if (i == 3) {                        /* LENGTH: 16, 32 or 64 steps, right longer (the kick's bits say 16 and 32, the others' 32 and 64) */
         uint8_t *len = &PAT_LEN(pat_now());
-        uint32_t at = (uint32_t)clamp((int32_t)(drum_bars(pat_now(), dr) / 2u) + (d > 0 ? 1 : -1), 0, 2);
+        uint32_t at = (uint32_t)by_one((int32_t)(drum_bars(pat_now(), dr) / 2u), d, 2);
         if (dr == DR_KICK)
             *len = (uint8_t)((*len & ~(PAT_KICK16 | PAT_KICK32)) | (at == 0u ? PAT_KICK16 : at == 1u ? PAT_KICK32 : 0u));
         else
@@ -583,7 +578,7 @@ static void lane_knob(int i, int32_t d)
         if (i == 0) {
             for (k = m; k; k >>= 1)
                 n += k & 1u;
-            n = (uint32_t)clamp((int32_t)n + (d > 0 ? 1 : -1), 0, 16);
+            n = (uint32_t)by_one((int32_t)n, d, 16);
             for (m = 0u, k = 0u; k < 16u; k++)
                 if (k * n % 16u < n)
                     m |= 1u << k;
@@ -750,8 +745,7 @@ static void note_name(int32_t n, char *t)   /* "C3", "F#4" (0: C3) */
     static const char *const NN[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
     int32_t o = (n + 120) / 12 - 10;
     t[0] = 0;
-    text_cat(t, NN[(n + 120) % 12]);
-    int_text(3 + o, t + text_n(t));
+    cat_num(t, NN[(n + 120) % 12], 3 + o, 0);
 }
 static void kk_value(int i, char *t);
 static void kk_turn(int i, int32_t d);
@@ -782,8 +776,7 @@ static void scene_value(int i, char *t)
     v = i == 3 ? 0u : s[i];
     t[0] = 0;
     if (i == 3) {
-        int_text(set.swing, t);
-        text_cat(t, "% ALL");
+        num_unit(set.swing, t, "% ALL");
     } else if (i == 2 ? v == PL_SAME : !v || (i && v > n_breaks))
         text_cat(t, "SAME");
     else if (i == 2)
@@ -791,8 +784,7 @@ static void scene_value(int i, char *t)
     else if (i)
         text_cat(t, break_name(v - 1u));
     else {
-        text_cat(t, "KICK ");
-        int_text((int32_t)v, t + 5);
+        cat_num(t, "KICK ", (int32_t)v, 0);
     }
 }
 static void scene_turn(int i, int32_t d)
@@ -801,12 +793,12 @@ static void scene_turn(int i, int32_t d)
     uint32_t n, at;
     char t[16];
     if (i == 3) {
-        set.swing = (uint8_t)clamp((int32_t)set.swing + d, 50, 75);
+        u8_by(&set.swing, d, 50, 75);
         changed();
     } else {
         scene_get(pat_cur(), s);
         at = scene_place((uint32_t)i, s[i], o, &n);
-        at = (uint32_t)clamp((int32_t)at + (d > 0 ? 1 : -1), 0, (int32_t)n);
+        at = (uint32_t)by_one((int32_t)at, d, (int32_t)n);
         s[i] = (uint8_t)(i == 2 ? (at ? pl_at(at - 1u) : PL_SAME) : i && at ? o[at - 1u] + 1u : at);
         if (i == 2)
             pl_own_put(pat_cur(), s[2]);
@@ -849,7 +841,7 @@ static void seq_value(int i, char *t)    /* the card of the row in hand: P, a br
             if (!v && b[2] & 6u)
                 int_text((b[2] >> 1 & 3) + 1, t + 1);
         } else
-            text_cat(t, b[2] & 1u ? "ON" : "OFF");
+            text_cat(t, on_off(b[2] & 1u));
     } else if (ui.note_key) {            /* a step held */
         uint32_t ks = SL_BAR[sl % NSEQL] * 16u + ui.note_key - 1u, sb = *stepb(set.pattern, dr, ks);
         if (i == 0 && dr == DR_HAT)
@@ -865,9 +857,7 @@ static void seq_value(int i, char *t)    /* the card of the row in hand: P, a br
         else if (!(sb >> 5))
             text_cat(t, "ON TIME");
         else {
-            text_cat(t, "+");
-            int_text((int32_t)(sb >> 5), t + 1);
-            text_cat(t, "/16");
+            cat_num(t, "+", (int32_t)(sb >> 5), "/16");
         }
     } else {                             /* a drum's bar */
         uint32_t m = sl_get(pat_now(), sl);
@@ -876,15 +866,14 @@ static void seq_value(int i, char *t)    /* the card of the row in hand: P, a br
         if (i == 0)
             int_text((int32_t)n, t);
         else if (i == 3) {
-            int_text((int32_t)(16u * sl_bars(pat_now(), sl)), t);
-            text_cat(t, " STEPS");
+            num_unit((int32_t)(16u * sl_bars(pat_now(), sl)), t, " STEPS");
         } else
             text_cat(t, i == 1 || (m && m != LANE_BEAT[dr & 3u]) ? "< >" : m ? LANE_BEAT_NAME[dr & 3u] : "CLEAR");
     }
     if (sg) {
         if (w > 0)
             text_cat(t, "+");
-        int_text(w, t + text_n(t));
+        num_cat(w, t);
         text_cat(t, " ST");
     }
 }
@@ -893,11 +882,11 @@ static void seq_turn(int i, int32_t d)   /* (a break's step: K1 SLICE, K2 PITCH,
     uint8_t *b = pat_now()->st[ui.seq_step % PAT_STEPS];
     char t[16];
     if (i == 0)                          /* REST, LOOP (follow the break), slices 1.. */
-        b[0] = (uint8_t)clamp((int32_t)b[0] + d, 0, (int32_t)(n_slices() + 1u));
+        u8_by(&b[0], d, 0, (int32_t)(n_slices() + 1u));
     else if (i == 1)
         b[1] = (uint8_t)(int8_t)clamp((int8_t)b[1] + d, -12, 12);
     else if (i == 2)
-        b[2] = (uint8_t)((b[2] & ~6u) | (uint32_t)clamp((int32_t)((b[2] >> 1) & 3u) + (d > 0 ? 1 : -1), 0, 3) << 1);
+        b[2] = (uint8_t)((b[2] & ~6u) | (uint32_t)by_one((int32_t)((b[2] >> 1) & 3u), d, 3) << 1);
     else
         b[2] = (uint8_t)((b[2] & ~1u) | (d > 0 ? 1u : 0u));
     pat_step_out(ui.seq_step % PAT_STEPS);
@@ -1102,15 +1091,13 @@ static void pat_said(uint32_t p)         /* (the pattern picked, the kick and th
         return;
     }
     n[0] = 0;
-    text_cat(n, playing_now() ? "NEXT P" : "P");
-    int_text((int32_t)p + 1, n + text_n(n));
+    cat_num(n, playing_now() ? "NEXT P" : "P", (int32_t)p + 1, 0);
     if (k)
         int_text((int32_t)k, t + 5);
     else
         t[0] = 0;
     if (b) {
-        text_cat(t, k ? ", " : "");
-        text_cat(t, break_name(b - 1u));
+        cat_two(t, k ? ", " : "", break_name(b - 1u));
     }
     app_say(n, t);
 }
@@ -1326,15 +1313,14 @@ static void kr_name(uint32_t k, char *t)     /* (key k's rhythm in words: the bu
     for (j = 0; j < 16u; j++)
         n += m >> j & 1u;
     if (n > 6u) {
-        int_text((int32_t)n, t);
-        text_cat(t, " KICKS");
+        num_unit((int32_t)n, t, " KICKS");
         return;
     }
     for (j = 0; j < 16u; j++)
         if (m >> j & 1u) {
             if (t[0])
                 text_cat(t, " ");
-            int_text((int32_t)j + 1, t + text_n(t));
+            num_cat((int32_t)j + 1, t);
         }
 }
 static const char *kr_name_s(uint32_t k) { static char t[24]; kr_name(k, t); return t; }
@@ -1428,8 +1414,7 @@ static void kk_value(int i, char *t)
     else if (i == 2)
         text_cat(t, "< >");
     else if (kk_rn) {
-        int_text(5 - (kk_rn < 0 ? -kk_rn : kk_rn), t);
-        text_cat(t, kk_rn > 0 ? " MORE >" : " MORE <");
+        num_unit(5 - (kk_rn < 0 ? -kk_rn : kk_rn), t, kk_rn > 0 ? " MORE >" : " MORE <");
     } else
         text_cat(t, "TURN 5X");
 }
@@ -1443,7 +1428,7 @@ static void kk_turn(int i, int32_t d)
     }
     set_dirty = 1u;
     if (i == 0) {                        /* K1 BANK: the one HOME's KICKS plays */
-        kx2.kkb_sel = (uint8_t)clamp((int32_t)kkb_sel() + (d > 0 ? 1 : -1), 0, (int32_t)KKB_N);
+        kx2.kkb_sel = (uint8_t)by_one((int32_t)kkb_sel(), d, (int32_t)KKB_N);
         kk_rn = 0;
         app_say("KICK KEYS", KKB_NAME[kkb_sel()]);
         return;
@@ -1519,9 +1504,7 @@ static void sv_kk_picture(const brk_status_t *st, int32_t top)   /* KICK KEYS: t
     cv_oy = -top;
     text_in(2, 1, 60, 14, KKB_NAME[kkb_sel()], kkb_sel() ? C_HI : C_GRAY, 0, 1);
     t[0] = 0;
-    text_cat(t, "KEY ");
-    int_text((int32_t)k + 1, t + 4);
-    text_cat(t, "  ");
+    cat_num(t, "KEY ", (int32_t)k + 1, "  ");
     if (k >= 15u)
         text_cat(t, "THE KICK, ONCE");
     else

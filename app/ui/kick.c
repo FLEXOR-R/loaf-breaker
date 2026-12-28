@@ -80,11 +80,9 @@ static void kb_value(int i, char *t)
             text_cat(t, "OFF");
             return;
         }
-        int_text(i == 0 ? (int32_t)(v * v * 4u / 100u) : (int32_t)v, t);
-        text_cat(t, i == 0 ? " MS" : "%");
+        num_unit(i == 0 ? (int32_t)(v * v * 4u / 100u) : (int32_t)v, t, i == 0 ? " MS" : "%");
     } else if (i == 2) {
-        int_text((int32_t)(125u + v * 5u) / 10, t);
-        text_cat(t, "% BEAT");
+        num_unit((int32_t)(125u + v * 5u) / 10, t, "% BEAT");
     } else
         text_cat(t, v < 25u ? "SLOW" : v < 50u ? "SOFT" : v < 75u ? "SHARP" : "SNAP");
 }
@@ -103,16 +101,13 @@ static void ks_text(uint32_t j, char *t)   /* (LOAF BREAKER: a SYNTH setting's v
     t[0] = 0;
     if (j == KS_TIME || j == KS_RTIME) {
         float ms = j == KS_TIME ? 120.0f * brk_exp2f_c((float)v * 0.04f) : 2048.0f * brk_exp2f_c((float)v * 0.02f) / 44.1f;
-        int_text((int32_t)(ms + 0.5f), t);
-        text_cat(t, " MS");
+        num_unit((int32_t)(ms + 0.5f), t, " MS");
     } else if (j == KS_HOLD && v > 0) {
-        int_text(v * 5, t);
-        text_cat(t, " MS");
+        num_unit(v * 5, t, " MS");
     } else if ((j == KS_RUMBLE || j == KS_ASYM || j == KS_HOLD) && v <= 0)
         text_cat(t, j == KS_HOLD && v < 0 ? "SHORTER" : "OFF");
     else if (j == KS_RUMBLE || j == KS_ASYM) {
-        int_text(v * 2, t);
-        text_cat(t, "%");
+        num_unit(v * 2, t, "%");
     } else {
         if (v > 0)
             text_cat(t, "+");
@@ -137,7 +132,7 @@ static void ks_add(uint32_t j, int32_t d);
 static void ks_turn(int i, int32_t d)
 {
     if (KPQ(KP_BASS)) {
-        set.kbass[i & 3] = (uint8_t)clamp((int32_t)set.kbass[i & 3] + d * 2, 0, 100);
+        u8_pct(&set.kbass[i & 3], d);
         return;
     }
     ks_add(ks_of(i), d);
@@ -402,30 +397,26 @@ static void kx2_value(int i, char *t)
             if (!x->tok)
                 text_cat(t, "OFF");
             else {
-                int_text(x->tok, t);
-                text_cat(t, "%");
+                num_unit(x->tok, t, "%");
             }
         } else if (i == 1)
             text_cat(t, TOK_TYPE[x->tok_type % KICK_TOK_TYPES]);
         else if (i == 2)
             hz_text(400.0f * brk_exp2f_c((float)x->tok_pitch * 0.0332193f), t);
         else {
-            int_text((int32_t)(2.0f + 0.28f * (float)x->tok_len + 0.5f), t);
-            text_cat(t, " MS");
+            num_unit((int32_t)(2.0f + 0.28f * (float)x->tok_len + 0.5f), t, " MS");
         }
         return;
     }
     if (i == 0)
         text_cat(t, GATE_DIV[x->gate % KICK_GATES]);
     else if (i == 1) {
-        int_text((int32_t)(10.0f + 0.8f * (float)x->gate_len + 0.5f), t);
-        text_cat(t, "%");
+        num_unit((int32_t)(10.0f + 0.8f * (float)x->gate_len + 0.5f), t, "%");
     } else if (i == 2) {
         if (!x->gate_fade)
             text_cat(t, "OFF");
         else {
-            int_text((int32_t)(20.0f + 9.8f * (float)x->gate_fade + 0.5f), t);
-            text_cat(t, " MS");
+            num_unit((int32_t)(20.0f + 9.8f * (float)x->gate_fade + 0.5f), t, " MS");
         }
     }
 }
@@ -449,22 +440,22 @@ static void kx2_turn(int i, int32_t d)
                 x->tok_pitch = 55u;      /* (turned on the first time: HARD 909's, ~1.4 kHz, ~15 ms) */
                 x->tok_len = 45u;
             }
-            x->tok = (uint8_t)clamp((int32_t)x->tok + d * 2, 0, 100);
+            u8_pct(&x->tok, d);
         } else if (i == 1)
             x->tok_type = (uint8_t)clamp((int32_t)(x->tok_type % KICK_TOK_TYPES) + dir, 0, (int32_t)KICK_TOK_TYPES - 1);
         else if (i == 2)
-            x->tok_pitch = (uint8_t)clamp((int32_t)x->tok_pitch + d * 2, 0, 100);
+            u8_pct(&x->tok_pitch, d);
         else
-            x->tok_len = (uint8_t)clamp((int32_t)x->tok_len + d * 2, 0, 100);
+            u8_pct(&x->tok_len, d);
     } else {
         if (i == 0) {
             if (!x->gate && dir > 0 && !x->gate_len)
                 x->gate_len = 55u;       /* (turned on the first time: about half of each chop sounding) */
             x->gate = (uint8_t)clamp((int32_t)(x->gate % KICK_GATES) + dir, 0, (int32_t)KICK_GATES - 1);
         } else if (i == 1)
-            x->gate_len = (uint8_t)clamp((int32_t)x->gate_len + d * 2, 0, 100);
+            u8_pct(&x->gate_len, d);
         else if (i == 2)
-            x->gate_fade = (uint8_t)clamp((int32_t)x->gate_fade + d * 2, 0, 100);
+            u8_pct(&x->gate_fade, d);
         else
             return;
     }
@@ -516,8 +507,7 @@ __attribute__((noinline)) static void kpx_value(int i, char *t)
         else if ((m & 0x30u) == KPX_Q)
             hundredths_text(kpx_qv(x, b), t);
         else if (kpx_rn && plat_ms() - kpx_rt < 2000u) {   /* (0.9.92) K4 RESET: how many more */
-            int_text(5 - kpx_rn, t);
-            text_cat(t, " MORE >");
+            num_unit(5 - kpx_rn, t, " MORE >");
         } else
             text_cat(t, "TURN 5X >");
         return;
@@ -528,21 +518,18 @@ __attribute__((noinline)) static void kpx_value(int i, char *t)
         else
             hz_text(40.0f + 5.0f * (float)(x->xo - 1u), t);
     } else if (i == 1) {
-        int_text(100 + 2 * (int32_t)x->sg, t);
-        text_cat(t, "%");
+        num_unit(100 + 2 * (int32_t)x->sg, t, "%");
     } else if (i == 2) {
         if (!x->sdrv)
             text_cat(t, "CLEAN");
         else {
-            int_text(x->sdrv, t);
-            text_cat(t, "%");
+            num_unit(x->sdrv, t, "%");
         }
     } else {
         if (!x->sdec)
             text_cat(t, "OPEN");
         else {
-            int_text((int32_t)(30.0f * brk_exp2f_c((float)x->sdec * 0.0606f) + 0.5f), t);
-            text_cat(t, " MS");
+            num_unit((int32_t)(30.0f * brk_exp2f_c((float)x->sdec * 0.0606f) + 0.5f), t, " MS");
         }
     }
 }
@@ -611,9 +598,9 @@ __attribute__((noinline)) static void kpx_turn(int i, int32_t d)   /* (its noinl
 #endif
     }
     else if (i == 2)
-        x->sdrv = (uint8_t)clamp((int32_t)x->sdrv + d * 2, 0, 100);
+        u8_pct(&x->sdrv, d);
     else
-        x->sdec = (uint8_t)clamp((int32_t)x->sdec + d * 2, 0, 100);
+        u8_pct(&x->sdec, d);
     kpx_value(i, t);
     app_say(KN_KICK[ui.kpage % KPAGES][i], t);
     changed_kick();
@@ -647,23 +634,18 @@ static void wr_value(int i, char *t)
         return;
     }
     if (i == 1 && w->type == KICK_WR_DECIM) {   /* (its rate) */
-        int_text((int32_t)(44.1f / (1.0f + (float)w->amt * (float)w->amt * 0.0031f) + 0.5f), t);
-        text_cat(t, " KHZ");
+        num_unit((int32_t)(44.1f / (1.0f + (float)w->amt * (float)w->amt * 0.0031f) + 0.5f), t, " KHZ");
     } else if (i == 1 && w->type == KICK_WR_BITS) {   /* (its bits) */
         int32_t b10 = (int32_t)(40.0f - 0.36f * (float)w->amt + 0.5f);   /* (tenths of a bit) */
         char d[3] = {'.', (char)('0' + b10 % 10), 0};
-        int_text(b10 / 10, t);
-        text_cat(t, d);
+        num_unit(b10 / 10, t, d);
         text_cat(t, " BITS");
     } else if (i == 2 && w->type == KICK_WR_RING) {   /* (the ratio to the SUB's note) */
         int32_t r = (int32_t)(5.0f + 0.75f * (float)w->tone + 0.5f);
         char d[3] = {'.', (char)('0' + r % 10), 0};
-        text_cat(t, "X");
-        int_text(r / 10, t + 1);
-        text_cat(t, d);
+        cat_num(t, "X", r / 10, d);
     } else {
-        int_text(wr_v(i), t);
-        text_cat(t, "%");
+        num_unit(wr_v(i), t, "%");
     }
 }
 static float wr_norm(int i) { return i ? (float)wr_v(i) * 0.01f : -1.0f; }
@@ -685,7 +667,7 @@ static void wr_turn(int i, int32_t d)
     kick_wr_t *w = &set2.kwr[set.kslot % KICK_MEMS];
     char t[16];
     if (i == 0) {
-        uint32_t n = (uint32_t)clamp((int32_t)w->type + (d > 0 ? 1 : -1), 0, KICK_WR_N - 1);
+        uint32_t n = (uint32_t)by_one((int32_t)w->type, d, KICK_WR_N - 1);
 #if LB_KM2
         if (n == KICK_WR_GABBER)         /* (MOTEUR 2: dirt: the wheel passes over the first GABBER) */
             n = d > 0 ? KICK_WR_GAB2 : KICK_WR_DIODE;
@@ -717,8 +699,7 @@ static void me_dbt(int32_t v, char *t)   /* ("+6 DB") */
     if (v > 0)
         text_cat(t, "+");
     int_text(v, u);
-    text_cat(t, u);
-    text_cat(t, " DB");
+    cat_two(t, u, " DB");
 }
 static int gl_new(const kick_me_t *m) { return !m->clip && !m->push && !m->out; }   /* (CLIP OFF, nothing set: a CLIP picked starts at 9, -3) */
 static int32_t gl_v(int i) { const kick_me_t *m = kme_at(set.kslot); return gl_new(m) ? i == 1 ? 9 : -3 : i == 1 ? (int32_t)m->push : (int32_t)m->out; }
@@ -743,18 +724,15 @@ static void me_value(int i, char *t)
         if (hz >= 1000.0f) {
             int32_t d = (int32_t)(hz * 0.01f + 0.5f);
             char u[3] = {'.', (char)('0' + d % 10), 0};
-            int_text(d / 10, t);
-            text_cat(t, u);
+            num_unit(d / 10, t, u);
             text_cat(t, " KHZ");
         } else {
-            int_text((int32_t)(hz + 0.5f), t);
-            text_cat(t, " HZ");
+            num_unit((int32_t)(hz + 0.5f), t, " HZ");
         }
     } else {
         int32_t q = (int32_t)(8.0f * brk_exp2f_c((float)m->q[b] * 0.25f) + 0.5f);   /* (tenths) */
         char u[3] = {'.', (char)('0' + q % 10), 0};
-        int_text(q / 10, t);
-        text_cat(t, u);
+        num_unit(q / 10, t, u);
     }
 }
 static float me_norm(int i)
@@ -775,7 +753,7 @@ static void me_turn(int i, int32_t d)
     if (gl_page()) {
         if (i == 0) {
             uint32_t was = m->clip;
-            m->clip = (uint8_t)clamp((int32_t)m->clip + (d > 0 ? 1 : -1), 0, KICK_GL_N - 1);
+            u8_one(&m->clip, d, KICK_GL_N - 1);
             if (!was && m->clip && !m->push && !m->out) {   /* (from OFF: heard at once) */
                 m->push = 9u;
                 m->out = -3;
@@ -791,7 +769,7 @@ static void me_turn(int i, int32_t d)
             m->out = (int8_t)(i == 1 ? o : v);
         }
     } else if (i == 0) {
-        me_band = (uint8_t)clamp((int32_t)b + (d > 0 ? 1 : -1), 0, 3);
+        me_band = (uint8_t)by_one((int32_t)b, d, 3);
         me_value(0, t);
         app_say("BAND", t);
         ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -862,7 +840,7 @@ static void wv_set(int i, int32_t d)
         dt_set(dt_table(), dt_pos());
         w->scan = (int8_t)clamp((int32_t)w->scan + d, -70, 70);
     } else if (i == 3)                   /* (the same place in another table) */
-        dt_set((uint32_t)clamp((int32_t)dt_table() + (d > 0 ? 1 : -1), 0, (int32_t)KICK_WT_TABLES - 1), dt_pos());
+        dt_set((uint32_t)by_one((int32_t)dt_table(), d, (int32_t)KICK_WT_TABLES - 1), dt_pos());
 }
 static void wv_off_t(uint32_t c, uint8_t i, int32_t d) { (void)c; wv_set(i, d); }
 static void wv_off_v(uint32_t c, uint8_t i, char *t) { (void)c; wv_value(i, t); }
@@ -954,7 +932,7 @@ static void co_value(int i, char *t)
     if (i == 0)
         text_cat(t, CO_NAME[s]);
     else if (i == 1)
-        text_cat(t, s == KICK_CO_VOICE ? "ALWAYS" : m >> (s - 1u) & 1u ? "OFF" : "ON");
+        text_cat(t, s == KICK_CO_VOICE ? "ALWAYS" : on_off(!(m >> (s - 1u) & 1u)));
     else if (i == 2)
         text_cat(t, "TURN >");
 #if LB_HQ
@@ -1104,8 +1082,7 @@ static void lu_tenths(int32_t v, const char *unit, char *t)   /* "-9.5 LUFS", "+
     u[1] = (char)('0' + v % 10);
     u[2] = ' ';
     u[3] = 0;
-    text_cat(t, u);
-    text_cat(t, unit);
+    cat_two(t, u, unit);
 }
 enum { LU_OK, LU_SILENT, LU_VOL0, LU_HIGH, LU_LOW };
 static int lu_res(void)                  /* (MATCH on the reading, whole and this kick's: the TRIM that puts it on the
@@ -1155,11 +1132,9 @@ static void lu_value(int i, char *t)
             lu_tenths(h - lu_target(), "LU", t);
     } else if (i == 2) {
         if (LUALL_R) {                    /* (the kick it is on) */
-            int_text(LUALL_R, t);
-            text_cat(t, " OF 20");
+            num_unit(LUALL_R, t, " OF 20");
         } else if (kpx_rn && plat_ms() - kpx_rt < 2000u) {
-            int_text(5 - kpx_rn, t);
-            text_cat(t, " MORE >");
+            num_unit(5 - kpx_rn, t, " MORE >");
         } else
             text_cat(t, "TURN 5X >");
     } else
@@ -1308,11 +1283,9 @@ static void ps_value(int i, char *t)
         return;
     }
     if (i == 1) {
-        int_text(de_v(1), t);
-        text_cat(t, "%");
+        num_unit(de_v(1), t, "%");
     } else if (i == 2) {
-        int_text((int32_t)(10.0f * brk_exp2f_c((float)de_v(2) * 0.0664386f) + 0.5f), t);
-        text_cat(t, " MS");
+        num_unit((int32_t)(10.0f * brk_exp2f_c((float)de_v(2) * 0.0664386f) + 0.5f), t, " MS");
     } else
         text_cat(t, DE_TGT[x->de[3] < 3u ? x->de[3] : 0u]);
 }
@@ -1345,7 +1318,7 @@ static void ps_turn(int i, int32_t d)
             x->keq_q[b >> 1] = (int8_t)clamp((int32_t)x->keq_q[b >> 1] + dir, -8, 12);
         else {
             uint32_t j = i == 0 ? KEQ_G[b] : i == 1 ? KEQ_F[b] : i == 2 ? 5u : 7u;
-            set.keq[j] = knob_f(set.keq[j], d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&set.keq[j], d);
         }
     } else if (KPQ(KP_HARM)) {    /* (4 Dec 2026, FLEXOR: "un petit cran de sécurité": turned across OFF it stops
                                           * there, held a moment by off_turn) */
@@ -1359,7 +1332,7 @@ static void ps_turn(int i, int32_t d)
     }
     else if (i == 0) {
         uint32_t was = x->de[0];
-        x->de[0] = (uint8_t)clamp((int32_t)x->de[0] + dir, 0, KICK_DE_MODES - 1);
+        u8_by(&x->de[0], dir, 0, KICK_DE_MODES - 1);
         if (!was && x->de[0]) {          /* (from OFF: heard at once) */
             if (!x->de[1])
                 x->de[1] = 50u;
@@ -1367,7 +1340,7 @@ static void ps_turn(int i, int32_t d)
                 x->de[2] = 50u;
         }
     } else if (i == 3)
-        x->de[3] = (uint8_t)clamp((int32_t)x->de[3] + dir, 0, 2);
+        u8_by(&x->de[3], dir, 0, 2);
     else
         x->de[i] = (uint8_t)clamp(de_v(i) + d * 2, x->de[0] ? 0 : 2, 100);
     ps_value(i, t);
@@ -1386,8 +1359,7 @@ static void kick_hc_text(const kick_t *k, int i, char *t)
         text_cat(t, "OFF");
         return;
     }
-    int_text(v, t);
-    text_cat(t, "%");
+    num_unit(v, t, "%");
 }
 static const char *const KFX_PARAM[KICK_FX][2] = {{"", ""}, {"GAIN", "TONE"}, {"BITS", "RATE"},
                                                   {"CUTOFF", "RESO"}, {"FREQ", ""}};
@@ -1435,7 +1407,7 @@ static const char *const KTM_NAME[KTM_N] = {"CLASSIC", "CLEAN", "SPLIT", "DIRTY"
 #define ktm_amt(m) ((m) == KTM_SPLIT || (m) == KTM_DIRTY || (m) == KTM_CHOP)
 static void ktm_turn(kick_lab_t *l, int32_t d)
 {
-    uint32_t m = (uint32_t)clamp((int32_t)(l->mode % KTM_N) + (d > 0 ? 1 : -1), 0, (int32_t)KTM_N - 1);
+    uint32_t m = (uint32_t)by_one((int32_t)(l->mode % KTM_N), d, (int32_t)KTM_N - 1);
     if (ktm_amt(m) && l->mode != m)
         l->amt = 50u;
 #if LB_KM2                                /* (24 Dec 2026: SPLIT repaired on a kick once a hand picks it there; its AT turned: as it was) */
@@ -1554,8 +1526,7 @@ static void kick_value(int i, char *t)
         if (i == 1)
             hz_text(kick_pitch_hz(ui.klayer, l->pitch), t);
         else if (i == 2) {
-            int_text((int32_t)(kick_decay_ms(ui.klayer, l->decay) + 0.5f), t);
-            text_cat(t, " MS");
+            num_unit((int32_t)(kick_decay_ms(ui.klayer, l->decay) + 0.5f), t, " MS");
         } else
             pct_text(i == 0 ? l->level : l->tone, t);
         break;
@@ -1567,8 +1538,7 @@ static void kick_value(int i, char *t)
         else if (i == 3)
             pct_text(l->wet, t);
         else if (l->fx == KFX_CRUNCH && i == 1) {
-            int_text((int32_t)kick_fx_bits(l->fa), t);
-            text_cat(t, " BIT");
+            num_unit((int32_t)kick_fx_bits(l->fa), t, " BIT");
         } else if ((l->fx == KFX_FILTER || l->fx == KFX_RING) && i == 1)
             hz_text(kick_fx_hz(l->fx, l->fa), t);
         else
@@ -1687,8 +1657,7 @@ static void kick_knob_turn(int i, int32_t d)
         ks_turn(i, d);
         ks_value(i, t);
         w[0] = 0;
-        text_cat(w, "KICK ");
-        text_cat(w, KN_KICK[ui.kpage % KPAGES][i & 3]);
+        cat_two(w, "KICK ", KN_KICK[ui.kpage % KPAGES][i & 3]);
         app_say(w, t);
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         changed_kick();
@@ -1700,16 +1669,16 @@ static void kick_knob_turn(int i, int32_t d)
     }
     switch (ui.kpage) {
     case KP_MIX: if (KCUT(KP_MIX)) break;
-        k->l[i].level = knob_f(k->l[i].level, d, 0.02f, 0.0f, 1.0f);
+        f1_pct(&k->l[i].level, d);
         break;
     case KP_LAYER: if (KCUT(KP_LAYER)) break; {
         float *p = i == 0 ? &l->level : i == 1 ? &l->pitch : i == 2 ? &l->decay : &l->tone;
-        *p = knob_f(*p, d, i == 1 ? 0.01f : 0.02f, 0.0f, 1.0f);
+        f1_by(p, d, i == 1 ? 0.01f : 0.02f);
         break;
     }
     case KP_FX: if (KCUT(KP_FX)) break;
         if (i == 0) {                    /* (LOAF BREAKER: the effect left remembered, the new one as left) */
-            uint32_t f = (uint32_t)clamp((int32_t)l->fx + (d > 0 ? 1 : -1), 0, KICK_FX - 1);
+            uint32_t f = (uint32_t)by_one((int32_t)l->fx, d, KICK_FX - 1);
             if (f == l->fx)
                 break;
             kfx_mem_put(ui.klayer % KICK_LAYERS, l);
@@ -1720,31 +1689,31 @@ static void kick_knob_turn(int i, int32_t d)
             }
         } else if (kick_knob_name(i)[0]) {
             float *p = i == 1 ? &l->fa : i == 2 ? &l->fb : &l->wet;
-            *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(p, d);
         } else
             return;                      /* (an empty knob) */
         break;
     case KP_MACRO: if (KCUT(KP_MACRO)) break;
         if (i == 3)
-            k->intensity = knob_f(k->intensity, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&k->intensity, d);
         else {
             uint32_t j;
             for (j = 0; j < KM_N; j++)
-                *kick_macro(i, j) = knob_f(*kick_macro(i, j), d, 0.02f, 0.0f, 1.0f);
+                f1_pct(kick_macro(i, j), d);
         }
         break;
     default:
         if (KCUT(KP_OUT)) break;
         if (i == 0)
-            k->volume = knob_f(k->volume, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&k->volume, d);
         else if (i <= 2) {               /* LOAF BREAKER: TERROR, TERROR 2, 2 % a detent */
             uint8_t *p = kick_hc(k, i);
 #if LB_KM2                                /* (22 Dec 2026, FLEXOR: SCREAM to 60, as its own page) */
-            *p = (uint8_t)clamp((int32_t)*p + d * 2, 0, i == 2 && *p <= 60u ? 60 : i == 2 ? *p : 100);
+            u8_by(p, d * 2, 0, i == 2 && *p <= 60u ? 60 : i == 2 ? *p : 100);
             if (i == 2)
                 k2_scream();
 #else
-            *p = (uint8_t)clamp((int32_t)*p + d * 2, 0, 100);
+            u8_pct(p, d);
 #endif
         } else
             return;
@@ -1754,8 +1723,7 @@ static void kick_knob_turn(int i, int32_t d)
     if (KPQ(KP_LAYER) || (KPQ(KP_FX) && i)) {   /* "GRIT  DECAY 240 MS" */
         char w[24];
         w[0] = 0;
-        text_cat(w, kick_knob_name(i));
-        text_cat(w, " ");
+        cat_two(w, kick_knob_name(i), " ");
         text_cat(w, t);
         app_say(KICK_LAYER_NAME[ui.klayer % KICK_LAYERS], w);
     } else
@@ -2066,8 +2034,7 @@ static void lu_stop_say(uint32_t n)      /* (MATCH ALL stopped, n kicks done; ma
 {
     char t[24];
     t[0] = 0;
-    int_text((int32_t)n, t);
-    text_cat(t, " OF 20 KICKS DONE");
+    num_unit((int32_t)n, t, " OF 20 KICKS DONE");
     app_say("MATCH ALL STOPPED", t);
 }
 static void lu_all_stop(void)            /* (18 Dec 2026: MATCH ALL stopped before its end: the page left, PLAY, SAVE, a
@@ -2103,8 +2070,7 @@ static void lu_done(void)                /* (the reading whole and this kick's: 
         t[0] = 0;
         text_cat(t, "KICK ");
         int_text(LUALL_R, u);
-        text_cat(t, u);
-        text_cat(t, " OF 20");
+        cat_two(t, u, " OF 20");
         app_say("MATCH ALL", t);
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
@@ -2119,18 +2085,15 @@ static void lu_done(void)                /* (the reading whole and this kick's: 
         a[0] = 0;
         text_cat(a, "MATCH ALL: ");
         int_text((int32_t)(KICK_MEMS - sn - ln), u);
-        text_cat(a, u);
-        text_cat(a, " ON TARGET");
+        cat_two(a, u, " ON TARGET");
         t[0] = 0;
         if (sn) {
             int_text((int32_t)sn, u);
-            text_cat(t, u);
-            text_cat(t, ln ? " SILENT, " : " SILENT");
+            cat_two(t, u, ln ? " SILENT, " : " SILENT");
         }
         if (ln) {
             int_text((int32_t)ln, u);
-            text_cat(t, u);
-            text_cat(t, sn ? " AT LIMIT" : " TRIM AT LIMIT");
+            cat_two(t, u, sn ? " AT LIMIT" : " TRIM AT LIMIT");
         }
         lu_all_end(a, t);
     }
@@ -2407,8 +2370,7 @@ static void kpx_picture(float hz, const kick_px_t *x, int post)   /* (2 Dec 2026
         if (x->sdrv) {
             text_cat(t, "SUB DIRT ");
             int_text(x->sdrv, u);
-            text_cat(t, u);
-            text_cat(t, "%");
+            cat_two(t, u, "%");
         } else
             text_cat(t, "CLEAN SUB");
         cv_text(6, 22, &FONT_XS, t, MB_COL[2]);
@@ -2533,8 +2495,7 @@ static void co_picture(void)
         co_tenths(co_pk, t);
         text_cat(t, "  ALL ");
         int_text((int32_t)plat_cpu_pct(), u);
-        text_cat(t, u);
-        text_cat(t, "%");
+        cat_two(t, u, "%");
     } else
         text_cat(t, "PLAY TO MEASURE THE KICK");
     cv_text(6, 18, &FONT_T, t, live ? C_WHITE : C_GRAY);
@@ -2697,16 +2658,14 @@ static void kick_picture(int32_t top)
     cv_text(6, 2, &FONT_B, t, C_WHITE);
     cv_text(12 + text_w(&FONT_B, "KICK 10"), 4, &FONT_XS, kp_words(), C_GRAY);
     t[0] = 0;
-    int_text((int32_t)(hz + 0.5f), t);
-    text_cat(t, " HZ");
+    num_unit((int32_t)(hz + 0.5f), t, " HZ");
 #if LB_AG
     if (!ag.roll)                        /* (LEVEL hears another kick than the one named: not its note) */
 #endif
     cv_text(234 - text_w(&FONT_XS, t), 4, &FONT_XS, t, C_AMB);
     if (!kfq_page() && kv_ms() != 500u) {   /* (the picture's time, where it isn't half a second: at its end) */
         t[0] = 0;
-        int_text((int32_t)kv_ms(), t);
-        text_cat(t, " MS");
+        num_unit((int32_t)kv_ms(), t, " MS");
         x = text_w(&FONT_XS, t);
         cv_rect(232 - x, KV_BOT - 8, x + 4, 11, C_BLACK);
         cv_text(234 - x, KV_BOT - 9, &FONT_XS, t, C_AMB);
@@ -2824,7 +2783,7 @@ static void keq_turn(int i, int32_t d)
 {
     uint32_t j = (ui.keq_part & 1u) * 4u + (uint32_t)(i & 3);
     char t[16];
-    set.keq[j] = knob_f(set.keq[j], d, 0.02f, 0.0f, 1.0f);
+    f1_pct(&set.keq[j], d);
     changed_kick();
     keq_value(i, t);
     app_say(KEQ_NAME[ui.keq_part & 1u][i & 3], t);
@@ -2970,8 +2929,7 @@ static void klab_value(int i, char *t)
         break;
     case KP_TAIL2 * 4 + 2: if (KCUT(KP_TAIL2)) break;
         if (l->drive) {
-            int_text(l->drive, t);
-            text_cat(t, "%");
+            num_unit(l->drive, t, "%");
         } else
             text_cat(t, "OFF");
         break;
@@ -2999,8 +2957,7 @@ static void klab_value(int i, char *t)
         break;
     case KP_TOOLS * 4: if (KCUT(KP_TOOLS)) break;
         if (mut_n) {
-            text_cat(t, "X");
-            int_text(mut_n, t + 1);
+            cat_num(t, "X", mut_n, 0);
         } else
             text_cat(t, "TURN");
         break;
@@ -3112,41 +3069,41 @@ static void klab_turn(int i, int32_t d)
         ktm_turn(l, d);
         break;
     case KP_TAIL * 4 + 1: if (KCUT(KP_TAIL)) break;
-        l->note = (uint8_t)clamp((int32_t)l->note + s, 0, 24);
+        u8_by(&l->note, s, 0, 24);
         break;
     case KP_TAIL * 4 + 2: if (KCUT(KP_TAIL)) break;
         l->curve = (uint8_t)clamp((int32_t)(l->curve % 3u) + s, 0, 2);
         break;
     case KP_TAIL * 4 + 3: if (KCUT(KP_TAIL)) break;
-        l->end = (uint8_t)clamp((int32_t)l->end + d, 0, (int32_t)KICK_END_MAX);
+        u8_by(&l->end, d, 0, (int32_t)KICK_END_MAX);
         break;
     case KP_TAIL2 * 4: if (KCUT(KP_TAIL2)) break;
         if (!l->filt && d > 0 && !l->ftime)
             l->ftime = 50u;              /* (the first time: closing over ~110 ms) */
-        l->filt = (uint8_t)clamp((int32_t)l->filt + d * 2, 0, 100);
+        u8_pct(&l->filt, d);
         break;
     case KP_TAIL2 * 4 + 1: if (KCUT(KP_TAIL2)) break;
-        l->ftime = (uint8_t)clamp((int32_t)l->ftime + d * 2, 0, 100);
+        u8_pct(&l->ftime, d);
         break;
     case KP_TAIL2 * 4 + 2: if (KCUT(KP_TAIL2)) break;
-        l->drive = (uint8_t)clamp((int32_t)l->drive + d * 2, 0, 100);
+        u8_pct(&l->drive, d);
         break;
     case KP_TAIL2 * 4 + 3: if (KCUT(KP_TAIL2)) break;
         if (ktm_amt(l->mode))
-            l->amt = (uint8_t)clamp((int32_t)l->amt + d * 2, 0, 100);
+            u8_pct(&l->amt, d);
         break;
     case KP_STACK * 4: if (KCUT(KP_STACK)) break;
         if (!l->src && d > 0 && !l->cross && !l->fade) {
             l->cross = 50u;              /* (the first time: handed over at ~55 ms, in ~11 ms) */
             l->fade = 40u;
         }
-        l->src = (uint8_t)clamp((int32_t)l->src + s, 0, (int32_t)KICK_MEMS);
+        u8_by(&l->src, s, 0, (int32_t)KICK_MEMS);
         break;
     case KP_STACK * 4 + 1: if (KCUT(KP_STACK)) break;
-        l->cross = (uint8_t)clamp((int32_t)l->cross + d * 2, 0, 100);
+        u8_pct(&l->cross, d);
         break;
     case KP_STACK * 4 + 2: if (KCUT(KP_STACK)) break;
-        l->fade = (uint8_t)clamp((int32_t)l->fade + d * 2, 0, 100);
+        u8_pct(&l->fade, d);
         break;
     case KP_STACK * 4 + 3: if (KCUT(KP_STACK)) break;
         klab_solo = (uint8_t)clamp((int32_t)(klab_solo % 3u) + s, 0, 2);
@@ -3171,7 +3128,7 @@ static void klab_turn(int i, int32_t d)
         ui.redraw |= RG_BLOCKS | RG_FOOT;
         return;
     case KP_TOOLS * 4 + 3: if (KCUT(KP_TOOLS)) break;               /* DRUM VIEW ZOOM: the time EDIT's pictures show (the kick, the drums) */
-        set.ezoom = (uint8_t)(EZ_TAG | (uint32_t)clamp((int32_t)ez_idx() + (d > 0 ? 1 : -1), 0, EZ_N - 1));
+        set.ezoom = (uint8_t)(EZ_TAG | (uint32_t)by_one((int32_t)ez_idx(), d, EZ_N - 1));
         changed();
         app_say("DRUM VIEW ZOOM", ez_idx() ? EZ_NAME[ez_idx()] : "AUTO: EACH PART ITS OWN");
         ui.redraw |= RG_BLOCKS | RG_FOOT;

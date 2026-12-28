@@ -1095,8 +1095,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         ui.dp_part = was;
         t[0] = 0;
         if (set.drop_crash) {
-            int_text(set.drop_crash, t);
-            text_cat(t, "%");
+            num_unit(set.drop_crash, t, "%");
         } else
             text_cat(t, "OFF");
         k += ed_str(o + k, t, 8u);
