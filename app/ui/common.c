@@ -5,6 +5,7 @@
 /* the screen's maths: the engine's shared copies (brk_math.c), not an inline copy at every call (the flash is full) */
 #define brk_exp2f brk_exp2f_c
 #define brk_log2f brk_log2f_c
+#define brk_sin_turns brk_sin_turns_c
 
 /* (4 Dec 2026, FLEXOR: "un petit cran de sécurité qui dure quelques millisecondes pour que je puisse retourner à off
  * rapidement"; "tous les paramètres comme ça ... quand je reparte, ça me le mette à fond"): a setting with an OFF or

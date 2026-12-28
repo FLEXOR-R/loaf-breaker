@@ -117,6 +117,7 @@ BRK_INL float brk_tan_pi(float f_over_sr)
 float brk_exp2f_c(float x);
 float brk_log2f_c(float x);
 float brk_tan_pi_c(float f_over_sr);
+float brk_sin_turns_c(float t);
 float brk_decay_c(float ms);              /* the factor a sample falling 40 dB in ms */
 
 /* xorshift32: the generator's dice (deterministic per seed) */

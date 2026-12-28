@@ -2291,7 +2291,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 float pa = (p_pitch + step_pitch + fxp) * (1.0f / 12.0f);
                 if (pa != pf_arg) {
                     pf_arg = pa;
-                    pf_val = brk_exp2f(pa);
+                    pf_val = brk_exp2f_c(pa);
                 }
                 pf = pf_val;
             }
@@ -2328,7 +2328,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             if (v[j].active)
                 voice_run(b, &v[j], iv, ts, pf, out, i, m);
         if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
-            const float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f));
+            const float lpf = brk_exp2f_c((p_pitch + K1->pitch) * (1.0f / 12.0f));
             for (j = 0; j < (ts ? m : 1u); j++)
                 iv[j] = ratio * half * tv[j] * (keep ? 1.0f : lpf);
             for (j = 0; j < 2u; j++)
