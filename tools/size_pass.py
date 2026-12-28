@@ -50,6 +50,8 @@ import re
 import sys
 from pathlib import Path
 
+import ram_share
+
 ROOTS = re.compile(r"^(app_render|perc_job|cpu2_\w+|\w*_irq\w*|\w*isr\w*|(?!\w*default)\w*fault\w*)$")
 DEF = re.compile(r"^define [^@]*@([\w.$]+)\(.*?(#\d+)[^{]*\{\s*$")
 REF = re.compile(r"@([\w.$]+)")
@@ -58,6 +60,7 @@ GLOBAL = re.compile(r"^@([\w.$]+) = ")
 ALLOCA = re.compile(r"= alloca \[(\d+) x (i8|i16|i32|i64|float|%[\w.]+)\]")
 WIDTH = {"i8": 1, "i16": 2, "i32": 4, "i64": 8, "float": 4}
 RAM_TEXTS, RAM_TEXTS_CUSTOM = 0, 5640
+RAM_SHARE, RAM_SHARE_CUSTOM = 0, 1               # (tools/ram_share.py: buffers never in use together in one place)
 RAM_TABLES = {"PRESET", "PL_NEW", "KT_X", "brk_fxx_defaults.D", "brk_fx_slot_defaults.D", "K2_ST", "LP_SAY", "XL_HI"}
 TABLE = re.compile(r"^@([\w.$]+) = internal constant .*(, align \d+)$")
 TEXT = re.compile(r'^(@\.str(?:\.\d+)?) = private unnamed_addr constant \[(\d+) x i8\] (?:c"(.*)"|zeroinitializer), align 1$')
@@ -222,6 +225,8 @@ def main():
         n += 1
     if room:
         ram_texts(lines, fns, room)
+    if int(os.environ.get("SIZE_PASS_RAM_SHARE", RAM_SHARE_CUSTOM if custom() else RAM_SHARE)):
+        ram_share.share(lines, fns, hot)
     open(dst, "w").write("\n".join(lines))
     print(f"  ok    size_pass: {n} UI functions with {least} B or more of local arrays, or in OUT_TOO, kept out of their "
           "callers")
