@@ -138,7 +138,8 @@ static uint32_t ov_e(uint32_t p)
 #endif
 static void ov_hand(uint32_t e)
 {
-    arpk_set_fx(arpk_focus(), e);        /* (0.9.45: the ARP key touched last plays it) */
+    if (!(arp_lat >> arpk_focus() & 1u))
+        arpk_set_fx(arpk_focus(), e);    /* (0.9.45: the ARP key touched last plays it; 28 Dec 2026: latched, it goes on with its own) */
     ovl_last_put(e);
     set_dirty = 1u;
 }

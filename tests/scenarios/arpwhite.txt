@@ -1,0 +1,43 @@
+# AN ARP KEY LATCHED, ANOTHER EFFECT TRIED ON ARP, EFFECTS (28 Dec 2026; app/ui/ovl.c ov_hand): the latched one goes on with its own effect, the one tapped ends with the finger; it had
+# become the key's, so it stayed on (RISE too, which never latches). ALGORITHM changes nothing heard. The key let go, it takes the effect picked there, as ever. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/arpwhite.txt app/build/scenarios
+master 4096
+wait 4500
+bkput 9 ARP
+arpfx 9 CHOP
+tap PLAY
+wait 600
+key b8 down
+wait 60
+turn K4 1
+wait 60
+key b8 up
+wait 60
+tapkey b8
+wait 300
+expect arp_bits 128
+go ARP
+wait 200
+key w1 down
+wait 200
+key w1 up
+wait 500
+expect arp_bits 128
+turn ALGO 1
+wait 300
+expect arp_bits 128
+tapkey b8
+wait 300
+expect arp_bits 0
+expect ovl_on 0
+# not latched: the key's effect is the one in hand
+key w8 down
+wait 100
+key w8 up
+wait 100
+tapkey b8
+wait 100
+expect arp_bits 256
+tapkey b8
+wait 100
+expect arp_bits 0
