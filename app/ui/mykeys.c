@@ -184,7 +184,9 @@ static void my_down(uint32_t i)          /* key i does its job */
             my_lat = (uint16_t)((my_lat & b ? 0u : b) | (my_lat & ~my_kicks()));   /* (one rhythm at a time) */
         else
             my_kr = (int8_t)i;
-        app_say(playing_now() && lat ? (my_lat & b ? "KICKS LATCHED" : "KICKS") : "KICKS", playing_now() && lat && !(my_lat & b) ? "OFF" : kr_name_s(n));
+        lat = lat && playing_now() ? 1u + (my_lat >> i & 1u) : 0u;
+        app_say(lat > 1u ? "KICKS LATCHED" : "KICKS", lat != 1u ? kr_name_s(n) : kk_mode && kr_lat >= 0 ? kr_name_s((uint32_t)kr_lat) : "OFF");   /* (OFF: the one latched on KICKS
+                                          * is heard again, if any) */
     } else if (s) {
         uint32_t e = my_e(i);
         if ((y = ov_why(e)) != 0)

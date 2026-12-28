@@ -204,6 +204,10 @@ static void kk_press(uint32_t i)         /* white key i pressed, KICK KEYS on: 1
         kr_key = (int8_t)i;
         app_say("KICKS", kr_name_s(i));
     }
+#if LB_MYK
+    if (i < 15u && playing_now() && my_rhythm() >= 0)   /* (28 Dec 2026: MY KEYS' is over ours: what is heard) */
+        app_say(T_MYKEYS, "ITS RHYTHM PLAYS");
+#endif
     ui.redraw |= RG_BLOCKS;
 }
 static uint32_t kk_lights(void)          /* the sixteen's lights, KICK KEYS on (page.h `lit`): REPLACE and R KILL 1 3 5 .. 15 lit as marks to find
