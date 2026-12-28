@@ -1,0 +1,32 @@
+# ARP, TRICKS and MY KEYS (28 Dec 2026; app/ui/tricks.c ts_strip): stopped, the strip has no line where the break was, as PERFORM: PLAY begins from the 1, and the block
+# of a trick that waits stands there. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/trickstop.txt app/build/scenarios
+master 4096
+wait 4500
+go TRICKS
+wait 1500
+expect_ink 88 45 KEEP
+tap PLAY
+wait 1140
+tap PLAY
+wait 600
+shot trickstop.png
+expect_ink 88 45 SAME
+go PERFORM
+wait 500
+go TRICKS
+wait 1500
+expect_ink 88 45 SAME
+# a key held, stopped: its place is the loop's start
+key w0 down
+wait 100
+expect tknext 1
+expect_ink 4 45 AMB
+key w0 up
+wait 200
+go MY_KEYS
+wait 300
+tapkey w5
+wait 1500
+expect mysrc 2
+expect_ink 88 45 SAME

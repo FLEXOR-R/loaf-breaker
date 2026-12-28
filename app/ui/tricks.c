@@ -256,7 +256,7 @@ static void ts_watch(void);
 #endif
 static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
 {
-    static int8_t was[2] = {-1, -1};
+    static uint16_t was;
     int32_t a = ts_sent, h, n;
     uint32_t i;
     for (i = 0; i < 16u; i++)
@@ -306,9 +306,9 @@ static void ts_poll(uint32_t keys)       /* (each pass, after the white keys) */
         if (ui.msg_until && ui.msg_until == ts_msg && ts_msgk == i && ts_lat < 0 && (int32_t)(ts_msg - plat_ms()) < 100)
             ui.msg_until = ts_msg = plat_ms() + 100u;   /* (its name in the header until it is over; nothing else's) */
     }
-    if (h != was[0] || n != was[1]) {
-        was[0] = (int8_t)h;
-        was[1] = (int8_t)n;
+    i = (uint32_t)(h * 64 + n + 65) << 1 | (playing_now() != 0);
+    if (i != was) {                      /* (28 Dec 2026: PLAY, STOP too: the strip's line) */
+        was = (uint16_t)i;
         ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;   /* (the foot: its tab says it, from its row's others; the strip: stopped, nothing else draws it) */
     }
     n = ts_sent >= 0 ? ts_sent : n;
@@ -604,8 +604,8 @@ static void ts_watch(void)               /* (each pass, whatever the page) does 
 #endif
 static void ts_strip(const brk_status_t *st, int32_t hand)   /* (hand: the key in hand; 16 ALL KEYS) */
 {
-    int32_t N = (int32_t)pat_len(), s = st->step < N ? st->step : N - 1, a = 0, z = 0, x, k,   /* (a shorter break just come: its step not yet) */
-            ph = st->step < 0 ? 0 : (int32_t)(st->phase * 240.0f), now = ((s < 0 ? 0 : s) * 240 + ph) / N;
+    int32_t N = (int32_t)pat_len(), s = !st->playing ? -1 : st->step < N ? st->step : N - 1, a = 0, z = 0, x, k,   /* (a shorter break just come: its step not yet) */
+            ph = s < 0 ? 0 : (int32_t)(st->phase * 240.0f), now = ((s < 0 ? 0 : s) * 240 + ph) / N;
     uint32_t nw, w = brk_trick_on(&nw), how = w ? 2u : nw ? 1u : 0u, e;
     int hot = !how && hand != 16 && ts_hot;   /* (a knob or ALGORITHM just turned) */
     w = w ? w : nw ? nw : hand == 16 ? 0u : ts_word((uint32_t)hand);
@@ -648,7 +648,7 @@ static void ts_strip(const brk_status_t *st, int32_t hand)   /* (hand: the key i
         cv_rect(a, 0, z - a, 3, C_WHITE);
         cv_rect(a, 41, z - a, 3, C_WHITE);
     }
-    if (st->step >= 0) {
+    if (s >= 0) {                        /* (stopped: none, PLAY begins from the 1) */
         cv_rect(now - 2, 0, 5, 44, C_BLACK);
         cv_rect(now - 1, 0, 3, 44, C_WHITE);
     }
