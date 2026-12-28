@@ -119,7 +119,7 @@ expect bk_arpfx 7
 card K1 LAYOUT=YOURS
 go KICKS
 wait 200
-turn K2 2 10
+turn K2 1 10
 wait 200
 expect kkmode 3
 go KICK_KEYS
