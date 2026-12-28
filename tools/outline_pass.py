@@ -63,6 +63,7 @@ if CUSTOM:
 KEPT, BLOCK = "-pi32v2-fixed-r15", "W15"
 R15 = CUSTOM and os.environ.get("OUTLINE_R15", "1") == "1"
 R15_ROOM, R15_AT = 16380, 8192
+NEAR = CUSTOM and os.environ.get("OUTLINE_NEAR", "1") == "1"     # (class Near)
 if R15:
     CODEGENS[1:] = [more + [KEPT] for more in CODEGENS[1:]] + [[KEPT]]
 # Called more than 20 times a frame, or run once a pixel, a letter, a column (measured on a host built with line counts: 47 scenarios, 53,651
@@ -729,10 +730,263 @@ class Match:
         return cost[0]
 
 
+# ------------------------------------------------------------------------------------------------ where the functions lie
+
+class Near:
+    """(28 Dec 2026, the CUSTOMs') The functions of a unit and its shared bodies in one section, in an order of our own. A `goto X` that ends one is not
+    needed when X comes right after it (4 bytes; a block that ends so is first put last in its function, if nothing falls into or out of it); a goto
+    that stays is 2 bytes instead of 4 within 2 KB; and two of them that end alike, one jumps into the other's end, if 2 bytes are less.
+    The instructions run are the same, but for a goto less, or one more. The hot functions (`still`) keep their code whole: only what they jump to
+    comes nearer"""
+    REACH = 1950                                  # (bytes: a goto's 2,048, some left for a branch that comes out longer)
+
+    def __init__(self, unit, seqs, still, gone):
+        self.unit, self.out = unit, {}
+        self.fs = [(f, tk) for f, tk in seqs if (f.unit or "unity") == unit and f.sec.startswith(".text.") and f.sec not in gone]
+        self.at = {f.name: i for i, (f, _) in enumerate(self.fs)}
+        kept = [still.get(id(f), ()) if f.code else () for f, _ in self.fs]
+        self.head, self.segs, self.tail, first = [], [], [], []
+        for f, tk in self.fs:
+            a, b = 0, len(tk)
+            while a < b and tk[a].kind in "LD":
+                a += 1
+            while b > a and tk[b - 1].kind in "LD":
+                b -= 1
+            self.head.append(tk[:a])
+            self.tail.append(tk[b:])
+            self.segs.append(self.cut(tk[a:b]))
+            first.append(not any(re.match(r"\.p2align\s+([2-9]|1\d)", x.text) for x in tk[:a]))
+        self.chain(kept, first)
+        self.code = [[x for sg in segs for x in sg] for segs in self.segs]
+        self.size = [sum(x.size for x in c) - (4 if i in self.next else 0) for i, c in enumerate(self.code)]
+        self.ends(kept)
+        self.order()
+        self.join()
+
+    @staticmethod
+    def cut(tk):
+        """its pieces, each up to an instruction that never goes on to the next (a jump by a table: the table with it)"""
+        out, i = [[]], 0
+        while i < len(tk):
+            x = tk[i]
+            out[-1].append(x)
+            i += 1
+            table = x.kind == "B" and re.match(r"tb[bh]\b", x.text)
+            while table and i < len(tk) and (tk[i].kind == "D" or tk[i].kind == "L" and ".GJ" in tk[i].text):
+                out[-1].append(tk[i])
+                i += 1
+            if table or x.kind == "R" or x.kind == "B" and x.text.startswith("goto "):
+                out.append([])
+        return out if out[-1] else out[:-1]
+
+    def goes(self, x):
+        return self.at.get(x.callee) if x.kind == "R" and x.callee else None
+
+    def chain(self, kept, first):
+        """.next: {a function: the one put right after it, where it goes at its end}"""
+        ways, to = [{} for _ in self.fs], collections.defaultdict(list)
+        for i, segs in enumerate(self.segs):
+            for k, sg in enumerate(segs) if sum(map(len, segs)) > 1 else ():      # (a function of nothing has no name in the stacks' check)
+                t, last = self.goes(sg[-1]), k == len(segs) - 1
+                if t is not None and t != i and first[t] and (last or k and kept[i] == ()):
+                    ways[i][t] = k
+        for i, w in enumerate(ways):
+            for t in w:
+                to[t].append(i)
+        self.next = nxt = {}
+
+        def round_(i, t):                         # (t leads back to i)
+            while t in nxt and t != i:
+                t = nxt[t]
+            return t == i
+
+        def find(t, seen):
+            for i in sorted(to[t], key=lambda i: (ways[i][t] != len(self.segs[i]) - 1, len(ways[i]), i)):
+                if i not in nxt and not round_(i, t):
+                    nxt[i] = t
+                    return True
+            for i in to[t]:
+                if i in seen or i not in nxt:
+                    continue
+                seen.add(i)
+                was = nxt.pop(i)
+                if not round_(i, t):
+                    nxt[i] = t
+                    if find(was, seen):
+                        return True
+                nxt[i] = was
+            return False
+        for t in sorted(to, key=lambda t: (len(to[t]), t)):
+            find(t, set())
+        for i, t in nxt.items():
+            self.segs[i].append(self.segs[i].pop(ways[i][t]))
+
+    def ends(self, kept):
+        """.last: of each function, each instruction that leaves it: (its place in the code, its offset, [(the place where the end that starts there
+        starts, its offset, its bytes, its number: the same instructions, the same number; whether it may be taken out)], whether it falls into the
+        next function, the function it goes to)"""
+        self.last, ids = [], {}
+        for i, c in enumerate(self.code):
+            off, out = [0], []
+            for x in c:
+                off.append(off[-1] + x.size)
+            for k, x in enumerate(c):
+                if x.kind != "R":
+                    continue
+                ways, z, number, free, j = [], 0, 0, kept[i] is not None, k
+                while j >= 0 and (j == k or c[j].kind in "ICPL") and not c[j].down:
+                    if c[j].kind == "L":
+                        free = False              # (something goes there)
+                    else:
+                        z += c[j].size
+                        number = ids.setdefault((number, c[j].key), len(ids) + 1)
+                        free = free and not (kept[i] and id(c[j]) in kept[i])
+                        ways.append((j, off[j], z, number, free))
+                    j -= 1
+                out.append((k, off[k], ways, i in self.next and k == len(c) - 1, self.goes(x)))
+            self.last.append(out)
+
+    def order(self):
+        """the functions one after the other: each time, of those that have an end, or a function gone to, in common with the last 2 KB, the one with
+        the most of them a byte, the rare ones first"""
+        heads = set(range(len(self.fs))) - set(self.next.values())
+        chains = []
+        for i in sorted(heads):
+            chains.append([i])
+            while chains[-1][-1] in self.next:
+                chains[-1].append(self.next[chains[-1][-1]])
+        who, ends, size, holds = collections.defaultdict(set), [], [], []
+        for c, ch in enumerate(chains):
+            q, e, h = 0, [], []
+            for i in ch:
+                h.append((i, q))
+                who["f", i].add(c)
+                for _, o, ways, falls, t in self.last[i]:
+                    e.append((q + o, ways, falls, t))
+                    for _, _, z, number, _ in ways:
+                        if z > 2:
+                            who[number].add(c)
+                    if t is not None:
+                        who["f", t].add(c)
+                q += self.size[i]
+            ends.append(e)
+            size.append(q)
+            holds.append(h)
+        worth = {k: 1 / (len(w) - 1) if len(w) > 1 else 0 for k, w in who.items()}
+        left, p, seen, wait, self.line = set(range(len(chains))), 0, {}, collections.defaultdict(list), []
+        while left:
+            near = set()
+            for k, e in list(seen.items()):
+                if p - e > self.REACH:
+                    del seen[k]
+                else:
+                    near |= who[k] & left
+            best = None
+            for c in sorted(near) or sorted(left):
+                s = 0 if near else -size[c]
+                for o, ways, falls, t in ends[c] if near else ():
+                    b = 0
+                    for _, _, z, number, free in () if falls else ways:
+                        if z > 2:
+                            e = seen.get(number)
+                            if e is None:
+                                break
+                            if free and p + o - e < self.REACH:
+                                b = max(b, (z - 2) * worth[number])
+                    if t is not None and not falls and p + o - seen.get(("f", t), -9999) < self.REACH:
+                        b = max(b, 2 * worth["f", t])
+                    s += b
+                s += sum(2 * worth["f", i] for i, q in holds[c] for e in wait[i] if p + q - e < self.REACH) if near else 0
+                if best is None or s / (size[c] + 1) > best[0]:
+                    best = s / (size[c] + 1), c
+            c = best[1]
+            left.discard(c)
+            self.line += chains[c]
+            for i, q in holds[c]:
+                seen["f", i] = p + q
+            for o, ways, falls, t in ends[c]:
+                seen.update((number, p + o) for _, _, z, number, _ in ways if z > 2)
+                if t is not None and not falls:
+                    wait[t].append(p + o)
+                    seen["f", t] = max(seen.get(("f", t), 0), p + o)
+            p += size[c]
+
+    def label(self, i, j):
+        """a name for the place j of the function i's code (its first one: where it begins)"""
+        if (i, j) not in self.names:
+            self.names[i, j] = f".Lnear_{len(self.names)}"
+        return self.names[i, j]
+
+    def join(self):
+        """each end that is there already, less than 2 KB before: a goto there"""
+        self.names, start, p, seen, new = {}, {}, 0, {}, {}
+        for i in self.line:
+            start[i] = p
+            p += self.size[i]
+        self.gain = 4 * len(self.next)
+        for i in self.line:
+            for k, o, ways, falls, t in self.last[i]:
+                got, from_ = 0, None
+                for j, off, z, number, free in ways:
+                    e = seen.get(number)
+                    if e is None:
+                        break
+                    if free and z - 2 > got and start[i] + off - e[0] < self.REACH and not falls:
+                        got, from_, to = z - 2, j, e[1:]
+                if got <= 2 and t is not None and abs(start[t] - start[i] - o) < self.REACH and not falls:
+                    got, from_, to = 2, k, (t, 0)
+                if got:
+                    new[i, from_] = k, self.label(*to)
+                    self.gain += got
+                for j, off, z, number, _ in ways:
+                    if from_ is None or j <= from_:
+                        seen[number] = start[i] + off, i, j
+        for i, (f, _) in enumerate(self.fs):
+            out, c, j = list(self.head[i]), self.code[i], 0
+            while j < len(c):
+                if (i, j) in self.names:
+                    out.append(Outliner.tok(self.names[i, j], "L", 0, self.names[i, j] + ":"))
+                if (i, j) in new:
+                    k, name = new[i, j]
+                    out.append(Outliner.tok("goto " + name, "R", 2))
+                    j = k + 1
+                    continue
+                if j < len(c) - 1 or i not in self.next:
+                    out.append(c[j])
+                j += 1
+            self.out[id(f)] = out + self.tail[i]
+
+    def text(self, internal):
+        out = [f'\t.section\t.text.{self.unit}_near,"ax",@progbits']
+        for i in self.line:
+            f = self.fs[i][0]
+            if f.code:
+                out += relabel(f, [ln for x in self.out[id(f)] for ln in x.emit or f.code.lines[x.l0:x.l1 + 1]], internal)
+            else:
+                out += body(f, self.out[id(f)])[1:]
+        return out
+
+
 # ------------------------------------------------------------------------------------------------ written out
 
+def relabel(f, out, internal):
+    """a function's assembly, its labels its own (each code numbers them alike)"""
+    out = [re.sub(r"\s*;.*$", "", ln) for ln in out]
+    if f.code.n:
+        mine = {x.text for x in f.toks if x.kind == "L" and x.text != f.name}
+        out = [re.sub(r"\.[LG][\w.]+", lambda m: m.group(0) + f"v{f.code.n}" if m.group(0) in mine else m.group(0), ln)
+               for ln in out]
+    return [ln for ln in out if ln.strip() and not (ln.split()[0] == ".globl" and ln.split()[1] in internal)]
+
+
+def body(f, toks):
+    """a shared body's assembly"""
+    return [f'\t.section\t{f.sec},"ax",@progbits', f"\t.globl\t{f.name}", "\t.p2align\t1", f"\t.type\t{f.name},@function", f.name + ":"] + \
+        [ln for x in toks for ln in x.emit] + [f".Lend_{f.name}:", f"\t.size\t{f.name}, .Lend_{f.name}-{f.name}"]
+
+
 def text_of(f, toks, internal, plain=False):
-    """a function's assembly, its labels its own (each code numbers them alike); plain: its addresses whole, r15 as if nobody had it"""
+    """a function's assembly; plain: its addresses whole, r15 as if nobody had it"""
     lines, out, p = f.code.lines, [], f.lo
 
     def between(lo, hi):
@@ -742,21 +996,17 @@ def text_of(f, toks, internal, plain=False):
             out += between(p, x.l0) + (x.was if plain and x.was else x.emit)
             p = x.l1 + 1
     out += between(p, f.hi + 1)
-    out = [re.sub(r"\s*;.*$", "", ln) for ln in out]
-    if f.code.n:
-        mine = {x.text for x in f.toks if x.kind == "L" and x.text != f.name}
-        out = [re.sub(r"\.[LG][\w.]+", lambda m: m.group(0) + f"v{f.code.n}" if m.group(0) in mine else m.group(0), ln)
-               for ln in out]
-    return [ln for ln in out if ln.strip() and not (ln.split()[0] == ".globl" and ln.split()[1] in internal)]
+    return relabel(f, out, internal)
 
 
-def write(path, unit, seqs=None, bodies=(), plain=False):
-    """a unit's assembly: the base code's file with each function from its own code, the shared bodies at its end"""
+def write(path, unit, seqs=None, bodies=(), plain=False, near=None):
+    """a unit's assembly: the base code's file with each function from its own code, the shared bodies at its end (near: those it orders after them)"""
     out, p, base = [], 0, unit.codes[0]
     for sec, f0 in sorted(base.fns.items(), key=lambda kv: kv[1].lo):
         out += [ln for ln in base.lines[p:f0.lo] if ln.strip()]
         f = unit.chosen[sec]
-        out += text_of(f, (seqs or {}).get(id(f), f.toks), unit.internal, plain)
+        if not near or id(f) not in near.out:
+            out += text_of(f, (seqs or {}).get(id(f), f.toks), unit.internal, plain)
         p = f0.hi + 1
     out += [ln for ln in base.lines[p:] if ln.strip()]
     # (a text put in a section by name: the compiler prints the merge flags without the size its own assembler asks for)
@@ -764,11 +1014,9 @@ def write(path, unit, seqs=None, bodies=(), plain=False):
     if unit.block:
         out = unit.block.data(out) + ([] if plain else unit.block.doors())
     for f, toks in bodies:
-        out += [f'\t.section\t{f.sec},"ax",@progbits', f"\t.globl\t{f.name}", "\t.p2align\t1", f"\t.type\t{f.name},@function",
-                f.name + ":"]
-        for x in toks:
-            out += x.emit
-        out += [f".Lend_{f.name}:", f"\t.size\t{f.name}, .Lend_{f.name}-{f.name}"]
+        if not near or id(f) not in near.out:
+            out += body(f, toks)
+    out += near.text(unit.internal) if near else []
     Path(path).write_text("\n".join(out) + "\n")
     return out
 
@@ -1277,6 +1525,7 @@ def main():
             total += g
             if g < 8:
                 break
+    laid = 0
     for u in units:
         head = [ln for ln in u.ir.split("\n") if ln.startswith(("target datalayout", "target triple"))]
         asm = write(work / f"{u.name}.plain.s", u, plain=True)
@@ -1284,8 +1533,10 @@ def main():
             asm = write(work / f"{u.name}.outlined.s", u)
         if ol:
             seqs = {id(f): tk for f, tk in ol.seqs if f.code}
+            near = Near(u.name, ol.seqs, still, u.gone) if NEAR else None
+            laid += near.gain if near else 0
             asm = write(work / f"{u.name}.outlined.s", u, seqs,
-                        [(f, tk) for f, tk in ol.seqs if not f.code and (f.unit or "unity") == u.name])
+                        [(f, tk) for f, tk in ol.seqs if not f.code and (f.unit or "unity") == u.name], near=near)
         as_ir(dst if u.name == "unity" else work / f"{u.name}.pass.ll", asm, head)
     (work / "chosen.txt").write_text("".join(f"{u.name} {f.code.n} {f.name}\n" for u in units for f in u.chosen.values()))
     for p in work.iterdir():                      # (~40 MB of what was only on the way)
@@ -1299,7 +1550,8 @@ def main():
         print(f"  ok    outline_pass: r15 holds {b.top[0]} + {b.top[1]} in the UI: {b.uses} addresses of {len(b.at)} variables ({b.size - b.start} B) shorter, "
               f"{len(b.enter)} doors, {sum(len(u.drop) for u in units[0].chosen.values())} folded into what reads them")
     print(f"  ok    outline_pass: {before} B of code in {len(units)} units: each cold function from the smallest of {len(CODEGENS)} "
-          f"codes, {chosen} B less" + (f"; {len(ol.bodies)} shared bodies, {total} B less" if ol else "") + f" ({time.time() - t0:.0f} s)")
+          f"codes, {chosen} B less" + (f"; {len(ol.bodies)} shared bodies, {total} B less" if ol else "") +
+          (f"; {laid} B less where they lie" if laid else "") + f" ({time.time() - t0:.0f} s)")
 
 
 if __name__ == "__main__":

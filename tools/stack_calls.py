@@ -59,6 +59,64 @@ def named(dis):
     return "\n".join(out), n, lost
 
 
+INTO = re.compile(r"^goto -?\d+ <[\w.$]+\+0x[0-9A-Fa-f]+ : ([0-9a-f]+) >")
+IF = re.compile(r"^if.* goto -?\d+ <[\w.$]+ : ([0-9a-f]+) >")
+OUT = re.compile(r"^(?:goto |rt[sie]$|pc = |\{pc)")
+
+
+def joined(dis):
+    """(28 Dec 2026, tools/outline_pass.py's Near) the disassembly with a call written where a function goes on into the one after it, and, where it
+    goes into another's end, the calls that end makes: none has an instruction the analysis would follow -> (the text, how many)"""
+    lines, name, ins, inside = dis.splitlines(), None, {}, set()
+    for i, ln in enumerate(lines):
+        m = stack_depth.FN.match(ln)
+        if m:
+            name = m.group(1), i                   # (its line too: two units have a static of the same name)
+            continue
+        m = stack_depth.INS.match(ln)
+        if m and name and ":\t" not in ln:         # (a tab: data)
+            a = int(m.group(1), 16)
+            ins[a] = m.group(3).strip(), len(m.group(2).split()), name, i
+            if re.search(r"[0-9a-f] *\t\t", ln):   # (in a conditional block: what follows runs too)
+                inside.add(a)
+    begin, last = {}, {}
+    for a, (_, _, f, i) in ins.items():
+        begin.setdefault(f, a)
+        if ins[a][0] != "nop":
+            last[f] = a
+    starts, more = {a: f for f, a in begin.items()}, {}
+
+    def end(a):                                   # (straight on: an end that is shared has no branch)
+        to, seen = [], set()
+        while a in ins and a not in seen and (not seen or a not in starts):
+            seen.add(a)
+            text, z, _, _ = ins[a]
+            c, g = stack_depth.CALL.match(text), stack_depth.GOTO.match(text)
+            if c or g and int(g.group(3), 16) in starts:
+                to.append(int((c or g).group(3), 16))
+            if OUT.match(text) and not (g and int(g.group(3), 16) not in starts):
+                return to
+            a = int(g.group(3), 16) if g else a + z
+        return to + [a] * (a in starts)
+    for f, a in last.items():
+        text, z, _, i = ins[a]
+        if (not OUT.match(text) or a in inside) and a + z in starts and not stack_depth.CALLR.match(text) and not text.startswith("call 0 "):
+            more.setdefault(i, []).append(a + z)
+    for a, (text, _, f, i) in ins.items():
+        m = INTO.match(text)
+        if m and ins.get(int(m.group(1), 16), (0, 0, f))[2] != f:
+            more.setdefault(i, []).extend(end(int(m.group(1), 16)))
+        m = IF.match(text)
+        if m and int(m.group(1), 16) in starts and starts[int(m.group(1), 16)] != f:
+            more.setdefault(i, []).append(int(m.group(1), 16))
+    out = []
+    for i, ln in enumerate(lines):
+        out.append(ln)
+        m = stack_depth.INS.match(ln)
+        out += [f"{m.group(1)}: 00 00  call 0 <{starts[t][0]} : {t:x} >" for t in more.get(i, ())]
+    return "\n".join(out), sum(map(len, more.values()))
+
+
 def free_cycles(dis, words, irs, bounds):
     """the recursions no bounded function (fm1.toml stack_bounds, stack_depth.BOUNDS) is part of: the same analysis with
     those functions' bodies left out. A bounded cycle is entered at any of its functions (a page's drawing calls dp_value
@@ -83,6 +141,7 @@ def main():
     conf = tomllib.loads((HERE / "app/fm1.toml").read_text())
     elf = out / (conf.get("name", "loaf-breaker").lower() + ".elf")
     dis, n, lost = named(elf.with_suffix(".dis").read_text(errors="replace"))
+    dis, on = joined(dis)
     irs = [p.read_text(errors="replace") for p in sorted(out.rglob("*.opt.ll"))]
     if not irs:
         raise SystemExit("stack_calls: no optimised IR (app/build/*.opt.ll)")
@@ -101,7 +160,7 @@ def main():
         if need > size:
             bad.append(f"{line}: {need:,} B wanted (fm1.toml {'main' if what == 'main' else 'irq'}_stack)")
     c2 = r["depth"]("fm1_cpu1_main")[0] if "fm1_cpu1_main" in r["frames"] else 0
-    print(f"stack_calls: {n} calls in conditional blocks counted; the second core's stack {c2:,} B at most of "
+    print(f"stack_calls: {n} calls in conditional blocks counted, {on} functions that go on into another; the second core's stack {c2:,} B at most of "
           f"{conf.get('cpu2_stack', 0) - 256:,}")
     if c2 > conf.get("cpu2_stack", 1 << 20) - 256:
         bad.append(f"the second core's stack: {c2:,} B (fm1.toml cpu2_stack, its lowest 256 B the guard)")

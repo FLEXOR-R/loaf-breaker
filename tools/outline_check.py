@@ -288,8 +288,8 @@ def plain_image(out):
 
 
 def compare(A, B):
-    bad, addrs, jumps, here = [], [], [], {}
-    skips, loads, dead = [], collections.defaultdict(list), Dead(A)
+    bad, addrs, jumps, never = [], [], [], []
+    skips, loads, dead = {}, collections.defaultdict(set), Dead(A)
     r15, needs = {}, set()                        # what the doors put in r15; the functions and bodies of B that count on it
     for n, va in B.named.items():
         if DOOR.match(n):
@@ -304,77 +304,117 @@ def compare(A, B):
     if len(r15) > 1:
         bad.append(("r15", "not the same address at each door"))
     r15 = min(r15, default=None)
-    count = calls = short = 0
+    calls, short = 0, set()
     for n, va in A.named.items():
         if len(va) != len(B.named.get(n, ())):
             bad.append((n, "missing or doubled"))
     names = [(n, a, b) for n, va in A.named.items() if len(va) == len(B.named.get(n, ())) for a, b in zip(va, B.named[n])]
+    begins = {a: n for a, _, n in B.funcs}
+    ended = re.compile(r"^goto |^rts$|^(pc|\{pc.*\}) = ")
+
+    def own(b, stack, a, safe, x):
+        """B from b on, up to an instruction of its own: into and out of the shared bodies, along the gotos (28 Dec 2026: a function may end in
+        another's, or go on into the next one) -> (where, the ways back: [(address, that body saved rets)]); or as soon as it is at the start of
+        the function x, where A goes; or a text: what is wrong"""
+        nonlocal calls
+        met = set()
+        while True:
+            if b not in B.ins:
+                return "no instruction in the shared image"
+            if x is not None and begins.get(b) in (x, "w15_" + x) and not B.func(b)[1]:
+                return b, stack
+            if (b, stack) in met:                 # (it stays there for good: `while (1);`)
+                return b, stack
+            met.add((b, stack))
+            raw, text = B.ins[b]
+            t = B.target(b)
+            f = begins.get(t)
+            if stack and text in SAVE:            # (its own: the return address was there already)
+                if stack[-1][1]:
+                    return "the return address saved twice"
+                stack = stack[:-1] + ((stack[-1][0], True),)
+                b += len(raw)
+            elif text.startswith("call ") and f and OURS.match(f):
+                if not (stack[-1][1] if stack else safe):
+                    return f"the return address lost, {f}"
+                calls += 1
+                stack, b = stack + ((b + len(raw), False),), t
+            elif text.startswith("goto ") and t is not None and b not in B.block:
+                calls += bool(f and OURS.match(f))
+                b = t
+            elif stack and (text == "rts" or text in BACK):
+                if stack[-1][1] != (text in BACK):
+                    return "comes back without its return address"
+                b, stack = stack[-1][0], stack[:-1]
+            else:
+                return b, stack
+    count = 0
     for n, (a0, a1), (b0, _) in names:
-        a, b, stack, resume = a0, b0, [], None    # stack: (way back, that body saved rets)
-        safe = A.saved(a0, a1)
-        while a < a1:
-            if a not in A.ins:
+        safe, seen, todo, been = A.saved(a0, a1), set(), [(a0, b0, ())], set()
+        while todo:                               # every pair of places the two reach together, from the function's start
+            a, b, stack = todo.pop()
+            loop = set()
+            while a in A.ins and a not in A.block and A.ins[a][1].startswith("goto ") and a not in loop and (
+                    A.target(a) is not None and a0 <= A.target(a) < a1):
+                loop.add(a)
+                a = A.target(a)
+            been |= loop
+            if a not in A.ins or not a0 <= a < a1:
                 bad.append((n, "no instruction", hex(a)))
                 break
-            for _ in range(60):                   # B: into and out of the shared bodies, up to an instruction of its own
-                if b not in B.ins:
-                    break
-                raw, text = B.ins[b]
-                t = B.target(b)
-                f = B.func(t) if t is not None else None
-                if f and OURS.match(f[0]) and not f[1] and text.startswith(("call ", "goto ")):
-                    calls += 1
-                    keeps = B.ins[t][1] in SAVE
-                    past = t + (len(B.ins[t][0]) if keeps else 0)
-                    if text.startswith("call "):
-                        if not (stack[-1][1] if stack else safe.get(a, False)):
-                            bad.append((n, "the return address lost", hex(a), f[0]))
-                        stack.append((b + len(raw), keeps))
-                        b = past
-                    elif stack:                   # (a body going on into another: it returns for both)
-                        if keeps:
-                            if stack[-1][1]:
-                                bad.append((n, "the return address saved twice", hex(b)))
-                            stack[-1] = (stack[-1][0], True)
-                            b = past
-                        else:
-                            b = t
-                    else:
-                        if resume is None:
-                            resume = b + len(raw)
-                        b = t
-                    continue
-                if stack and text == "rts":
-                    if stack[-1][1]:
-                        bad.append((n, "rts in a body that saved the return address", hex(b)))
-                    b = stack.pop()[0]
-                    continue
-                if stack and stack[-1][1] and text in BACK:
-                    b = stack.pop()[0]
-                    continue
+            (ra, ta), x = A.ins[a], A.target(a)
+            goes = re.match(r"^(call|goto) ", ta) and x is not None and a not in A.block and not a0 < x < a1 and A.func(x)
+            if goes and goes[1]:
+                bad.append((n, "goes into the middle of another", hex(a), ta))
                 break
-            if b not in B.ins:
-                bad.append((n, "no instruction in the shared image", hex(a), hex(b)))
+            at = own(b, stack, a, safe.get(a, False), goes[0] if goes and x != a else None)
+            if type(at) is str:
+                bad.append((n, at, hex(a), ta, hex(b)))
                 break
-            (ra, ta), (rb, tb) = A.ins[a], B.ins[b]
-            here[a] = (b, tuple(z[0] for z in stack))
-            x, y = A.target(a), B.target(b)
-            sa, sb = ANN.sub("", ta), ANN.sub("", tb)
-            if r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+$", sa) and sa.split()[0] != sb.split()[0] or (
-                    r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+$", sa) and ACCESS.match(sb)):
-                skips.append((a0, a1, a, int(sa.split()[0][1:])))      # (an address B does without: asked of Dead below)
-                a += 6
+            b, stack = at
+            if (a, b, stack) in seen:
                 continue
-            tail = False
+            seen.add((a, b, stack))
+            been.add(a)
+            if len(seen) > 20 * (a1 - a0):
+                bad.append((n, "never ends"))
+                break
+            if a in loop:                         # (A goes round on itself for good: so must B)
+                if B.target(b) != b or not B.ins[b][1].startswith("goto "):
+                    bad.append((n, "another end", hex(a), ta, hex(b)))
+                    break
+                continue
+            if goes and x != a and begins.get(b) in (goes[0], "w15_" + goes[0]):
+                if ta.startswith("goto"):         # (there, by whichever way)
+                    if stack:
+                        bad.append((n, "leaves from a body it called", hex(a), ta, hex(b)))
+                        break
+                else:                             # (a body's last call: a goto, it returns for it)
+                    if not stack or stack[-1][1]:
+                        bad.append((n, "a call that doesn't come back", hex(a), ta, hex(b)))
+                        break
+                    if a + len(ra) < a1:
+                        todo.append((a + len(ra), stack[-1][0], stack[:-1]))
+                continue
+            rb, tb = B.ins[b]
+            y = B.target(b)
+            sa, sb = ANN.sub("", ta), ANN.sub("", tb)
+            if (a in A.block) != (b in B.block):
+                bad.append((n, "in a block, and not", hex(a), ta, hex(b), tb))
+                break
+            whole = r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+$", sa)
+            if whole and (sa.split()[0] != sb.split()[0] or ACCESS.match(sb)):
+                skips[a] = a0, a1, a, int(sa.split()[0][1:])      # (an address B does without: asked of Dead below)
+                todo.append((a + 6, b, stack))
+                continue
             if x is not None:
                 ka, kb = (HEX.sub(lambda m: str(int(m.group(1), 16)), NUM.sub(r"\1", z)) for z in (sa, sb))
-                if stack and sa.startswith("call") and sb.startswith("goto"):   # (a body's last call: a goto, it returns for it)
-                    kb, tail = kb.replace("goto", "call", 1), True
-                if ka != kb or len(ra) == len(rb) and x - a == y - b and ra != rb and not tail:
+                if ka != kb or len(ra) == len(rb) and x - a == y - b and ra != rb:
                     bad.append((n, "another instruction", hex(a), ta, hex(b), tb))
                     break
-                if a0 < x < a1 and not tail:
-                    jumps.append((n, x, y, [z[0] for z in stack]))
+                if a0 < x < a1:
+                    jumps.append((n, x, y))
+                    todo.append((x, y, stack))
                 elif A.func(x) is None or A.func(x) != B.func(y) and B.func(y) != ("w15_" + A.func(x)[0], A.func(x)[1]):
                     bad.append((n, "another target", hex(a), ta, tb))
             elif len(ra) == 6 and re.match(r"^r\d+ = -?\d+", sa) and ra[:2] == rb[:2]:
@@ -384,58 +424,35 @@ def compare(A, B):
             elif ra != rb:
                 g, h = ACCESS.match(sa), ACCESS.match(sb)
                 if r15 is not None and g and h and h[3] == "r15" and (g[1], g[2], g[5]) == (h[1], h[2], h[5]) and g[5] != " = " + g[3] and a not in A.block:
-                    loads[a0, int(g[3][1:])].append((a1, a, r15 + int(h[4] or 0) - int(g[4] or 0)))
+                    loads[a0, int(g[3][1:])].add((a1, a, r15 + int(h[4] or 0) - int(g[4] or 0)))
                     needs.add(B.func(b)[0])
-                    count, a, b = count + 1, a + len(ra), b + len(rb)
-                    continue
-                m = FROM15.match(sb) if r15 is not None and len(ra) == 6 and re.match(r"^r\d+ = -?\d+", sa) else None
-                if not m or not sa.startswith(m[1] + " = ") or int.from_bytes(ra[2:6], "little") != r15 + int(m[2] or "0", 0):
-                    bad.append((n, "other bytes", hex(a), ta, hex(b), tb))
-                    break
-                short += 1
-                needs.add(B.func(b)[0])
-            count += 1
-            a, b = a + len(ra), b + len(rb)
-            if tail:
-                b = stack.pop()[0]
-            elif resume is not None and not stack and re.match(r"^goto |^rts$|^(pc|\{pc.*\}) = ", ta) and not (
-                    x is not None and a0 < x < a1):
-                b, resume = resume, None
+                else:
+                    m = FROM15.match(sb) if whole else None
+                    if not m or not sa.startswith(m[1] + " = ") or int.from_bytes(ra[2:6], "little") != r15 + int(m[2] or "0", 0):
+                        bad.append((n, "other bytes", hex(a), ta, hex(b), tb))
+                        break
+                    short.add(a)
+                    needs.add(B.func(b)[0])
+            na, nb = a + len(ra), b + len(rb)
             if re.match(r"^tb[bh] \[", ta):       # its table
-                ea, eb = a, b
-                while a in A.ins and re.search(r"< \d+ : 0x", A.ins[a][1]):
-                    va, vb = (int.from_bytes(i[0], "little") for i in (A.ins[a], B.ins[b]))
+                ea, eb = na, nb
+                while na in A.ins and re.search(r"< \d+ : 0x", A.ins[na][1]):
+                    va, vb = (int.from_bytes(i[0], "little") for i in (A.ins[na], B.ins[nb]))
                     if va or vb:
-                        jumps.append((n, ea + 2 * va, eb + 2 * vb, [z[0] for z in stack]))
-                    a, b = a + len(A.ins[a][0]), b + len(B.ins[b][0])
-                while a < a1 and a not in A.ins:
-                    a, b = a + 1, b + 1
+                        jumps.append((n, ea + 2 * va, eb + 2 * vb))
+                        todo.append((ea + 2 * va, eb + 2 * vb, stack))
+                    been.add(na)
+                    na, nb = na + len(A.ins[na][0]), nb + len(B.ins[nb][0])
+            elif a in A.block or not ended.match(ta):
+                if na < a1:
+                    todo.append((na, nb, stack))
+                elif not ta.startswith("call "):  # (what never comes back)
+                    bad.append((n, "goes on past its end", hex(a), ta))
         else:
-            if stack:
-                bad.append((n, "ends in a shared body"))
-
-    def settle(b, stack):
-        for _ in range(60):
-            if b not in B.ins:
-                return None
-            raw, text = B.ins[b]
-            t = B.target(b)
-            f = B.func(t) if t is not None else None
-            if f and OURS.match(f[0]) and not f[1] and text.startswith(("call ", "goto ")):
-                keeps = B.ins[t][1] in SAVE
-                if text.startswith("call "):
-                    stack = stack + [b + len(raw)]
-                b = t + (len(B.ins[t][0]) if keeps and stack else 0)
-                continue
-            f = B.func(b)
-            if stack and f and OURS.match(f[0]) and (text == "rts" or text in BACK):
-                b, stack = stack[-1], stack[:-1]
-                continue
-            return b, tuple(stack)
-        return None
-    for n, x, y, st in jumps:
-        if x not in here or settle(y, st) != here[x]:
-            bad.append((n, "a branch elsewhere", hex(x), hex(y)))
+            count += len(been)
+            miss = [a for a in range(a0, a1, 2) if a in A.ins and a not in been]
+            if miss:
+                never.append((n, len(miss), hex(miss[0])))
 
     def same(p, q):
         if p == q and not flash(p):
@@ -491,15 +508,34 @@ def compare(A, B):
         for hi, a, at in which:
             if dead.holds(lo, hi, a, r) != at:
                 bad.append((A.func(a)[0], "a load from r15 of something else", hex(a), A.ins[a][1], hex(at)))
-    for lo, hi, a, r in skips:
+    for lo, hi, a, r in skips.values():
         if dead.read(lo, hi, a + 6, r, {q for _, q, _ in loads[lo, r]}):
             bad.append((A.func(a)[0], "an address gone that is still read", hex(a), A.ins[a][1]))
+    if never:
+        print("never reached:", len(never), sum(x[1] for x in never), never[:12])
     if needs:
         bad += held(B, needs)
     return bad, (f"{len(names)} functions, {count} instructions the same with the {calls} calls into shared bodies followed, "
                  f"{len(jumps)} branches, {len(addrs)} addresses, {objects} read-only objects ({words} pointers), {len(ram)} in RAM, "
-                 f"{len(A.data)} B of .data" + (f"; {short} addresses from r15 ({r15:#x}), {len(skips)} gone into the "
+                 f"{len(A.data)} B of .data" + (f"; {len(short)} addresses from r15 ({r15:#x}), {len(skips)} gone into the "
                   f"{sum(map(len, loads.values()))} loads and stores that read them, held in all that leads to them" if needs else ""))
+
+
+def along(B, begins, a):
+    """from the middle of a function on, straight to where it leaves: the instructions run, the functions called or gone to"""
+    run_, to = [], set()
+    while a in B.ins and a not in run_ and (a not in begins or not run_):
+        raw, text = B.ins[a]
+        t = B.target(a)
+        run_.append(a)
+        if re.search(r"\bif.* goto |\b(call|goto) r\d|^tb", text):
+            raise SystemExit(f"outline_check: a goto to {a:x}, where the code doesn't go straight on")
+        if t is not None and t in begins:
+            to.add(begins[t])
+        if re.match(r"^rts$|^(pc|\{pc.*\}) = ", text) or text.startswith("goto ") and t in begins:
+            return run_, to
+        a = t if text.startswith("goto ") else a + len(raw)
+    return run_, to | ({begins[a]} if a in begins else set())
 
 
 def held(B, needs):
@@ -524,6 +560,7 @@ def held(B, needs):
         while n:
             yield n
             n = seen[n]
+    begins = {a: n for a, _, n in B.funcs}
     into, uses, bad = collections.defaultdict(set), collections.defaultdict(list), []
     for lo, hi, n in B.funcs:
         a = lo
@@ -534,7 +571,15 @@ def held(B, needs):
             raw, text = B.ins[a]
             t = B.target(a)
             f = B.func(t) if t is not None else None
-            if f and f[0] != n:
+            if f and f[0] != n and f[1]:          # (into another's end: what is run there is this one's too)
+                run_, odd = along(B, begins, t)
+                for q in run_:
+                    u = ANN.sub("", B.ins[q][1])
+                    if FROM15.match(u) or (ACCESS.match(u) or [0] * 4)[3] == "r15":
+                        needs.add(n)
+                for g in odd:
+                    into[g].add(n)
+            elif f and f[0] != n:
                 into[f[0]].add(n)
             if re.search(r"\b(call|goto) r\d+", text):
                 for f in points.get(n, ()):
@@ -545,6 +590,8 @@ def held(B, needs):
             if re.search(r"\br15(?!\d)", text) and not FROM15.match(t) and not ((ACCESS.match(t) or [0] * 4)[3] == "r15" and t.count("r15") == 1):
                 uses[n].append(text)
             a += len(raw)
+        if a == hi in begins and (not re.match(r"^goto |^rts$|^(pc|\{pc.*\}) = ", text) or a - len(raw) in B.block):
+            into[begins[a]].add(n)                # (it goes on into the next)
     seen, todo = {}, [(n, None) for n in needs]
     while todo:
         n, by = todo.pop()
