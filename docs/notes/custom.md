@@ -141,12 +141,21 @@
     - RUSH and HALF ALL lose lows, so level: `s.sat` rounds the sound up, never over the last limiter's level (a plain gain pulled the next 1 down). REV TAIL's backwards half ends 3
       samples early: it read the start of the next hit, a click.
     - Not a fault, measured: RUSH's hard edges are the hit itself, without its lows.
+    - **Faults of theirs repaired** (28 Dec 2026, branch kl2/bugs; measured in the simulator and in tests/engine/test_keep.c, one case a fault, not heard on an FM-1; at a steady tempo, K3 not turned, every
+      other sample is as it was: 23,300 presses compared):
+      - *The tempo turned under the finger*: the loop's place in the bar (`s.p0`) follows it, so REPEAT, ROLL UP, ECHO OUT stay on the beat (they were 75 ms off for 20 BPM until let go). Turned down, a beat is
+        longer than what was kept: that, 2 ms down, then silence (`all`), where the next kick's first moments came as a ghost before each beat. RUSH isn't in this: its pieces come from what is left of its way.
+      - *ROLL UP at 1/4, 3/16*: one `go` a piece, so its seam is from what sounded, and which repeat it is counts from the piece's beginning (it changed half way): a click a beat. *At 3/16 over the bar* the
+        head fell a sample or two past what was written at a few tempos (6 of 71 measured), and played half a beat of old sound in place of the 1: brought back.
+      - *ECHO OUT at 3/16* goes round on its own (it was put back on the beat each time: the rate of 1/4). Its first round, quieter, ends on the sample, not at the end of the block.
+      - *K3 turned under REV TAIL, SCRATCH*: no step at the next piece, what is left of the jump goes away in 2 ms (`s.df`); nothing if K3 wasn't turned.
+      - *Left*: K3 turned under ECHO OUT, DUB ALL (a step at the next round for a detent in two or so) and, seldom, ROLL UP at 1/4, 3/16: repaired and tried too, some 150 B more of flash, put aside for its cost.
   - **SWAP, TAIL CUT, CLIMB, SUB DROP, as they were tuned** (27 Dec 2026, dsp/fx2_hits.h and fx2_kick.h; measured in the simulator, not heard on an FM-1 yet). *What ends on a 1* counts the 1s that go by (`kx_land_t`), not the time: the kick of that 1 is
     the pattern's, whole; over, it stays over until pressed again, whatever a knob does; latched, it doesn't end by itself. **CLIMB** goes two octaves up, one down (AMOUNT 100); let go, the kick that sounds goes home in some 25 ms (`kick_bend`), the next is in tune; pressed
     up to a fifth of a beat late, the kick that sounds takes the first step. **SWAP**: the kicks not heard don't push the break down (`kx_duck`, `pu.hush`, render_duck.inc `DK_T`, 1.0 in the public build); on its turn the break comes up near the kick's level, 6 dB at most; TAKES
     is real (BREAK: the break alone comes and goes; KICK: the kick alone). **TAIL CUT**: a part of a beat, or of the gap between the kicks when they come close (X4, TRI, a roll: `kx.run`), the 1 after a short run excepted; over 1, 2 or 4 BARS it is over on the 1, NOW follows
     the finger. **SUB DROP**: the attack is the kick's own, the bend comes in over 50 ms (it was an edge on some kicks); pressed late, it takes the kick that sounds; KIL ends it at once, and it isn't back till pressed again; stopped, it dies away; `kx_out` gives the next kick
-    its own first sample, what was heard before fading under it. Latched, SUB DROP leaves no kick until it is let go. Cost: 63 instructions a sample at most (SWAP), the three others some 10.
+    its own first sample, what was heard before fading under it. Latched, SUB DROP leaves no kick until it is let go. Its time to end counts when stopped alone (28 Dec 2026, `kx_landed`; scenario droptempo): playing, it cut SUB DROP and TAIL CUT short of their 1 when the tempo went down. Cost: 63 instructions a sample at most (SWAP), the three others some 10.
 - **TRICKS, THE STAGE** (27 Dec 2026, branch kl2/tkfin; FLEXOR: "réfléchi a comment améliorer la page des tricks". In VERSION 24: FLEXOR said yes to its screens, "Mets cette page", then asked for the version at once:
   "tu peux pas me sortir une version avant que tu finisse certains trucs". Tested in the simulator, heard by no ear yet, KICK OUT first). Nothing moves on the four knobs from VERSION 23.
   - *The strip* (`ts_strip`, tricks.c, in the wave's 44 rows; main.c calls it in draw_wave's place on TRICKS). One scale always, the break's loop over 240 px; the white line runs by the 16th (`st->step`, `st->phase`), not by the slice, so BRK SEQ and CHAOS don't

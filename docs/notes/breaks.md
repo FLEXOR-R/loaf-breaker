@@ -245,6 +245,7 @@
   others): dsp brk.c voice_start_in: a start never cuts the louder voice still fading (a tapped roll's last repeat a sample
   before the step it ends on overwrote it at full: a click and 1 ms of nothing, ~2-4 % of short taps at 230 HALF);
   roll_begin / roll_catch: the roll owns its voice (no GATE, CUT or REST on it; a tape stop ended, bc_tape moved up);
+  (28 Dec 2026: FREEZE and HALF SPEED pressed end a tape stop too, `pads_changed`: the steps they hold back were what would have, so the break stayed silent till the key was let go; test_rolls)
   swap_keep: a roll held across the gapless change caught again on the new break's first step. Everything else bit for
   bit (engine wavs, every CI scenario). Engine test tests/engine/test_rolls.c (run.sh). Not yet in VST-X's own engine.
 - HALF SPEED (HLF) crawls (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne fonctionne pas correctement"):
