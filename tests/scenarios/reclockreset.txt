@@ -1,0 +1,37 @@
+# REC LOCKED (REC twice), then RESET, KEYS AND KNOBS or EVERYTHING (28 Dec 2026; app/ui/reset.c): the lock goes with it. REC MODE back on RECORD, REC could not free it any more and SELECT
+# turned BREAK TIME. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/reclockreset.txt app/build/scenarios
+master 4096
+wait 4500
+recmode 1
+go RESET
+wait 200
+turn K1 4 10
+wait 100
+tap REC
+wait 60
+tap REC
+wait 500
+expect reclock 1
+turn K4 5 10
+wait 100
+tap GLO
+wait 1500
+expect reclock 0
+wait 6000
+# EVERYTHING (locked last: the knobs are REC +'s then)
+recmode 1
+go RESET
+wait 200
+turn K1 20 10
+wait 100
+turn K4 5 10
+wait 100
+tap REC
+wait 60
+tap REC
+wait 500
+expect reclock 1
+tap GLO
+wait 5500
+expect reclock 0

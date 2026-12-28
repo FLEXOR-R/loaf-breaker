@@ -183,6 +183,7 @@ static void reset_do(uint32_t w)
     } else if (w == RST_KEYS) {          /* ARP's pages, the white keys, HOME K4, the screen and the lights */
         uint8_t *b = set.bkeys.bk, h = b[BK_BHALF], q = b[BK_BROLL];
         bk_release_all();                /* (what a key had latched lets go: it may have no key any more) */
+        rec_layer_off();                 /* (28 Dec 2026: REC locked: REC MODE may be RECORD again, REC frees nothing then) */
         drum_mute = 0u;
         ovl_latched = 0u;
         def_keys();
@@ -280,6 +281,7 @@ static void reset_all(void)
     bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
                                           * key gone with the layout, kept the kicks doubled, and the save made here keeps
                                           * it over a power-off) */
+    rec_layer_off();                     /* (as KEYS AND KNOBS) */
     drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */

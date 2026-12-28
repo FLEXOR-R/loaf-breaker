@@ -121,3 +121,4 @@ keycards                 # (a white key held, the break changed under it: its ca
 recmodeoff               # (REC MODE to RECORD: what REC + a black key had latched lets go)
 resetovl                 # (RESET, EVERYTHING lets go of an effect latched on ARP, EFFECTS)
 arpwhite                 # (an ARP key latched goes on with its effect while another is tried on EFFECTS)
+reclockreset             # (RESET frees REC when it is locked)
