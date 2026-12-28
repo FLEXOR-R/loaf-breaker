@@ -12,6 +12,7 @@ FLEXOR's words quoted; the newest fact wins), and here only a rule for everybody
 
 | docs/notes/ | read it before touching |
 |---|---|
+| **sessions.md** | **every task**: two sessions work on this at once (28 Dec 2026); who holds what, how they tell each other, FLEXOR's habits |
 | evolution.md | the new LOAF BREAKER (23 to 25 Dec 2026): what was asked, its versions one by one, what is decided, what is left |
 | publishing.md | a push, a TEST, a release, a version number, the changelog, the players' notes, an ultracode run |
 | custom.md | the CUSTOMs BLACK and ORANGE, LOAF BREAKER GK, the editions KICKER and BREAK, app/lb_custom.h |
