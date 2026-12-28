@@ -1,0 +1,31 @@
+# A WHITE KEY HELD, THE BREAK CHANGES UNDER IT (28 Dec 2026; app/app.c wk_follow): its cards are the new break's at once, as the loop heard and drawn; they stayed the break
+# before's until the key was let go. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/keycards.txt app/build/scenarios
+master 4096
+wait 4200
+key w5 down
+wait 500
+turn K1 -3 15
+turn K2 5 15
+wait 300
+hcard K1 LENGTH=1/32
+hcard K2 PITCH=+5_ST
+wait 1500
+# (31,224): 1/32's ink on the first card
+expect_ink 31 224 KEEP
+expect_ink 31 224 WHITE
+key w5 up
+wait 300
+turn ALGO 1
+wait 3000
+tap PLAY
+wait 500
+key w5 down
+wait 700
+hcard K1 LENGTH=1/8
+turn ALGO -1
+wait 5000
+hcard K1 LENGTH=1/32
+expect_ink 31 224 SAME
+shot keycards.png
+key w5 up

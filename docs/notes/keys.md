@@ -2,16 +2,46 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **X2 X4 TRI, SPL, CHS, SHR, BSQ held: the waveform, no picture** (28 Dec 2026, VERSION 35, the CUSTOM BLACK's; FLEXOR: "pour triolet, 2x kick et 4x kick c'est pas utile je préfère la waveform", then their page "Images des effets, le tri").
+  The others keep theirs, and none of the thirty-two effects goes. pads.c `VIS_K`: a line gives one back.
+- **The roll keys, VINYL, FILTER: BRK+DRUMS** (28 Dec 2026, VERSION 35): drums.md, first entry.
 - **A white key held has its effect's picture too** (28 Dec 2026, VERSION 34, the CUSTOM BLACK's alone, `LB_VIS`; FLEXOR: "Pourquoi il n'y a pas d'effets visuels pour les effets 2 de ARP ? Il me faudrait la même chose pour ceux la"). The black
   keys had all thirty-two already; the white keys of ARP had none, on EFFECTS nor EFFECTS 2. Held 300 ms (a tap leaves the sixteen tiles), on EFFECTS, EFFECTS 2 and an effect's key of MY KEYS, over PERFORM and the others too when MY KEYS takes
   the slices' place: the same picture (`fx_bar_of`), in the tiles' place; let go, the tiles at once. The cards stay the page's (AMOUNT TAKES RATE LATCH). Of several down the last pressed, then one still down. LATCH: while the finger is down and the
   effect on. A black key's picture comes over it. Another page opened while it is down: that page. Code: pads.c `VIS_WH` (ui.shown 99), `vw_press`; ovl.c `vw_on`; scenario whitepics.
 - **The black key TRICK (TRK) is out, with TRICKS** (28 Dec 2026, VERSION 34; custom.md): its number stays reserved (`BKF_GONE`), a saved one reads as none. MYK is in the public firmware too, listed on ARP › KEYS only while GLO › SETUP has MY KEYS on (`KY_OFF`, ovl.c).
+- **THE DRUMS A HELD KEY KEEPS OUT AREN'T SAVED** (28 Dec 2026, both editions, in the simulator, #98): KDR KSN KHH KCP with K1 LATCH OFF: SAVE pressed with the key down kept its drums switched off for good after a power-on, no key held.
+  `sw_put` (app.c) saves the switches alone (`drum_lat`; LATCH turned on under the finger is one). A save already stuck: press the key once, SAVE. Scenario drumheld.
+- **A DRUM SWITCHED OFF BY ANOTHER KEY STAYS OFF** (28 Dec 2026, both editions, in the simulator, #100): one byte said what was out, whoever had it out: KSN's switch off, KDR with LATCH OFF held and let go, the snare played again. Now `drum_lat` is
+  the switches (LATCH ON), `drum_dn` the keys down with LATCH OFF (a bit a key), `drum_mute` the two together (ovl.c `drum_out`, each pass), what the render and the lights read. K1 LATCH turned with the key down (`drum_latch`, main.c) moves no
+  drum: to OFF, what the press took out is the key's, the switches as before that press (`drum_was`); to ON, what the key holds is its switch's. A drum off that no key switches any more (LATCH OFF, or no key: an older save) comes back when a LATCH OFF
+  key is let go, or as the layout changes (`drum_reach`). Scenarios drumtwo, drumheld, latchfree. +100 B in the BLACK.
+- **CHS WITH LATCH OFF, SAVE PRESSED WITH IT DOWN** (28 Dec 2026, both editions, in the simulator, #99): CHAOS was on by itself after a power-on. `store_all` saves `ch_sw` as the key let go leaves it (`chs_held`, main.c), the live one as it is. Not
+  read as off at power-on because LATCH is OFF: a style picked puts CHAOS on with no key down, and that is saved on. Scenario chaosheld.
+- **WHAT A KEY LATCHES CAN ALWAYS BE UNDONE** (28 Dec 2026, in the simulator; both editions but where said). app.c `bk_does(j, f)`: key j (11 OCT-, 12 OCT+) does f, alone or on a layer in use (REC's with REC MODE on BLACK KEYS, the
+  BLACK's fourth); `bk_has`, the NTE keys (`ntk_is` before) and the ARP keys ask it.
+  - *An ARP key on SEL +, REC + or SEL + REC* never latched: its effect stopped with the finger, every other press was silent; a plain one latched went out under its own SEL function. `arpk_on`. Its light is still the layer's in sight, as an NTE key's. Scenario arplayer.
+  - *KILL BREAK or the drums' switches latched, then no key left to undo them* (FUNCTION, LAYOUT): out for good, on SAVE too. `bk_release_all`, now called once the keys are written, lets KILL BREAK go as it does KIL (any FUNCTION turned
+    brings a latched one back), and each drum that neither KDR nor its own key can switch. A save already stuck stays so until a FUNCTION or LAYOUT is turned. Scenario latchfree.
+  - *DST, DRV, HRM .. on SEL or REC + OCT- / OCT+ and on no other key* said ON at each press and switched nothing: `bk_has` counted the eleven. The same scenario.
+  - *Two rolls held, ROLLS on KICK or BOTH*: the second let go stopped the kick's roll. `roll_dn`, the rolls down: the fastest left takes the kick back, as the engine does the break. Scenario rolltwo.
+  - *A white key held from EFFECTS, MY KEYS ..* became the slice in hand on PERFORM once a slice was let go (K1-K4 its loop, saved): only a key no door took (`ui.pgw` 0) can. Scenario heldkey.
+  - *SEL + REC with REC first, REC MODE on RECORD* (the BLACK): the record had begun with REC's press and stayed on: SEL puts it back as it was before that press (rk_mod 3). Scenario row4rec.
+  - *REC MODE turned to RECORD* (GLO, SETUP) with KIL, KILL BREAK, a REVERSE .. latched by REC + a key: no key stopped them any more, on SAVE too. `gl_algo` lets go of what is latched (`bk_release_all`), as FUNCTION and LAYOUT do, only when the mode really changes. Scenario recmodeoff.
+  - *RESET, EVERYTHING* left an effect latched on ARP, EFFECTS over everything, LATCH shown OFF (`ovl_latched`; KEYS AND KNOBS cleared it already). Scenario resetovl. *REC locked, then either RESET*: with REC MODE back on RECORD, REC could not free its layer: `rec_layer_off`. Scenario reclockreset.
+- **THE ELEVEN NAMES OVER THE CARDS ARE `strip_l`'S ALONE** (28 Dec 2026, both editions, in the simulator): on ARP, KEYS with SEL +, REC + or SEL + REC shown, a SEL or REC under 0.3 s with something drawn under it (a knob, a key) left its own names there until the next redraw. They change
+  0.3 s after SEL or REC goes down, as on every page; the fourth row at once. Scenario keystrip.
+- **AN ARP KEY LATCHED KEEPS ITS EFFECT** (28 Dec 2026, both editions, in the simulator): on ARP, EFFECTS the effect touched becomes the ARP key's (0.9.45), but not while that key is latched (`ov_hand`): the white key tapped to hear RISE changed what the latch
+  was playing and stayed on, finger off. ALGORITHM there changes nothing heard either. Let go, the key takes the effect touched next, as ever. Scenario arpwhite.
+- **TWO KEYS OF THE SAME FUNCTION** (28 Dec 2026, both editions, in the simulator): two ARP or two NTE keys, one held, the other tapped over it: K1-K4 are the one still held's again (`bk_down`, pads.c); they turned the one let go, saved, unheard. Nothing held: the one touched
+  last, EFFECTS writes to it. Whoever asks for an NTE key's knobs asks `ntk_focus()`, never `nte_foc`. Scenario twoheld.
+- **A WHITE KEY HELD WHILE THE BREAK CHANGES** (28 Dec 2026, both editions, in the simulator): its cards stayed the break before's until the key was let go: `wk_follow` asks for the foot; SPLIT's four cards after a change too. Scenario keycards.
+  *Seen again from SPLIT's side* (its cards the break before's, one pattern late in a chain, BREAK B late under the SPL key): the same repair; scenario splitcards.
 - **ARP STANDS OUT IN THE CHOICE OF A BLACK KEY** (28 Dec 2026, VERSION 32, both editions; FLEXOR, 27 Dec: "Il faudrait faire ressortir ARP dans les sélections de touche noire (fais le plus tard) car
   ce n'est pas un simple effet, c'est 32 effets différents"): ARP › KEYS' grid (ui/ovl.c ky_draw): ARP's cell on violet, and the BLACK's TRICK's; at the right of the line, which of how many (`ky_of`): "1 OF 32 EFFECTS", "3 OF 18 TRICKS", the public's of 16.
 - **A black key's function on a white key of MY KEYS** (27 Dec 2026, VERSION 29, the BLACK): custom.md, first entry. `bkf_mask`, `bk_has`, `bk_knobs_held` and `held_nth` know of them.
-- **KNOWN, NOT REPAIRED: A TRICK UNDER DOUBLE** (27 Dec 2026, found by random play on MY KEYS; the same in VERSION 24): while DOUBLE (EFFECTS 2) plays the break twice as fast, its place goes on by two 16ths at once, and the strip can say a
-  trick's beginning or end one 16th late (probe tkmiss). The eleven others of EFFECTS 2's first twelve, tried one by one, and the last four: nothing.
+- **THE HEADER AFTER A BLACK KEY THAT ISN'T HEARD** (28 Dec 2026, both editions, in the simulator): stopped, a knob's message (RATE 1/16) stayed in the header until PLAY when a key that says why it does nothing was pressed within its 1.3 s: `held_press` ended the message (`ui.msg_until = 0`) without asking for the header (RG_HEAD).
+  Whoever ends a message so asks for the header too (`head_say` does). Scenario headback.
 - REC + PRESETS on BRK SEQ loads a ready one into the BP again (27 Dec 2026: brkseq-chaos.md, first entry).
 - **DECIDED, FOR THE BLACK'S VERSION 24: HOME › TRICKS' NEW PAGE** (27 Dec 2026, FLEXOR: "Mets cette page", after its screens, before and after, and a short text of what each part does). What they saw and said yes to: the strip
   showing where the trick lands (purple coming, orange heard), the keys eight by two with a sign, a colour a family and three letters, ALL KEYS (START and PLAYS of the sixteen together), KICK OUT off to start, a lit key pressed again: OFF. The CUSTOM alone. How KICK OUT sounds

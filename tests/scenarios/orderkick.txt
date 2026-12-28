@@ -1,0 +1,24 @@
+# THE BREAKS' ORDER WRITTEN FROM THE SITE, A KICK TURNED AND NOT SAVED (28 Dec 2026; app/ui/studio.c bord_save): the order alone is saved. The kicks' LABs, SYNTHs and trims went with it: a
+# power-off gave the kick saved under those of the one not saved. SAVE still lit. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/orderkick.txt app/build/scenarios
+wait 4200
+tap GLO
+wait 200
+tap EDIT
+wait 300
+tap SAVE
+wait 1500
+khash keep
+turn K1 8 60
+wait 1500
+khash other
+expect dirty 1
+sysex F0 7D 43 48 0F 00 00 F7
+wait 100
+expect_msg BREAK ORDER / AS BUILT
+wait 500
+expect dirty 1
+khash other
+reboot
+wait 5000
+khash same

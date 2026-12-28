@@ -1537,9 +1537,11 @@ static int wk_take(void)                 /* (the keys in hand put away, set.brk'
 static void wk_follow(void)              /* (the keys to the break chosen, set.brk: its own, to the engine at once) */
 {
     uint32_t k;
-    if (wk_take())
+    if (wk_take()) {
         for (k = 0; k < BRK_KEYS; k++)
             brk_keyset(k, &set.keys[k]);
+        foot_dirty = 1u;                 /* (28 Dec 2026: a white key held: its cards stayed the break before's) */
+    }
 }
 static kick_wv_t *kwv_at(uint32_t k);   /* (9 Dec 2026: a kick memory's WAVE, in kfxm) */
 static __attribute__((noinline)) kick_wv_t *kwv_now(void) { return kwv_at(ks_now()); }
@@ -1874,22 +1876,22 @@ static int32_t morph_i(int32_t a, int32_t b, uint32_t m) { return a + (b - a) * 
 #if LB_MYK
 static int my_has(uint32_t f);           /* (a white key of MY KEYS does it) */
 #endif
+static int bk_does(uint32_t j, uint32_t f)   /* (key j, 11 OCT-, 12 OCT+, does f alone or on a layer in use: what it latched there can be undone) */
+{
+    return (j < 11u && bk_plain(j) == f) || selb_fn(j) == f + 1u || (rec_bk() && recb_fn(j) == f + 1u)
+#if LB_BK4
+        || b4_fn(j) == f + 1u
+#endif
+        ;
+}
 static int bk_has(uint32_t f)            /* (a black key of the layout in use does f; 0.9.71, FLEXOR: or a key's SEL
                                           * function (SEL BLACK, the REC key's too), or the REC key's own: DST, DRV, SUB
                                           * switch there as well, their lights following) */
 {
     uint32_t j;
-    for (j = 0; j < 11u; j++)
-        if (bk_fn(j) == f)
+    for (j = 0; j < 13u; j++)            /* (28 Dec 2026: OCT- and OCT+ too, with SEL or REC: a DST there alone switched nothing) */
+        if (bk_does(j, f))
             return 1;
-    for (j = 0; j < 11u; j++)
-        if (selb_fn(j) == f + 1u || (rec_bk() && recb_fn(j) == f + 1u))
-            return 1;
-#if LB_BK4
-    for (j = 0; j < 13u; j++)
-        if (b4_fn(j) == f + 1u)
-            return 1;
-#endif
 #if LB_MYK
     if (my_has(f))
         return 1;
@@ -1989,6 +1991,7 @@ static struct {
     uint8_t roll, back, hits, moved, dirty;   /* heard in silence: the kick on it + 1, 0 none; the one to come back to; its
                                           * hits so far; other kicks than that one; set_dirty before */
     int8_t z;                            /* (THIS KICK: which way it came to 0) */
+    uint16_t tx;                         /* (ui/kick.c kv_tx: the KICK's picture's tempo; here, where a hole was) */
 } ag;
 static volatile uint8_t ag_gen, ag_want, ag_hush, ag_at;   /* the kick's state, one on at each change; hear it; its bus
                                           * silent (1 the kicks heard in silence, 2 until the next hit); the kick's gain at
@@ -3435,15 +3438,23 @@ static int set_save(void)                /* (the settings; the break in them, an
     }
     return r;
 }
+static uint8_t drop_kick_back;           /* (track.c, main.c: + 1, the kick there was before a build's own; 0 none) */
+static void kick_mem_go(uint32_t n);     /* (kick.c) */
+static int chs_held(void);               /* (ui/main.c: CHAOS on only while its key is down) */
 static int store_all(void)               /* SAVE: the settings, the patterns (the group in RAM too), the steps: 1 done */
 {
-#if LB_KM2
     int r;
-#endif
+    uint8_t bk, cs = kx2.ch_sw;
     if (wiped || bu_held)                /* (LOAF BREAKER, 0.263: WIPE MEMORY done: nothing saved until a restart) */
         return 0;
     lu_all_stop();                       /* (18 Dec 2026: KICK › MORE › LEVEL's MATCH ALL going on: stopped, its kick
                                           * back, the one saved) */
+    bk = drop_kick_back ? set.kslot : 255u;
+    if (bk < 255u)                       /* (28 Dec 2026: in a build that has a kick of its own: the player's back in hand to be saved, as `sc_b0` the
+                                          * break, then the build's again; the engine hears of neither, apply_flush comes after) */
+        kick_mem_go(drop_kick_back - 1u);
+    if (chs_held())                      /* (28 Dec 2026: CHAOS on for as long as CHS, LATCH OFF, is down came back by itself at power-on) */
+        kx2.ch_sw = CH_SW | 1u;
     un_fix();                            /* (a bank of the player's half written: the numbers saved are this one's) */
     dm_put(steps.dm[drop_sel()]);        /* (0.9.58: the drop selected, as set, into its memory) */
     if (set2.ltok[0] < 0x10u) {          /* (3 Dec 2026, issue #6: LOAF BREAKER's mark, made once, then the same) */
@@ -3462,16 +3473,26 @@ static int store_all(void)               /* SAVE: the settings, the patterns (th
     r = set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
         plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save();
     dx_all = 0u;
-    return r &&
+    r = r &&
 #else
-    return set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
-           plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
+    r = set_save() && plat_store_save(OBJ_PAT, &pats, sizeof pats) == 0 &&
+        plat_store_save(OBJ_STEP, &steps, sizeof steps) == 0 && grp_save() && park_save() &&
 #endif
-           (sw_put(), un_put(), klab_save() == 0) &&
-           km2_save() == 0 &&            /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
-           (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
-           (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
+        (sw_put(), un_put(), klab_save() == 0) &&
+        km2_save() == 0 &&               /* (KICK 11..20, 0.9.2; 0.9.85 the motions after them) */
+        (kfx_put(set.kslot), kfxm_save() == 0) &&   /* (each kick's FX, 0.9.26) */
+        (wk_store(), kx2_save() == 0);   /* (each kick's TOK and TAIL GATE, 0.9.45; each
                                           * break's white keys, 0.9.71) */
+    kx2.ch_sw = cs;
+    if (bk < 255u)
+        kick_mem_go(bk);
+    return r;
+}
+static int save_now(void)                /* (SAVE, AUTO SAVE, the Studio's: store_all; 28 Dec 2026: refused, SAVE stays lit and AUTO SAVE tries again) */
+{
+    int r = store_all();
+    set_dirty = !(r || wiped);
+    return r;
 }
 /* LOAF BREAKER (24 Nov 2026): fm1-base's backup and restore (app.h APP_BACKUP_*; the VST sends and fetches through it) */
 static int playing_now(void);          /* (seq.c) */
@@ -3485,7 +3506,7 @@ int app_backup_playing(void)             /* (a backup or a restore asked: playin
     lu_free_bu();                        /* (18 Dec 2026: a restore's scratch, not LEVEL's measure's) */
     return 0;
 }
-void app_backup_flush(void) { store_all(); }   /* (stopped: everything as it is now, saved first) */
+void app_backup_flush(void) { (void)save_now(); }   /* (stopped: everything as it is now, saved first) */
 void app_backup_hold(int on) { bu_held = (uint8_t)(on != 0); }
 void app_backup_restored(void) { plat_restart(); }   /* (everything read again, as at power-on) */
 /* LOAF BREAKER: the kick memory k's knobs from the ones playing (kx_put), the ones playing from k's (kx_get); kx_all:
@@ -3733,6 +3754,8 @@ static volatile uint32_t kscope_hit;
 static volatile uint8_t drum_mute;       /* LOAF BREAKER (0.9.96, FLEXOR): the KDR KSN KHH KCP keys' switches, a bit a drum
                                           * (1u << PV_SNARE, PV_HAT, PV_CLAP): its hits quiet, the sequencer's, the MIDI
                                           * notes' and the KCK..CLP keys' alike; kept with SAVE since 2 Dec 2026 (set2.sw) */
+static uint8_t drum_lat, drum_was, drum_dn;   /* (28 Dec 2026: drum_mute is what is out; of it, what the switches keep out, the rest a key down with LATCH OFF, a bit
+                                          * a key in drum_dn (ovl.c drum_out); drum_was: the switches before the last press) */
 /* (0.9.85, FLEXOR, from issue #5: "mute the entire drum section"): KIL's K2 MUTES, what it quiets: KICKS (0: as before,
  * older saves), DRUMS (snare, hat, clap), ALL; set.half_mt_off bits 6-7 (3 read as KICKS) */
 enum { KIL_KICKS, KIL_DRUMS, KIL_ALL };
@@ -3866,7 +3889,7 @@ static void sw_put(void)
     uint8_t x = (uint8_t)(kick_x2 & 7u & ~(set.half_mt_off >> 3 & 7u));   /* (half_mt_off bits 3-5: X2 X4 TRI's LATCH OFF) */
     set2.sw[0] = (uint8_t)(SW_TAG | (kick_hold && set.half_mt_off & 4u ? 1u : 0u) | (kbrk_hold && kb_latch() ? 2u : 0u) |
                            (uint32_t)x << 2);
-    set2.sw[1] = drum_mute;
+    set2.sw[1] = drum_lat;               /* (28 Dec 2026: what a key held keeps out stayed out for good after a power-on) */
     set2.pl_off = (uint8_t)((set2.pl_off & ~2u) | (pl_in() == PL_THEBREAK ? 2u : 0u));
 }
 static void sw_get(void)                 /* (at power-on, set2 read) */
@@ -3876,7 +3899,7 @@ static void sw_get(void)                 /* (at power-on, set2 read) */
     kick_hold = (uint8_t)(set2.sw[0] & 1u);
     kbrk_hold = (uint8_t)(set2.sw[0] >> 1 & 1u);
     kick_x2 = (uint8_t)(set2.sw[0] >> 2 & 7u);
-    drum_mute = set2.sw[1];
+    drum_mute = drum_lat = set2.sw[1];
 }
 #define LIM_LA 64u                       /* LOAF BREAKER: the output limiter's look-ahead, samples (1.5 ms) */
 static inline __attribute__((always_inline)) float lim_soft(float x)   /* over 0.95: rounded off, never reaching 1
@@ -4626,7 +4649,7 @@ static void un_load(void)                /* (a power-on, a restore: what the sav
             for (i = 0; i < n_user && d + i < WK_NB; i++)
                 un_swap(d + i - 1u, d + i);
         set2.un_base = (uint8_t)own_at();
-        drum_mute = 0u;                  /* (and it had no drums: their switch, off since before, on: no key of the layers there to do it) */
+        drum_mute = drum_lat = 0u;       /* (and it had no drums: their switch, off since before, on: no key of the layers there to do it) */
     }
 #endif
     if (set.brk >= n_breaks) {           /* (the break it was on gone: the first, with its own keys) */
@@ -4645,7 +4668,7 @@ static const char *break_name(uint32_t i)
     for (k = 0; k < 12u; k++)
         t[k] = s ? s->name[k] : 0;
     t[12] = 0;
-    return s ? t : brk0.name;
+    return s ? t : LB_BHIT && i >= n_breaks ? "GONE" : brk0.name;   /* (GONE, 28 Dec 2026: a SNARE's or a HAT's own, deleted from the site) */
 }
 
 /* (1 Dec 2026, FLEXOR: "un système d'ordre afin de pouvoir les mettre et les ranger comme on le souhaite ... mieux régler
@@ -6038,7 +6061,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     else if (sw_g[0] == 1.0f)
         sw_alone = 0u;
     dr_dry = sw_alone;
-    brk_fx_line_lend(keep_on());
+    brk_fx_line_lend(keep_on(), !kp_off);
 #endif
          /* the kick apart from the chain (as the ARP's THRU BREAK or KICK was) */
     dr_dry |= mbo != 0u;
@@ -6297,7 +6320,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 if (!MS_NOCHAIN && !MS_NOLAND && ch_dm)               /* (a chain: the drop on its step, the loop's end no matter) */
                     lend = (uint16_t)(ab + 1u) == ch_dt;
                 if (!idx[k])
-                    pat_cycle++;
+                    pat_cycle = brk_play_n() ? pat_cycle + 1u : 0u;   /* (28 Dec 2026: PLAY, HOME + PLAY: the first of the two, 1:2 is heard) */
                 if (build_wait && s == 0u && build_bars && (!MS_NOCHAIN && !MS_NOLAND && ch_dm ? (uint16_t)(ab + 16u * build_bars) == ch_dt
                                                                   : (lpos + 16u * build_bars) % lp == 0u)) {   /* the build
                                           * asked for: from the bar that makes it end with the loop */

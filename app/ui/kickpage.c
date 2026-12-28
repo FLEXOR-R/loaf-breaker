@@ -539,6 +539,11 @@ static const char *kp_wait(uint32_t p, uint32_t k)
                 return 0;
         return nh(NH_NOTE);
     }
+    /* (28 Dec 2026) REV BASS's swell is in the kick's own voice: in CLEAN it falls as the SUB does: nothing of it with a SUB over (-40 dB) by two
+     * thirds of the beat, HOLD's 5 ms a step in it. A longer one still masks some of it: heard */
+    if (a == K_(20, 2) && klab.cur.mode == KTM_CLEAN &&
+        (kick_decay_ms(KL_SUB, set.kick.l[KL_SUB].decay) + (float)(set.ksyn[KS_HOLD] * 5)) * (float)set.tempo_x10 < 400000.0f)
+        return nh(NH_RBTAIL);
     if (ld_at(p, a)) {
         if (p == KD_DRIVE)
             return 0;

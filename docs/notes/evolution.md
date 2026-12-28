@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 35** (28 Dec 2026): BRK+DRUMS beside BREAK and KICK, both editions (drums.md); seven held keys leave the waveform in the BLACK (keys.md); the bug hunt since 1.0.1 merged (kl2/bugs, 85 repairs, a test each: custom.md,
+  kick-keys.md, seq-song.md and the others; the players' ones in docs/NEXT.md).
 - **VERSION 34** (28 Dec 2026): MY KEYS in the public version, an option of GLO › SETUP, OFF to start; TRICKS out of the BLACK (custom.md, first entries); in the BLACK, a white key held on
   EFFECTS and EFFECTS 2 has its effect's picture (keys.md), and KIL quiets the white keys' kick rhythms (kick-keys.md).
 - **1.0.0** (26 Dec 2026): VERSION 21's firmware, released on FLEXOR's "publie" (publishing.md, first entry).

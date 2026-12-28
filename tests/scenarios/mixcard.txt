@@ -1,0 +1,24 @@
+# SEL'S CARD ON BRK SEQ'S MIX ROW (28 Dec 2026; app/ui/main.c sel_own): REC clears the whole pattern there, and the card says PATTERN; on a lane's row, ROW
+#   app/build/host/loaf-breaker_host tests/scenarios/mixcard.txt app/build/scenarios
+wait 4500
+go BRK_SEQ
+wait 300
+texts
+tap SEL
+wait 700
+expect_text CLEAR THIS
+expect_text ROW
+shot mixcard_row.png
+tap SEL
+wait 700
+turn ALGO -1 10
+wait 200
+expect plrow 20
+texts
+tap SEL
+wait 700
+expect_text CLEAR THIS
+expect_no_text ROW
+shot mixcard_mix.png
+tap SEL
+wait 300

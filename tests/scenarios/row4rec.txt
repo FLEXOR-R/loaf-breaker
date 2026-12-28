@@ -1,0 +1,77 @@
+# THE FOURTH ROW WITH REC FIRST RECORDS NOTHING (28 Dec 2026; app/ui/main.c input): SETUP's REC MODE on RECORD, where a press of REC records at once: SEL comes, the record is as it was; one
+# that ran goes on. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/row4rec.txt app/build/scenarios
+master 4096
+wait 4200
+recmode 0
+expect recmode 0
+bkput B1 HLF
+tap PLAY
+wait 400
+press REC
+wait 100
+expect recording 1
+press SEL
+wait 60
+expect recording 0
+key b0 down
+wait 200
+expect pads 32
+key b0 up
+wait 60
+release SEL
+wait 60
+release REC
+wait 600
+expect recording 0
+expect sel_lock 0
+# REC alone, as ever
+tap REC
+wait 100
+expect recording 1
+# it runs: the row leaves it running
+press REC
+wait 100
+expect recording 0
+press SEL
+wait 60
+expect recording 1
+release SEL
+wait 60
+release REC
+wait 100
+expect recording 1
+tap REC
+wait 100
+expect recording 0
+# SEL first
+press SEL
+wait 100
+press REC
+wait 60
+expect recording 0
+release REC
+wait 60
+release SEL
+wait 600
+expect recording 0
+# SEL locked: a press of REC frees it and records nothing (HOLD SEL); SEL under it then: still nothing, on or off
+tap REC
+wait 600
+expect recording 1
+tap SEL
+wait 100
+tap SEL
+wait 100
+expect sel_lock 1
+press REC
+wait 100
+expect recording 1
+press SEL
+wait 100
+expect recording 1
+release SEL
+wait 60
+release REC
+wait 600
+expect recording 1

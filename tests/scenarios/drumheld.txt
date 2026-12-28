@@ -1,0 +1,54 @@
+# #98 (28 Dec 2026, both editions): KDR, KSN with K1 LATCH OFF (the drums out only while the key is down): SAVE pressed with the key down, then a power-on:
+# the drums play. They were out for good, no key held. Latched on again, SAVE keeps them out as before.
+master 4096
+wait 4500
+bkput 1 KDR
+bkput 2 KSN
+key b0 down
+wait 60
+turn K1 -1
+wait 60
+key b0 up
+wait 200
+key b1 down
+wait 60
+turn K1 -1
+wait 60
+key b1 up
+wait 200
+expect dmute 0
+key b0 down
+wait 100
+expect dmute 7
+tap SAVE
+wait 300
+key b0 up
+wait 200
+expect dmute 0
+reboot
+wait 4500
+expect dmute 0
+key b1 down
+wait 100
+expect dmute 1
+tap SAVE
+wait 300
+key b1 up
+wait 200
+reboot
+wait 4500
+expect dmute 0
+# LATCH turned on with the key down: out, and kept
+key b1 down
+wait 60
+turn K1 1
+wait 60
+expect dmute 1
+tap SAVE
+wait 300
+key b1 up
+wait 200
+expect dmute 1
+reboot
+wait 4500
+expect dmute 1

@@ -1,0 +1,58 @@
+# TWO ARP KEYS, TWO NTE KEYS (28 Dec 2026; app/ui/pads.c bk_down): one held, the other tapped over it: K1-K4 are the one still held's again; they turned the one let go,
+# unheard. Nothing held: the one touched last (ARP, EFFECTS writes to it). Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/twoheld.txt app/build/scenarios
+master 4096
+wait 4500
+bkput 4 ARP
+bkput 9 ARP
+arpfx 4 CHOP
+arpfx 9 GATE
+tap PLAY
+wait 500
+key b3 down
+wait 200
+hcard K1 EFFECT=CHOP
+key b8 down
+wait 100
+hcard K1 EFFECT=GATE
+key b8 up
+wait 200
+expect arp_bits 128
+hcard K1 EFFECT=CHOP
+turn K1 1
+wait 60
+expect arp_bits 256
+key b3 up
+wait 100
+# the other's own is as it was
+key b8 down
+wait 60
+hcard K1 EFFECT=GATE
+key b8 up
+wait 100
+bkput 4 NTE
+bkput 9 NTE
+key b8 down
+wait 60
+turn K1 -5
+wait 60
+key b8 up
+key b3 down
+wait 100
+hcard K1 NOTE=+12_ST
+key b8 down
+wait 100
+hcard K1 NOTE=+7_ST
+key b8 up
+wait 200
+expect ntcur 3
+hcard K1 NOTE=+12_ST
+turn K1 1
+wait 60
+hcard K1 NOTE=+13_ST
+key b3 up
+wait 60
+key b8 down
+wait 60
+hcard K1 NOTE=+7_ST
+key b8 up

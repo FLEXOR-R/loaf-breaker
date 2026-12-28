@@ -78,7 +78,7 @@ static const char *ov_why(uint32_t e)    /* effect e, just pressed, does nothing
 {
     uint32_t r = arp_route(e);
     if (!ov_amt(e) && !(OVL_AT0 >> e & 1u))
-        return WY_ARP2;
+        return WY_ARP0;
     if (r == 2u)
         return kick_hold && kil_what() != KIL_DRUMS ? WY_KIL : e == OV_FOLLOW ? 0 : no_kick_why();   /* (FOLLOW: the break's own, whatever the pattern has) */
     return r == TK_BRK && kbrk_hold ? WY_KBR : 0;
@@ -153,7 +153,8 @@ static uint32_t ov_e(uint32_t p)
 #endif
 static void ov_hand(uint32_t e)
 {
-    arpk_set_fx(arpk_focus(), e);        /* (0.9.45: the ARP key touched last plays it) */
+    if (!(arp_lat >> arpk_focus() & 1u))
+        arpk_set_fx(arpk_focus(), e);    /* (0.9.45: the ARP key touched last plays it; 28 Dec 2026: latched, it goes on with its own) */
     ovl_last_put(e);
     dirty();
 }
@@ -226,13 +227,33 @@ static uint32_t ov_lit(const brk_status_t *st) { (void)st; return ovl_held | ovl
 /* ARP, KEYS (24 Dec 2026: one tab for the three pages of before, its parts): what each black key does alone (PLAIN), with SEL (SEL +) and with REC
  * (REC +). Its bytes, 0.9.138's: the plain ones set.bkeys.bk[2..12] (1 + them here), SEL's kx2.selk, REC's rl_at, OCT-'s and OCT+'s set2.oct; a
  * 0 on SEL + and REC +: the key's own */
-static void bk_release_all(void)         /* (the layout changes: whatever a key had on lets go) */
+static uint32_t drum_bits(uint32_t d) { return d ? KDR_BIT[d - 1u] : KDR_ALL; }   /* (KDR KSN KHH KCP, 0 to 3) */
+static void drum_out(void)               /* (28 Dec 2026: out: what the switches say, and what the keys down with LATCH OFF hold) */
+{
+    uint32_t d, m = drum_lat;
+    for (d = 0; d < 4u; d++)
+        if (drum_dn >> d & 1u)
+            m |= drum_bits(d);
+    drum_mute = (uint8_t)m;
+}
+static void drum_reach(void)             /* (28 Dec 2026: a drum switched off that no key switches any more, LATCH OFF or no key: it stayed out for good, on SAVE too) */
+{
+    uint32_t d, m = 0u;
+    for (d = 0; d < 4u; d++)
+        if (!KDR_LAT_OFF(d) && bk_has(BKF_KDR + d))
+            m |= drum_bits(d);
+    drum_lat &= (uint8_t)m;
+}
+static void bk_release_all(void)         /* (the layout has changed: whatever a key had on lets go) */
 {
     uint32_t i;
+    drum_dn = 0u;
+    drum_reach();
+    kbrk_hold = 0u;
     for (i = 0; i < BRK_NPADS; i++)
         brk_pad((int)i, 0);
     roll_held = 0xFFu;
-    roll_sel = 0u;
+    roll_dn = 0u;
     kroll = droll = 0u;
     half_lat = 0u;
     pad_latched = 0u;
@@ -370,7 +391,6 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     uint8_t *w = kx2.px_rsv;
     if (n == bk_preset())
         return;
-    bk_release_all();
     if (n != BKP_CUSTOM) {
         if (w[0] != FLAY_PTAG && w[0] != FLAY_PTAG + 1u)
             w[1] = (uint8_t)(O2_KEEP(O2_YOURS, arpk_fx(FLAY_KA)) | O2_KEEP(O2_YOURS + 1u, arpk_fx(FLAY_KB)) << 4);
@@ -387,6 +407,7 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     set.bkeys.bk[1] = (uint8_t)n;
     flexor_lay_fix(1);
     lay_fx(n);
+    bk_release_all();
     dirty();
 }
 static void bk_custom_of(void)           /* a ready layout edited: YOURS from here, its copy (0.9.78: FLEXOR LAYOUT's three layers) */
@@ -498,10 +519,10 @@ static void bk_box(int32_t x, int32_t y, int32_t h, uint32_t f, uint32_t j, uint
 }
 static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p does v */
 {
-    bk_release_all();
     if (j < 11u && (!p || ((!LB_BK4 || p < 3u) && ky_all3())))
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
+    bk_release_all();
     dirty();
 }
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */

@@ -395,10 +395,10 @@ VNL's record. A key with nothing to show leaves the page as it is. R8 R16 R32 ha
 | REV | Reverse | K1 SPEED · K4 LATCH |
 | FRZ | Freeze: the slice playing loops | K1 LENGTH · K2 PITCH · K4 LATCH |
 | HLF | Half speed; let go, it is back on the beat | K1 SPEED · K2 pitch kept or dropped · K4 LATCH |
-| VNL | VINYL BREAK: the record stops, then spins back up | K1 THRU: the break, the kick, both · K2 LATCH · K3 STOP · K4 SPIN UP |
+| VNL | VINYL BREAK: the record stops, then spins back up | K1 THRU: BREAK, BRK+DRUMS, KICK+DRUMS, ALL · K2 LATCH · K3 STOP · K4 SPIN UP |
 | GAT | Chops the break in time | K1 RATE · K2 LENGTH · K4 LATCH |
 | RND | Slices at random | K1 AMOUNT · K2 PITCH, random too · K4 LATCH |
-| FLT | Sweeps the filter | K1 TARGET: left the lows, right the highs · K2 RESO · K3 SPEED · K4 THRU |
+| FLT | Sweeps the filter | K1 TARGET: left the lows, right the highs · K2 RESO · K3 SPEED · K4 THRU: BREAK, BRK+DRUMS, DRUMS, ALL |
 | DUB | Throws the break into an echo, its tail ringing on | K1 TIME · K2 FEEDBACK · K3 TONE · K4 MIX |
 | KBR | KILL BREAK: the break out, the kick and the drums on | K1 MODE: FADE, CUT, BAR END, END FADE · K2 its time or echo · K3 REVERB · K4 LATCH |
 | ARP | One of ARP's sixteen effects (§6); several ARP keys, each its own | K1 EFFECT · K2 AMOUNT · K3 RATE or SWEEP · K4 LATCH |
@@ -410,8 +410,8 @@ VNL's record. A key with nothing to show leaves the page as it is. R8 R16 R32 ha
 | BTM | BREAK TIME: NORMAL, or back to the last one | K1 BREAK TIME |
 | BMX | BRK MIX off and on (§11) | K1 KICK · K2 SNARE · K3 HAT · K4 WHEN |
 
-**LATCH ON**: a press turns the key on, the next one off. LATCH OFF: on while you hold it (X2, X4, TRI as new). R8 R16 R32 roll the break, the kick, or
-both: ARP › KEYS, K4 on one of them.
+**LATCH ON**: a press turns the key on, the next one off. LATCH OFF: on while you hold it (X2, X4, TRI as new). R8 R16 R32 roll the break, the drums with
+it (BRK+DRUMS), the kick, or all: ARP › KEYS, K4 on one of them. The drums rolled are those of the step you press on, or the last you heard.
 
 ### On the kick
 
@@ -448,13 +448,13 @@ one each (K1 LATCH); the pattern stays as it is.
 ![ARP, EFFECTS: a tile a white key, RING on the break, JET on the kick](img/arp.png "EFFECTS")
 
 **Sixteen effects under the sixteen white keys**, on while you hold them, any together: DIVE, RISE, RADIO, CRUSH, LO-FI, DIST,
-RING, CHOP, GATE, DUCK, PAN, BOOM, JET, OCTAVE, SMASH, LOW CUT. OCTAVE plays an octave lower at the same speed (it TAKES the BREAK to
-start), SMASH squashes it all up, LOW CUT takes the lows out until you let go. (The kick's X2, X4, TRI are black keys: KEYS, below.)
+RING, CHOP, GATE, DUCK, PAN, BOOM, JET, OCTAVE, SMASH, LOW CUT. OCTAVE plays an octave lower at the same speed (it TAKES
+BRK+DRUMS to start), SMASH squashes it all up, LOW CUT takes the lows out until you let go. (The kick's X2, X4, TRI are black keys: KEYS, below.)
 
 | Knob | The effect you touched last |
 | --- | --- |
 | K1 AMOUNT | How much |
-| K2 TAKES | What goes through it: the BREAK (and the drums), the KICK, ALL |
+| K2 TAKES | What goes through it: the BREAK alone, BRK+DRUMS (the break, the snare, the hat, the clap), the KICK, ALL |
 | K3 RATE, SWEEP | The speed of CHOP, GATE and PAN; how far DIVE and RISE go |
 | K4 LATCH | ON: a key switches its effect on and off. RISE has RETURN there: how it comes back down |
 
@@ -534,7 +534,7 @@ the rows, a bar at a time, round. **The white keys are the row's sixteen steps**
   while it plays, the bar in sight is whichever is playing: all of them are written, until you stop for eight seconds. That is PATTERN's
   way, where one bar is in sight; on an instrument's own tab each line is written by itself.
 - **Hold a step**, or several, and K1–K4 are theirs: the KICK's NOTE (−8 to +7), the HAT's OPEN; ROLL, two, three or four taps;
-  CHANCE, or one loop in two; NUDGE, late by a hair. Turned on an empty step, it comes on.
+  CHANCE, or 1:2, one time in two (four bars with it, then four without; PLAY begins with it, 2:2 the other way round); NUDGE, late by a hair. Turned on an empty step, it comes on.
 
 ### KICK, SNARE, HAT, CLAP, BREAK
 
@@ -742,7 +742,7 @@ turning the first turns it on.
 | SUB | LEVEL | PITCH | DECAY, how long the low end lasts | TONE, or its COLOUR |
 | PITCH | DROP: how high it falls from | TIME: how slowly | NOTE: FREE, or on a note | TUNE, the whole kick |
 | SHAPE | SHAPE: a sine, to a square | HOLD: full before it falls, the long gabber "bwoom" | ASYM: warmer | |
-| BASS | RUMBLE under the kick | LENGTH | REV BASS between the kicks | START |
+| BASS | RUMBLE under the kick | LENGTH | REV BASS between the kicks (not heard with TAIL on CLEAN and a short SUB: the header says it) | START |
 | GRIT | LEVEL | PITCH | DECAY | TONE |
 
 With a HIT or a PUNCH other than the plain ones, those two parts have its own knobs: DEPTH, HEIGHT, TIME for a PUNCH; LENGTH and

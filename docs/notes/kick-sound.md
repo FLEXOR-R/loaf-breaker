@@ -2,6 +2,18 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **FAULTS OF THE KICK REPAIRED** (28 Dec 2026, branch kl2/bugs, from the hunt of 27 Dec; measured in the simulator and in the engine's tests, heard on no FM-1). 1,500 random kicks without STACK (rolls,
+  GLIDE, the vinyl, every TAIL mode) are the same samples as before, in both builds.
+  - *STACK, a tail still sounding at the next kick* (both editions): it was cut in one sample at every hit, its fade (`declick`) being in the kick's own voice, which waits for the hand-over at 0. What was heard
+    as the kick is struck (the last sample of the two together, SOLO too) now fades out over both: kick.c `st_hit`, `st_dc`. Only a STACK kick whose tail reaches the next one changes, in its first 10 ms.
+  - *STACK, TAIL's END before CROSS* (both): the attack was cut dead with the kick; it goes on to the end of its FADE (kick_render's silence waits for `kv2.last`). Such a kick lasts as long as its attack does.
+  - *REV BASS, no kick on the next beat* (both): what the DISTO or the SUB SPLIT made of the swell's last samples was cut (0.7 to 1.0 on eight of the twelve built-ins); down in one block, as MOTEUR 2's offsets.
+  - *REV BASS on a TAIL in CLEAN* (both): the swell is in the kick's voice, so CLEAN's fall (the SUB's) is on it. With a SUB over by two thirds of the beat nothing of it is left: the header says NOT HEARD: TAIL IS
+    CLEAN (kickpage.c kp_wait; scenario revtail). With a longer one it is under the SUB, a change of tone rather than a swell. **To ask FLEXOR**: to let the swell through CLEAN (its level where it is over the
+    SUB's, tried: 0.47 to 0.78, as in CLASSIC) changes any saved kick in CLEAN that has REV BASS up; a mark set by the hand that turns it (as KICK_FIX_CSUB) would spare them. CHOP and END cut the swell too, and say nothing.
+  - *CRACK under a VINYL BREAK* (BLACK, LB_KM3): the snare that goes into the kick's drive was whatever the stack held; it is the snare again, as the public engine's.
+  - *SYSTEM's figures* (BLACK): VOICE could weigh 47 too much, `ft` never set for a SUB that isn't SAW, DEEP or REESE.
+  - Tests: test_hits.c (test_revbass_end, test_stack_end, test_stack_hit), test_second.c (CRACK and the vinyl, SYSTEM's figures, a value put in the stack first).
 - **THE EQs AND THE THIRD ROUND TOGETHER: VERSION 33** (28 Dec 2026, the CUSTOM BLACK's alone; the next two entries). FLEXOR: "Ok c'est bon pour moi mets dans la custom on va tester, j'ai validé les kicks aussi": the five of the EQs and the six of the third round
   kept, of SLAM: "C'est très bien ça fait frenchcore (pas loin style préféré mais stylé)": frenchcore is near their taste, not at its middle. The two together: 575,412 B (6,152 free), SRAM 9,640 free. The heaviest tried, a roll at 230 BPM with every band of both EQs in use, 3+3+2 or
   SWELL, RIPS or TORN, three kicks: 535k to 585k a block of 747k, 270 to 344 host instructions a sample over the same kicks without; four held effects over it (some 157k on an earlier kick) come near the guard: effects may go a little sooner there.

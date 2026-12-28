@@ -1,0 +1,63 @@
+# A WHITE KEY HELD FROM ANOTHER PAGE STAYS THAT PAGE'S ON KICKS (28 Dec 2026; app/ui/kkeys.c kick_keys_poll): no rhythm starts by itself, key 16's knobs don't come up, its REPEAT neither
+#   app/build/host/loaf-breaker_host tests/scenarios/heldkicks.txt app/build/scenarios
+master 4096
+wait 4200
+go KICKS
+wait 200
+tap PLAY
+wait 400
+# (key 16: REPEAT 1/4)
+key w15 down
+wait 200
+expect k16dn 1
+hcard K1 TIMING
+turn K2 1
+wait 60
+key w15 up
+wait 100
+key w2 down
+wait 100
+expect krhy >0
+key w2 up
+wait 100
+expect krhy 0
+go ARP
+wait 200
+key w2 down
+wait 200
+expect ovl_on >0
+go KICKS
+wait 200
+expect ovl_on >0
+expect krhy 0
+# another pressed there with it: its rhythm, and it alone
+key w4 down
+wait 100
+expect krhy >0
+key w4 up
+wait 100
+expect krhy 0
+key w2 up
+wait 100
+expect ovl_on 0
+go ARP
+wait 200
+key w15 down
+wait 200
+go KICKS
+wait 300
+expect k16dn 0
+hcard K1 -
+key w15 up
+wait 100
+# pressed on KICKS, stopped, then PLAY: held, its rhythm begins as ever
+tap PLAY
+wait 300
+key w2 down
+wait 100
+tap PLAY
+wait 300
+expect krhy >0
+key w2 up
+wait 100
+expect krhy 0

@@ -1,0 +1,51 @@
+# REC + PRESETS AFTER A RESET (28 Dec 2026; app/ui/global.c pl_load): a ready pattern tried over BP1 with REC + PRESETS, RESET EVERYTHING, then REC + PRESETS on the empty BP1 all the way left: AS IT WAS is empty, not the hits of before the reset
+#   app/build/host/loaf-breaker_host tests/scenarios/loadreset.txt app/build/scenarios
+wait 4200
+go BRK_SEQ
+wait 300
+turnto PRESET AMEN
+wait 200
+press SEL
+wait 50
+tap ARP
+wait 50
+release SEL
+wait 200
+expect ppat 0
+expect plk 32007
+recmode 1
+press REC
+wait 50
+turn PRESET 3 10
+release REC
+wait 200
+go RESET
+wait 300
+turn K1 20 10
+turn K4 5 10
+wait 200
+tap GLO
+wait 4400
+wait 5000
+tap PLAY
+wait 300
+expect playing 0
+go BRK_SEQ
+wait 300
+turnto PRESET BP1
+wait 200
+expect ppat 0
+expect plk 32000
+recmode 1
+press REC
+wait 50
+turn PRESET -10 10
+wait 60
+# must be empty: it was, just before
+expect plk 32000
+turn PRESET 1 10
+wait 60
+# the first ready one: SPEEDCORE
+expect_msg SPEEDCORE / BP1
+release REC
+wait 100

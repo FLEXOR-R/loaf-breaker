@@ -182,7 +182,8 @@ static void reset_do(uint32_t w)
     } else if (w == RST_KEYS) {          /* ARP's pages, the white keys, HOME K4, the screen and the lights */
         uint8_t *b = set.bkeys.bk, h = b[BK_BHALF], q = b[BK_BROLL];
         bk_release_all();                /* (what a key had latched lets go: it may have no key any more) */
-        drum_mute = kbrk_hold = 0u;
+        rec_layer_off();                 /* (28 Dec 2026: REC locked: REC MODE may be RECORD again, REC frees nothing then) */
+        drum_lat = 0u;
         ovl_latched = 0u;
         def_keys();
         b[BK_BHALF] = h;                 /* (BREAK TIME, a drop's break: among the keys' bytes, not theirs) */
@@ -271,22 +272,22 @@ static void reset_all(void)
     uint8_t ble_was_off = set.ble_off;
     if (playing_now())
         transport(0, 0);                 /* (stopped first: a save stops the sound) */
+    ovl_latched = 0u;                    /* (28 Dec 2026: EFFECTS' too, told to the engine by the next line) */
     bk_release_all();                    /* (22 Dec 2026: whatever a black key had latched lets go: X2, X4 or TRI left on, its
                                           * key gone with the layout, kept the kicks doubled, and the save made here keeps
                                           * it over a power-off) */
-    drum_mute = 0u;                      /* (KDR KSN KHH KCP: the drums back) */
+    rec_layer_off();                     /* (as KEYS AND KNOBS) */
+    drum_lat = 0u;                       /* (KDR KSN KHH KCP: the drums back) */
     settings_defaults();
     wk_fill();                           /* (0.9.71: every break's white keys as they start) */
     memset(kx2.sp, 0, sizeof kx2.sp);   /* (0.9.71: no split on any break) */
     memset(kx2.chaos, 0, sizeof kx2.chaos);   /* (0.9.75: CHAOS off) */
 #if LB_MYK
-    my_clear();
+    my_clear();                          /* (first: a key held lets go of what it was, not of what it starts as) */
 #endif
-#if LB_BK4
-    memset(kfxm.bk4, 0, sizeof kfxm.bk4);
-#endif
-    memset(kfxm.bchn, 0, sizeof kfxm.bchn);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults) */
-    memset(kfxm.spg, 0, KFXM_WV - KFXM_SPL);   /* (15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
+    memset(kfxm.sck, 0, sizeof kfxm - offsetof(kfxm_t, sck));   /* (28 Dec 2026: each pattern's own KICK and BREAK, the chains' THEN: they outlived it; to its
+                                          * end: the CUSTOM BLACK's fourth row, EFFECTS 2's K3) */
+    memset(kfxm.bchn, 0, KFXM_WV - KFXM_OLD);   /* (8 Dec 2026: no BRK CHAIN; CHAIN's in set2, set2_defaults; 15 Dec 2026: every break's DISPO, GRID, B LEVEL and CHANGE CUT, as
                                           * an older kfxm reads; they outlived RESET ALL with the split off) */
     ch_run = ch_pend = bch_run = bch_pend = -1;
     kx2.ch_sw = CH_SW;                   /* (0.9.76: the CHS key's switch on) */
@@ -305,9 +306,8 @@ static void reset_all(void)
     selk_clear();                        /* (0.9.49: no SEL layer) */
     memset(kx2.rsv, 0, sizeof kx2.rsv);  /* (HOME's K4 SUB DECAY, KILL BREAK as it starts, no REC layer, KICK KEYS' key 16 plain; 24 Dec
                                           * 2026: whole, FLEXOR LAYOUT's mark with them: its own again below) */
-    kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = 0u;   /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
+    kx2.kkb_tag = kx2.kkb_sel = kx2.kkb_rsv[0] = undo_bn = 0u;   /* (28 Dec 2026: undo_bn: nothing SEL + SAVE could bring back from before) */ /* (24 Dec 2026: KICK KEYS REPLACE, on BASE, its four banks BASE again: kkb_fix) */
     kk_lat = kk_cn = 0u;                 /* (its LATCH off, no key in its CHAIN) */
-    kbrk_hold = 0u;
     kfx_all();                           /* (0.9.26: every kick's FX section as the defaults left it) */
     kmem_extras();                       /* (0.9.33: KICK 7 TERROR, KICK 8 SPINE, whole) */
     kx_all();                            /* (every kick's knobs as they start) */
@@ -341,8 +341,7 @@ static void reset_all(void)
     pat_apply();
     split_push();
     break_ask(set.brk);
-    (void)store_all();
-    set_dirty = 0u;
+    (void)save_now();                    /* (refused by the flash: still to save) */
     app_say("ALL CLEARED", "");
     ui.lobo_t = plat_ms() | 1u;          /* the lobotomy screen (app_frame) */
     draw_lobotomy();
@@ -610,6 +609,7 @@ static void rw_play(void)                /* a much played FM-1: legal values all
     kx2.kkb[1].m[2] ^= 0x0101u, kx2.kkb_sel = 2u;
     kx2.rsv[K16_RSV] = K16_TAG, kx2.rsv[K16_RSV + 1u] = 1u, kx2.rsv[K16_RSV + 2u] = 14u;
     kfxm.spg[1] = 0x5555u, kfxm.spd[0] = 2u, kfxm.spl[0] = 71u, kfxm.spc = 1u, kfxm.bchn[0][0] = 2u;
+    kfxm.sck[2] = 9u, kfxm.scb[2] = 3u, kfxm.cth[0] = 5u;
     for (k = 1; k < NPAT; k++) {
         pats.p[k].lane[LANE_KICK] = (uint16_t)(0x1111u << (k & 3u));
         pats.p[k].lane[LANE_SNARE] = 0x1010u;

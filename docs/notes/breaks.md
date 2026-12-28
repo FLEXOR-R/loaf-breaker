@@ -2,6 +2,11 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A BUILD'S ROLL AND A FINGER'S** (28 Dec 2026, both editions, in the simulator, #97): the engine has one bit a roll pad, and ENV › DROP's ROLLS (and STUTTER) used the same as R8 R16 R32: a key held past the drop went silent at the drop, one tapped in
+  the build stopped the build's roll until its next speed. pads.c `roll_put` alone sets it: on while the build holds that roll (`build_stut`) or a finger does with THRU not KICK (`roll_dn`). CONTROLLER clears `roll_dn` as it begins. Scenario buildtwo.
+  *Left*: the layout changed in the middle of a build (ARP › KEYS, RESET) still stops the build's roll until its next speed (`bk_release_all` lets every pad go).
+- **BREAK TIME DOUBLE and the knobs** (28 Dec 2026, everybody; in the simulator): `settings_apply` says BREAK TIME again at every turn, and `brk_half_time` dropped the 16th's second step each time: with DOUBLE a step of the break was lost and the break stood half a
+  16th behind from there (a break change came in late, 44 ms at the tempo measured). Dropped only as DOUBLE comes or goes now; the BLACK's DOUBLE effect keeps its steps the same way. test_engine (*double time, said again*).
 - **HOME › ROLLS, TRIED AND TAKEN OUT** (VERSION 11, 26 Dec 2026, FLEXOR's ask of the 25th: a roll on each white key, lit the other way round from KICKS; out in VERSION 12: "Tu peux aussi supprimer complètement le nouvel onglet Roles. Je l'ai essayé,
   il n'est pas pertinent, il ne rajoute pas grand-chose"). Not to propose again. Its code: git show d141767c. The repairs of the rolls made on its way stay (PLAY pressed with a roll key held).
 - **The built-in breaks' samples coded shorter, the same samples bit for bit** (26 Dec 2026, room for the live effects; in the simulator, not on an FM-1 yet): 3.1 bits a sample in the public
@@ -50,6 +55,8 @@
   `bord_step` (ALGORITHM's break_turn, DROP's DBRK_NEXT, SPLIT's B and split_b_of's default); none set or more than
   BORD_N 24 breaks (the VST's bank): the FM-1's own order. SysEx (zone 0) 0E ORDER read {1, n, set.brk, custom, the order,
   the names}, 0F ORDER written {n, the numbers} (n 0: as built; stopped only; klab_save at once): 7-13 are the Studio's.
+  (28 Dec 2026, both editions: the order alone goes into the object as it is saved, studio.c `bord_save`; the whole of it written from the RAM took the kicks' LABs, SYNTHs and trims not
+  saved with it, so a power-off gave the kick saved under those of another. No such object yet, or one from before the orders: a whole SAVE. Scenario orderkick)
   The site's BREAKS page: card 1's "The order on ALGORITHM", tiles dragged with pointer events (flip: the others slide
   aside), ‹ › for the keyboard, SAVE THE ORDER / BY TEMPO / AS BUILT. A real drag and drop since 2 Dec 2026 (FLEXOR: "vraiment avoir un
   effet drag & drop"): the tile taken follows the pointer (position fixed, the window's pointer events), a dashed place
@@ -245,6 +252,8 @@
   others): dsp brk.c voice_start_in: a start never cuts the louder voice still fading (a tapped roll's last repeat a sample
   before the step it ends on overwrote it at full: a click and 1 ms of nothing, ~2-4 % of short taps at 230 HALF);
   roll_begin / roll_catch: the roll owns its voice (no GATE, CUT or REST on it; a tape stop ended, bc_tape moved up);
+  (28 Dec 2026: FREEZE and HALF SPEED pressed end a tape stop too, `pads_changed`: the steps they hold back were what would have, so the break stayed silent till the key was let go; test_rolls)
+  (28 Dec 2026, everybody: PLAY with FREEZE or HALF SPEED on, held or latched, takes it as pressed now (brk_render): what it held had ended with the STOP and the break was silent till it was let go; test_rolls 5)
   swap_keep: a roll held across the gapless change caught again on the new break's first step. Everything else bit for
   bit (engine wavs, every CI scenario). Engine test tests/engine/test_rolls.c (run.sh). Not yet in VST-X's own engine.
 - HALF SPEED (HLF) crawls (7 Dec 2026, FLEXOR: "le half speed sur la touche noire ne fonctionne pas correctement"):

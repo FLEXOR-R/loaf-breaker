@@ -1523,6 +1523,45 @@ static void test_clock(void)
         }
         CHECK(d > -48 && d < 48, "clock in: the loop's steps land on the clock's (%d samples off, was %u)", d, ext0);
     }
+    /* (28 Dec 2026) BREAK TIME: handed each 8th as the app does, the tempo exact or 0.5 % off, with swing: HALF's 16ths (the kick's) fall where NORMAL's do */
+    {
+        static float w[260];
+        uint32_t c, h;
+        for (c = 0; c < 6u; c++)
+            for (h = 0; h < 4u; h++) {
+                double T = (double)RATE * 15.0 / 170.0;
+                uint32_t n8 = 0u;
+                float far_ = 0.0f;
+                fresh(1);
+                brk_tempo(c & 1u ? 170.85f : 170.0f);
+                brk_swing(c < 2u ? 0.5f : c < 4u ? 0.6f : 0.75f);
+                brk_half_time((int)h);
+                brk_play(1);
+                for (t = 0; t < (uint32_t)(T * 258.0); t += 256u) {
+                    uint16_t at[8];
+                    uint8_t ix[8];
+                    uint32_t ne;
+                    if ((double)n8 * 2.0 * T < (double)t) {
+                        brk_sync(n8 * 2u, (float)((double)t - (double)n8 * 2.0 * T));
+                        n8++;
+                    }
+                    brk_render(buf, 256u);
+                    ne = brk_step_events(at, ix, 8u);
+                    for (k = 0; k < ne; k++) {
+                        uint32_t s = brk_step_abs(k);
+                        float d = (float)((double)t + (double)at[k] - (double)s * T);
+                        if (s >= 260u)
+                            continue;
+                        if (!h)
+                            w[s] = d;
+                        else if (s > 64u && fabsf(d - w[s]) > far_)
+                            far_ = fabsf(d - w[s]);
+                    }
+                }
+                CHECK(far_ < 9.0f, "clock in, BREAK TIME %u, case %u: the 16ths %.0f samples from NORMAL's at most", h, c, (double)far_);
+            }
+        brk_half_time(0);
+    }
     /* far off: it jumps to where the clock is */
     {
         brk_status_t st;
@@ -3878,6 +3917,32 @@ static void test_double_time(void)
     brk_half_time(0);
 }
 
+/* (28 Dec 2026) DOUBLE said again while it plays, as settings_apply does at every turn of a knob: the 16th's second step isn't lost, the samples the same */
+static void test_double_again(void)
+{
+    static uint32_t h[2][2000];
+    uint32_t r, b, i, bad = 0u;
+    for (r = 0u; r < 2u; r++) {
+        fresh(2);
+        brk_tempo(BPM * 0.5f);
+        brk_half_time(2);
+        brk_play(1);
+        for (b = 0u; b < 2000u; b++) {
+            uint32_t x = 2166136261u;
+            if (r)
+                brk_half_time(2);
+            brk_render(buf, 64);
+            for (i = 0u; i < 128u; i++)
+                x = (x ^ (uint32_t)(int32_t)(buf[i] * 1e6f)) * 16777619u;
+            h[r][b] = x;
+        }
+        brk_half_time(0);
+    }
+    for (b = 0u; b < 2000u; b++)
+        bad += h[0][b] != h[1][b];
+    CHECK(!bad, "double time, said again at each block: %u blocks of 2000 differ", bad);
+}
+
 /* LOAF BREAKER (0.9.67): the drums' filter's kinds: SMOOTH and SOFT gentler than CLASSIC at the same knob, RESO a peak */
 static float dft_gain(uint32_t t, float pos, float hz)
 {
@@ -4584,6 +4649,7 @@ int main(int argc, char **argv)
     test_half_master();
     test_half_time();
     test_double_time();
+    test_double_again();
     test_vinyl();
     test_kick_hp();
     test_rewind();

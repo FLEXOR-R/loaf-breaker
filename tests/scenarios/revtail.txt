@@ -1,0 +1,38 @@
+# LOAF BREAKER (28 Dec 2026): REV BASS on a kick whose TAIL's MODE is CLEAN (KICK 5 of a new FM-1): its swell falls as the SUB does. With a SUB over
+# before the beat nothing of it is heard: it turns, and the header says NOT HEARD: TAIL IS CLEAN. A longer SUB, HOLD, a faster tempo, CLASSIC: heard, nothing said.
+#   app/build/host/loaf-breaker_host tests/scenarios/revtail.txt app/build/scenarios
+wait 4200
+bklay 0
+tap EDIT
+wait 200
+turn PRESET 1 100
+wait 300
+expect kslot 4
+expect kl_mode 1
+pg BODY 3
+wait 200
+turn K3 10 10
+wait 100
+nh K3 -
+kick_sub_decay 120
+turn K3 5 10
+wait 100
+nh K3 TAIL_IS_CLEAN
+expect_text NOT HEARD: TAIL IS CLEAN
+expect kbass1 30
+shot revtail.png
+nh K4 -
+kset syn.hold 40
+wait 100
+nh K3 -
+kset syn.hold 0
+wait 100
+nh K3 TAIL_IS_CLEAN
+pg TAIL 0
+wait 200
+turn K1 -1 100
+wait 200
+expect kl_mode 0
+pg BODY 3
+wait 200
+nh K3 -

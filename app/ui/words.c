@@ -197,6 +197,7 @@ static const char *const RS_SAY[1] = {"ONE THING BACK AS IT CAME"};
 #define NH_IS_OFF " IS OFF"
 #define NH_IS_0 " IS AT 0"
 #define NH_NOTE "NO NOTE IN SEQ"          /* (GLIDE: from a step's note to the next one's) */
+#define NH_RBTAIL "TAIL IS CLEAN"         /* (REV BASS: TAIL, MODE) */
 #define NH_MORPH "MORPH PLAYS "          /* (KICK 12: MORE, CLEAN) */
 #define NH_WHEN "WHEN IS OFF"
 #define NH_DUCK "DUCK IS OFF"
@@ -360,7 +361,10 @@ static const char *const RS_TELL[7] = {"AS IT CAME, WITH ITS FX/AND SEL + K1 TO 
 #define WY_BMX "BRK MIX IS FLAT: LFO"
 #define WY_DRUMS "DRUMS ARE AT 0: LFO"
 #define WY_ARP "THIS KEY IS OFF: TURN K1"
-#define WY_ARP2 "AMOUNT IS AT 0: K2"
+#define WY_ARP2 "AMOUNT IS AT 0: K2"     /* (an ARP key's, held) */
+#if LB_FX2
+static const char WY_ARP0[] = "ITS AMOUNT IS AT 0";   /* (a white key's: AMOUNT is K1, or MY KEYS' K3) */
+#endif
 #define WY_KIL "THE KICKS ARE KILLED: KIL"
 #define WY_KBR "THE BREAK IS KILLED: KBR"
 #define OV_OVER "OVER"                 /* (an effect's picture: it has ended on the 1, the finger still down) */

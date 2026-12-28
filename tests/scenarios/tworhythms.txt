@@ -1,0 +1,64 @@
+# HOME, MY KEYS AND KICKS (28 Dec 2026; app/ui/kkeys.c kk_press, app/ui/mykeys.c my_down): a rhythm latched on MY KEYS goes over KICKS' own: a key pressed on
+# KICKS says so, and MY KEYS' let go names the one latched on KICKS that is heard again. The CUSTOM BLACK alone.
+#   app/build/host/loaf-breaker_host tests/scenarios/tworhythms.txt app/build/scenarios
+master 4096
+wait 4500
+go MY_KEYS
+wait 300
+key w1 down
+wait 40
+key w1 up
+turn K4 1
+tap PLAY
+wait 900
+tapkey w1
+wait 100
+expect_msg KICKS LATCHED
+expect krhy 21845
+go KICKS
+wait 1600
+key w5 down
+wait 200
+expect_msg MY KEYS / ITS RHYTHM PLAYS
+expect krhy 21845
+shot tworhythms.png
+key w5 up
+wait 300
+# latched there too: MY KEYS' still
+turn K1 1
+wait 100
+tapkey w8
+wait 200
+expect klatch 9
+expect_msg MY KEYS / ITS RHYTHM PLAYS
+expect krhy 21845
+go MY_KEYS
+wait 1500
+tapkey w1
+wait 200
+expect mylat 0
+expect_msg KICKS / 1
+expect krhy >0
+wait 1600
+# KICK KEYS OFF: KICKS' latched one waits, MY KEYS' let go is OFF
+go KICKS
+wait 200
+turn K2 -5 10
+go MY_KEYS
+wait 300
+tapkey w1
+wait 200
+expect krhy 21845
+tapkey w1
+wait 200
+expect_msg KICKS / OFF
+expect krhy 0
+# stopped: a key of KICKS is one kick, as ever
+tap PLAY
+wait 500
+go KICKS
+wait 200
+turn K2 1 10
+tapkey w5
+wait 60
+expect_msg KICK /

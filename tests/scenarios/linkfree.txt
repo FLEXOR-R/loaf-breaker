@@ -1,0 +1,36 @@
+# LINK OFF AND ON AGAIN IN ONE BAR (28 Dec 2026; app/ui/global.c poly_turn): LINK FREE, JUNGLE over a pattern whose own is AMEN; playing, MIX K4 one left then one right: BRK SEQ STAYS, and it does, past the bar's end; left alone, AMEN comes in
+#   app/build/host/loaf-breaker_host tests/scenarios/linkfree.txt app/build/scenarios
+wait 4200
+go BRK_SEQ
+wait 300
+turnto PRESET AMEN
+wait 200
+expect ppat 16
+expect pbp 17
+turn ALGO -1 10
+wait 100
+expect plrow 20
+turn K4 1 10
+wait 100
+expect_msg BRK SEQ STAYS / WHATEVER PATTERN PLAYS
+turnto PRESET JUNGLE
+wait 200
+expect ppat 18
+expect pbp 17
+tap PLAY
+wait 2000
+expect ppat 18
+turn K4 -1 10
+turn K4 1 10
+wait 60
+expect_msg BRK SEQ STAYS / WHATEVER PATTERN PLAYS
+expect ppat 18
+wait 3000
+expect ppat 18
+turn K4 -1 10
+wait 60
+expect_msg BRK SEQ FOLLOWS / EACH PATTERN'S OWN
+wait 3000
+expect ppat 16
+tap PLAY
+wait 200

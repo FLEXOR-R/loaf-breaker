@@ -116,6 +116,37 @@ static void odd(kit_t *z, uint32_t n, float spb0, float v0, float m)
     }
     z->k.volume = vol;
 }
+/* (28 Dec 2026) CRACK, the snare in the kick's drive, with the vinyl on: a value in the stack where the render works */
+static __attribute__((noinline)) void fill(float v)
+{
+    volatile float p[2048];              /* (more than the render takes) */
+    uint32_t i;
+    for (i = 0; i < 2048u; i++)
+        p[i] = v, (void)p[i];
+}
+static void crack(float v, float *o)
+{
+    static float snare[BLOCK], sp[BLOCK];
+    uint32_t b, i, r = 1u;
+    for (b = 0; b < 200u; b++) {
+        uint16_t at = 10u;
+        uint32_t n = b % 60u == 0u;
+        float t = b < 80u ? 1.0f : b < 160u ? 1.0f - 0.01f * (float)(b - 80u) : 0.2f;
+        for (i = 0; i < BLOCK; i++) {
+            r = r * 1664525u + 1013904223u;
+            snare[i] = 0.5f * ((float)(r >> 16) / 32768.0f - 1.0f) * expf(-(float)(b % 30u) / 12.0f);
+            sp[i] = t;
+        }
+        kick_speed(b < 80u ? 0 : sp);
+        kick_set_beat(15360.0f);
+        kick_pitches(0);
+        kick_crack(snare, o + b * BLOCK, BLOCK, &at, n, n, 1u);
+        fill(v);
+        kick_render(o + b * BLOCK, BLOCK, &at, n);
+        kick_last(o + b * BLOCK, BLOCK, 1.0f, &at, n);
+    }
+    kick_speed(0);
+}
 static double fizz(const float *x, uint32_t n)   /* (its loudest over some 5 kHz) */
 {
     double l = x[0], k = 0.0, m = 0.0, y;
@@ -245,6 +276,32 @@ int main(void)
         CHECK(fabs((double)out[j - 1u]) < 0.0008, "END %u, MOVE: %.4f before the silence", 2u + i, (double)out[j - 1u]);
         memset(&l, 0, sizeof l);
         kick_set_lab(&l);
+    }
+    for (i = 0; i < 3u; i++) {           /* (CRACK under a VINYL BREAK: the snare's own samples, not what the stack held; and it is heard) */
+        static const float V[3] = {0.0f, 0.6f, -3.0f};
+        kit(&w, 0.4f, 0, 0, 0);
+        for (j = 0; j < 2u; j++) {
+            kick_init();
+            kick_gone();
+            put(&w);
+            kick_set_ck(j ? 100u : 0u, 50u);
+            crack(V[i], j ? (i ? b : all) : dry);
+        }
+        CHECK(!i || !memcmp(all, b, 200u * BLOCK * sizeof *b), "CRACK and the vinyl: the same whatever the stack holds (%.1f)", (double)V[i]);
+        u = unlike(dry + 121u * BLOCK, (i ? b : all) + 121u * BLOCK, 30u * BLOCK);
+        CHECK(u > -30.0, "CRACK and the vinyl: heard, %.1f dB", u);
+        kick_set_ck(0u, 50u);
+    }
+    for (i = 0; i < KSM_N; i++) {        /* (SYSTEM's figures: the stages' weights are the kick's, not what the stack held: VOICE's took REESE's place in the tempo from it) */
+        uint16_t c0[KICK_CO_N], c1[KICK_CO_N];
+        kit(&w, 0.4f, 0, 0, 0);
+        w.src.sub = (uint8_t)i;
+        put(&w);
+        fill(0.0f);
+        kick_cost(c0);
+        fill(0.5f);
+        kick_cost(c1);
+        CHECK(!memcmp(c0, c1, sizeof c0), "SUB %u: VOICE weighs %u, then %u", i, c0[KICK_CO_VOICE], c1[KICK_CO_VOICE]);
     }
     for (i = 0; i < 4u; i++) {           /* (28 Dec 2026: a tear stops with its kick, and is the same at every hit) */
         kick_lab_t l;

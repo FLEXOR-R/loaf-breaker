@@ -90,10 +90,11 @@ static void arpk_set_latch(uint32_t j, int on)
     m = (uint8_t)(1u << (j < 8u ? j : j - 4u));
     u8_bit(b, m, on);
 }
-static int arpk_on(uint32_t j)           /* (ARP key j sounding its effect) */
+static int arpk_on(uint32_t j)           /* (ARP key j sounding its effect; 28 Dec 2026: ARP on whichever layer: bk_fn, the key's plain one once
+                                          * it is up, let go of an effect latched with SEL or REC) */
 {
     j %= 11u;
-    return ((arp_held | arp_lat) >> j & 1u) && !(set.ovl_pad & 32u) && bk_fn(j) == BKF_ARP;   /* (bit 5: K3 OFF) */
+    return ((arp_held | arp_lat) >> j & 1u) && !(set.ovl_pad & 32u) && bk_does(j, BKF_ARP);   /* (bit 5: K3 OFF) */
 }
 static uint32_t arpk_count(void)         /* (the ARP keys in the layout) */
 {
@@ -102,7 +103,16 @@ static uint32_t arpk_count(void)         /* (the ARP keys in the layout) */
         n += bk_fn(j) == BKF_ARP;
     return n;
 }
-static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet, or no longer ARP: the layout's first) */
+static uint32_t bk_down(uint32_t j, uint32_t f)   /* (28 Dec 2026: key j, function f's touched last; let go while another key of f is held: that one) */
+{
+    uint32_t i;
+    if (!(ui.keys >> BK[j] & 1u))
+        for (i = 0; i < 11u; i++)
+            if (ui.keys >> BK[i] & 1u && bk_fn(i) == f)
+                return i;
+    return j;
+}
+static uint32_t arpk_focus(void)         /* (the ARP key its knobs turn: bk_down; none yet, or no longer ARP: the layout's first) */
 {
     uint32_t j;
     if (bk_fn(arp_foc % 11u) != BKF_ARP)
@@ -111,7 +121,7 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
                 arp_foc = (uint8_t)j;
                 break;
             }
-    return arp_foc % 11u;
+    return bk_down(arp_foc % 11u, BKF_ARP);
 }
 /* (8 Dec 2026, FLEXOR: "une touche noire qui me permette de changer la hauteur des notes pour jouer une autre note,
  * donc avec un latch ou pas, et avec des notes assignables ... plusieurs black keys avec ... plusieurs notes différentes.
@@ -120,17 +130,9 @@ static uint32_t arpk_focus(void)         /* (the ARP key touched last; none yet,
  * same key again off, another latched key takes over. Several at once: the one pressed last sounds (a key held over a
  * latched one, then the latched one again when let go) */
 static uint16_t nte_held, nte_lat;       /* (bit j: NTE key j held without LATCH; the one latched on) */
-static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs); the one sounding (0xFF none) */
+static uint8_t nte_foc, nte_cur = 0xFFu; /* the NTE key touched last (its knobs: ntk_focus); the one sounding (0xFF none) */
+static uint32_t ntk_focus(void) { return bk_down(nte_foc, BKF_NTE); }
 static uint32_t nte_ord[11], nte_cnt;    /* (the presses' order: the last held sounds) */
-static int ntk_is(uint32_t j)            /* (key j an NTE key on any layer: its LATCH can always be undone) */
-{
-    j %= 11u;
-    return bk_plain(j) == BKF_NTE || selb_fn(j) == 1u + BKF_NTE || recb_fn(j) == 1u + BKF_NTE
-#if LB_BK4
-        || b4_fn(j) == 1u + BKF_NTE
-#endif
-        ;
-}
 static void nte_text(uint32_t j, char *t)   /* (its NOTE: +7 ST) */
 {
     int32_t n = ntk_note(j);
@@ -159,7 +161,7 @@ static void nte_poll(void)               /* (each frame: the key sounding, its n
 {
     uint32_t j, cur = 0xFFu, best = 0u;
     for (j = 0; j < 11u; j++) {
-        if (!ntk_is(j))
+        if (!bk_does(j, BKF_NTE))      /* (on any layer: its LATCH can always be undone) */
             nte_held &= (uint16_t)~(1u << j), nte_lat &= (uint16_t)~(1u << j);
         if (nte_held >> j & 1u && nte_ord[j] >= best)
             best = nte_ord[j], cur = j;
@@ -188,21 +190,31 @@ static const char *const NT_NAME[NT_N] = {"KICK", "BREAK", "BOTH"};
 static int ovl_pad_on(void);
 /* LOAF BREAKER: the three roll pads' THRU (MIX › SENDS K4 since 0.9.40, FLEXOR: their K2 the break's filter, to roll
  * and filter at once; K2 0.245-0.9.39; set.pads.rsv[0]): 0 BREAK (the roll as ever), 1 KICK (the kick rolled
- * at the pad's rate, the break left alone), 2 BRK+KICK; 28 Dec 2026: 3 BRK+DRUMS, 4 ALL, roll_tk. kroll: the pad rolling the kick (app.c's render) */
+ * at the pad's rate, the break left alone), 2 BRK+KICK; 28 Dec 2026: 3 BRK+DRUMS, 4 ALL, roll_tk. kroll: the pad rolling the kick (app.c's render), droll the drums */
+static void drum_latch(uint32_t d);      /* (main.c) */
 static const char *const ROLL_THRU_NAME[5] = {"BREAK", "KICK", "BRK+KICK", TK_BDN, "ALL"};
 static uint8_t roll_held = 0xFFu;        /* the roll pad held (0xFF none) */
-static uint8_t roll_sel;                 /* (pressed with SEL held: the kick alone, whatever THRU says) */
-static void roll_do(uint32_t pad, uint32_t th)   /* the pad rolls what it takes */
+static uint8_t roll_dn;                  /* (those down, a bit each) */
+static int8_t build_stut = -1;           /* (a build's break roll: the roll pad it holds, -1 none) */
+static uint32_t roll_th(void) { return MFX_NOROLLTHRU ? 0u : roll_tk(); }
+static void roll_put(int32_t pad)        /* (28 Dec 2026: the engine has one bit a pad: on while a finger rolls the break with it, or a build does: neither ends the other's) */
 {
-    brk_pad((int)pad, th != 1u);
-    kroll = (uint8_t)(th && th != 3u ? pad + 1u : 0u);
-    droll = (uint8_t)(th > 2u ? pad + 1u : 0u);
+    brk_pad(pad, pad == build_stut || (roll_dn >> pad & 1u && roll_th() != 1u));
+}
+static void roll_ask(void)               /* (the kick's roll, the drums') */
+{
+    const uint32_t th = roll_th(), q = roll_dn ? roll_held + 1u : 0u;
+    kroll = (uint8_t)(th && th != 3u ? q : 0u);
+    droll = (uint8_t)(th > 2u ? q : 0u);
 }
 static void roll_thru_now(void)          /* (THRU turned while a roll pad is held: at once) */
 {
-    if (roll_held > PAD_ROLL32 || roll_sel)
+    uint32_t p;
+    if (roll_held > PAD_ROLL32)
         return;
-    roll_do(roll_held, roll_tk());
+    for (p = 0; p <= PAD_ROLL32; p++)
+        roll_put((int32_t)p);
+    roll_ask();
 }
 static void roll_thru_turn(int32_t d)
 {
@@ -215,22 +227,18 @@ static void roll_thru_turn(int32_t d)
     roll_thru_now();
     app_say("ROLL", ROLL_THRU_NAME[roll_tk()]);
 }
-static void roll_key(uint32_t pad, int down, int sel)   /* a roll pad down or up, through its THRU (SEL held as it
-                                          * went down: the kick alone, for that press) */
+static void roll_key(uint32_t pad, int down)   /* a roll pad down or up, through its THRU */
 {
-    uint32_t th = MFX_NOROLLTHRU ? 0u : sel ? 1u : roll_tk();
     if (down) {
+        roll_dn |= (uint8_t)(1u << pad);
         roll_held = (uint8_t)pad;
-        roll_sel = (uint8_t)(sel != 0);
-        roll_do(pad, th);
     } else {
-        brk_pad((int)pad, 0);
-        if (roll_held == pad) {
-            roll_held = 0xFFu;
-            roll_sel = 0u;
-            kroll = droll = 0u;
-        }
+        roll_dn &= (uint8_t)~(1u << pad);
+        if (roll_held == pad)            /* (28 Dec 2026: the fastest of those still held takes the kick back, as the break) */
+            roll_held = (uint8_t)(roll_dn > 3u ? PAD_ROLL32 : roll_dn ? roll_dn >> 1 : 0xFFu);
     }
+    roll_put((int32_t)pad);
+    roll_ask();
 }
 /* (6 Dec 2026, FLEXOR: "un paramètre K2 sur les touches noires roll pour régler quand le roll s'active ... next grid (le
  * roll sera effectif sur le prochain step)") each roll key's START, its K2 (BRK FLT there 0.9.40-0.9.126): turned in
@@ -725,12 +733,14 @@ static void pad_knob_value(int pad, int k, char *t)
             text_cat(t, on_off(arpk_latch(arpk_focus())));
         break;
     }
-    case BKF_NTE:                        /* (8 Dec 2026: the NTE key touched last's) */
+    case BKF_NTE: {                      /* (8 Dec 2026: the NTE key touched last's) */
+        uint32_t j = ntk_focus();
         if (k == 0)
-            nte_text(nte_foc, t);
+            nte_text(j, t);
         else
-            text_cat(t, k == 1 ? NT_NAME[ntk_tgt(nte_foc)] : on_off(ntk_latch(nte_foc)));
+            text_cat(t, k == 1 ? NT_NAME[ntk_tgt(j)] : on_off(ntk_latch(j)));
         break;
+    }
     case BKF_KIL:                        /* (0.9.80: K1 LATCH: on, the kicks stay out at a press; 0.9.85: K2 MUTES) */
         if (k == 2)                      /* (5 Dec 2026: K3 LINK FX) */
             text_cat(t, on_off(set2.kil_link & KIL_LON));
@@ -915,24 +925,26 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         ui.redraw |= RG_FOOT;
         ui.redraw |= RG_BLOCKS;
         break;
-    case BKF_NTE:                        /* (8 Dec 2026: K1 NOTE a semitone a detent, K2 TARGET, K4 LATCH right on, left
+    case BKF_NTE: {                      /* (8 Dec 2026: K1 NOTE a semitone a detent, K2 TARGET, K4 LATCH right on, left
                                           * off) */
+        uint32_t j = ntk_focus();
         if (k == 0)
-            ntk_set(nte_foc, ntk_note(nte_foc) + (d > 0 ? 1 : -1), ntk_tgt(nte_foc));
+            ntk_set(j, ntk_note(j) + (d > 0 ? 1 : -1), ntk_tgt(j));
         else if (k == 1)
-            ntk_set(nte_foc, ntk_note(nte_foc), (uint32_t)by_one((int32_t)ntk_tgt(nte_foc), d, NT_N - 1));
+            ntk_set(j, ntk_note(j), (uint32_t)by_one((int32_t)ntk_tgt(j), d, NT_N - 1));
         else {
-            ntk_set_latch(nte_foc, d > 0);
+            ntk_set_latch(j, d > 0);
             if (d < 0)
-                nte_lat &= (uint16_t)~(1u << nte_foc);
-            else if (nte_held >> nte_foc & 1u) {   /* (held now: latched on as it is let go) */
-                nte_held &= (uint16_t)~(1u << nte_foc);
-                nte_lat = (uint16_t)(1u << nte_foc);
+                nte_lat &= (uint16_t)~(1u << j);
+            else if (nte_held >> j & 1u) {   /* (held now: latched on as it is let go) */
+                nte_held &= (uint16_t)~(1u << j);
+                nte_lat = (uint16_t)(1u << j);
             }
         }
         dirty();
         ui.redraw |= RG_FOOT;
         break;
+    }
     case BKF_KIL:                        /* (0.9.80: K1 LATCH, right on (held now: the kicks stay out), left off; as
                                           * held.c's kil_focus) */
         if (k == 2) {                    /* (5 Dec 2026: K3 LINK FX) */
@@ -959,6 +971,7 @@ static void pad_knob_turn(int pad, int k, int32_t d)
         if (k == 0) {
             uint32_t b = 4u << ((uint32_t)pad - BKF_KDR);
             u8_bit(&set2.ch[4], b, d <= 0);
+            drum_latch((uint32_t)pad - BKF_KDR);
             dirty();
             ui.redraw |= RG_FOOT;
         }
@@ -1522,8 +1535,8 @@ static void draw_pic_band(int pad, const brk_status_t *st, uint32_t now, int32_t
 #endif
     cv_oy = (wave ? 0 : 4) - top;        /* (this band's rows of the picture) */
     t[0] = 0;
-    if (pad <= PAD_ROLL32 && (roll_sel || roll_tk()))   /* (LOAF BREAKER: THRU KICK or BOTH, or SEL) */
-        cat_two(t, ROLL_THRU_NAME[roll_sel ? 1u : roll_tk()], " ");
+    if (pad <= PAD_ROLL32 && roll_tk())  /* (LOAF BREAKER: what it rolls, but the break alone) */
+        cat_two(t, ROLL_THRU_NAME[roll_tk()], " ");
     text_cat(t, pad <= PAD_ROLL32 ? "ROLL" : BKF_LONG[pad]);
     if (pad <= PAD_ROLL32) {
         cat_two(t, " ", BRK_ROLL_DIV_NAME[p->roll_div[pad] % BRK_ROLL_DIVS]);

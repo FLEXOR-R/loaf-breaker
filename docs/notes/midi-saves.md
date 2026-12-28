@@ -2,6 +2,16 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A NOTE'S END LEAVES THE FINGER'S SLICE** (28 Dec 2026, both editions, in the simulator, #101): notes 48 to 63 are the slices; a note-off stopped the slice whatever held it. `midi_slice` (seq.c): a white key down on that slice (`ui.pgw` 0: no
+  other page's) keeps it till it is let go. *Left*: the finger lets go while the note is held, the slice stops (the note isn't asked); on MY KEYS, a key given another slice. Scenario midisame.
+- **A SAVE THAT FAILED IS NO SAVE** (28 Dec 2026, both editions, in the simulator): `save_now` (app.c) for SAVE, AUTO SAVE, the Studio's SAVE and RESET EVERYTHING's: refused by the flash, `set_dirty` stays (SAVE lit) and AUTO SAVE, if on, tries again a minute
+  later, once stopped 20 s; it says FAILED each time. After WIPE MEMORY nothing is left to save, as before. Scenario savefail.
+  A backup's own save too (`app_backup_flush`, the same day): SAVE stayed lit after it and AUTO SAVE wrote it all a second time. Scenario backupdirty.
+- **RESET, EVERYTHING leaves nothing of the patterns' scene** (28 Dec 2026, both editions): `kfxm.sck`, `scb`, `cth` (each pattern's own KICK and BREAK, the chains' THEN) outlived it: from sck to kfxm's end, all at 0 (the CUSTOM BLACK's fourth row and EFFECTS 2's
+  K3 with them; MY KEYS set again after). A field added there goes too. Scenarios resetscene, resetwhat (`rsw play` gives the three a value).
+- **CLOCK IN WITH BREAK TIME ON HALF** (28 Dec 2026, everybody; in the simulator): brk_sync read HALF's place in its 16th on two 16ths' length (step_in_len), so the loop, kick included, was held 3 to
+  19 ms late and moved from a 16th to the next. It takes `len_16`, the 16th's own swung length: HALF and HALF FAST follow the clock as NORMAL does, to the sample; NORMAL and
+  DOUBLE as before. test_engine (*clock in, BREAK TIME*). Left as it is: key_snap reads the same length for a key whose SNAP is under a 16th at HALF.
 - BACKUP (24 Nov 2026, FLEXOR: "de quoi envoyer ce que j'ai fait sur le VST sur la machine ... un système de traduction
   et de synchronisation"): fm1-base's backup and restore over USB, fm1.toml `backup = true` (device/backup.c; the site's
   backup/ page, tools/fm1_backup.py; the VST sends and fetches through it). app.h APP_BACKUP_OBJS (every saved object
@@ -76,7 +86,7 @@
   key held + SEL, slice by slice; never undone by itself (a saved setting never changes). Host command `choppah_first 0|1|2`; scenario alienfirst.
 - The switches kept with SAVE (2 Dec 2026, FLEXOR: "quand je sauvegarde et que je rallume la machine le kick ou les drums
   se sont unmute"): set2.sw (its old rsv[2], set2's last bytes now): [0] SW_TAG 0x80 | bit 0 KIL (kick_hold), bit 1 KBR
-  (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] drum_mute (KDR KSN KHH KCP). app.c
+  (kbrk_hold), bits 2-4 X2 X4 TRI (kick_x2), each only with its LATCH on; [1] `drum_lat`, the switches (KDR KSN KHH KCP; 28 Dec 2026). app.c
   `sw_put` (store_all, before klab_save) / `sw_get` (power-on, set2 read; untagged: all on as before); a latched toggle
   sets set_dirty (AUTO SAVE takes it). Scenario drumkill (SAVE, reboot).
 - The player's breaks named in the save (4 Dec 2026, FLEXOR: "utiliser le fichier back de ma FM1 pour transférer

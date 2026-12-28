@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **A WHITE KEY'S PICTURE HAS ALL OF THE PAGE'S ROWS** (28 Dec 2026, both editions, in the simulator): what was wiped before it was rows 86 to 191; ARP KEYS, SYNC, SETUP, RESET, DROP, CHAIN start higher, BRK MIX ends lower: cut pieces of them stayed around it. main.c wipes `pg_top()` to
+  `pic_end()` for every held picture and card. The simulator's copy of the screen (`lc_fb`: expect_ink, pix) now sees what is wiped. Scenario keyover.
 - **The scrolling wave fills its room** (27 Dec 2026, FLEXOR, with a photo of PERFORM where it took half of its height: "les waveform sont toutes petites je sais pas pourquoi"). It was drawn at the mix's real level, so a mix some 6 dB under full scale took half
   the rows. cdj.c `cdj_gain`: the loudest of the last 480 columns fills it, three times taller at most (what is quiet stays small), up slowly, down at once. PERFORM, KICKS' TOP and SCROLL, every firmware. It no longer tells the level: the header's meter does.
 - **NOTHING TURNED PLAYS BY ITSELF** (26 Dec 2026, VERSION 18, FLEXOR: "je ne souhaite pas que dans le kick edit, dès que je bouge un truc, ça fasse jouer le kick ... Il y a déjà des touches pour ça"): `LAY_HEAR` 0 for everybody: `hear_ask` (stopped,

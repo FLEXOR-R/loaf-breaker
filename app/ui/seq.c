@@ -449,7 +449,8 @@ static void midi_slice(int s, int on)    /* a note 48..63: as the white key, rec
 {
     if (on && ui.rec)
         rec_slice((uint32_t)s);
-    brk_key(s, on);
+    if (on || !(ui.keys >> WK[s] & 1u) || ui.pgw[s])   /* (28 Dec 2026: a finger on that slice's key: its own, till it is let go) */
+        brk_key(s, on);
 }
 static void midi_rec(uint32_t d, int open)   /* with REC, the hit into its lane (open: an open hat) */
 {
@@ -906,6 +907,7 @@ static int pat_go(uint32_t g)            /* LOAF BREAKER: pattern g (0..63) the 
                                           * one's changes saved before, stopped); 0 refused */
 {
     uint32_t grp = g / NPAT % NGRP;
+    pl_leave();
     if (grp != set.pgrp) {
         uint32_t was = set.pgrp % NGRP;
         int chg;

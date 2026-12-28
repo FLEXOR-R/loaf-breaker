@@ -2752,6 +2752,11 @@ static void kick_picture(int32_t top)
     kp_over();
     cv_oy = 0;
 }
+#if LB_AG
+#define kv_tx ag.tx                      /* (the tempo the picture is made at, x10) */
+#else
+#define kv_tx lu_tx
+#endif
 static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick as it is heard, and each block of settings its voice reads) */
 {
     kick_t k;
@@ -2761,6 +2766,12 @@ static uint32_t kv_sig_now(void)         /* (what the picture shows: the kick as
 #if LB_AG
     memset(&ps.old[3], 0, 3u);           /* (its reading, THIS KICK: nothing of them in it) */
 #endif
+    h += (uint32_t)kv_tx << 13;
+    if ((uint32_t)(set.tempo_x10 - kv_tx) + 8u > 16u) {   /* (28 Dec 2026: a SUB, a GATE in the tempo: another picture, at the next frame: the render has the
+                                          * new beat by then. An outside clock's wobble is none) */
+        kv_tx = set.tempo_x10;
+        ui.redraw |= RG_BLOCKS;
+    }
     kv_kick(&k, sy);
 #define SIG(p) (h = h * 33u ^ sig_of((p), sizeof *(p)))
     SIG(&k);

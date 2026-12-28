@@ -5,5 +5,43 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **REC + PRESETS on BRK SEQ** puts a ready break pattern into the BP you are on, to edit (REC MODE on BLACK KEYS). All the way left: the BP as it was.
 - **BRK SEQ › MIX › LINK**: on FREE, the break pattern you pick stays while the patterns and their chains go on, so you change it by hand, live. On PATTERN (as before) each pattern brings its own. CLEAR has moved: SEL + REC on MIX.
 - **COPY K1 to K20 are back** on EDIT > KICK > SOUND > PRESET, past the built-in kicks: any of your other kicks, whole. All the way left, OWN is still your kick as it was.
+- **FREEZE and HALF SPEED pressed during a tape stop** (CHAOS › FILL, BRK SEQ's STOP) are heard at once: the break stayed silent until you let go of the key.
+- **STACK**: a kick whose tail reaches the next one no longer ticks at each hit, and an attack longer than the kick itself (TAIL › END before CROSS) goes to the end of its FADE.
+- **REV BASS** no longer ends on a tick when no kick comes on the next beat. On a kick with TAIL on CLEAN and a short SUB, where it can't be heard, the header says so: put TAIL › MODE on CLASSIC.
+- **SAVE pressed during a DROP's build** keeps the kick you play, no more the BUILD KICK.
+- **CHANCE on 1:2**: PLAY always begins with the loop that has the step; one PLAY in two began without it.
+- **FREEZE or HALF SPEED on when you press PLAY**: the break plays with it at once; it stayed silent until you let go of the key.
+- **BREAK TIME on HALF with a MIDI clock coming in**: the breaks and the kicks sit on the clock, as on NORMAL. They were up to 19 ms late, never by the same amount.
+- **ARP keys with SEL or REC**: LATCH works on them, it stopped with your finger and one press in two was silent.
+- **KILL BREAK or a drum switched off by a black key**: it comes back when you give that key another function or change LAYOUT. It stayed out for good, even after SAVE.
+- **A kick's switch (DST, DRV, HRM ..) on SEL or REC + OCT- / OCT+** works there too, with no other key needed.
+- **ROLLS on KICK or BOTH**: tap a faster roll over one you hold, the kick goes back to the first one, as the break does.
+- **A white key you hold while you change page** no longer starts a kick rhythm on KICKS, nor takes K1-K4 on PERFORM.
+- **BRK SEQ**: a break pattern picked just before the next pattern comes in stays with the pattern you picked it on. It replaced the next one's own.
+- **BRK SEQ picked during a build** belongs to the pattern the DROP brings, and to that one alone. The pattern the build plays on keeps its own.
+- **BRK SEQ › MIX › LINK** turned to PATTERN and straight back to FREE: the break pattern you hear stays.
+- **BREAK TIME on DOUBLE**: turning a knob no longer makes the break lose a step.
+- **RESET › EVERYTHING** also clears each pattern's own KICK and BREAK, and the chains' THEN. They came back with the empty patterns.
+- **SAVE or AUTO SAVE that says FAILED**: SAVE stays lit, and AUTO SAVE tries again a minute later.
+- **EDIT's picture of a kick follows the tempo** when its SUB does (MOTOR ..). It kept the waves of the tempo before.
+- **A knob's message in the header**: stopped, it stayed there when you pressed a black key that does nothing at that moment. The break's name, the pattern and the BPM come back at once.
+- **After a backup, SAVE is no longer lit**: the backup saves everything first, and AUTO SAVE doesn't write it all again a minute later.
+- **A white key held while the break changes**: its cards (LENGTH, PITCH, MODE, DECAY) are the new break's at once.
+- **An ARP key latched** keeps its effect while you try another on ARP › EFFECTS, and the one you try ends with your finger. RISE stayed on for good.
+- **Two ARP keys, or two NTE keys**: let one go, and K1 to K4 are the settings of the one you still hold.
+- **REC MODE turned back to RECORD** lets go of what REC + a black key had latched (KICKS OFF, KILL BREAK, REVERSE): no key could stop it any more, and SAVE kept it.
+- **RESET › EVERYTHING** also stops an effect latched on ARP › EFFECTS, and both EVERYTHING and KEYS AND KNOBS free REC when it was locked.
+- **The breaks' order saved from the site** no longer saves half of a kick you had changed without SAVE.
+- **A white key held on SYNC, SETUP, RESET, DROP, CHAIN, BRK MIX or ARP › KEYS**: its waveform is alone on the screen, no more cut pieces of the page around it.
+- **ARP › KEYS**: a quick SEL or REC with a knob no longer leaves the wrong names over the cards.
+- **RESET › EVERYTHING** also forgets what SEL + SAVE could take back on SEQ › KICK KEYS: an old rhythm could come back into the new bank.
+- **HOME › SPLIT**: its four cards are the new break's as soon as the break changes, in a chain too.
 - **ARP › KEYS**: ARP's cell stands out among the black keys' functions, since it holds sixteen effects; the line says which of the sixteen the key has (K4 picks it).
+- **The black keys that switch drums off, LATCH on OFF**: SAVE pressed while one is held no longer leaves those drums silent at the next power-on.
+- **MIDI notes and your fingers on the same slice**: the slice you hold on its white key goes on when the note ends. It stopped.
+- **The black keys that switch drums off** no longer undo each other: with LATCH on OFF, a key let go brings back only its own drums, not the ones another key has switched off.
+- **ENV › DROP, ROLLS, and your own roll keys**: a roll held through the build goes on after the drop, and tapping a roll in the build no longer stops the build's.
+- **The CHS key, LATCH on OFF**: SAVE pressed while it is held no longer leaves CHAOS on at the next power-on.
+- **BRK+DRUMS**: the break with your snare, hat and clap, the kick left alone. On ARP › EFFECTS › TAKES, on the roll keys (ARP › KEYS, K4 ROLLS), on VINYL BREAK's and FILTER's THRU. What you had saved sounds the same: the effects' old BREAK already took the drums and now reads BRK+DRUMS; BREAK is the break alone.
+- **FILTER key, THRU on ALL**: the kick goes through the filter too.
 - **MY KEYS, your own layout on the white keys** (off to start: GLO › SETUP, turn PRESETS): each of the sixteen plays what you give it, a slice, a kick rhythm, an effect or a black key's function. TAB puts the page in HOME; ALL also puts your sixteen in place of the slices everywhere.

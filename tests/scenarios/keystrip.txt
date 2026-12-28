@@ -1,0 +1,27 @@
+# ARP, KEYS, ITS PART REC + (28 Dec 2026; app/ui/main.c strip_l): a SEL shorter than 0.3 s with a knob turned under it draws SEL's names on the strip over the cards; let go, the
+# strip is the part's again at once. SEL's names stayed there. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/keystrip.txt app/build/scenarios
+master 4096
+wait 4500
+bkput R8 DRV
+bkput S8 FLT
+go REC_BLK
+wait 1000
+# (152,193): the strip's eighth box, DRV on
+expect_ink 152 193 KEEP
+expect_ink 152 193 HI
+press SEL
+wait 40
+turn K1 1
+wait 60
+release SEL
+wait 500
+expect_ink 152 193 SAME
+shot keystrip.png
+# held, the strip is SEL's, FLT not on; let go, the part's again
+press SEL
+wait 500
+shot keystrip_sel.png
+release SEL
+wait 300
+expect_ink 152 193 SAME

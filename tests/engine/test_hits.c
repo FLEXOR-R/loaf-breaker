@@ -474,6 +474,130 @@ static void test_gone(void)
         }
 }
 
+/* (28 Dec 2026) a short kick, REV BASS up, and no kick on the next beat: the swell stops at the beat, where the DISTO still makes a wave of what
+ * is left of it: down to nothing, not cut there, wherever the beat falls in the block */
+static uint32_t over(uint32_t n)         /* (its last sample that isn't 0) */
+{
+    while (n > 1u && out[n - 1u] == 0.0f)
+        n--;
+    return n - 1u;
+}
+static void test_revbass_end(void)
+{
+    uint32_t i, hit = LEAD;
+    for (i = 0; i < 96u; i++) {
+        float spb = 2646000.0f / (160.0f + 0.7f * (float)i), a, b;
+        kit_t z;
+        uint32_t e;
+        memset(&z, 0, sizeof z);
+        kick_preset(&z.k, i % 12u);
+        z.k.volume = 0.8f;
+        z.k.l[KL_SUB].decay = z.k.l[KL_GRIT].decay = 0.1f;
+        z.px.xo = i / 12u & 1u ? 17u : 0u;   /* (the SUB SPLIT) */
+        z.px.sdrv = 50u;
+        kick_init();
+        kick_gone();
+        put(&z);
+        kick_set_bass(0.0f, 0.8f, 0.37f, 0.5f);
+        run(LEAD + 40000u, &hit, 1u, spb, 0u, 0, 0);
+        e = over(LEAD + 40000u);
+        a = fabsf(out[e]), b = fabsf(out[e - 22u]);
+        CHECK(e > LEAD + (uint32_t)spb - 300u && a < 0.01f && b < 0.05f, "REV BASS on %s%s, %.1f BPM, no kick on the beat: it ends at %.3f, %.3f half a ms before",
+              KICK_PRESET_NAME[i % 12u], z.px.xo ? ", SPLIT" : "", (double)(2646000.0f / spb), (double)a, (double)b);
+    }
+    kick_set_bass(0.0f, 0.0f, 0.37f, 0.5f);
+}
+
+/* STACK, the attack longer than the kick itself (TAIL's END before CROSS): it goes on to the end of its FADE (it was cut with the kick, at its height) */
+static void test_stack_end(void)
+{
+    static const uint8_t END[] = {3, 5, 8}, CROSS[] = {60, 70, 100};
+    uint32_t i, hit[4];
+    for (i = 0; i < 36u; i++) {
+        kit_t a, t;
+        uint32_t e, x;
+        plain(&a);
+        memset(&t, 0, sizeof t);
+        kick_preset(&t.k, i / 9u * 3u);
+        t.k.volume = 0.8f;
+        a.lab.end = END[i % 3u];
+        a.lab.src = 4u;
+        a.lab.cross = CROSS[i / 3u % 3u];
+        a.lab.fade = 50u;
+        x = (uint32_t)(kick_lab_ms(KLM_CROSS, a.lab.cross) * 44.1f);
+        kick_init();
+        kick_gone();
+        put(&a);
+        kick_set_stack(&t.k, t.syn, &t.lab);
+        beats(hit, 4u, 15562.0f);
+        run(hit[3] + 30000u, hit, 4u, 15562.0f, 0u, 0, 0);
+        e = over(hit[3] + 30000u);
+        CHECK(fabsf(out[e]) < 0.004f && (e > hit[3] + x || kick_lab_ms(KLM_END, a.lab.end) > kick_lab_ms(KLM_CROSS, a.lab.cross)),
+              "STACK, %s, END %.0f ms, CROSS %.0f: it ends at %.3f, %.0f ms after the hit", KICK_PRESET_NAME[i / 9u * 3u], (double)kick_lab_ms(KLM_END, a.lab.end),
+              (double)kick_lab_ms(KLM_CROSS, a.lab.cross), (double)fabsf(out[e]), (double)(e - hit[3]) / 44.1);
+    }
+    kick_set_stack(0, 0, 0);
+}
+
+/* STACK on a kick whose tail reaches the next one: what was heard as it was hit fades out under it, as without STACK (it stopped in one sample).
+ * The steps' hits and a key's (kick_hit), a roll whose hits come before the hand-over, SOLO, STACK taken off as the fade runs. The attack begins at 0:
+ * a step there is the tail's */
+static void test_stack_hit(void)
+{
+    uint32_t i, j;
+    for (i = 0; i < 96u; i++) {
+        uint32_t way = i / 12u, h = LEAD, n = 0u, b, hit[40];   /* (way: 0, 1 CROSS short, long; 2, 3 the same on a key's hits; 4 a roll; 5, 6 SOLO; 7 STACK off) */
+        float w = 0.0f, was = 0.0f, gap = way == 4u ? 2600.0f : 15562.0f;
+        kit_t a, t;
+        memset(&a, 0, sizeof a);
+        kick_preset(&a.k, i % 12u);
+        a.k.volume = 0.8f;
+        a.k.l[KL_SUB].decay = 0.8f;
+        a.lab.src = 1u;
+        a.lab.cross = way & 1u ? 70u : 35u;
+        a.lab.fade = 50u;
+        t = a;
+        memset(&t.lab, 0, sizeof t.lab);
+        kick_preset(&t.k, 0u);
+        t.k.volume = 0.8f;
+        t.k.l[KL_CLICK].level = 0.0f;
+        kick_init();
+        kick_gone();
+        put(&a);
+        kick_set_stack(&t.k, t.syn, &t.lab);
+        kick_set_solo(way == 5u ? 1u : way == 6u ? 2u : 0u);
+        for (b = 0; b < 500u; b++) {
+            uint16_t at = 0u;
+            uint32_t nat = 0u;
+            if (n < 40u && h < (b + 1u) * BLOCK) {
+                hit[n++] = way / 2u == 1u ? b * BLOCK : h;
+                if (way / 2u == 1u)
+                    kick_hit();
+                else
+                    at = (uint16_t)(h - b * BLOCK), nat = 1u;
+                h += (uint32_t)gap + n * 137u % 400u;
+            }
+            if (way == 7u) {             /* (off a block after each hit, on again later) */
+                if (n && b == hit[n - 1u] / BLOCK + 1u)
+                    kick_set_stack(0, 0, 0);
+                else if (n && b == hit[n - 1u] / BLOCK + 40u)
+                    kick_set_stack(&t.k, t.syn, &t.lab);
+            }
+            kick_set_beat(15562.0f);
+            kick_pitches(0);
+            kick_render(out + b * BLOCK, BLOCK, &at, nat);
+        }
+        for (j = 1u; j < n; j++) {
+            float s = fabsf(out[hit[j]] - out[hit[j] - 1u]);
+            if (s > w)
+                w = s, was = out[hit[j] - 1u];
+        }
+        CHECK(w < 0.08f, "STACK on %s, way %u: a step of %.3f at a hit, from %.3f", KICK_PRESET_NAME[i % 12u], way, (double)w, (double)was);
+    }
+    kick_set_stack(0, 0, 0);
+    kick_set_solo(0u);
+}
+
 int main(int argc, char **argv)
 {
     brk_fx_init();
@@ -484,6 +608,9 @@ int main(int argc, char **argv)
     test_split_key();
     test_tremolo();
     test_gone();
+    test_revbass_end();
+    test_stack_end();
+    test_stack_hit();
     test_new_subs(argc > 1 && !strcmp(argv[1], "all"));
     printf("test_hits: %d checks, %d failed\n", checks, fails);
     return fails != 0;

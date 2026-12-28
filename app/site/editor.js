@@ -2057,7 +2057,7 @@ defView(kindView({ id: "arpfx", title: "ARP", kind: 2, rate: 220,
   draw() {
     const d = this.d; if (!d || d[1] !== 2) return;
     const on = d[2] | d[3] << 8, lat = d[4] | d[5] << 8, last = d[6], latchmode = d[7];
-    const RT = ["THRU", "BREAK", "KICK", "THRU"];
+    const RT = ["THRU", "BREAK", "KICK", "BRK+DRUMS"];
     document.querySelectorAll(".arpgrid .ap").forEach((b, i) => {
       b.querySelector("b").textContent = nm(2, i, "FX " + (i + 1));
       b.querySelector(".am i").style.width = clamp(d[8 + i], 0, 100) + "%";

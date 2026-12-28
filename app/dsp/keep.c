@@ -42,9 +42,12 @@ static struct {
     int32_t dir, turn;                   /* REVERSE: which way along the line; what is left to turn round. 0 ECHO, 2 the others */
     float k, lp;                         /* ECHO's repeat, its low-pass */
     float top;                           /* its share at most (AMOUNT, those that have no other use for it) */
-    float e, de;                         /* MIRROR's level, how it moves a sample: down on the way there, up on the way back */
+    float e, de;                         /* MIRROR's level, how it moves a sample: down on the way there, up on the way back; THROW: how much of what plays goes in */
     uint8_t thr;                         /* THROW: 1 what plays goes in, 2 let go, dying away */
     float hp, z1, z2;                    /* RUSH's high-pass (z1: REVERSE's rounding too) */
+    float yl, df;                        /* REV TAIL, SCRATCH: the last sample out; what is left of the jump K3 turned under the finger made */
+    uint8_t old;                         /* TAKES was turned with some of the line written: no gap in it since */
+    uint8_t jump;                        /* .. there is one now */
     float sat, env;                      /* what gives back the level the lows took with them (RUSH, HALF); THROW: how loud what plays is */
 } s;
 typedef struct { int32_t q, unit, d, n; } grid_t;   /* a piece, the unit it is counted in, where in that unit now; the unit's 16ths (0: anywhere) */
@@ -70,6 +73,7 @@ BRK_COLD uint32_t keep_block(void)
 {
     if (!s.key && s.g <= 0.0f && p_takes != takes) {
         takes = p_takes;
+        s.old = s.ok >= (int32_t)BRK_SR * 7 / 100;
         s.ok = 0;
     }
     return takes;
@@ -94,6 +98,7 @@ BRK_COLD static void go(int32_t to, float v)
 {
     s.b = s.live ? (float)s.w : s.a;     /* (what comes in: the line where it writes) */
     s.bv = s.live ? 1.0f : s.v;
+    s.jump |= s.xf > 0;                  /* (a seam cut short) */
     s.xf = s.run ? FD : 0;               /* (the first: s.g brings it in) */
     s.a = (float)wr(to);
     s.v = v;
@@ -120,7 +125,7 @@ BRK_COLD static int32_t hit_ago(float spb)
 BRK_COLD static void grid(uint32_t w, float spb, grid_t *g)
 {
     uint32_t kind = w & 255u, x = KP_48[w >> 16 & 15u], u;
-    int32_t room = N - 2 * FD;
+    int32_t room = N - 4 * FD;
     if (HAS(7) && kind == KP_FALL)
         x = 12u;                         /* (its time is how long it falls, its pieces 16ths) */
     if (IN(B(KP_HALF) | B(KP_MIRROR)))
@@ -141,7 +146,7 @@ BRK_COLD static int32_t rush_q(int32_t way, float spb)
 {
     int32_t q = way / 4, b = span(48u, spb);
     q = q > b ? b : q;
-    while (q > N - 2 * FD)
+    while (q > N - 4 * FD)
         q /= 2;
     return q;
 }
@@ -169,7 +174,7 @@ BRK_COLD static void echo_on(float spb)  /* from here on what is read is written
 BRK_COLD static void piece(float spb)
 {
     uint32_t kind = s.key & 255u, first = !s.run;
-    float amt = (float)(s.key >> 8 & 255u) * 0.01f, t;
+    float amt = (float)(s.key >> 8 & 255u) * 0.01f, t, v;
     int32_t q, d, e, j, sh = 0;
     grid_t g;
     if (s.loop) {                        /* from where it is in that loop: backwards, half as fast, there and back */
@@ -218,6 +223,10 @@ BRK_COLD static void piece(float spb)
         e = 0;
     j = d / q;                           /* (which piece of its unit) */
     s.left = q - e + sh;
+    if (IN(B(KP_MIRROR) | B(KP_SCRATCH))) {
+        s.jump = !first && q != s.len;   /* (K3 turned: its next piece begins elsewhere) */
+        s.len = q;
+    }
     switch (kind) {
     case KP_REPEAT:
     case KP_RUP:
@@ -235,44 +244,58 @@ BRK_COLD static void piece(float spb)
             s.from = wr(s.w - b);
             s.p0 = g.d - b;
         }
-        if (!s.live || !first)
-            go(s.from + e, 1.0f);
         s.len = q;
-#if HAS(14)
-        if (kind == KP_RUP && !first) {
-            const int hush = s.e <= 0.0f;
-            /* (each repeat higher: a quarter of a semitone at 0, one at 50, four at 100; never past what is written) */
-            float m = spb / (float)q;
-            j = (s.run + q / 2) / q;
-            t = brk_exp2f_c(4.0f * amt - 2.0f) * (float)j;
-            t = brk_exp2f_c((t < 24.0f ? t : 24.0f) * (1.0f / 12.0f));
-            m = m < (float)j + 0.9f ? m : (float)j + 0.9f;
-            s.v = t < m ? t : m;
-            s.e = brk_exp2f_c((s.v - 1.0f) * -0.17f);   /* (its lows go, its highs don't: 1 dB an octave taken off) */
+        v = 1.0f;
+        j = wr(s.w - s.from);            /* (what is kept) */
+        if (!first && kind != KP_RUSH) {
+            const int32_t all = s.rec ? N : j - 4 * FD - 4;   /* (the tempo turned down, a beat can be longer than what was kept: that, then silence, not the old sound after it) */
+            const int hush = s.e < 0.001f;
+            const float was = s.e;
+            int32_t h;
+            float m = 1.0f;
+            s.e = 1.0f;
             s.de = 0.0f;
-            if (m < 1.5f) {              /* (a beat: all there is of it, so the higher the shorter, and silence up to the next) */
-                s.v = t < 2.0f ? t : 2.0f;
-                j = (int32_t)((float)q / s.v) - FD;
-                if (j < q - 2 * FD) {
-                    if (e < j)
-                        s.left = j - e;
-                    else if (e < j + FD) {
-                        s.left = FD;
-                        s.de = -s.e / (float)FD;
-                    } else
-                        s.e = 0.0f;
-                    if (e || !hush)
-                        go(s.from + (int32_t)((float)e * s.v), s.v);
-                    else {               /* (out of the silence, in half a millisecond) */
-                        s.xf = 0;
-                        s.left = 24;
-                        s.de = s.e / 24.0f;
-                        s.e = 0.0f;
-                    }
-                }
+#if HAS(14)
+            if (kind == KP_RUP) {
+                /* (each repeat higher: a quarter of a semitone at 0, one at 50, four at 100; never past what is written) */
+                h = (s.run - e + q / 2) / q; /* (which repeat, the same in all its parts) */
+                m = (all < (int32_t)spb ? (float)all : spb) / (float)q;
+                t = brk_exp2f_c(4.0f * amt - 2.0f) * (float)h;
+                t = brk_exp2f_c((t < 24.0f ? t : 24.0f) * (1.0f / 12.0f));
+                m = m < (float)h + 0.9f ? m : (float)h + 0.9f;
+                v = t < m ? t : m;
+                s.e = brk_exp2f_c((v - 1.0f) * -0.17f);   /* (its lows go, its highs don't: 1 dB an octave taken off) */
+                if (m < 1.5f)            /* (a beat: all there is of it, so the higher the shorter, and silence up to the next) */
+                    v = t < 2.0f ? t : 2.0f;
+            }
+#endif
+            h = (int32_t)((float)(all < q ? all : q) / v) - FD;
+            if (m < 1.5f && (h < q - 2 * FD || all < q)) {
+                h = h < q - 2 * FD ? h : q - 2 * FD - 8;
+                if (e < h)
+                    s.left = h - e;
+                else if (!hush) {
+                    e = h;               /* (from the level it has, wherever the tempo put it) */
+                    s.left = FD;
+                    s.e = was;
+                    s.de = was / (float)-FD;
+                } else
+                    s.e = 0.0f;
+                e = (int32_t)((float)e * v);
+            }
+            if (hush && s.e > 0.0f) {    /* (out of the silence, in half a millisecond) */
+                s.left = 24;
+                s.de = s.e / 24.0f;
+                s.e = 0.0f;
             }
         }
-#endif
+        /* (on the 1, a sample or two past what is written yet: what comes in, not what was there before) */
+        if (s.rec && !first && e >= j && e < j + 64)
+            e = j - 1;
+        if (!first || !s.live)           /* (once, so that the seam is from what sounded) */
+            go(s.from + e, v);
+        if (s.de > 0.0f)
+            s.xf = 0;                    /* (out of the silence: nothing under it) */
 #if HAS(2)
         t = amt * (1.0f - (float)s.land / (float)(s.way + 1));   /* (how far along) */
         if (kind == KP_RUSH) {
@@ -291,12 +314,17 @@ BRK_COLD static void piece(float spb)
                 s.b = (float)wr((int32_t)s.b + 1);
                 s.bv = 0.0f;             /* (the way back ends on the first sample of the way there: held, no further) */
             }
+            s.jump |= s.live;            /* (the way there, twice on end) */
             s.live = s.rec = 1u;
             s.de = -2.0f * amt / (float)q;
-            s.e = 1.0f + s.de * (float)(e < q / 2 ? e : 0);
+            s.e = 1.0f + s.de * (float)(e < q / 2 - 32 ? e : 0);
             s.left = (e < q / 2 - 32 ? q / 2 : q) - e + sh;
         } else {
-            go(s.w - 1 - (e > q / 2 ? 2 * (e - q / 2) : 0), -1.0f);
+            j = e > q / 2 ? 2 * (e - q / 2) : 0;
+            go(s.w - 1 - j, -1.0f);
+            j = s.ok - j;                /* (the tempo turned: never past the first sample of the way there) */
+            if (s.left > j + 2)
+                s.left = j;
             s.left -= 3;                 /* (never as far as the sample or two before the hit) */
             if (!first)
                 s.xf = 0;                /* (it turns round on the spot) */
@@ -341,18 +369,24 @@ BRK_COLD static void piece(float spb)
 #if HAS(6)
     case KP_THROW:                       /* (ECHO under what plays, which goes on into it) */
     case KP_ECHO:                        /* what was just heard goes round, quieter; over a REPEAT, its loop */
-        if (first || (s.way && q != s.way)) {
+        if (!first && s.len == s.way && (q - s.way) * 8 < q) {   /* (the tempo turned, not K3: the same round, a longer beat ends in silence) */
+            for (j = ln[wr(s.from + s.len - 1)]; s.len < q; s.len++) {
+                j = j * 15 / 16;
+                ln[wr(s.from + s.len)] = (int16_t)j;
+            }
+            s.len = q;
+        } else if (first || (s.way && q != s.way)) {
             int32_t b = span(48u, spb);
             s.len = q;                   /* (it writes no more: what came just before the press) */
             if (first || wr(s.w - s.from) < q) {
-                j = !first || kind != KP_ECHO ? q : d >= q ? d : d < q / 2 && s.ok > d + b ? d + b : q;   /* ECHO: the beat's first piece, the
-                                          * one with the hit in it: this beat's if it is all there, or the last one's */
+                j = !first || kind != KP_ECHO ? q : d >= q && s.ok >= d + 4 ? d : d < q / 2 && s.ok > d + b ? d + b : q;   /* ECHO: the beat's first piece, the
+                                          * one with the hit in it: this beat's if it was heard, or the last one's */
                 s.from = wr(s.w - j);
                 s.p0 = d - j;
             }
         }
         s.way = q;
-        e = kind == KP_ECHO && s.len == q ? (d - s.p0) % q : 0;   /* (where it falls in the beat) */
+        e = kind == KP_ECHO && s.len == q && (first || KP_48[s.key >> 16 & 15u] != 36u) ? (d - s.p0) % q : 0;   /* (where it falls in the beat; 3/16 goes round on its own) */
         e = e < FD || q - e < FD ? 0 : e;
         s.left = s.len - e;
         s.a = (float)wr(s.from + e);
@@ -387,8 +421,12 @@ BRK_COLD static void piece(float spb)
         V = V < x ? V : x;
         s.dv = -2.0f * V / (float)q;
         x = (float)e;
+        t = s.a;
         s.a = (float)s.from + (V + 0.5f * s.dv * x) * x;
         s.a -= s.a >= (float)N ? (float)N : 0.0f;
+        t = brk_fabsf(s.a - t);
+        if (!first && t > 24.0f && t < (float)N - 24.0f)
+            s.jump = 1u;                 /* (the tempo turned: not back on the hit when the beat came) */
         s.v = V + s.dv * x;
         s.live = s.rec = 0u;
         s.spin = 1u;
@@ -471,8 +509,8 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
         need = g.q;
     if (kind == KP_HALF)
         need = e / 2 + 4;                /* (it is read from half as far) */
-    if (kind == KP_MIRROR && s.ok < e && e < (int32_t)BRK_SR * 7 / 100)
-        s.ok = e + 4;                    /* (a little late: the piece's first moments are in the line, whatever it was hearing) */
+    if (kind == KP_MIRROR && s.old && s.ok < e && e < (int32_t)BRK_SR * 7 / 100)
+        s.ok = e + 4;                    /* (a little late: the piece's first moments are in the line, whatever it was hearing; not if another effect had it) */
     if (RP(kind) && s.ok < need + 4 && now)
         need = -4;                       /* (it has heard nothing yet: the piece that begins on this 16th) */
     else if (RP(kind) && !loop && (float)b > 0.84f * spb)
@@ -489,7 +527,7 @@ BRK_COLD static void key(uint32_t w, float spb, uint32_t now, uint32_t loop)
     s.de = 0.0f;
     s.dir = 2;
     s.turn = 0;
-    s.dv = s.hp = s.z1 = s.z2 = s.env = 0.0f;
+    s.dv = s.hp = s.z1 = s.z2 = s.env = s.df = 0.0f;
     s.sat = kind == KP_HALF ? 1.0f : 0.0f;   /* (an octave down, half of it is under what is heard: it bites instead) */
     s.loop = loop && IN(B(KP_REVERSE) | B(KP_HALF) | B(KP_MIRROR)) ? s.len : 0;
     if (!loop) {
@@ -525,9 +563,9 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
 #if HAS(5) || HAS(6)
     if (s.dir != 2) {                    /* REVERSE, ECHO: read and written in one place */
         const int32_t dir = s.dir ? s.dir : 1, rev = s.dir != 0;
-        const float k = s.k, in = s.thr == 1u ? 0.15f + 0.007f * (float)(s.key >> 8 & 255u) : 0.0f, dk = DUCK_E, fr = s.dir || s.run >= s.len ? 1.0f : s.thr ? 0.0f : s.k;   /* (the first round: THROW's nothing of before the press, ECHO's an echo already) */
+        const float k = s.k, in = 0.15f + 0.007f * (float)(s.key >> 8 & 255u), on = s.thr == 1u ? 1.0f : 0.0f, dk = DUCK_E, fr = s.dir || s.run >= s.len ? 1.0f : s.thr ? 0.0f : s.k;   /* (the first round: THROW's nothing of before the press, ECHO's an echo already) */
         const uint32_t thr = s.thr;
-        float lp = s.lp, z = s.z1, z2 = s.z2, env = s.env;
+        float lp = s.lp, z = s.z1, z2 = s.z2, env = s.env, e = s.e;
         int32_t a = (int32_t)s.a, lf = s.left;
         for (i = 0; i < n; i++, lf--) {
             float y = (float)ln[a] * fr, x = (l[i] + r[i]) * 8192.0f, av = 0.0f;
@@ -539,7 +577,8 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
                 y -= z2;
                 if (HAS(12) && thr) {
                     float v = (l[i] + r[i]) * 0.5f;
-                    x += v * 16384.0f * in;
+                    e += (on - e) * 0.01f;   /* (28 Dec 2026: let go, what goes in fades, 2 ms: cut dead, a click came round) */
+                    x += v * 16384.0f * in * e;
                     av = v = brk_fabsf(v);
                     env += (v - env) * (v > env ? 0.02f : 0.0006f);
                     v = 1.0f - dk * env;
@@ -564,6 +603,7 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
         }
         s.z2 = z2;
         s.env = env;
+        s.e = e;
         s.a = (float)a;
         s.lp = lp;
         s.z1 = z;
@@ -575,7 +615,8 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
         const float hp = s.hp, bv = s.bv, xd = s.xf ? 1.0f / (float)FD : 0.0f, dv = s.dv;
         float z1 = s.z1, z2 = s.z2, p = s.a, v = s.v, b = s.b, xs = (float)s.xf * (1.0f / (float)FD);
         const float de = s.de, sat = s.sat;
-        float en = s.e;
+        float en = s.e, df = s.df, yl = s.yl;
+        uint32_t jump = s.jump;
         const uint32_t rec = s.rec, live = s.live, spin = s.spin;
         for (i = 0; i < n; i++) {
             float x = (l[i] + r[i]) * 8192.0f, y;
@@ -624,11 +665,20 @@ static __attribute__((noinline)) void seg(float *l, float *r, int32_t n)
                 x = brk_clampf(y, -1.0f, 1.0f);
                 y = brk_clampf(y + sat * ((1.425f - 0.475f * x * x) * x - y), -0.95f, 0.95f);   /* (never over what the limiter lets by) */
             }
+            if (jump)
+                df = yl - y;
+            jump = 0u;
+            y += df;                     /* (from the last sample out to where it is now, in 2 ms) */
+            df *= 0.96f;
+            yl = y;
             if (g != top)
                 g = g < top - st ? g + st : g > top + st ? g - st : top;
             l[i] += (y - l[i]) * g;
             r[i] += (y - r[i]) * g;
         }
+        s.jump = 0u;
+        s.df = brk_fabsf(df) < 0.0001f ? 0.0f : df;
+        s.yl = yl;
         s.e = en;
         s.z1 = z1;
         s.z2 = z2;
@@ -668,6 +718,7 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
     s.off = deaf & 2u;
     if (s.key && spb != s.spb) {         /* (another tempo: what ends on a beat still does) */
         float k = spb / s.spb;
+        s.p0 = (int32_t)((float)s.p0 * k + 0.5f);   /* (and what goes round stays on its beat) */
         if (s.land < 1 << 30)
             s.land = (int32_t)((float)s.land * k + 0.5f);
         if ((s.key & 255u) == KP_RUSH)
@@ -711,8 +762,8 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
                 s.ix = x;
                 s.since = 0;
             }
-            if ((s.left < 64 && !IN(B(KP_ECHO) | B(KP_THROW) | B(KP_HOLD))) || ((RP(kind) || s.loop) && !(x & 15u) && !s.xf))
-                s.left = 0;              /* (the pattern's 16ths, to the sample; a bar begins the loop again) */
+            if (!(RP(kind) && s.de > 0.0f) && ((s.left < 64 && !IN(B(KP_ECHO) | B(KP_THROW) | B(KP_HOLD))) || ((RP(kind) || s.loop) && !(x & 15u) && !s.xf)))
+                s.left = 0;              /* (the pattern's 16ths, to the sample; a bar begins the loop again; a rise out of the silence goes to its end) */
         }
         if (e < ne && (int32_t)at[e] - i < m)
             m = (int32_t)at[e] - i;
@@ -750,15 +801,25 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
                 if (s.left <= 0)
                     piece(spb);
                 m = s.left < m ? s.left : m;
+                if (!s.dir && s.run < s.len && s.len - s.run < m)
+                    m = s.len - s.run;   /* (an echo's first round is quieter as it is heard, seg's fr: to the sample) */
             }
-            if (s.rec && (s.loop || (B(KP_REPEAT) | B(KP_RUP) | B(KP_RUSH)) >> (s.key & 255u) & 1u)) {   /* (a beat of it or its piece, and a seam, no more) */
-                int32_t need = (s.len > (int32_t)spb ? s.len : (int32_t)spb) + FD + 4;
-                need = (need < N - 8 ? need : N - 8) - wr(s.w - s.from);
+            if (s.rec && (s.loop || (B(KP_REPEAT) | B(KP_RUP) | B(KP_RUSH)) >> (s.key & 255u) & 1u)) {   /* (a beat of it or its piece, and a seam two octaves up, no more;
+                                          * 28 Dec 2026: never over the 4 ms before it, which the seams of what goes backwards read) */
+                int32_t need = (s.len > (int32_t)spb ? s.len : (int32_t)spb) + 4 * FD + 4, j = wr(s.w - s.from);
+                need = need > j + s.xf ? need : j + s.xf;   /* (the tempo turned up, a beat is shorter: a seam begun goes to its end) */
+                need = (need < N - 8 - 2 * FD ? need : N - 8 - 2 * FD) - j;
                 if (need <= 0)
                     s.rec = 0u;
                 else
                     m = need < m ? need : m;
             }
+        }
+        if (s.key && s.end && s.dir == 2 && s.v < 0.0f && !s.dv) {   /* (28 Dec 2026: REV TAIL let go as its way back ends: it stays on that sample) */
+            if (s.left > 0)
+                m = s.left < m ? s.left : m;
+            else
+                s.v = 0.0f;
         }
         if (s.key || s.g > 0.0f)
             seg(l + i, r + i, m);
@@ -772,7 +833,9 @@ BRK_COLD void keep_run(float *l, float *r, uint32_t n, const uint16_t *at, const
             s.left -= m;
             s.xf = s.xf > m ? s.xf - m : 0;
         }
-        s.ok = deaf & 1u || (s.key && !s.rec) ? 0 : s.ok + m > N ? N : s.ok + m;
+        s.ok = s.ok + m > N ? N : s.ok + m;
+        if (deaf & 1u || (s.key && !s.rec))
+            s.ok = s.old = 0;
     }
 }
 #endif

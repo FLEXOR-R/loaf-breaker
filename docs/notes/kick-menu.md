@@ -2,6 +2,9 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **The KICK's picture follows the tempo** (28 Dec 2026, both editions, in the simulator): MOTOR, REESE and GRAVEL in the tempo, GATE: the picture kept the waves of the tempo it was made at until a setting was turned. `kv_sig_now` has the tempo in it (`kv_tx`, in a hole of `ag`: a
+  static of its own moved the compiler's block of variables, app_render + 278 B), taken again past 0.8 BPM only (an outside clock wobbles a tenth or two), and the picture begins a frame later, once the render has the new beat. Every kick is worked out again when the tempo moves, a slice a frame,
+  the page shown alone. Scenario pictempo.
 - **EQ, THE BLACK'S** (27 Dec 2026, `LB_KEQ`; what it does: kick-sound.md, first entry). PRE EQ: K1 DB to +-30 (MID EQ's 24 as before). Both: K3 Q, turned down, stops at the widest bell (0.20), and after a pause of 0.3 s goes on into SHELF 0.50 .. SHELF 4.00 (`kq_step`, as X FREQ at 40 HZ: a quick turn to the widest would else end in a SHELF of Q 4); up again
   there is no stop. The knob functions PRE LOW Q .. turn the same way (selk.c). One picture for the three EQs (`kq_picture`): +-18 dB as before until a band, or two on one place, passes it, then +-36 whole with a dotted line at 18; the KICK EQ's always +-18. Scenario eqshelf (the CUSTOMs' list).
 - **EQ › MID TYPE** (27 Dec 2026, `LB_KEQ`, the CUSTOM BLACK's alone; what it does: kick-sound.md, first entry). A page after MID EQ: BAND 1 to BAND 4 = EQ (as MID EQ has it, a bell or a SHELF), CLIP or PHASE, a detent each; the KICK EQ becomes the row's fourth. A turn puts that band in hand, so MID EQ opens on it, and its number

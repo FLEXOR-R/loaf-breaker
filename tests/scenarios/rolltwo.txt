@@ -1,0 +1,67 @@
+# TWO ROLLS HELD, THE KICK ON THEM (28 Dec 2026; app/ui/pads.c roll_key): ROLLS THRU BOTH or KICK, R8 held, R16 over it and let go: the kick rolls on in 1/8, as the break
+# (khits: the kicks since it was asked last; 170 BPM: 11 an 1/8 roll in 2 s, 22 a 1/16, 45 a 1/32)
+#   app/build/host/loaf-breaker_host tests/scenarios/rolltwo.txt app/build/scenarios
+master 4096
+wait 4200
+bkput 1 R8
+bkput 2 R16
+bkput 3 R32
+rollthru 2
+tap PLAY
+wait 600
+key b0 down
+wait 100
+expect khits >-1
+wait 2000
+expect khits >9
+key b1 down
+wait 100
+expect khits >-1
+wait 2000
+expect khits >20
+key b1 up
+wait 100
+expect khits >-1
+expect pads 1
+wait 2000
+expect khits >9
+# R8 and R16 held, R32 over them and let go: 1/16, the fastest of those left; then R16 goes: 1/8
+key b1 down
+wait 60
+key b2 down
+wait 60
+key b2 up
+wait 100
+expect khits >-1
+wait 2000
+expect khits >20
+key b1 up
+wait 100
+expect khits >-1
+wait 2000
+expect khits >9
+key b0 up
+wait 300
+expect khits >-1
+wait 2000
+expect khits <9
+# KICK alone; both let go in one pass: none left
+rollthru 1
+key b0 down
+wait 60
+key b1 down
+wait 100
+key b1 up
+wait 100
+expect khits >-1
+expect pads 0
+wait 2000
+expect khits >9
+key b1 down
+wait 60
+key b0 up
+key b1 up
+wait 300
+expect khits >-1
+wait 2000
+expect khits <9

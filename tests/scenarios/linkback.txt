@@ -1,0 +1,56 @@
+# LINK BACK TO PATTERN IN THE LAST BAR (28 Dec 2026; app/ui/global.c pl_leave): LINK FREE, ROLLER over P1's AMEN, P2 (its own JUNGLE) asked; MIX K4 back to PATTERN in that bar: P2 comes in with JUNGLE, and each keeps its own
+#   app/build/host/loaf-breaker_host tests/scenarios/linkback.txt app/build/scenarios
+wait 4200
+go BRK_SEQ
+wait 300
+turnto PRESET AMEN
+wait 200
+expect ppat 16
+go PERFORM
+turn PRESET 1 10
+wait 300
+expect pattern 1
+go BRK_SEQ
+turnto PRESET JUNGLE
+wait 200
+expect pbp 19
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect pbp 17
+go BRK_SEQ
+wait 100
+turn ALGO -1 10
+expect plrow 20
+turn K4 1 10
+turnto PRESET ROLLER
+wait 200
+expect ppat 27
+expect pbp 17
+go PERFORM
+tap PLAY
+wait 300
+turn PRESET 1 10
+wait 1700
+go BRK_SEQ
+wait 60
+expect pattern 0
+turn K4 -1 10
+wait 60
+expect_msg BRK SEQ FOLLOWS / EACH PATTERN'S OWN
+expect pattern 0
+wait 2600
+expect pattern 1
+expect pbp 19
+expect ppat 18
+tap PLAY
+wait 200
+expect pbp 19
+# P1's is still AMEN
+go PERFORM
+turn PRESET -1 10
+wait 300
+expect pattern 0
+expect pbp 17
+expect ppat 16

@@ -2,6 +2,8 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **PLAY BEGINS WITH 1:2** (28 Dec 2026, everybody): `pat_cycle` is 0 at PLAY and HOME + PLAY (`brk_play_n`), where it went on from the power-on: one PLAY in two began without the step. What it counts stays
+  four bars (64 16ths) whatever the pattern's length, so a 32-step pattern plays twice with it, twice without: saved patterns would play otherwise; FLEXOR's to say. The manual says it. Scenario onetwo.
 - **TRACKS STAY OUT** (26 Dec 2026; FLEXOR asked what they would cost so that nobody loses a song: 3,044 B measured for the playing alone, about 4 KB with a way to pick and start them, 7 to 8 KB with their editor, of 9,496 free; then: "on va laisser
   tomber l'onglet tracks pour le profit du nouveau truc"). A save's songs stay in it, unread; their patterns play. Not to propose again.
 - **ON AN INSTRUMENT'S TAB EACH LINE IS WRITTEN BY ITSELF** (26 Dec 2026, VERSION 13; FLEXOR, on an empty FM-1: "des fois quand je mets 4 steps sur un étage, ça me met 4 steps sur l'étage juste en dessous aussi"): HITS, BEAT, a step, SEL + REC write the bar in hand
@@ -133,6 +135,8 @@
   once a 16th in the audio interrupt) and `swap_keep` BRK_COLD (built for size: -1,456 B), track.c's frames through
   fx.c `cv_frame`: image 580,560 B (~1 KB left). The local device build works here (scripts/bootstrap.sh, then
   ./build.sh: its image line; llvm-nm --size-sort -S app/build/loaf-breaker.elf for the largest functions).
+- SAVE in a build that has a BUILD KICK (28 Dec 2026, both editions): the BUILD KICK was saved as the kick in hand, there at the next power-on. app.c store_all puts the kick of before (`drop_kick_back`) in hand for the
+  time of the writing, then the build's again (as `sc_b0` the break's): the engine hears of neither. AUTO SAVE never comes while playing. Scenario buildsave.
 - SONG › DROP and BUILD (29 Nov 2026, FLEXOR: "supprime le tempo rise dans ENV > Build, remplace le par Build kick et a
   la place du build kick tu met le crash, et a la place du crash tu mets drop break ... after drop patern ... after drop
   break"): DROP (tpage 2) K1 BUILD, K2 AFTER DROP PATTERN (set.drop_after), K3 AFTER DROP KICK (FLEXOR: "met after drop kick

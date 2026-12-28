@@ -7,6 +7,10 @@
   KEYS ONLY, CHAIN, its 1/8T, under DOUBLE too) or of MY KEYS (in place or added) is silent; the key is lit, latched, in the chain as ever, and its rhythm plays in its place in the bar as KIL lets go. Stopped, such a key's one kick
   is quiet under KIL too. Key 16 (KICKS' and MY KEYS'), one kick by hand and its REPEAT, plays through KIL, as FLEXOR asked on 19 Dec; the ROLL keys too. R KILL says what REPLACE does there, so K2's list has five (`KK_ORD`): a
   saved R KILL (code 5) reads REPLACE and isn't written over. The public firmware is as before: REPLACE through KIL, R KILL quiet. Scenario krkil (ci_custom.txt); custom.txt's R KILL part is out.
+- **RESET, EVERYTHING FORGETS THE UNDO** (28 Dec 2026, both editions, in the simulator): SEL + SAVE on SEQ, KICK KEYS put the rhythm of before the RESET (a bank pasted: all of it) back into the new bank. reset.c clears `undo_bn` with the banks; not the page's
+  load, which would lose a good undo at a page change. Scenario undoreset.
+- **A white key held from another page starts nothing here** (28 Dec 2026, both editions, in the simulator): an effect of EFFECTS, a trick or a MY KEYS key held as KICKS came on the screen played the rhythm of its number too, key 16 its REPEAT and its knobs.
+  `kick_keys_poll` counts a key pressed on KICKS alone (`ui.pgw` R_KK + 1); one held there stopped, then PLAY, plays as ever. Scenario heldkicks.
 - **The tiles of the lit white keys are a little lighter** (26 Dec 2026, FLEXOR, of TRICKS, then "Fais sur kick aussi": "de la même façon que les white keys sont allumés par intermittence, il faudrait qu'il y ait une légère différence de couleur sur l'écran aussi"):
   REPLACE and R KILL, where 1 3 .. 15 are lit (`kk_lights`): their ground C_LINE, their empty 16ths C_BLOCK (screen.c `hk_tile`, seq.c `kr_dots`'s e). The other modes light no such marks: the tiles as before. Public and CUSTOMs.
 - **SEQ › KICK KEYS, their editor, on its door** (24 Dec 2026, step S1c: seq.c KQ_DOOR; it was SEQ's page 2): ALGORITHM the key (SELECT is the tabs), the white

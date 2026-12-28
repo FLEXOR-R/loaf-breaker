@@ -1,0 +1,90 @@
+# AN ARP KEY WITH SEL OR REC LATCHES AS A PLAIN ONE (28 Dec 2026; app/ui/pads.c arpk_on): its K4 LATCH ON, a press on SEL + lasts past the finger, the next stops it;
+# a plain ARP key latched goes on under its own SEL function; REC MODE off its layer, the effect goes with it
+#   app/build/host/loaf-breaker_host tests/scenarios/arplayer.txt app/build/scenarios
+master 4096
+wait 4200
+bkput 1 R8
+bkput S1 ARP
+bkput 2 ARP
+bkput S2 CHS
+arpfx 1 CHOP
+arpfx 2 GATE
+tap PLAY
+wait 400
+# SEL + key 1, held: K4, LATCH ON
+press SEL
+wait 60
+key b0 down
+wait 60
+turn K4 1
+wait 60
+hcard K4 LATCH=ON
+key b0 up
+wait 100
+expect arp_bits 0
+key b0 down
+wait 100
+expect arp_bits >0
+key b0 up
+wait 200
+expect arp_bits >0
+release SEL
+wait 500
+expect arp_bits >0
+# alone, the key is its roll: the effect stays
+key b0 down
+wait 200
+expect pads 1
+expect arp_bits >0
+key b0 up
+wait 200
+expect pads 0
+# SEL + the key: off, while it is held too; again: on, off
+press SEL
+wait 60
+key b0 down
+wait 100
+expect arp_bits 0
+key b0 up
+wait 100
+expect arp_bits 0
+key b0 down
+wait 100
+expect arp_bits >0
+key b0 up
+wait 100
+key b0 down
+wait 60
+key b0 up
+wait 100
+expect arp_bits 0
+release SEL
+wait 600
+# key 2, plain, latched: its SEL function played, the effect goes on under the finger and after
+key b1 down
+wait 60
+turn K4 1
+wait 60
+key b1 up
+wait 60
+key b1 down
+wait 60
+key b1 up
+wait 100
+expect arp_bits >0
+press SEL
+wait 60
+key b1 down
+wait 150
+expect arp_bits >0
+key b1 up
+wait 60
+release SEL
+wait 100
+expect arp_bits >0
+# given another function on ARP, KEYS: let go
+go BLACK
+wait 200
+bkto FRZ
+wait 100
+expect arp_bits 0

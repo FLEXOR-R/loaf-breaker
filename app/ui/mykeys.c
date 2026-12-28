@@ -182,6 +182,8 @@ static void my_up(uint32_t i)            /* key i let go */
     if (!(my_dn >> i & 1u))
         return;
     my_dn &= (uint16_t)~(1u << i);
+    if (my_kr == (int8_t)i)
+        my_kr = -1;                      /* (28 Dec 2026: pressed again as something else, or OFF on LATCH, it is no rhythm's key) */
     if (s == MY_SLICE) {
         for (j = 0; j < 16u; j++)
             if (my_dn >> j & 1u && my_w(j) == my_w(i))
@@ -213,7 +215,9 @@ static void my_down(uint32_t i)          /* key i does its job */
             my_lat = (uint16_t)((my_lat & b ? 0u : b) | (my_lat & ~my_kicks()));   /* (one rhythm at a time) */
         else
             my_kr = (int8_t)i;
-        app_say(playing_now() && lat ? (my_lat & b ? "KICKS LATCHED" : "KICKS") : "KICKS", playing_now() && lat && !(my_lat & b) ? "OFF" : kr_name_s(n));
+        lat = lat && playing_now() ? 1u + (my_lat >> i & 1u) : 0u;
+        app_say(lat > 1u ? "KICKS LATCHED" : "KICKS", lat != 1u ? kr_name_s(n) : kk_mode && kr_lat >= 0 ? kr_name_s((uint32_t)kr_lat) : "OFF");   /* (OFF: the one latched on KICKS
+                                          * is heard again, if any) */
     } else if (s) {
         uint32_t e = my_e(i);
         if ((y = ov_why(e)) != 0)
@@ -242,12 +246,14 @@ static void my_word(uint32_t i, uint32_t w)   /* key i's word written, the other
 }
 static void my_put(uint32_t i, uint32_t w)   /* key i is w; held while it changes: what it was lets go, what it is begins */
 {
-    uint32_t dn = my_dn >> i & 1u, same = !((my_w(i) ^ w) & ((w & 7u) == MY_BLACK ? 0x3FFu : 0x7Fu));
+    uint32_t dn = my_dn >> i & 1u, f = my_src(i) == MY_BLACK ? my_bk(i) : BKF_N, same = !((my_w(i) ^ w) & ((w & 7u) == MY_BLACK ? 0x3FFu : 0x7Fu));
     if (!same)
         my_up(i);
     if (!same || !MY_LATCH(w))
         my_lat &= (uint16_t)~(1u << i);
     my_word(i, w);
+    if (f < BKF_N && !bk_has(f))         /* (28 Dec 2026: no key does that function any more: what it had latched lets go, as on ARP's KEYS) */
+        bk_release_all();
     if (dn && !same && (w & 7u) != MY_BLACK)   /* (a function begins at the next press: the knobs would be its own) */
         my_down(i);
     ovl_push();
@@ -466,7 +472,7 @@ static int my_white(uint32_t i, uint32_t down)
     } else if (my_src(i))
         my_down(i);
     else
-        app_say("AN EMPTY KEY", pg_row() != R_MY || my_pf() ? "" : "K1: ITS PAGE");
+        app_say("AN EMPTY KEY", pg_row() != R_MY || my_pf() ? "" : "ASSIGN K1: ITS PAGE");
     ui.redraw |= RG_BLOCKS | RG_FOOT | RG_WAVE;
     return 1;
 }
@@ -518,7 +524,7 @@ static void my_draw(const brk_status_t *st, uint32_t now)
             uint32_t s = my_src(i), n = my_item(i), c;
             int wt, lit = my_heard(i, &wt, st), on = lit || wt, sel = my_hand == i && !my_pf();
             uint16_t gr = lit ? C_HI : wt ? C_AMB : i & 1u ? C_LINE : C_BLACK, ink = on ? C_BLACK : my_col(s), wh = on ? C_BLACK : C_WHITE;
-            char t[4] = "";
+            char t[5] = "";          /* (28 Dec 2026: the public's effects have four letters: a byte past its end) */
             if (sel || gr)
                 cv_rect(x, 0, 28, H - 2, sel ? C_WHITE : gr);
             if (sel)

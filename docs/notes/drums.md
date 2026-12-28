@@ -2,6 +2,17 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **BRK+DRUMS, WHEREVER BREAK OR KICK CAN BE CHOSEN** (28 Dec 2026, VERSION 35, both editions, in the simulator; FLEXOR: "Je recommence a pas mal utiliser les drums avec les breaks etc j'aurais besoin d'options pour choisir sur les choses ou je peux choisir kick / break, une option break + drums (sur tous les trucs ou c'est pertinent, les rolls, les effets etc)"). The break, the snare, the
+  hat and the clap, never the kick. One order on every wheel: BREAK, BRK+DRUMS, KICK, ALL (`tk_turn`; app.c `TK_*`: 0 ALL, 1 BREAK, 2 KICK, 3 BRK+DRUMS; the tiles of EFFECTS say B+DRUMS, 36 px).
+  - *ARP's TAKES, the first sixteen, DOUBLE, SWAP*: their BREAK has always taken the drums too (0.9.50). Nothing saved changes its sound: a saved 1 is read as BRK+DRUMS, the free 3 is the BREAK alone, new (`TK_SAVED`, there and back; LO-FI's
+    and OCTAVE's BREAK of a new FM-1 are BRK+DRUMS). BREAK alone: `dr_dry`, the drums join after those effects (render: `mbo`, then the drums, then `mb`). MIX's drums THRU the chain: no telling them apart, BREAK is BRK+DRUMS there.
+  - *EFFECTS 2's others* (keep.c's): their 1 was the break alone and stays; 3 is new (`kp_t` 3). TAIL CUT has no BRK+DRUMS (slices, kick tails). FOLLOW, CLIMB, SUB DROP: the kick, always.
+  - *The roll keys* (ARP › KEYS K4 ROLLS): BREAK, BRK+DRUMS, KICK, BRK+KICK (was BOTH), ALL; `roll_tk`, `droll`, `krd`, `kr_drums`. The drums rolled: those of the step the roll begins on, else the last heard; the pattern's wait. KIL's MUTES lets a
+    held roll through, as the kick's; the drums' own switches (KDR KSN KHH KCP) quiet it.
+  - *VINYL's THRU*: BREAK, BRK+DRUMS (new, 3: the kick goes on), KICK+DRUMS (was KICK, the drums always slowed with it), ALL (was BOTH).
+  - *FILTER's THRU*: BREAK, BRK+DRUMS (was BOTH: with OCTAVE on the break, a new FM-1's, the kick was never filtered), DRUMS, ALL (new, 3: the kick too, `brk_fx_late_flt`).
+  - *Not done*: NTE's TARGET (KICK, BREAK, BOTH): the drums' TUNE has not the kick's and the break's 24 semitones. The VST and the Studio's EFFECTS list read the new number at their next version.
+  - *Measured* (the drums alone, the kick alone, through each choice): each takes what it says and leaves the rest sample for sample in level; settings saved by VERSION 34 give the same recording, bit for bit. Scenario takesbd (both lists).
 - **ANY BREAK'S SNARE OR HAT AS A DRUM** (27 Dec 2026, VERSION 30, in the simulator; the CUSTOM BLACK alone, `LB_BHIT`, ui/perchit.c; FLEXOR: "que je puisse choisir tous les
   snares présents dans mes breaks dans le snare lab, par exemple break 1 puis un autre setting avec snare 1,2 3 etc"; "J'ai besoin que les snares et hh soient des instruments
   que je peux choisir dans le drum lab"). EDIT, SNARE or HAT, the part BREAK (the second): K1 the break (OFF at the left: the drum as it was), K2 which of its hits (n / how many),
@@ -14,6 +25,9 @@
     of the hat (186), 5,120 B. Taken again at power-on.
   - *Limits*: playing, another break's hit comes at the next first bar; with a break of one bar in play (one of the player's), at the next two-bar one; the player's bank written
     again: a break's number may be another's. A firmware without it plays the drum's own sound.
+  - *A break that is gone, or has none* (28 Dec 2026): silent, and the page said nothing or 1. K1 and the title say GONE (app.c `break_name`, wherever the BLACK names a break by a number that isn't there any more), K2 NONE once looked for. Turn K1. Scenario hitgone.
+  - *A drum on the break's own hit (SOUND, BREAK n) ringing as another break's hit is fetched* (28 Dec 2026) played some 0.1 s of that other break: perc.c lets go of a hit that would read past `wr` in this block (at a gapless change too), and `bh_step` writes nothing
+    before two renders have seen `wr` (`bh.off` 2). The tail ends sooner, in a fade. test_brkhit.c; the hits fetched are the same (breakhits).
   - *Repaired on the way*: `bh.at` cleared before the coder is primed (the same hit was coded two ways).
   - In the BLACK the LAB's part numbers after SOUND are one more (`DR_Q`). Probes bhkey, bhn, bhsum; scenarios breakhits, labpages.
 - **The LABs' pages are played again, in the CUSTOM BLACK alone** (26 Dec 2026, VERSION 20): custom.md, first entry; `LAY_NO_LABPG` is 1 but there and in the VST. Scenario labpages.

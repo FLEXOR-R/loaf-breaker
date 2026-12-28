@@ -215,7 +215,10 @@ static int gl_algo(int32_t d)            /* (25 Dec 2026: SCREEN's ROLL VIEW, it
 {
 #if !defined(LB_BIG) || !LB_BIG          /* (the VST has no REC to hold) */
     if (pg_part() == 1u) {
+        uint32_t was = rec_bk();
         rec_bk_put(d > 0);
+        if (was && !rec_bk())            /* (28 Dec 2026: what REC + a key had latched lets go, no key stops it any more) */
+            bk_release_all();
         rec_layer_off();
         changed();
         app_say("REC MODE", RM_NAME[d > 0]);
@@ -830,6 +833,7 @@ static void pl_from_break(void)          /* (the first step on THE BREAK, on an 
 }
 static int pl_keyed(void) { return poly_off && (bk_has(BKF_PLY) || bk_has(BKF_SCH)); }   /* (off by the BSQ key, which can put it back on) */
 static void scene_in(uint32_t i, uint32_t v);   /* (seq.c) */
+static uint8_t pl_next = PL_SAME;        /* (PRESETS playing: the pattern asked, in at the bar's end) */
 static uint8_t pl_ld_at = 0xFFu;         /* (pl_load_turn: the BP its copy is of) */
 static pl_pat_t pl_was;                  /* (its copy; SEL + REC's on MIX) */
 static plx_t plx_was;
@@ -999,6 +1003,8 @@ static void poly_turn(int i, int32_t d)
         set2.pl_off = (uint8_t)((set2.pl_off & ~4u) | (d > 0 ? 4u : 0u));
         if (s && !pl_free && bch_run < 0 && bch_pend < 0)
             scene_in(2u, n);
+        else if (!s && pl_free && bch_pend < 0 && pl_next == n)
+            pl_next = PL_SAME;           /* (28 Dec 2026: FREE again before the bar's end: what plays stays) */
         app_say(pl_free ? PL_STAYS : PL_FOLLOWS, pl_free ? PL_STAYS2 : PL_FOLLOWS2);
         dirty_bf();
         return;
@@ -1075,7 +1081,18 @@ static void poly_bar_turn(int32_t d)     /* (4 Dec 2026, FLEXOR: "si je veux bos
     pl_row_say();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
-static uint8_t pl_next = PL_SAME;        /* (PRESETS playing: the pattern asked, in at the bar's end) */
+static void pl_take(uint32_t c)          /* (c in now, the pattern's own from here, nothing asked) */
+{
+    pl_next = PL_SAME;
+    pl_set(c);
+    pl_assign();
+    set_dirty = 1u;
+}
+static void pl_leave(void)               /* (28 Dec 2026, pat_go: the pattern playing is left: what was picked on it for the bar's end is its own, never the next one's) */
+{
+    if (pl_next != PL_SAME && !pl_free && bch_run < 0 && bch_pend < 0)
+        pl_take(pl_next);
+}
 static int poly_pick_at_drop(int32_t d);   /* (scene.c: a build running, the BRK SEQ pattern picked for the drop) */
 /* (8 Dec 2026, FLEXOR: "des chains de break pattern pour chaîner des patterns de break ... B1 jusqu'à B8") chain c of
  * BRK SEQ patterns picked on BRK SEQ's wheel (after its patterns and presets): its first in at the bar's end (stopped,
@@ -1138,10 +1155,7 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: THE BREAK (on this page alo
         pl_next = (uint8_t)n;
         app_say(n == PL_THEBREAK ? "BRK SEQ OFF NEXT" : pre ? "PRESET NEXT" : "BRK SEQ NEXT", t);
     } else {
-        pl_next = PL_SAME;
-        pl_set(n);
-        pl_assign();
-        dirty();
+        pl_take(n);
         app_say(n == PL_THEBREAK ? "BRK SEQ OFF" : pre ? "BRK SEQ PRESET" : n < PL_PATS && pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1947,6 +1961,7 @@ static void pl_load(void)                /* (power-on, a restore, RESET: what is
     uint32_t b = pl_own_get(pat_cur());
     pl_bare = pl_free || b == PL_SAME ? (set2.pl_off & 2u) != 0u : b == PL_THEBREAK;
     clip_bp = -1;
+    pl_ld_at = 0xFFu;                    /* (28 Dec 2026: REC + PRESETS' copy is of before) */
     poly_push();
 }
 static void pl_draw(const brk_status_t *st, uint32_t now) { (void)st, (void)now; draw_poly(); }

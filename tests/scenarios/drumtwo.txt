@@ -1,0 +1,98 @@
+# #100 (28 Dec 2026, both editions): KDR, KSN, KHH, one with LATCH OFF (its drums out while it is down) over another's switch: let go, what the other switched off
+# stays off. The drum came back, nobody having pressed its key. (dmute: 1 the snare, 2 the hat, 4 the clap)
+master 4096
+wait 4500
+bkput 1 KDR
+bkput 2 KSN
+bkput 3 KHH
+# KSN's switch off; KDR down, its LATCH turned to OFF there; up: the snare is still off
+tapkey b1
+wait 60
+expect dmute 1
+key b0 down
+wait 60
+expect dmute 7
+turn K1 -1
+wait 60
+turn K1 -1
+wait 60
+expect dmute 7
+key b0 up
+wait 100
+expect dmute 1
+key b0 down
+wait 100
+expect dmute 7
+key b0 up
+wait 100
+expect dmute 1
+tapkey b1
+wait 60
+expect dmute 0
+# KSN with LATCH OFF too, the two down: each its own
+key b1 down
+wait 60
+turn K1 -1
+wait 60
+key b1 up
+wait 60
+expect dmute 0
+key b0 down
+wait 60
+key b1 down
+wait 60
+expect dmute 7
+key b0 up
+wait 60
+expect dmute 1
+key b0 down
+wait 60
+key b1 up
+wait 60
+expect dmute 7
+key b0 up
+wait 60
+expect dmute 0
+# all off by KDR's switch, KSN down and up: all still off, kept with SAVE as such, KSN down or not
+key b0 down
+wait 60
+turn K1 1
+wait 60
+key b0 up
+wait 60
+expect dmute 7
+key b1 down
+wait 60
+tap SAVE
+wait 300
+key b1 up
+wait 60
+expect dmute 7
+reboot
+wait 4500
+expect dmute 7
+tapkey b1
+wait 60
+expect dmute 7
+# KDR given something else: KHH's a switch still, the hat stays off; the snare (KSN: LATCH OFF) and the clap, that no switch brings back, are back
+go BLACK
+wait 200
+tapkey b0
+wait 60
+expect dmute 0
+tapkey b0
+wait 60
+expect dmute 7
+bkto R8
+wait 200
+expect dmute 2
+# (a save of before has a drum off that no switch brings back: the next LATCH OFF key let go does)
+bkput 3 KIL
+wait 60
+expect dmute 2
+key b1 down
+wait 60
+expect dmute 1
+key b1 up
+wait 60
+expect dmute 0

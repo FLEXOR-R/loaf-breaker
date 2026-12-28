@@ -1,0 +1,24 @@
+# CUSTOM BLACK, #92 (28 Dec 2026): R8 held (THRU BREAK) on a slice with a kick, FOLLOW pressed between two of its repeats: no kick under the finger, the
+# roll's next repeat brings it. (khits: the kicks since it was last asked; the repeats are 176 ms apart)
+master 4096
+wait 4200
+bkput 1 R8
+bkput 2 ARP
+arpfx 2 FOLLOW
+rollthru 0
+go PERFORM
+wait 200
+tap PLAY
+wait 1392
+key b0 down
+wait 245
+expect khits >-1
+key b1 down
+wait 40
+expect khits 0
+wait 180
+expect khits 1
+wait 200
+key b1 up
+key b0 up
+wait 200

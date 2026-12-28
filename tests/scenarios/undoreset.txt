@@ -1,0 +1,49 @@
+# RESET, EVERYTHING FORGETS WHAT SEL + SAVE TAKES BACK ON KICK KEYS (28 Dec 2026; app/ui/reset.c undo_bn): a key of BANK 1 written, then taken out; after the RESET the bank is a
+# new one, and SEL + SAVE says NOTHING YET. It put the old rhythm (a bank pasted: all of it) back into the new bank. Both editions.
+#   app/build/host/loaf-breaker_host tests/scenarios/undoreset.txt app/build/scenarios
+wait 4200
+go KICK_KEYS
+wait 200
+turn K1 1 10
+turn ALGO 4 10
+wait 60
+expect kksel 1
+expect kkedit 5
+tapkey w1
+wait 60
+tapkey w2
+wait 100
+expect kkm 263
+turn K4 -5 40
+wait 100
+expect kkm 0
+go RESET
+wait 300
+turn K1 30 1
+turn K4 5 10
+tap GLO
+wait 4500
+tap HOME
+wait 300
+tap PLAY
+wait 600
+ensure_stop
+wait 300
+tap SEQ
+wait 300
+go KICK_KEYS
+wait 200
+turn K1 1 10
+turn ALGO 4 10
+wait 60
+expect kksel 1
+expect kkedit 5
+expect kkm 257
+press SEL
+wait 40
+tap SAVE
+wait 60
+expect_msg NOTHING YET
+release SEL
+wait 60
+expect kkm 257

@@ -15,6 +15,23 @@
   - A save's TRK black key reads as none, a MY KEYS key with a trick as EMPTY (`BKF_GONE` keeps the number, never to be given to another function; `BK_THERE`). TRICKS' old bytes in kx2 are read by nobody.
   - MY KEYS starts with ROLL 1/16, ROLL 1/32, REVERSE, VINYL BREAK where the four tricks were. HALF SPEED's click repair (brk.c) stays, it serves EFFECTS 2.
   - Room: the BLACK 9,112 B lighter (575,412 -> 566,300).
+- **MY KEYS, EFFECTS, KICKS: WHAT THE SCREEN SAYS, REPAIRED** (28 Dec 2026, in the simulator; the BLACK's, `LB_MYK` / `LB_FX2`, and since VERSION 34 the public version's MY KEYS; no sound moves):
+  - *Two rhythms latched, one on MY KEYS, one on KICKS*: MY KEYS' is heard (`my_rhy`, as before) and a key pressed on KICKS says MY KEYS, ITS RHYTHM PLAYS in place of its own steps (`kk_press`; its tile still lights: it is held, or latched); MY KEYS' let go names the one of KICKS that is heard again,
+    OFF when there is none, or KICK KEYS at OFF (`my_down`). Scenario tworhythms.
+  - *An effect at AMOUNT 0*: a white key says ITS AMOUNT IS AT 0 (`WY_ARP0`), no knob: AMOUNT is K1 on EFFECTS and MY KEYS' SETTINGS, K3 on ASSIGN; an ARP black key keeps AMOUNT IS AT 0: K2. Scenario arpzero.
+  - *An empty key of MY KEYS* says ASSIGN K1: ITS PAGE on both parts. K1 giving the page on SETTINGS too was not taken: at the first detent the key has a page and K1 becomes that page's first setting (a slice's LENGTH, PERFORM's own): the next detent of the same turn would change it. Scenario myempty.
+  - *SEL's card* says REC X3: CLEAR THIS KEY on MY KEYS, nothing on its PERFORM part (`sel_own`). Scenario mycard.
+- **MY KEYS' SLICE GOES ON WHEN PERFORM IS LEFT** (28 Dec 2026, in the simulator, #96; scenario myslicego): as PERFORM is left, the slices of the white keys down are let go; those of keys held from another page were too (main.c, `input`'s end), so a slice held
+  on MY KEYS stopped under the finger. Only a key pressed on the slices (`ui.pgw` 0) ends its own. In the public version the same line spares a MIDI note's slice (scenario midisame).
+- **MY KEYS: TWO MORE REPAIRS** (28 Dec 2026, in the simulator; the BLACK alone; scenario myhand):
+  - *A black key's function latched on a white key, the key then changed or emptied*: it stayed on with nothing to stop it. `my_put` lets go of what is latched (`bk_release_all`, as ARP's KEYS at each change) when no key at all does that function any more; one that
+    another black key still does, on any layer, stays.
+  - *ONE KICK held on PERFORM's part* took K1, K2 and K4 (TIMING, REPEAT, PITCH, saved with KICKS): `held_nth` gives them on KICKS, ASSIGN and SETTINGS alone.
+- **MY KEYS, A REPAIR** (28 Dec 2026, in the simulator):
+  - *A key of MY KEYS once a rhythm* went on playing a kick rhythm, the pattern's kicks out, when pressed as an effect, a slice or a trick; and on LATCH, on the press that puts it off while the finger was
+    down: `my_up` lets `my_kr` go. Scenario mykeysghost.
+- **MY KEYS, SETTINGS, NOTHING HELD: A TURN SWITCHES NOTHING ON** (28 Dec 2026, in the simulator; the BLACK alone): a CHAOS, BRK SEQ, KICK MODES or ROLL SUB key in hand, off by its own key: its knob put it on, on the break playing (held.c, "its own key held: heard").
+  `held_turn`, nothing down: what has a card of its page is turned as on that page (`on_page`), the kick's modes and ROLL SUB have their switch put back; held, white or black, the knob still switches on. ROLL SUB's card is its amount, its key off or not (it said 0% while the knob moved it). Scenario myquiet.
 - **WHITE KEYS: SLICES or MY KEYS, everywhere** (27 Dec 2026, VERSION 30, in the simulator; the BLACK alone, `LB_MYK`; FLEXOR: "mets un setting pour remplacer carrément
   les White keys qui slicent par my keys, absolument partout ou les White keys peuvent servir a slice comme dans perform"): GLO › SETUP, the PRESETS wheel (REC MODE's
   neighbour, `gl_two`), SLICES on a new FM-1, kept with SAVE: `kfxm.myk[17]` bit 1 (bit 0 PERFORM's long wave). RESET puts SLICES back.
@@ -164,12 +181,43 @@
     - RUSH and HALF ALL lose lows, so level: `s.sat` rounds the sound up, never over the last limiter's level (a plain gain pulled the next 1 down). REV TAIL's backwards half ends 3
       samples early: it read the start of the next hit, a click.
     - Not a fault, measured: RUSH's hard edges are the hit itself, without its lows.
+    - **Faults of theirs repaired** (28 Dec 2026, branch kl2/bugs; measured in the simulator and in tests/engine/test_keep.c, one case a fault, not heard on an FM-1; at a steady tempo, K3 not turned, every
+      other sample is as it was: 23,300 presses compared):
+      - *The tempo turned under the finger*: the loop's place in the bar (`s.p0`) follows it, so REPEAT, ROLL UP, ECHO OUT stay on the beat (they were 75 ms off for 20 BPM until let go). Turned down, a beat is
+        longer than what was kept: that, 2 ms down, then silence (`all`), where the next kick's first moments came as a ghost before each beat. RUSH isn't in this: its pieces come from what is left of its way.
+      - *ROLL UP at 1/4, 3/16*: one `go` a piece, so its seam is from what sounded, and which repeat it is counts from the piece's beginning (it changed half way): a click a beat. *At 3/16 over the bar* the
+        head fell a sample or two past what was written at a few tempos (6 of 71 measured), and played half a beat of old sound in place of the 1: brought back.
+      - *ECHO OUT at 3/16* goes round on its own (it was put back on the beat each time: the rate of 1/4). Its first round, quieter, ends on the sample, not at the end of the block.
+      - *K3 turned under REV TAIL, SCRATCH*: no step at the next piece, what is left of the jump goes away in 2 ms (`s.df`); nothing if K3 wasn't turned.
+      - *Left*: K3 turned under ECHO OUT, DUB ALL (a step at the next round for a detent in two or so) and, seldom, ROLL UP at 1/4, 3/16: repaired and tried too, some 150 B more of flash, put aside for its cost.
+      - *A second pass* (28 Dec 2026, #66 to #73; sines through keep.c alone and the simulator; at a steady tempo with nothing pressed just before, only what clicked has changed; +200 B in all):
+        - A seam (`go`) begun inside another one leaves a jump: `s.jump`, carried away in 2 ms, whatever the effect. With the two below, REPEAT and ROLL UP have no step left with the tempo turned either way.
+        - ROLL UP, REPEAT at 1/4, 3/16: the rise out of the silence (24 samples, `s.de` > 0) isn't cut by the pattern's 16th; the fade at the end begins from the level it has. It clicked at 29 tempos of 71 at 1/4, more at 3/16.
+        - ROLL UP two octaves up reads its seam four times as fast: four seams' room behind what is kept, not one (a tick a repeat from AMOUNT 70).
+        - REV TAIL's way back lasts what its way there heard (`s.ok`), however the beat moves; SCRATCH's next stroke leaves from where the head is when that is over 24 samples off.
+        - Another effect let go, then: `s.old` says whether the line is whole behind a TAKES just turned, the one case where REV TAIL may begin on what it hasn't counted; else it waits for the next unit.
+          ECHO OUT takes the beat's first piece only if it was heard, else what came just before the press.
+        - ECHO OUT, DUB ALL: a round whose time moves by less than an eighth is the tempo, not K3: the same round, its end fading into silence.
+        - *Left*: REV TAIL let go while the tempo goes down (its fade could pass the hit, once in eight or so; #93 below should hold it there too, not measured again), a small step a round under ECHO OUT, DUB ALL while the tempo turns (0.36 of a 0.8 sine at most).
+      - *A third pass* (28 Dec 2026, #90 to #95, #102; the same ways; from 112 BPM up at a steady tempo every other sample as it was; +456 B in all, the others of the day beside: +132):
+        - DUB ALL let go: what goes in fades (`s.e`, 2 ms); cut dead, the step came round as a click, half a beat later and at each round.
+        - REV TAIL over a held REPEAT under 111 BPM: the line is never written over the 4 ms before the loop, which the seam at the turn reads. So a beat goes round whole from 111 BPM up (110 before); under it
+          REPEAT, ROLL UP at 1/4 halve, as they did.
+        - REV TAIL let go right as its way back ends: it stays on the hit's first sample while it fades.
+        - RUSH, REPEAT, ROLL UP, the tempo turned up in the first beat: the line goes on being written to the end of a seam begun.
+        - FOLLOW pressed over a held roll: a repeat with FOLLOW off is forgotten (`hs_new`, brk.c), the press read it at once: a kick under the finger, off the grid. Scenario followroll.
+        - SUB DROP, TAIL CUT: the way done and the way left follow the tempo (`kx_tempo`, fx2_hits.h): 30 BPM down, the drop was over a second before its 1. Scenario sdropslow.
+        - *After a DUB, SCRATCH, RUSH, ECHO OUT came up to two beats late for 8.5 s*: the line hears nothing for them while the echo has it, and the echo slept at -100 dB only. Playing, it sleeps once under
+          -60 dB for one length of the line (`dub_low`, brk_fx_line_lend's `low`): at once from 5 s on after a DUB at 170 BPM. What is cut is at -65 dB at most; stopped, the tail is whole. Sooner than that they
+          are still late, and with a DELAY in a slot as long as it is on: the line is one. Scenario dubthen (probe `keepg`).
   - **SWAP, TAIL CUT, CLIMB, SUB DROP, as they were tuned** (27 Dec 2026, dsp/fx2_hits.h and fx2_kick.h; measured in the simulator, not heard on an FM-1 yet). *What ends on a 1* counts the 1s that go by (`kx_land_t`), not the time: the kick of that 1 is
     the pattern's, whole; over, it stays over until pressed again, whatever a knob does; latched, it doesn't end by itself. **CLIMB** goes two octaves up, one down (AMOUNT 100); let go, the kick that sounds goes home in some 25 ms (`kick_bend`), the next is in tune; pressed
     up to a fifth of a beat late, the kick that sounds takes the first step. **SWAP**: the kicks not heard don't push the break down (`kx_duck`, `pu.hush`, render_duck.inc `DK_T`, 1.0 in the public build); on its turn the break comes up near the kick's level, 6 dB at most; TAKES
     is real (BREAK: the break alone comes and goes; KICK: the kick alone). **TAIL CUT**: a part of a beat, or of the gap between the kicks when they come close (X4, TRI, a roll: `kx.run`), the 1 after a short run excepted; over 1, 2 or 4 BARS it is over on the 1, NOW follows
     the finger. **SUB DROP**: the attack is the kick's own, the bend comes in over 50 ms (it was an edge on some kicks); pressed late, it takes the kick that sounds; KIL ends it at once, and it isn't back till pressed again; stopped, it dies away; `kx_out` gives the next kick
-    its own first sample, what was heard before fading under it. Latched, SUB DROP leaves no kick until it is let go. Cost: 63 instructions a sample at most (SWAP), the three others some 10.
+    its own first sample, what was heard before fading under it. Latched, SUB DROP leaves no kick until it is let go. Its time to end counts when stopped alone (28 Dec 2026, `kx_landed`; scenario droptempo): playing, it cut SUB DROP and TAIL CUT short of their 1 when the tempo went down. Cost: 63 instructions a sample at most (SWAP), the three others some 10.
+- **TAPE STOP, HELD or LATCH, LENGTH 1 BAR** (28 Dec 2026, kl2/bugs): at BAR END the first bar stopped, all after were silent: a trick's own first step now puts `bc_tape` back to 1 whatever it plays (brk.c
+  on_step_in, TK_TOK; no step between two of them was left to do it). Any other trick bit for bit. test_tricks.c.
 - **TRICKS, THE STAGE** (27 Dec 2026, branch kl2/tkfin; FLEXOR: "réfléchi a comment améliorer la page des tricks". In VERSION 24: FLEXOR said yes to its screens, "Mets cette page", then asked for the version at once:
   "tu peux pas me sortir une version avant que tu finisse certains trucs". Tested in the simulator, heard by no ear yet, KICK OUT first). Nothing moves on the four knobs from VERSION 23.
   - *The strip* (`ts_strip`, tricks.c, in the wave's 44 rows; main.c calls it in draw_wave's place on TRICKS). One scale always, the break's loop over 240 px; the white line runs by the 16th (`st->step`, `st->phase`), not by the slice, so BRK SEQ and CHAOS don't

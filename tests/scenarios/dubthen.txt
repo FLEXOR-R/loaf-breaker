@@ -1,0 +1,35 @@
+# CUSTOM BLACK, #102 (28 Dec 2026): a short DUB, and once its echo has died away ECHO OUT, SCRATCH, RUSH begin under the finger. They came up to two
+# beats late for some 8 s: the echo's line, asleep only at -100 dB, had heard nothing of what plays. (keepg: how much of what is heard is theirs, %)
+master 4096
+wait 4300
+bkput 11 DUB
+go MY_KEYS
+tap PLAY
+wait 2500
+key b10 down
+wait 350
+key b10 up
+wait 6000
+key w15 down
+wait 60
+expect keepg >0
+wait 600
+key w15 up
+wait 1500
+key b10 down
+wait 350
+key b10 up
+wait 6100
+key w14 down
+wait 60
+expect keepg >0
+key w14 up
+wait 500
+key b10 down
+wait 350
+key b10 up
+wait 6050
+key w13 down
+wait 60
+expect keepg >0
+key w13 up

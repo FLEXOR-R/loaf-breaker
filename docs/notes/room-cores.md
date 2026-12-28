@@ -2,6 +2,13 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **kl2/bugs ON VERSION 34** (28 Dec 2026): v11 merged in (TRICKS out, MY KEYS in the public version): **BLACK 569,124 B, 12,440 free, SRAM 9,528 free; public 545,116 B, 36,448 free, SRAM 26,376**. Stacks: BLACK main 4,632, interrupt 4,952; public 4,244, 5,668.
+  Found by reading the whole and by random play on the sanitized simulators: RESET, EVERYTHING with a MY KEYS key held let its slice go on (reset.c: `my_clear` before the settings go; scenario myreset); MY KEYS' effect names, four letters in the public
+  version, wrote a byte past their array (mykeys.c `t[5]`); and, in the simulator alone, a "reboot" while a break was on its way in kept `gl` as it was, the next read past the bank's end (host.c `app_host_reboot`: a power-on clears it).
+- **kl2/bugs ON VERSION 33** (28 Dec 2026): v11 merged in (the kick's EQs and third round), BLACK 578,368 B; four more faults (#96, #97, #99, #100: +224 B, public +256): **BLACK 578,592 B, 2,972 free, SRAM 9,464 free; public 538,208 B, 43,356 free, SRAM
+  26,424**. Stacks: BLACK main 4,632, interrupt 4,960, second core 1,496; public 4,244, 5,668, 1,476.
+- **THE FAULTS REPAIRED (kl2/bugs, 96 commits) ON VERSION 32** (28 Dec 2026): BLACK 574,600 B, SRAM 9,880 free; public 537,920 B, SRAM 26,440. `RAM_TEXTS_CUSTOM` is v11's again (5,640: `TEXTS` is False; the branch had taken it to 7,168 for want of room).
+  Nine more the same day (custom.md *A third pass*, keys.md, midi-saves.md): **BLACK 575,188 B, 6,376 free, SRAM 9,752 free; public 537,952 B, 43,612 free, SRAM 26,440**. Stacks: main 4,520, interrupt 4,896, second core 1,496.
 - **VERSION 32 (28 Dec 2026): the plain part of the room below, and the black keys' pictures (`LB_VIS`) on it.** `R15`, `NEAR` and `TEXTS` are False in tools/room_on.py: only an FM-1 can prove them, and nothing needs them yet. BLACK 572,004 B,
   9,560 free, SRAM 9,944 free; public 536,920 B, 44,644 free, SRAM 26,456. What VERSION 32 does ask an FM-1 to prove: the main stack of 6,400 B (4,520 used at most, static) and the shorter code and data. The figures below are with the three on.
 - **ROOM: the BLACK 32,452 B lighter, 580,360 -> 547,908 B, 33,656 free of 581,564; SRAM 6,600 -> 15,344 free. The public 10,260 lighter, 547,180 -> 536,920 B, 44,644 free; SRAM 22,440 -> 26,456** (27 and 28 Dec 2026, on
@@ -73,6 +80,11 @@
     scenarios, each reached by a hand); tables of texts without numbers (679 B at best); Huffman over the pairs (nothing); starting weights or more terms in the bank's guess (30 to 500 B: what is left is noise to it); a splash with counted rates (20 to 90 B); a
     letter's advance in its box (166 B, but gfx.c reads it); cold code kept packed (packs at 0.69 to 0.87, 1.5 KB at best for a new way to crash); another coder for the RAM image (100 to 1,000 B, in the code that starts the FM-1); a built-in break outside the image (25 KB, but over a
     player's own).
+- **The BLACK's room, a little of the reserve** (28 Dec 2026; tools/size_pass.py, the CUSTOMs alone; the public image is not concerned): nine repairs of the screen's words and pictures did not fit in the 32 B left. `OUT_CUSTOM` has bh_poll, hdr_brk_name, kpre_rest more (size_tune.py on the code as it is:
+  -136 B; what else it proposed gave the image nothing, kick_keys_poll made it larger: only the image line says so) and `RAM_TEXTS_CUSTOM` is 6,152 for 5,640: -272 B for 512 of SRAM. BLACK 581,532 -> 581,408 B with the nine in, SRAM free 6,568 -> 6,072. Two more the same day (TRICKS under DOUBLE, the header): 581,488.
+  Then the effects' eight repairs (keep.c, +200 B) and the backup's: `RAM_TEXTS_CUSTOM` 6,656, 581,420 B, SRAM free 5,592 (the public 547,964 B as it was). kl2/rm-text makes that number 0: take its own at the merge.
+  Then nine more (keys, RESET, a drum on the break's hit, the site's order: +380 B, the most MY KEYS' SETTINGS and the drum's, 108 and 120): `RAM_TEXTS_CUSTOM` 7,168: 581,500 B, 64 free, SRAM free 5,080. The next repair needs room first.
+  Then four (KICK KEYS' undo, GONE and NONE, the strip's names, the white key's wipe: +32 B, the last two smaller than what they replace): 581,532 B, 32 free.
 - **The BLACK 2,940 B lighter, its code made smaller and nothing else: 577,484 -> 574,544 B, 7,020 free** (27 Dec 2026, room for the black keys' pictures; SRAM as it was, 12,816 free with 3,072 kept).
   No C file touched: the same simulator byte for byte, so every frame and every sample. The public image byte for byte as it was (546,888 B): all three are behind `size_pass.custom()`.
   - *Six other switches than the three of before, and a function's code chosen by what it weighs once shared: -1,868* (tools/outline_pass.py `CODEGENS` in the CUSTOMs, `Match`, `NO_MERGE`). The best of

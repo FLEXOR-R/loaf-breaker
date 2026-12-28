@@ -1,0 +1,108 @@
+# HOME, MY KEYS (28 Dec 2026), the CUSTOM BLACK alone. A black key's function latched on a white key, then the key changed or emptied: it lets go, unless another key does it (mykeys.c my_put);
+# PERFORM's part: ONE KICK held leaves K1-K4 to PERFORM (held.c held_nth); a key held from there starts nothing on KICKS, nor is PERFORM's slice in hand
+#   app/build/host/loaf-breaker_host tests/scenarios/myhand.txt app/build/scenarios
+master 4096
+wait 4200
+bkput S5 R8
+bkput R10 R8
+go MY_KEYS
+wait 300
+tap PLAY
+wait 600
+tapkey w0
+wait 200
+turn K1 6 60
+wait 200
+expect mysrc 6
+turn K2 4 60
+wait 200
+expect mybk 4
+key w0 down
+wait 100
+turn K4 1
+wait 100
+key w0 up
+wait 300
+expect pads 16
+turn K1 -1
+wait 300
+expect mysrc 4
+expect pads 0
+# KILL BREAK, emptied by SEL + REC
+turn K1 1
+wait 100
+turn K2 11 60
+wait 200
+expect mybk 20
+key w0 down
+wait 100
+turn K4 1
+wait 100
+key w0 up
+wait 2500
+expect kbgain 0
+# (another key does it too: it stays)
+bkput 5 KBR
+turn K2 1
+wait 300
+expect kbrk 1
+turn K2 -1
+wait 100
+expect mybk 20
+bkput 5 R8
+press SEL
+wait 100
+press REC
+wait 50
+release REC
+wait 100
+tap REC
+wait 100
+tap REC
+wait 150
+release SEL
+wait 2500
+expect mysrc 0
+expect kbrk 0
+expect kbgain 100
+# ONE KICK: ASSIGN has its knobs, PERFORM's part doesn't give it any
+turn K1 2 60
+wait 100
+expect mysrc 1
+turn K2 15 40
+wait 200
+expect myitem 16
+key w0 down
+wait 300
+hcard K1 TIMING
+key w0 up
+wait 100
+pg MY_KEYS 2
+wait 1500
+expect mylk 1
+expect hgate 100
+key w0 down
+wait 300
+hcard K1 -
+turn K1 -3
+wait 200
+expect hgate 85
+key w0 up
+wait 100
+# key 9, an effect, held into KICKS; into PERFORM, a slice played and let go
+key w8 down
+wait 200
+expect myfx >=0
+go KICKS
+wait 200
+expect krhy 0
+expect ov_heard >0
+go PERFORM
+wait 200
+key w2 down
+wait 60
+key w2 up
+wait 300
+hcard K1 -
+key w8 up
+wait 200

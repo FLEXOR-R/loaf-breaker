@@ -126,7 +126,11 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
             dirty();
         }
         v[0] = 0;
+#if LB_MYK                               /* (28 Dec 2026: the amount, its key off or not: 0% while the knob moved it) */
+        pct_text((float)(s->roll ? s->roll : dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u) * 0.01f, d ? v : t);
+#else
         pct_text((float)k2_roll() * 0.01f, d ? v : t);
+#endif
         if (d)
             app_say("ROLL SUB", v);
         return 1;
@@ -403,7 +407,10 @@ static const char *pad_mute_why(int f)
         return LB_CUT_DRUMS || (set.perc.volume > 0.005f && v > 0.005f) ? 0 : WY_DRUMS;
     }
 #if LB_FX2
-    case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_why(e);
+    case BKF_ARP: {
+        const char *w = ov_why(e);
+        return set.ovl_pad & 32u ? WY_ARP : w == WY_ARP0 ? WY_ARP2 : w;
+    }
 #else
     case BKF_ARP: return set.ovl_pad & 32u ? WY_ARP : ov_amt(e) ? 0 : WY_ARP2;
 #endif
@@ -439,7 +446,11 @@ static int held_nth(uint32_t n, int foot)
     if (n < 2u)
         return !n && ui.x2_focus ? (int)BKF_X2 + (ui.x2_focus - 1) % 3 : n && ui.kil_focus ? (int)BKF_KIL : -1;
     if (n == 2u)
+#if LB_MYK                               /* (28 Dec 2026: a MY KEYS key that is ONE KICK: its knobs on KICKS, ASSIGN and SETTINGS alone, PERFORM's four stay) */
+        return k16_down && (kick_keys_page() || (pg_row() == R_MY && !my_pf())) ? HK_16 : -1;
+#else
         return k16_down ? HK_16 : -1;
+#endif
     w = foot ? ui.shown - 100 : key_tuned();
     if (n == 3u)
         return w >= 0 ? HK_SLICE + w : -1;
@@ -498,6 +509,7 @@ static void held_press(uint32_t kdn, uint32_t now)   /* (the keys just pressed: 
             if (w) {
                 foot_say(w);
                 ui.msg_until = 0u;       /* (and no DRIVE ON over it: what it switched isn't heard) */
+                ui.redraw |= RG_HEAD;    /* (28 Dec 2026: stopped, nothing else took away what a knob had just said there) */
             }
         }
 }
@@ -508,9 +520,16 @@ static int held_turn(int k, int32_t d)   /* (knob k turned: 1 a key held had it;
         return 0;
 #if LB_MYK
     if (!bk_knobs_held() && my_hset()) {   /* (MY KEYS, SETTINGS, nothing down: a LATCH put on there holds nothing by itself) */
-        uint8_t h = kick_hold, x = kick_x2, b = kbrk_hold;
-        held_at(f)->turn(f, k - EN_K1, d);
-        kick_hold = h, kick_x2 = x, kbrk_hold = b;
+        uint8_t h = kick_hold, x = kick_x2, b = kbrk_hold, rs = dx.rs, *o = &kpx_at(set.kslot)->xoff2, m = *o;
+        uint32_t c = bk_card(f, k - EN_K1);
+        if (c)                           /* (28 Dec 2026: nor does a turn switch on what its key has off, as it does with a finger on it: CHAOS, BRK SEQ, their
+                                          * page's own turn; the kick's modes and ROLL SUB, put back) */
+            (void)on_page(c, d);
+        else
+            held_at(f)->turn(f, k - EN_K1, d);
+        kick_hold = h, kick_x2 = x, kbrk_hold = b, *o = m;
+        if (dx.rs == RS_ON)
+            dx.rs = rs;
         return 1;
     }
 #endif

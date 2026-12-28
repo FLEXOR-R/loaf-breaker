@@ -204,16 +204,14 @@ static void drop_ppick_say(void)
 }
 static uint8_t pbp_drop;                 /* (the BRK SEQ pattern picked for the drop is in: the pattern the drop brings
                                           * takes it, rather than its own; 2: the drop has come, its pattern in by the
-                                          * next pbp_poll, the same pattern's already its own) */
+                                          * next pbp_poll) */
 static void drop_ppick_in(void)          /* (the pattern picked, in now) */
 {
     bch_run = bch_pend = -1;             /* (24 Dec 2026: by hand: it ends a BRK CHAIN, as poly_preset_turn's; the chain
                                           * took its place back at once, or its next place's a bar or four later) */
-    pl_next = PL_SAME;
+    pl_next = PL_SAME;                   /* (28 Dec 2026: heard from here; no pattern's own yet, pbp_poll: it was the build's pattern's too) */
     pl_set(drop_ppick - 1u);
-    pl_assign();
-    pbp_drop = playing_now() ? 1u : 0u;
-    dirty();
+    pbp_drop = 1u;
     drop_ppick = 0u;
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -225,21 +223,15 @@ static void pbp_poll(void)
 {
     static int32_t seen = -1;
     uint32_t p = pat_cur() % 64u, b;
-    if (pbp_drop && !playing_now())      /* (stopped before the drop: the pick is the pattern playing's own already) */
-        pbp_drop = 0u;
-    if ((int32_t)p == seen) {
-        if (pbp_drop == 2u)              /* (the drop brought the pattern playing again, AFTER SAME or a chain's place:
-                                          * drop_ppick_in made the pick its own; never the next pattern's) */
-            pbp_drop = 0u;
-        return;
-    }
-    if (seen >= 0 && pbp_drop) {         /* (the drop's pick: it, on the pattern after the drop too) */
-        pbp_drop = 0u;
+    if (pbp_drop && (pbp_drop == 2u || (int32_t)p != seen || (!build_on() && drop_n == ui.drop_seen))) {
+        pbp_drop = 0u;                   /* (the drop's pick: the own of the pattern the drop brought, the one playing again too, AFTER SAME or a
+                                          * chain's place; stopped before the drop, or the build gone: of the one there is) */
         seen = (int32_t)p;
         pl_assign();
         dirty();
-        return;
     }
+    if ((int32_t)p == seen)
+        return;
     seen = (int32_t)p;
     b = pl_own_get(p);
     if ((!MS_NOCHAIN && !MS_NOBCH && bch_run >= 0) || (!MS_NOCHAIN && !MS_NOBCH && bch_pend >= 0))   /* (8 Dec 2026: a BRK CHAIN playing or asked wins over the pattern's own) */

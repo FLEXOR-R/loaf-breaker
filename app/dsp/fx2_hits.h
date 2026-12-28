@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* ARP's second sixteen, those on the kick's hits and what they ask of its voice (LB_FX2): SWAP, TAIL CUT, CLIMB, SUB DROP. (Part of app.c, before
  * app_render) */
-typedef struct { uint32_t need, t, len, u; } kx_land_t;   /* what ends on a 1: how many 1s to go, the samples since it began, till it ends; the 16ths from a 1 to the next (8: the half bar's too) */
+typedef struct { uint32_t need, t, len, u; float spb; } kx_land_t;   /* what ends on a 1: how many 1s to go, the samples since it began, till it ends; the 16ths from a 1 to the next (8: the half bar's too); the beat they are counted in */
 static struct {
     uint32_t ix, h, gap, run;                 /* the last 16th begun; the samples since the last kick, those between it and the one before, how many short ones on end */
     float f;                             /* CLIMB: the last kick's factor */
@@ -13,7 +13,7 @@ static struct {
     uint32_t r, at;                      /* .. the samples since it bends; where the next kick begins in this block (APP_BLOCK: not in it) */
     kx_land_t dl, tl;                    /* SUB DROP's end, TAIL CUT's */
     float g, lv, z1, z2, px, py, df;     /* its low-pass; the last sample in, out; what is left of the jump at the next kick */
-} kx = {.dl = {.len = 1u}, .h = 1u << 20, .miss = 1u << 20, .f = 1.0f, .g = 1.0f, .lv = 1.0f};
+} kx = {.dl = {.len = 1u, .spb = 1.0f}, .h = 1u << 20, .miss = 1u << 20, .f = 1.0f, .g = 1.0f, .lv = 1.0f};
 /* half half bars from the one playing, 0 as 2 (its last 16th: the next one: an early finger) */
 static void kx_land(kx_land_t *l, uint32_t half, float spb)
 {
@@ -22,12 +22,24 @@ static void kx_land(kx_land_t *l, uint32_t half, float spb)
     l->need = (half > 1u ? half >> 1 : 1u) + (ix > u - 2u);
     l->len = (uint32_t)(spb * 0.25f * (float)(u * l->need - ix));
     l->t = 0u;
+    l->spb = spb;
 }
-/* a block more; one: the 1s in it (1 the bar's, 2 its half's): 1 when it ends there (or when no 1 comes: stopped) */
+/* (28 Dec 2026: the tempo turned under it: as far on its way as it was, so that it ends on the 1; it was there a second before, and silent till the 1) */
+static __attribute__((noinline)) void kx_tempo(kx_land_t *l, float spb)
+{
+    float k = spb / l->spb;
+    if (k == 1.0f || l->t >= l->len)
+        return;
+    l->t = (uint32_t)((float)l->t * k + 0.5f);
+    l->len = (uint32_t)((float)l->len * k + 0.5f);
+    l->spb = spb;
+}
+/* a block more; one: the 1s in it (1 the bar's, 2 its half's): 1 when it ends there (or, stopped, when no 1 comes; playing, the 1s alone: the tempo can be
+ * turned meanwhile) */
 static uint32_t kx_landed(kx_land_t *l, uint32_t one, float spb)
 {
     l->need -= (l->u == 8u ? one : one & 1u) && l->need;
-    return !l->need || (float)l->t > (float)l->len + spb;
+    return !l->need || (kp_off && (float)l->t > (float)l->len + spb);
 }
 static float kx_least(float cut, float x)   /* the shorter of two cuts (0: none yet), some 11 ms at least */
 {
@@ -46,6 +58,8 @@ static __attribute__((noinline)) uint32_t kx_hits(uint16_t *at, float *pm, uint3
         kx.ix = kp_ix[i] & 15u;
         one |= kx.ix & 7u ? 0u : kx.ix ? 2u : 1u;   /* (the 1 is in this block, the half bar) */
     }
+    kx_tempo(&kx.dl, spb);
+    kx_tempo(&kx.tl, spb);
     /* SUB DROP: one kick, its tail held and bent, no other till it lands, on the 1 after its bars (latched: till it is let go). Pressed just after a
      * kick: that one. KIL ends it. Let go a little late on a beat: that beat's kick, kept back, comes at once, or there was none before the next */
     if (!d)

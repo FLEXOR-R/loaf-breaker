@@ -1,0 +1,14 @@
+# LOAF BREAKER (28 Dec 2026): a backup saves everything first (stopped); there is nothing left to save after it: SAVE isn't lit, AUTO SAVE
+# doesn't write it all again. Before, `dirty` stayed 1.
+#   app/build/host/loaf-breaker_host tests/scenarios/backupdirty.txt app/build/scenarios
+wait 4200
+tap FX
+wait 200
+turn K1 3 10
+turn ALGO 1 10
+turn K4 -2 10
+wait 200
+expect dirty 1
+backup out:dirty.bak
+wait 500
+expect dirty 0

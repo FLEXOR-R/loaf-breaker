@@ -123,6 +123,7 @@ static int rat_rev;
 static float rat_pitch, step_pitch, rat_dp;   /* (rat_dp, 0.9.95: a big roll's pitch a repeat) */
 static uint32_t step_in_len;             /* the length of the step playing, for the gate */
 static float step_age;
+static float len_16;                     /* (28 Dec 2026: the tempo's 16th that plays, its length with the swing: brk_sync at HALF) */
 static brk_status_t status;
 /* the key loops (brk_keyset), two lanes. Lane 0: the key held last loops its window on the loop's own voices
  * (the sequencer quiet meanwhile), restarting every steps 16ths. Lane 1, the layer (PRD S-032): with a split
@@ -1488,6 +1489,8 @@ BRK_COLD static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         roll_arm = 0u;
         roll_tap = 0u;
     }
+    if (on & (1u << PAD_HALF | 1u << PAD_FREEZE))
+        bc_tape = 1.0f, bc_tdec = 0.0f;  /* (nor a tape stop: the steps they hold would have ended it, as roll_begin) */
     if (on & 1u << PAD_HALF && p_playing) {   /* (7 Dec 2026: HALF SPEED: what plays runs on, slowed, no gate cutting
                                           * it; nothing sounding: the break's own audio from its place at this step) */
         if (c->active && c->amp_to > 0.0f && c->slice >= 0) {
@@ -1882,6 +1885,11 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         roll_slice = -1;
         roll_arm = 1u;
     }
+    if (playing && !was_playing) {       /* (28 Dec 2026: PLAY with HALF SPEED or FREEZE on, held or latched: as pressed now; what they held stopped with it, and
+                                          * the break was silent until they were let go) */
+        pads_now &= ~(1u << PAD_HALF | 1u << PAD_FREEZE);
+        frz_set = 0u;
+    }
     was_playing = playing;
     while (q_r != q_w) {                 /* the keys */
         kev_t e = q[q_r % QLEN];
@@ -1961,6 +1969,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 /* swing: the even 16th takes sw of the pair, the odd one the rest */
                 len = 2.0f * sl * (((steps_total - pat_org) & 1u) ? 1.0f - sw : sw);   /* (the tempo's 16ths, the break's
                                           * at half time too) */
+                len_16 = len;
                 step_in_len = (uint32_t)(p_bhalf ? 2.0f * sl : p_bdbl ? 0.5f * len : len);
                 dbl_p = p_bdbl;
                 if (p_swap && (!p_bhalf || !((steps_total - pat_org) & 1u))) {   /* a break waiting: in on this step
@@ -2099,8 +2108,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         }
     play:
 #if LB_FX2
-        if (hs_new && ovl_live(OV_FOLLOW, LV_KICK))   /* (a roll's, a ratchet's repeat: the kick goes with it) */
-            hs_put(b, i);
+        if (hs_new) {                    /* (a roll's, a ratchet's repeat: the kick goes with it; 28 Dec 2026: FOLLOW off, forgotten, or it came as
+                                          * FOLLOW was pressed) */
+            if (ovl_live(OV_FOLLOW, LV_KICK))
+                hs_put(b, i);
+            else
+                hs_new = 0u;
+        }
 #endif
         {
             float fxp = 0.0f;            /* the pads' own pitch: the roll's ramp, the freeze's offset */
@@ -2500,7 +2514,15 @@ BRK_COLD void brk_play(int on)
 BRK_COLD void brk_reset(void) { p_reset++; }
 BRK_COLD void brk_rewind(void) { p_rewind++; }
 BRK_COLD void brk_tempo(float bpm) { p_tempo = brk_clampf(bpm, 40.0f, 300.0f); }
-BRK_COLD void brk_half_time(int on) { p_bhalf = (on & 1) != 0; p_bslow = (on & 3) == 1; p_bdbl = (on & 3) == 2; dbl_p = 0u; }
+BRK_COLD void brk_half_time(int on)      /* (28 Dec 2026: every settings_apply says it again: the 16th's second step is dropped only as DOUBLE comes or goes) */
+{
+    uint8_t d = (on & 3) == 2;
+    p_bhalf = on & 1;
+    p_bslow = (on & 3) == 1;
+    if (d != p_bdbl)
+        dbl_p = 0u;
+    p_bdbl = d;
+}
 float brk_get_tempo(void) { return p_tempo; }
 BRK_COLD void brk_pitch(float st) { p_pitch = brk_clampf(st, -24.0f, 24.0f); }
 BRK_COLD void brk_half_master(int on) { p_half_mt = on != 0; }
@@ -2896,7 +2918,8 @@ BRK_COLD void brk_sync(uint32_t n16, float age)
     float sl = step_len(), len, pos, err;
     if (!p_playing || !steps_total || !step_in_len)
         return;
-    len = LEN16;                         /* (DOUBLE: step_in_len half the 16th) */
+    len = p_bhalf && !DT_ON ? len_16 : LEN16;   /* (DOUBLE: step_in_len half the 16th; HALF: two of them, 28 Dec 2026: the loop then read half a 16th
+                                          * ahead and was held back, 3 to 19 ms late on the clock) */
     pos = (len - to_next) / len;         /* where the loop is in its 16th (number steps_total - 1 since its start) */
     err = (float)(int32_t)(steps_total - 1u - n16) + pos - age / sl;   /* > 0: the loop is ahead (the counts taken
                                           * apart as integers first: as floats, past 2^18 16ths, ~4 h at 174 BPM, the
