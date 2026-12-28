@@ -3,6 +3,8 @@
 # fourteen that have a picture show it (R8 R16 R32 REV FRZ HLF VNL GAT RND FLT DUB KBR BMX ARP; keypics.txt); with the others the page has the
 # same pixels with the finger down as with it up (in 0.9.138 it went black for the key's own name). A switch (DRV, DST ..) stays as the key
 # left it: looked at held, then let go; one that plays (KCK SNR HAT CLP), once its sound and LEVELS' meters are over
+# (KBR: stopped, the page on the BLACK, its box on the public one: keypics has it playing)
+# pix page: the ones the CUSTOM BLACK gives a picture (LB_VIS, 27 Dec 2026, keypics2.txt): the page there too, or it
 #   app/build/host/loaf-breaker_host tests/scenarios/heldpage.txt app/build/scenarios
 wait 4200
 turn K1 1
@@ -105,7 +107,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix other KBR
+pix lit KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -113,7 +115,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same CHS
+pix page CHS
 key b0 down
 wait 60
 key b0 up
@@ -125,7 +127,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same SPL
+pix page SPL
 key b0 down
 wait 60
 key b0 up
@@ -137,7 +139,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same SHR
+pix page SHR
 bkput 1 BSQ
 wait 60
 key b0 down
@@ -145,7 +147,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BSQ
+pix page BSQ
 key b0 down
 wait 60
 key b0 up
@@ -157,7 +159,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BTM
+pix page BTM
 key b0 down
 wait 60
 key b0 up
@@ -189,7 +191,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same NTE
+pix page NTE
 bkput 1 KIL
 wait 60
 key b0 down
@@ -205,7 +207,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X2
+pix page X2
 bkput 1 X4
 wait 60
 key b0 down
@@ -213,7 +215,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X4
+pix page X4
 bkput 1 TRI
 wait 60
 key b0 down
@@ -221,7 +223,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same TRI
+pix page TRI
 bkput 1 AIR
 wait 60
 key b0 down
@@ -229,7 +231,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same AIR
+pix page AIR
 bkput 1 CRK
 wait 60
 key b0 down
@@ -537,7 +539,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix other KBR
+pix lit KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -545,7 +547,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same CHS
+pix page CHS
 key b0 down
 wait 60
 key b0 up
@@ -557,7 +559,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same SPL
+pix page SPL
 key b0 down
 wait 60
 key b0 up
@@ -569,7 +571,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same SHR
+pix page SHR
 bkput 1 BSQ
 wait 60
 key b0 down
@@ -577,7 +579,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BSQ
+pix page BSQ
 key b0 down
 wait 60
 key b0 up
@@ -589,7 +591,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BTM
+pix page BTM
 key b0 down
 wait 60
 key b0 up
@@ -621,7 +623,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same NTE
+pix page NTE
 bkput 1 KIL
 wait 60
 key b0 down
@@ -637,7 +639,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X2
+pix page X2
 bkput 1 X4
 wait 60
 key b0 down
@@ -645,7 +647,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X4
+pix page X4
 bkput 1 TRI
 wait 60
 key b0 down
@@ -653,7 +655,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same TRI
+pix page TRI
 bkput 1 AIR
 wait 60
 key b0 down
@@ -661,7 +663,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same AIR
+pix page AIR
 bkput 1 CRK
 wait 60
 key b0 down
@@ -969,7 +971,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix other KBR
+pix lit KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -977,7 +979,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same CHS
+pix page CHS
 key b0 down
 wait 60
 key b0 up
@@ -989,7 +991,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same SPL
+pix page SPL
 key b0 down
 wait 60
 key b0 up
@@ -1001,7 +1003,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same SHR
+pix page SHR
 bkput 1 BSQ
 wait 60
 key b0 down
@@ -1009,7 +1011,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BSQ
+pix page BSQ
 key b0 down
 wait 60
 key b0 up
@@ -1021,7 +1023,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BTM
+pix page BTM
 key b0 down
 wait 60
 key b0 up
@@ -1053,7 +1055,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same NTE
+pix page NTE
 bkput 1 KIL
 wait 60
 key b0 down
@@ -1069,7 +1071,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X2
+pix page X2
 bkput 1 X4
 wait 60
 key b0 down
@@ -1077,7 +1079,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X4
+pix page X4
 bkput 1 TRI
 wait 60
 key b0 down
@@ -1085,7 +1087,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same TRI
+pix page TRI
 bkput 1 AIR
 wait 60
 key b0 down
@@ -1093,7 +1095,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same AIR
+pix page AIR
 bkput 1 CRK
 wait 60
 key b0 down
@@ -1401,7 +1403,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix other KBR
+pix lit KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -1409,7 +1411,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same CHS
+pix page CHS
 key b0 down
 wait 60
 key b0 up
@@ -1421,7 +1423,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same SPL
+pix page SPL
 key b0 down
 wait 60
 key b0 up
@@ -1433,7 +1435,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same SHR
+pix page SHR
 bkput 1 BSQ
 wait 60
 key b0 down
@@ -1441,7 +1443,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BSQ
+pix page BSQ
 key b0 down
 wait 60
 key b0 up
@@ -1453,7 +1455,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BTM
+pix page BTM
 key b0 down
 wait 60
 key b0 up
@@ -1485,7 +1487,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same NTE
+pix page NTE
 bkput 1 KIL
 wait 60
 key b0 down
@@ -1501,7 +1503,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X2
+pix page X2
 bkput 1 X4
 wait 60
 key b0 down
@@ -1509,7 +1511,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X4
+pix page X4
 bkput 1 TRI
 wait 60
 key b0 down
@@ -1517,7 +1519,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same TRI
+pix page TRI
 bkput 1 AIR
 wait 60
 key b0 down
@@ -1525,7 +1527,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same AIR
+pix page AIR
 bkput 1 CRK
 wait 60
 key b0 down
@@ -1833,7 +1835,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix other KBR
+pix lit KBR
 bkput 1 CHS
 wait 60
 key b0 down
@@ -1841,7 +1843,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same CHS
+pix page CHS
 key b0 down
 wait 60
 key b0 up
@@ -1853,7 +1855,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same SPL
+pix page SPL
 key b0 down
 wait 60
 key b0 up
@@ -1865,7 +1867,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same SHR
+pix page SHR
 bkput 1 BSQ
 wait 60
 key b0 down
@@ -1873,7 +1875,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BSQ
+pix page BSQ
 key b0 down
 wait 60
 key b0 up
@@ -1885,7 +1887,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same BTM
+pix page BTM
 key b0 down
 wait 60
 key b0 up
@@ -1917,7 +1919,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same NTE
+pix page NTE
 bkput 1 KIL
 wait 60
 key b0 down
@@ -1933,7 +1935,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X2
+pix page X2
 bkput 1 X4
 wait 60
 key b0 down
@@ -1941,7 +1943,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same X4
+pix page X4
 bkput 1 TRI
 wait 60
 key b0 down
@@ -1949,7 +1951,7 @@ wait 500
 pix keep
 key b0 up
 wait 500
-pix same TRI
+pix page TRI
 bkput 1 AIR
 wait 60
 key b0 down
@@ -1957,7 +1959,7 @@ wait 1800
 pix keep
 key b0 up
 wait 1800
-pix same AIR
+pix page AIR
 bkput 1 CRK
 wait 60
 key b0 down

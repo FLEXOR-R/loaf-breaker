@@ -65,6 +65,8 @@
     of the rows the page has (`fx_top`, from pg_top to `pic_end`), those rows cleared when it comes and goes. While it is up the page draws nothing under it (`blkdraws`). ROLL VIEW is GLO, SCREEN's
     ALGORITHM (`gl_algo`), two boxes under the eight effects, on both builds: ROLL (0; 1, COLOR's, reads as it) or PAGE (2, WAVE until then): FLEXOR's own save has 2, so their rolls leave the page.
     Scenarios keypics, rollview, heldpage, bkflicker.
+    The BLACK (`LB_VIS`, 27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent"): SPL CHS BSQ SHR BTM, X2 X4 TRI AIR and ARP's first sixteen have one too, GAT RND KBR are made again
+    in the same look (keys.md, *Every black key that has something to show*). A switch or a played key waits 300 ms (`vis_of`): a tap never flashes a picture over the page, nor the page over a held key's picture. Scenario keypics2.
   - *A held key's wave is PERFORM's* (25 Dec 2026, VERSION 8, FLEXOR: "Les waveform grisées doivent être dans le même format que la waveform du mode perform"): nothing grey in R8 R16 R32, REV, FRZ, HLF,
     DUB, nor in a white key held (keys.c `draw_key_band`). One function draws a column, common.c `wave_full` (the peak its height, the bands its colour, WAVES' style), PERFORM's `cdj_picture` with it. The
     break in the scope's own columns, 15 a 16th, is app.c `wave_f` (480 x 4, 1,920 B of the pool), measured in `wave_step`'s first pass; pads.c `fx_wcol` draws one, `fx_cpx` columns a pixel (ZOOM), `fx_cms`

@@ -30,8 +30,7 @@ static void wipe_step(void)              /* (main.c, each frame: a sector) */
         char t[20] = "", n[8];
         plat_data_erase(wipe_at);
         int_text((int32_t)((wipe_at - WIPE_LO) / 0x1000u + 1u), n);
-        text_cat(t, n);
-        text_cat(t, " / 40");
+        cat_two(t, n, " / 40");
         app_say("WIPING", t);
         wipe_at += 0x1000u;
         return;
@@ -146,7 +145,7 @@ static void fact_kick(uint32_t k) { kick_mem_go(k); kick_preset(&set.kick, kmem_
 #endif
 static void reset_do(uint32_t w)
 {
-    uint32_t k, was = set.kslot % KICK_MEMS;
+    uint32_t k, was = ks_now();
     if (w == RST_KICK) {                 /* the kick playing, its number's own; its steps and the KICK level kept */
         fact_kick(was);
         kick_rest();
@@ -225,19 +224,18 @@ static void rs_draw(const brk_status_t *st, uint32_t now)
         const char *p = w == RST_WIPE && wiped ? RS_WIPED : RS_TELL[w];
         int32_t y = 6;
         char t[32];
-        cv_begin(240, s < 2u ? 60u : 28u, C_BLACK);
+        cv_new(s < 2u ? 60u : 28u);
         cv_oy = -(int32_t)s * 60;
         for (i = 0; i < NRST; i++)
             if (rst_has(i)) {
-                cv_rect(2, y, 84, 13, i == w ? C_HI : C_BLOCK);
-                text_in(2, y, 84, 13, RS_WHAT[i], i == w ? C_BLACK : C_GRAY, 0, 0);
+                box_in(2, y, 84, 13, RS_WHAT[i], i == w ? C_HI : C_BLOCK, i == w ? C_BLACK : C_GRAY, 0u);
                 y += 14;
             }
         y = 5;
         if (w == RST_KICK) {
             memcpy(t, "KICK ", 6);
             int_text((int32_t)set.kslot + 1, t + 5);
-            cv_text(94, y, &FONT_XS, t, C_HI);
+            cv_xs(94, y, t, C_HI);
             y += 13;
         }
         for (; *p; y += 13) {            /* (a line, up to its /) */
@@ -245,13 +243,13 @@ static void rs_draw(const brk_status_t *st, uint32_t now)
                 t[i++] = *p;
             t[i] = 0;
             p += *p != 0;
-            cv_text(94, y, &FONT_XS, t, C_WHITE);
+            cv_xs(94, y, t, C_WHITE);
         }
         for (i = 0; i < RST_TURNS; i++)
             cv_rect(2 + (int32_t)i * 18, 124, 15, 18, i < n ? C_HI : C_BLOCK);
-        cv_text(96, 127, &FONT_XS, rst_cool() ? "DONE" : n == RST_TURNS ? RS_GLO : RS_TURN, n ? C_HI : C_GRAY);
+        cv_xs(96, 127, rst_cool() ? "DONE" : n == RST_TURNS ? RS_GLO : RS_TURN, n ? C_HI : C_GRAY);
         cv_oy = 0;
-        cv_blit(0, 44u + s * 60u);
+        cv_put(44u + s * 60u);
     }
 }
 static const page_t RS_DOOR = {.say = RS_SAY, .name = rs_name, .value = rs_value, .norm = rs_norm, .turn = rs_turn, .presets = rs_presets,
@@ -263,12 +261,12 @@ static void draw_lobotomy(void)
     uint32_t band;
     for (band = 0; band < 4u; band++) {
         int32_t top = (int32_t)band * 60;
-        cv_begin(240, 60, C_BLACK);
+        cv_new(60);
         cv_oy = -top;
         cv_text2((240 - text2_w(&FONT_B, RS_NEW)) / 2, 96, &FONT_B, RS_NEW, C_HI);
-        cv_text((240 - text_w(&FONT_XS, RS_CAME)) / 2, 132, &FONT_XS, RS_CAME, C_GRAY);
+        cv_mid(132, &FONT_XS, RS_CAME, C_GRAY);
         cv_oy = 0;
-        cv_blit(0, (uint32_t)top);
+        cv_put((uint32_t)top);
     }
 }
 /* EVERYTHING: every setting and pattern to the start, saved (the Bluetooth pairings stay: OBJ_BLE) */

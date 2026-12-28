@@ -36,3 +36,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **ARP › KEYS**: a quick SEL or REC with a knob no longer leaves the wrong names over the cards.
 - **RESET › EVERYTHING** also forgets what SEL + SAVE could take back on SEQ › KICK KEYS: an old rhythm could come back into the new bank.
 - **HOME › SPLIT**: its four cards are the new break's as soon as the break changes, in a chain too.
+- **ARP › KEYS**: ARP's cell stands out among the black keys' functions, since it holds sixteen effects; the line says which of the sixteen the key has (K4 picks it).

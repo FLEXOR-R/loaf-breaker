@@ -31,7 +31,7 @@ _Static_assert(OVL_N <= 32, "dsp/ovl2.h: sixteen lines at most");
 #define OV2_LINES(id, name, lab, amt, takes, k3, made, ...) | (uint32_t)((made) == O2_LINE) << id
 #define OVL_ECHO (0u OVL2_LIST(OV2_LINES))      /* (keep.c's, on the echo's line, one at a time) */
 extern const char *const OVL_NAME[OVL_N];
-extern const char *const OVL_RATE_NAME[4];   /* 1/4 1/8 1/16 1/32 */
+#define OVL_RATE_NAME BRK_ROLL_DIV_NAME       /* 1/4 1/8 1/16 1/32: brk.h's first four */
 extern const char *const OVL_SWEEP_NAME[4];  /* 1/4 BAR .. 2 BARS */
 
 #define OVL_LINE 212u                    /* JET's delay line: samples a side (0.9.58: 1024 until WOBBLE went; JET reads 209 back at most:
@@ -47,6 +47,9 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
 /* (LOAF BREAKER 0.9.50: mask, the effects (bit OV_*) this pass runs: each effect in one pass a block (the break's, the
  * kick's, the whole mix's: each its own THRU); OVL_ALL, one pass on the whole mix as before) */
 uint32_t ovl_sounding(void);             /* bit OV_*: sounding now (fading out too) */
+#if LB_VIS
+uint32_t ovl_since(uint32_t k);          /* effect k (0-15): the samples since it came on (the sweeps' place, for its picture) */
+#endif
 #if LB_FX2
 /* an effect of the list made in brk.c, kick.c, app.c (its MADE): ovl_live(OV_X, LV_BREAK), ovl_live(OV_X, LV_KICK): 0 when it is off or takes the other
  * alone, else 1 + its AMOUNT, 0..100; ovl_k3(OV_X): its K3, a place 0..15 (ovl2.h). Words read, no call: from any code */

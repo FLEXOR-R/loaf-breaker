@@ -115,19 +115,19 @@ static int snl_back(uint32_t v)          /* (back to it; the one left kept in it
 }
 static void snl_make(void)               /* MAKE: a new snare of the STYLE (its LEVEL kept, dry) */
 {
-    const int8_t (*r)[2] = SNL_RANGE[set2.sl_style % SNL_STYLE_N];
+    const int8_t (*r)[2] = ((const int8_t (*)[SNL_RN][2])TAB(SNL_RANGE, 68u))[set2.sl_style % SNL_STYLE_N];
     perc_voice_t *pv = perc_voice(PV_SNARE);
     float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
     uint8_t *x = perc_x(PV_SNARE), *l = lab_cur(PV_SNARE);
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
-    x[PX_DROP] = (uint8_t)clamp(snl_draw(r[5][0], r[5][1]), 0, 100);
-    x[PX_DTIME] = (uint8_t)clamp(snl_draw(r[6][0], r[6][1]), 0, 100);
+        *P[j] = (float)c100(snl_draw(r[j][0], r[j][1])) * 0.01f;
+    x[PX_DROP] = (uint8_t)c100(snl_draw(r[5][0], r[5][1]));
+    x[PX_DTIME] = (uint8_t)c100(snl_draw(r[6][0], r[6][1]));
     x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
-    x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
-    x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
+    x[PX_LIFT] = (uint8_t)c100(snl_draw(r[8][0], r[8][1]));
+    x[PX_ROOM] = (uint8_t)c100(snl_draw(r[9][0], r[9][1]));
     x[PX_RSV] = 0u;
     x[PX_FX] = 0u;
     x[PX_PRE] = PP_MADE;
@@ -156,10 +156,10 @@ static void snl_mutate(void)             /* MUTATE: the snare a little elsewhere
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
+        *P[j] = brk_c01(*P[j] + (float)snl_draw(-6, 6) * 0.01f);
     for (j = 0; j < 4u; j++)
         if (x[XV[j]])
-            x[XV[j]] = (uint8_t)clamp((int32_t)x[XV[j]] + snl_draw(-8, 8), 1, 100);
+            u8_by(&x[XV[j]], snl_draw(-8, 8), 1, 100);
     for (j = 0; j < sizeof MV; j++) {
         int32_t n = snl_get(l, MV[j]);
         if (n)                           /* (off stays off; a signed one at 0 stays as it always was) */
@@ -214,12 +214,7 @@ static void snl_value(uint32_t pg, int i, char *t)
     n = snl_get(l, j);
     switch (j) {
     case SNL_CRACK: case SNL_RIM: case SNL_RING: case SNL_CLAP:
-        if (!n)
-            text_cat(t, "OFF");
-        else {
-            int_text(n, t);
-            text_cat(t, "%");
-        }
+        off_pct(n, t);
         break;
     case SNL_CTONE:
         hz_text(1000.0f * brk_exp2f_c((float)n * 0.03585f), t);
@@ -242,9 +237,7 @@ static void snl_value(uint32_t pg, int i, char *t)
         text_cat(t, "%");
         break;
     case SNL_WIDTH:
-        if (n > 0)
-            text_cat(t, "+");
-        int_text(n, t + text_n(t));
+        num_sgn(n, t, 0);
         break;
     case SNL_RHZ:
         hz_text(150.0f * brk_exp2f_c((float)n * 0.0332f), t);
@@ -306,9 +299,9 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
     char t[16];
     if (pg == SNL_MAKE) {
         if (i == 0) {
-            set2.sl_style = (uint8_t)clamp((int32_t)(set2.sl_style % SNL_STYLE_N) + (d > 0 ? 1 : -1), 0, SNL_STYLE_N - 1);
+            set2.sl_style = (uint8_t)by_one((int32_t)(set2.sl_style % SNL_STYLE_N), d, SNL_STYLE_N - 1);
             app_say("STYLE", SNL_STYLE_NAME[set2.sl_style]);
-            set_dirty = 1u;
+            dirty();
             ui.redraw |= RG_FOOT;
             return;
         }
@@ -324,9 +317,8 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
                 snl_make();
                 snl_n++;
                 t[0] = 0;
-                text_cat(t, SNL_STYLE_NAME[set2.sl_style % SNL_STYLE_N]);
-                text_cat(t, " #");
-                int_text(snl_n, t + text_n(t));
+                cat_two(t, SNL_STYLE_NAME[set2.sl_style % SNL_STYLE_N], " #");
+                num_cat(snl_n, t);
                 app_say("MADE", t);
             } else if (i == 2) {
                 snl_mutate();
@@ -336,8 +328,7 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
                 app_say("CLAP IN", "THE CLAP LAYERED");
             }
         }
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed();
+        changed_bf();
         return;
     }
     j = SNL_AT[pg % (SNL_PAGES - 1u)][i & 3];
@@ -363,8 +354,7 @@ static void snl_turn(uint32_t pg, int i, int32_t d)
     }
     snl_value(pg, i, t);
     app_say(SNL_KNOB[pg % SNL_PAGES][i & 3], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 
 /* ---- the HAT LAB's and the CLAP LAB's knobs (29 Nov 2026): each byte's value, its turn, its bar; MAKE's tools */
@@ -431,18 +421,18 @@ static const int8_t XL_RANGE[2][XL_STYLE_N][XL_RN][2] = {
 static uint8_t *xl_style(uint32_t v) { return xl_of(v) ? &set2.cl_style : &set2.hl_style; }
 static void xl_make(uint32_t v)          /* MAKE: a new hat or clap of the STYLE (its LEVEL kept, dry) */
 {
-    const int8_t (*r)[2] = XL_RANGE[xl_of(v)][*xl_style(v) % XL_STYLE_N];
+    const int8_t (*r)[2] = ((const int8_t (*)[XL_STYLE_N][XL_RN][2])TAB(XL_RANGE, 60u))[xl_of(v)][*xl_style(v) % XL_STYLE_N];
     perc_voice_t *pv = perc_voice(v);
     float *P[5] = {&pv->tune, &pv->decay, &pv->tone, &pv->snap, &pv->drive};
     uint8_t *x = perc_x(v), *l = lab_cur(v);
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = (float)clamp(snl_draw(r[j][0], r[j][1]), 0, 100) * 0.01f;
+        *P[j] = (float)c100(snl_draw(r[j][0], r[j][1])) * 0.01f;
     x[PX_DROP] = x[PX_DTIME] = 0u;
     x[PX_DIRT] = (uint8_t)clamp(snl_draw(r[7][0], r[7][1]), 0, DIRT_N - 1);
-    x[PX_LIFT] = (uint8_t)clamp(snl_draw(r[8][0], r[8][1]), 0, 100);
-    x[PX_ROOM] = (uint8_t)clamp(snl_draw(r[9][0], r[9][1]), 0, 100);
+    x[PX_LIFT] = (uint8_t)c100(snl_draw(r[8][0], r[8][1]));
+    x[PX_ROOM] = (uint8_t)c100(snl_draw(r[9][0], r[9][1]));
     x[PX_RSV] = 0u;
     x[PX_FX] = 0u;
     x[PX_PRE] = PP_MADE;
@@ -483,11 +473,11 @@ static void xl_mutate(uint32_t v)        /* MUTATE: the drum a little elsewhere 
     uint32_t j;
     snl_rng ^= plat_ms() * 2654435761u;
     for (j = 0; j < 5u; j++)
-        *P[j] = brk_clampf(*P[j] + (float)snl_draw(-6, 6) * 0.01f, 0.0f, 1.0f);
+        *P[j] = brk_c01(*P[j] + (float)snl_draw(-6, 6) * 0.01f);
     if (x[PX_LIFT])
-        x[PX_LIFT] = (uint8_t)clamp((int32_t)x[PX_LIFT] + snl_draw(-8, 8), 1, 100);
+        u8_by(&x[PX_LIFT], snl_draw(-8, 8), 1, 100);
     if (x[PX_ROOM])
-        x[PX_ROOM] = (uint8_t)clamp((int32_t)x[PX_ROOM] + snl_draw(-8, 8), 1, 100);
+        u8_by(&x[PX_ROOM], snl_draw(-8, 8), 1, 100);
     for (j = 0; j < 20u; j++) {
         int32_t n = xl_get(v, l, j);
         if (n && !xl_list(v, j))
@@ -548,9 +538,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
             text_cat(t, HW[n % HHW_N]);
             return;
         case HHL_SPREAD:
-            if (n > 0)
-                text_cat(t, "+");
-            int_text(n, t + text_n(t));
+            num_sgn(n, t, 0);
             return;
         case HHL_VOICES:
             int_text(n < 2 ? 6 : n, t);
@@ -599,9 +587,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
             return;
         }
         case CPL_WIDTH:
-            if (n > 0)
-                text_cat(t, "+");
-            int_text(n, t + text_n(t));
+            num_sgn(n, t, 0);
             return;
         case CPL_BAND2:
             if (n)
@@ -624,12 +610,7 @@ static void xl_value(uint32_t v, uint32_t pg, int i, char *t)
         default:
             break;
         }
-    if (!n)                              /* (the amounts: OFF, or n %) */
-        text_cat(t, "OFF");
-    else {
-        int_text(n, t);
-        text_cat(t, "%");
-    }
+    off_pct(n, t);                       /* (the amounts: OFF, or n %) */
 }
 static float xl_norm(uint32_t v, uint32_t pg, int i)   /* (its card's bar, 0..1) */
 {
@@ -648,9 +629,9 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
     if (pg == XL_MAKE) {
         if (i == 0) {
             uint8_t *s = xl_style(v);
-            *s = (uint8_t)clamp((int32_t)(*s % XL_STYLE_N) + (d > 0 ? 1 : -1), 0, XL_STYLE_N - 1);
+            *s = (uint8_t)by_one((int32_t)(*s % XL_STYLE_N), d, XL_STYLE_N - 1);
             app_say("STYLE", XL_STYLE_NAME[c][*s]);
-            set_dirty = 1u;
+            dirty();
             ui.redraw |= RG_FOOT;
             return;
         }
@@ -666,9 +647,8 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
                 xl_make(v);
                 snl_n++;
                 t[0] = 0;
-                text_cat(t, XL_STYLE_NAME[c][*xl_style(v) % XL_STYLE_N]);
-                text_cat(t, " #");
-                int_text(snl_n, t + text_n(t));
+                cat_two(t, XL_STYLE_NAME[c][*xl_style(v) % XL_STYLE_N], " #");
+                num_cat(snl_n, t);
                 app_say("MADE", t);
             } else if (i == 2) {
                 xl_mutate(v);
@@ -678,8 +658,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
                 app_say("RESET", c ? "THE CLAP AS IT IS" : "THE HAT AS IT IS");
             }
         }
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
-        changed();
+        changed_bf();
         return;
     }
     j = (pg % XL_MAKE) * 4u + ((uint32_t)i & 3u);
@@ -712,8 +691,7 @@ static void xl_turn(uint32_t v, uint32_t pg, int i, int32_t d)
     }
     xl_value(v, pg, i, t);
     app_say(XL_KNOB[c][pg % XL_PAGES][i & 3], t);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 
 /* ---- the door's: a drum's page of its LAB, 0 its first */

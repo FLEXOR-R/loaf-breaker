@@ -1,6 +1,7 @@
 # LOAF BREAKER (25 Dec 2026, FLEXOR: "On a perdu en chemin les effets visuels des touches noires"): a black key held shows what it does, over
 # the page, as in 0.9.138: R8 R16 R32, REV, FRZ, HLF, GAT, RND, FLT, DUB, KBR, BMX, ARP, and VNL its platter; the others leave the page (a name
 # alone on black before). KEYS stays whichever is held: the key pressed there is the one picked, the page says which. Let go: the page.
+# (KBR: after 300 ms on the CUSTOM BLACK, 27 Dec 2026; its other pictures: keypics2.)
 #   app/build/host/loaf-breaker_host tests/scenarios/keypics.txt app/build/scenarios
 wait 4200
 tap PLAY
@@ -106,7 +107,7 @@ expect shown -1
 bkput 1 KBR
 wait 60
 key b0 down
-wait 250
+wait 400
 expect shown 20
 shot keypics_KBR.png
 key b0 up

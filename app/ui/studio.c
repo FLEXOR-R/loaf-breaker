@@ -211,7 +211,7 @@ static void ed_knob(uint32_t door, int i, uint8_t *o)   /* {name 12, text 16, ba
         o[12u + j] = (uint8_t)t[j];
     for (; j < 16u; j++)
         o[12u + j] = 0u;
-    o[28] = (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+    o[28] = (uint8_t)(brk_c01(f) * 200.0f + 0.5f);
 }
 /* an effect, the slot in hand's or SPACE (a ready one its ROOM): its knobs, 4 PRESETS, 5 on or off, 6 one place along the chain; then what is said of it after its four cards
  * {name 12, on, part, parts, each name 8} */
@@ -265,7 +265,7 @@ static int ed_sysex(uint32_t cmd, const uint8_t *u, uint32_t len)
     }
     if (cmd == 7u) {                     /* ED_INFO */
         o[k++] = 1u;
-        o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+        o[k++] = (uint8_t)ks_now();
         o[k++] = (uint8_t)playing_now();
         n = LB_NOKICK ? 0u : 8u;         /* the KICK's seven tabs, then MORE's settings: their numbers ED_PG, ED_MR; 1, + 2 in use now */
         o[k++] = (uint8_t)n;
@@ -359,7 +359,7 @@ static void ed_seq(uint32_t code)
     o[k++] = (uint8_t)pat_len();
     for (d = 0; d < NDRUMS; d++)
         o[k++] = (uint8_t)drum_bars(p, d);
-    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = (uint8_t)ks_now();
     for (d = 0; d < 3u; d++)
         o[k++] = LB_CUT_DRUMS ? 0u : (uint8_t)*perc_slot(d);
     o[k++] = (uint8_t)NOVICE;
@@ -419,7 +419,7 @@ static int ed_step(const uint8_t *u)
             pat_next = (int8_t)want, pat_next_full = 1u;
         else if ((ok = pat_go(want)) != 0) {
             pat_apply();
-            set_dirty = 1u;
+            dirty();
         }
         if (ok)
             pat_said(want);
@@ -479,7 +479,7 @@ static uint32_t edx_status(uint8_t *o, const uint8_t *u, uint32_t len)
     o[k++] = (uint8_t)total;
     o[k++] = (uint8_t)(total >> 8);
     o[k++] = (uint8_t)(int8_t)(din > 127 ? 127 : din);
-    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = (uint8_t)ks_now();
     o[k++] = NOVICE;
     o[k++] = (uint8_t)((set_dirty ? 1u : 0u) | (grp_changed() ? 2u : 0u));
     o[k++] = (uint8_t)(set.bkeys.bk[BK_BHALF] & 1u);
@@ -506,6 +506,16 @@ static uint32_t edx_status(uint8_t *o, const uint8_t *u, uint32_t len)
         o[k++] = v[3];
     }
     return k;
+}
+static __attribute__((noinline)) void ed_card(uint8_t *c, int i)   /* (27 Dec 2026, for room: a knob's name, its value, where it is of 200) */
+{
+    char t[24];
+    float f = foot_norm(i);
+    t[0] = 0;
+    knob_value(i, t);
+    ed_str(c, knob_name(i), 12u);
+    ed_str(c + 12, t, 16u);
+    c[28] = f < 0.0f ? 255u : (uint8_t)(brk_c01(f) * 200.0f + 0.5f);
 }
 static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
 {
@@ -537,19 +547,12 @@ static int edx_page(const uint8_t *u, uint32_t len, uint8_t *o, uint32_t *n)
     o[k++] = (uint8_t)a;
     o[k++] = (uint8_t)b;
     for (i = 0; i < 4u; i++, k += 29u) {
-        char t[24];
-        float f;
         const char *nm = e ? knob_name((int)i) : 0;
         if (!nm || !nm[0]) {             /* (no such page, no such knob: no text of another's) */
             memset(o + k, 0, 29u);
             continue;
         }
-        t[0] = 0;
-        knob_value((int)i, t);
-        ed_str(o + k, nm, 12u);
-        ed_str(o + k + 12u, t, 16u);
-        f = foot_norm((int)i);
-        o[k + 28u] = f < 0.0f ? 255u : (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+        ed_card(o + k, (int)i);
     }
     if (e && pg == PG_FX)
         k += ed_fx(o + k, sp);
@@ -610,8 +613,7 @@ static void edx_track_write(const uint8_t *u, uint32_t len)   /* (the page's who
     t->rsv[0] = (uint8_t)(u[3] < n ? u[3] : 0u);
     if (ui.trk_on && tn == set.trk % NTRACKS && ui.trk_pos >= n)
         track_stop("CHANGED");
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty_bf();
 }
 #endif
 static uint32_t edx_bank(uint32_t g, uint8_t *o)   /* (16 patterns' pictures: the group in RAM, or another read in) */
@@ -691,7 +693,7 @@ static uint32_t edx_rgb(const uint8_t *u, uint8_t *o)
         memset(col, 0, 240u * 4u);
         if (bb && bb->len) {
             float l1 = 0.0f, l2 = 0.0f, a1 = 0.0285f * 44100.0f / (float)bb->rate,
-                  a2 = brk_clampf(0.356f * 44100.0f / (float)bb->rate, 0.0f, 1.0f), pk[4] = {0};
+                  a2 = brk_c01(0.356f * 44100.0f / (float)bb->rate), pk[4] = {0};
             static const float G[4] = {300.0f, 380.0f, 520.0f, 255.0f};
             uint32_t c = 0u, j;
             for (i = 0; i < bb->len; i++) {
@@ -739,7 +741,6 @@ static uint32_t edx_model(uint8_t *o)
 {
     brk_status_t st;
     uint32_t i, k, lit = 0u;
-    char t[24];
     memset(o, 0, 400u);
     brk_status(&st);
     o[0] = 9u;
@@ -748,13 +749,7 @@ static uint32_t edx_model(uint8_t *o)
     ed_str(o + 3, dom_name(), 8u);
     o[EXM_NT + 1u] = 255u;
     for (i = 0; i < 4u; i++) {           /* (the KICK and drums' own cards: the page's knobs) */
-        uint8_t *c = o + EXM_CARDS + EXM_CARD * i;
-        float f = foot_norm((int)i);
-        t[0] = 0;
-        knob_value((int)i, t);
-        ed_str(c, knob_name((int)i), 12u);
-        ed_str(c + 12, t, 16u);
-        c[28] = f < 0.0f ? 255u : (uint8_t)(brk_clampf(f, 0.0f, 1.0f) * 200.0f + 0.5f);
+        ed_card(o + EXM_CARDS + EXM_CARD * i, (int)i);
     }
     ex_cap = o;
     draw_foot(&st);                      /* (its tabs, part and cards noted; the same pixels) */
@@ -772,7 +767,7 @@ static uint32_t edx_model(uint8_t *o)
     for (i = 0; i < 11u; i++) {
         uint32_t f = bk_fn_shown(i);
         o[k++] = (uint8_t)f;
-        lit |= (uint32_t)(f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, &st)) << i;
+        lit |= (uint32_t)(key_lit(f, i, &st)) << i;
     }
     lit |= (uint32_t)(ui.rec || (rec_bk() && rec_mod())) << 11;   /* (its light: recording, or its layer) */
     o[k++] = (uint8_t)lit;
@@ -788,7 +783,7 @@ static uint32_t edx_model(uint8_t *o)
     o[k++] = ui.mpage;
     o[k++] = ui.gpage;
     o[k++] = ui.einst;
-    o[k++] = (uint8_t)(set.kslot % KICK_MEMS);
+    o[k++] = (uint8_t)ks_now();
     o[k++] = rec_step;
     o[k++] = pl_dbar;
     o[k++] = (uint8_t)playing_now();
@@ -800,7 +795,7 @@ static uint32_t edx_model(uint8_t *o)
 static int ed_clip(uint32_t op, uint32_t what)
 {
     if (what == 0u) {
-        const int cur = (int)(set.kslot % KICK_MEMS);
+        const int cur = (int)ks_now();
         if (op == 1u) { clip_kick = -1; kick_clip(); return 1; }
         if (clip_kick >= 0 && clip_kick != cur) { kick_clip(); return 1; }
         app_say("PASTE", clip_kick < 0 ? "COPY A KICK FIRST" : "PICK ANOTHER KICK");
@@ -866,8 +861,7 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
             }
             ky_put(b, a, c < 0 ? 0u : (uint32_t)c + 1u);
             ui.bk_sel = (uint8_t)a;
-            changed_kick();
-            ui.redraw |= RG_BLOCKS | RG_FOOT;
+            changed_kick_bf();
         } else if (op == 3u)
             ky_turn(0u, 0u, c > 0 ? 1 : -1);
         else
@@ -980,7 +974,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         }
         k += 39u;
         for (m = 0, j = 0; j < 11u; j++)
-            m |= (uint32_t)(bk_fn(j) == BKF_ARP ? arpk_lit(j) : bk_fn(j) == BKF_NTE ? ntk_on(j) : BK_LIT(bk_fn(j), j, &st)) << j;
+            m |= (uint32_t)(key_lit(bk_fn(j), j, &st)) << j;
         o[k++] = (uint8_t)m;
         o[k++] = (uint8_t)(m >> 8);
         memset(o + k, 255, KY_R * 10u);  /* (its rows: as many as the families' names, table 6) */
@@ -1094,8 +1088,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         ui.dp_part = was;
         t[0] = 0;
         if (set.drop_crash) {
-            int_text(set.drop_crash, t);
-            text_cat(t, "%");
+            num_unit(set.drop_crash, t, "%");
         } else
             text_cat(t, "OFF");
         k += ed_str(o + k, t, 8u);
@@ -1103,7 +1096,7 @@ static uint32_t edx_view(uint32_t kind, uint8_t *o)
         drop_kick_text(t);
         k += ed_str(o + k, t, 12u);
         o[k++] = (uint8_t)(build_p >= 0.0f ? 2u : build_wait ? 1u : 0u);
-        o[k++] = (uint8_t)(build_p >= 0.0f ? brk_clampf(build_p, 0.0f, 1.0f) * 200.0f : 0.0f);
+        o[k++] = (uint8_t)(build_p >= 0.0f ? brk_c01(build_p) * 200.0f : 0.0f);
         o[k++] = (uint8_t)(st.playing != 0);
     } else if (kind == 7u) {             /* STEP: steps, the one written next, playing, the step playing (255), slices,
                                           * each step's st[k][0] 64, ROLL 64, the slices' roles 64 */

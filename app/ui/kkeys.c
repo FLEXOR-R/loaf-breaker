@@ -72,9 +72,9 @@ static void k16_turn(uint32_t n, int32_t d)
     uint32_t c = k16_cfg(), q = c & 3u, r = c >> 2 & 3u;
     int32_t p = k16_pitch();
     if (n == 0u)
-        q = (uint32_t)clamp((int32_t)q + (d > 0 ? 1 : -1), 0, 3);
+        q = (uint32_t)by_one((int32_t)q, d, 3);
     else if (n == 1u)
-        r = (uint32_t)clamp((int32_t)r + (d > 0 ? 1 : -1), 0, 3);
+        r = (uint32_t)by_one((int32_t)r, d, 3);
     else
         p = clamp(p + d, -12, 12);
     if (kkb_sel()) {                     /* (18 Dec 2026: a bank's key 16) */
@@ -96,7 +96,7 @@ static void k16_turn(uint32_t n, int32_t d)
         int_text(p, t + (p > 0));
         app_say("KEY 16 PITCH", t);
     }
-    set_dirty = 1u;
+    dirty();
     ui.redraw |= RG_FOOT;
 }
 static void k16_value(uint32_t n, char *t)
@@ -240,7 +240,7 @@ static void kd_value(uint32_t p, uint32_t k, char *t)
     if (k > 1u)
         home_value(k, t);
     else
-        text_cat(t, !k ? (kk_lat ? "ON" : "OFF") : kk_rkil() ? "R KILL" : KK_NAME[kk_mode % 5u]);
+        text_cat(t, !k ? (on_off(kk_lat)) : kk_rkil() ? "R KILL" : KK_NAME[kk_mode % 5u]);
 }
 static float kd_norm(uint32_t p, uint32_t k) { (void)p; return k > 1u ? home_norm(k) : -1.0f; }
 static const char *kd_wait(uint32_t p, uint32_t k)   /* (LATCH: OFF, the keys are slices; CHAIN, a key stays in by itself) */
@@ -284,7 +284,7 @@ static int kd_view(void)
 {
     kkv_put(pl_v16(), (kkv_view() + 1u) % KKV_N);
     app_say("KICKS VIEW", KKV_NAME[kkv_view()]);
-    set_dirty = 1u;
+    dirty();
     return 1;
 }
 static void kd_draw(const brk_status_t *st, uint32_t now)

@@ -74,91 +74,113 @@ static const page_t *const DOOR[DOORS] = {
     [D_RS] = &RS_DOOR, [D_KO] = &KO_DOOR,
 };
 
+#ifndef PLAT_HOST
+/* (27 Dec 2026, for room) A door's place k on an FM-1, where tools/door_pass.py stores the doors without their empty places (more than half of them):
+ * x a word, bit k its place k holds something, then what it holds, in order. The code above and below reads a door as page.h writes it, `x->turn`: the
+ * pass puts this call in its place. The same doors always, so `const`: asked twice in a row, it runs once */
+static __attribute__((noinline, used, const)) const void *pg_place(const uint32_t *x, uint32_t k)
+{
+    uint32_t m = *x;
+    if (!(m >> k & 1u))
+        return 0;
+    for (m &= (1u << k) - 1u; m; m &= m - 1u)
+        x++;
+    return (const void *)x[1];
+}
+#endif
+
 /* WHERE THE SCREEN IS. One truth, the bytes of `ui.pos` as they always were (ui.page and each page's own), read here as a line and its
  * part, and written back from them: the first entry that fits is the one pg_go writes, the others are pages of before that the line has
  * taken in. The KICK has its own two functions, kick.c kp_where and kp_go */
 #define AT_(f) (uint8_t)(__builtin_offsetof(__typeof__(ui), f) - __builtin_offsetof(__typeof__(ui), pos))
-#define AT_NO 0xFFu
-static const struct { uint8_t row, part, page, b1, v1, b2, v2; } AT[] = {
-    {R_PF, 0, PG_HOME, AT_(hkick), 0, AT_NO, 0},
-    {R_KK, 0, PG_HOME, AT_(hkick), 1, AT_NO, 0},
+#define AT_NO 63u
+/* (27 Dec 2026, for room: 4 bytes an entry, 7 before; b2 is one of three bytes, by its place in AT_B2, 0 none. A value too
+ * wide for its bits is an error, not a warning) */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic error "-Woverflow"
+static const uint8_t AT_B2[4] = {AT_NO, AT_(ppage), AT_(dp_part), AT_(fx_focus)};
+enum { AT2_NO, AT2_ppage, AT2_dp_part, AT2_fx_focus };
+static const struct { uint32_t row : 6, part : 6, page : 4, b1 : 6, v1 : 4, b2 : 2, v2 : 4; } AT[] = {
+    {R_PF, 0, PG_HOME, AT_(hkick), 0, AT2_NO, 0},
+    {R_KK, 0, PG_HOME, AT_(hkick), 1, AT2_NO, 0},
 #if LB_TRICKS
-    {R_TS, 0, PG_HOME, AT_(hkick), 2, AT_NO, 0},
+    {R_TS, 0, PG_HOME, AT_(hkick), 2, AT2_NO, 0},
 #endif
 #if LB_MYK
-    {R_MY, 0, PG_HOME, AT_(hkick), 3, AT_NO, 0},
-    {R_MY, 1, PG_HOME, AT_(hkick), 4, AT_NO, 0},
-    {R_MY, 2, PG_HOME, AT_(hkick), 5, AT_NO, 0},
+    {R_MY, 0, PG_HOME, AT_(hkick), 3, AT2_NO, 0},
+    {R_MY, 1, PG_HOME, AT_(hkick), 4, AT2_NO, 0},
+    {R_MY, 2, PG_HOME, AT_(hkick), 5, AT2_NO, 0},
 #endif
-    {R_ST, 0, PG_SPLIT, AT_NO, 0, AT_NO, 0},
-    {R_PL, 0, PG_CHAOS, AT_(chpg), 3, AT_NO, 0},
-    {R_CH, 1, PG_CHAOS, AT_(chpg), 1, AT_NO, 0},
-    {R_CH, 2, PG_CHAOS, AT_(chpg), 2, AT_NO, 0},
-    {R_CH, 0, PG_CHAOS, AT_(chpg), 0, AT_NO, 0},
-    {R_CH, 3, PG_GEN, AT_NO, 0, AT_NO, 0},
-    {R_SN, 0, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 0},
-    {R_SN, 1, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 1},
-    {R_HH, DR_PN, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 0},
-    {R_HH, DR_PN + 1, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 1},
-    {R_CP, 2 * DR_PN, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 0},
-    {R_CP, 2 * DR_PN + 1, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), 1},
+    {R_ST, 0, PG_SPLIT, AT_NO, 0, AT2_NO, 0},
+    {R_PL, 0, PG_CHAOS, AT_(chpg), 3, AT2_NO, 0},
+    {R_CH, 1, PG_CHAOS, AT_(chpg), 1, AT2_NO, 0},
+    {R_CH, 2, PG_CHAOS, AT_(chpg), 2, AT2_NO, 0},
+    {R_CH, 0, PG_CHAOS, AT_(chpg), 0, AT2_NO, 0},
+    {R_CH, 3, PG_GEN, AT_NO, 0, AT2_NO, 0},
+    {R_SN, 0, PG_PERC, AT_(einst), DR_SNARE, AT2_ppage, 0},
+    {R_SN, 1, PG_PERC, AT_(einst), DR_SNARE, AT2_ppage, 1},
+    {R_HH, DR_PN, PG_PERC, AT_(einst), DR_HAT, AT2_ppage, 0},
+    {R_HH, DR_PN + 1, PG_PERC, AT_(einst), DR_HAT, AT2_ppage, 1},
+    {R_CP, 2 * DR_PN, PG_PERC, AT_(einst), DR_CLAP, AT2_ppage, 0},
+    {R_CP, 2 * DR_PN + 1, PG_PERC, AT_(einst), DR_CLAP, AT2_ppage, 1},
 #if !LAY_NO_LABPG
-#define DR_AT(n) {R_SN, n, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), n}, {R_HH, DR_PN + n, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), n}, \
-                 {R_CP, 2 * DR_PN + n, PG_PERC, AT_(einst), DR_CLAP, AT_(ppage), n}
-    DR_AT(2), DR_AT(3), DR_AT(4), DR_AT(5), DR_AT(6), DR_AT(7), DR_AT(8), {R_SN, 9, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 9},
+#define DR_AT(n) {R_SN, n, PG_PERC, AT_(einst), DR_SNARE, AT2_ppage, n}, {R_HH, DR_PN + n, PG_PERC, AT_(einst), DR_HAT, AT2_ppage, n}, \
+                 {R_CP, 2 * DR_PN + n, PG_PERC, AT_(einst), DR_CLAP, AT2_ppage, n}
+    DR_AT(2), DR_AT(3), DR_AT(4), DR_AT(5), DR_AT(6), DR_AT(7), DR_AT(8), {R_SN, 9, PG_PERC, AT_(einst), DR_SNARE, AT2_ppage, 9},
 #if LB_BHIT
-    {R_SN, 10, PG_PERC, AT_(einst), DR_SNARE, AT_(ppage), 10}, {R_HH, DR_PN + 9, PG_PERC, AT_(einst), DR_HAT, AT_(ppage), 9},
+    {R_SN, 10, PG_PERC, AT_(einst), DR_SNARE, AT2_ppage, 10}, {R_HH, DR_PN + 9, PG_PERC, AT_(einst), DR_HAT, AT2_ppage, 9},
 #endif
 #endif
-    {R_BP, 0, PG_GLOBAL, AT_(gpage), GP_BREAK, AT_NO, 0},
-    {R_KQ, 0, PG_SEQ, AT_(seqv), 4, AT_NO, 0},           /* (SV_KK) */
-    {R_SQ, 0, PG_SEQ, AT_(seqv), SV_BAR, AT_NO, 0},
-    {R_SQ + 1, 1, PG_SEQ, AT_(seqv), SV_ONE, AT_NO, 0},
-    {R_SQ + 2, 2, PG_SEQ, AT_(seqv), SV_ONE + 1, AT_NO, 0},
-    {R_SQ + 3, 3, PG_SEQ, AT_(seqv), SV_ONE + 2, AT_NO, 0},
-    {R_SQ + 4, 4, PG_SEQ, AT_(seqv), SV_ONE + 3, AT_NO, 0},
-    {R_SQ + 5, 5, PG_SEQ, AT_(seqv), SV_ONE + 4, AT_NO, 0},
-    {R_SQ, 0, PG_SEQ, AT_NO, 0, AT_NO, 0},               /* (SCENE, LANE, FULL, STEP) */
-    {R_DP, 0, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 0},
-    {R_DP, 1, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 1},
-    {R_DP, 2, PG_TRACK, AT_(tpage), 2, AT_(dp_part), 2},
-    {R_DP, 0, PG_TRACK, AT_(tpage), 4, AT_NO, 0},        /* (BUILD, BUILD BRK, DROP BANK) */
-    {R_DP, 0, PG_TRACK, AT_(tpage), 6, AT_NO, 0},
-    {R_DP, 0, PG_TRACK, AT_(tpage), 7, AT_NO, 0},
-    {R_CN, 0, PG_TRACK, AT_(tpage), 8, AT_NO, 0},
-    {R_CN, 0, PG_TRACK, AT_(tpage), 9, AT_NO, 0},        /* (BRK CHAIN: B1-B8 after C1-C8) */
-    {R_SP, 0, PG_FX, AT_(sp_tab), 1, AT_NO, 0},
-    {R_FX, 0, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 0},
-    {R_FX + 1, 1, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 1},
-    {R_FX + 2, 2, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 2},
-    {R_FX + 3, 3, PG_FX, AT_(sp_tab), 0, AT_(fx_focus), 3},
-    {R_LV, 0, PG_MIX, AT_(mpage), 0, AT_NO, 0},
-    {R_BX, 1, PG_MIX, AT_(mpage), 5, AT_NO, 0},
-    {R_DK, 2, PG_MIX, AT_(mpage), 3, AT_NO, 0},
-    {R_CR, 3, PG_MIX, AT_(mpage), 6, AT_NO, 0},
-    {R_MA, 4, PG_MIX, AT_(mpage), 2, AT_NO, 0},
-    {R_MA, 4, PG_MIX, AT_(mpage), 4, AT_NO, 0},          /* (FILTERS; ROUTING with LEVELS) */
-    {R_LV, 0, PG_MIX, AT_(mpage), 1, AT_NO, 0},
-    {R_OV, 0, PG_OVL, AT_(opage), 0, AT_NO, 0},
+    {R_BP, 0, PG_GLOBAL, AT_(gpage), GP_BREAK, AT2_NO, 0},
+    {R_KQ, 0, PG_SEQ, AT_(seqv), 4, AT2_NO, 0},           /* (SV_KK) */
+    {R_SQ, 0, PG_SEQ, AT_(seqv), SV_BAR, AT2_NO, 0},
+    {R_SQ + 1, 1, PG_SEQ, AT_(seqv), SV_ONE, AT2_NO, 0},
+    {R_SQ + 2, 2, PG_SEQ, AT_(seqv), SV_ONE + 1, AT2_NO, 0},
+    {R_SQ + 3, 3, PG_SEQ, AT_(seqv), SV_ONE + 2, AT2_NO, 0},
+    {R_SQ + 4, 4, PG_SEQ, AT_(seqv), SV_ONE + 3, AT2_NO, 0},
+    {R_SQ + 5, 5, PG_SEQ, AT_(seqv), SV_ONE + 4, AT2_NO, 0},
+    {R_SQ, 0, PG_SEQ, AT_NO, 0, AT2_NO, 0},               /* (SCENE, LANE, FULL, STEP) */
+    {R_DP, 0, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 0},
+    {R_DP, 1, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 1},
+    {R_DP, 2, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 2},
+    {R_DP, 0, PG_TRACK, AT_(tpage), 4, AT2_NO, 0},        /* (BUILD, BUILD BRK, DROP BANK) */
+    {R_DP, 0, PG_TRACK, AT_(tpage), 6, AT2_NO, 0},
+    {R_DP, 0, PG_TRACK, AT_(tpage), 7, AT2_NO, 0},
+    {R_CN, 0, PG_TRACK, AT_(tpage), 8, AT2_NO, 0},
+    {R_CN, 0, PG_TRACK, AT_(tpage), 9, AT2_NO, 0},        /* (BRK CHAIN: B1-B8 after C1-C8) */
+    {R_SP, 0, PG_FX, AT_(sp_tab), 1, AT2_NO, 0},
+    {R_FX, 0, PG_FX, AT_(sp_tab), 0, AT2_fx_focus, 0},
+    {R_FX + 1, 1, PG_FX, AT_(sp_tab), 0, AT2_fx_focus, 1},
+    {R_FX + 2, 2, PG_FX, AT_(sp_tab), 0, AT2_fx_focus, 2},
+    {R_FX + 3, 3, PG_FX, AT_(sp_tab), 0, AT2_fx_focus, 3},
+    {R_LV, 0, PG_MIX, AT_(mpage), 0, AT2_NO, 0},
+    {R_BX, 1, PG_MIX, AT_(mpage), 5, AT2_NO, 0},
+    {R_DK, 2, PG_MIX, AT_(mpage), 3, AT2_NO, 0},
+    {R_CR, 3, PG_MIX, AT_(mpage), 6, AT2_NO, 0},
+    {R_MA, 4, PG_MIX, AT_(mpage), 2, AT2_NO, 0},
+    {R_MA, 4, PG_MIX, AT_(mpage), 4, AT2_NO, 0},          /* (FILTERS; ROUTING with LEVELS) */
+    {R_LV, 0, PG_MIX, AT_(mpage), 1, AT2_NO, 0},
+    {R_OV, 0, PG_OVL, AT_(opage), 0, AT2_NO, 0},
 #if LB_FX2
-    {R_OV2, 1, PG_OVL, AT_(opage), 9, AT_NO, 0},
+    {R_OV2, 1, PG_OVL, AT_(opage), 9, AT2_NO, 0},
 #endif
-    {R_KY, 0, PG_OVL, AT_(opage), 1, AT_NO, 0},
-    {R_KY, 1, PG_OVL, AT_(opage), 2, AT_NO, 0},
-    {R_KY, 2, PG_OVL, AT_(opage), 7, AT_NO, 0},
+    {R_KY, 0, PG_OVL, AT_(opage), 1, AT2_NO, 0},
+    {R_KY, 1, PG_OVL, AT_(opage), 2, AT2_NO, 0},
+    {R_KY, 2, PG_OVL, AT_(opage), 7, AT2_NO, 0},
 #if LB_BK4
-    {R_KY, 3, PG_OVL, AT_(opage), 10, AT_NO, 0},
+    {R_KY, 3, PG_OVL, AT_(opage), 10, AT2_NO, 0},
 #endif
-    {R_KN, 0, PG_OVL, AT_(opage), 3, AT_NO, 0},
-    {R_KN, 1, PG_OVL, AT_(opage), 8, AT_NO, 0},
-    {R_KN, 2, PG_OVL, AT_(opage), 4, AT_NO, 0},
-    {R_MO, 0, PG_OVL, AT_(opage), 5, AT_NO, 0},
-    {R_MO, 1, PG_OVL, AT_(opage), 6, AT_NO, 0},
-    {R_SY, 0, PG_GLOBAL, AT_(gpage), 0, AT_NO, 0},
-    {R_SU, 1, PG_GLOBAL, AT_(gpage), 2, AT_NO, 0},
-    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT_NO, 0},
-    {R_RS, 0, PG_GLOBAL, AT_(gpage), 5, AT_NO, 0},
+    {R_KN, 0, PG_OVL, AT_(opage), 3, AT2_NO, 0},
+    {R_KN, 1, PG_OVL, AT_(opage), 8, AT2_NO, 0},
+    {R_KN, 2, PG_OVL, AT_(opage), 4, AT2_NO, 0},
+    {R_MO, 0, PG_OVL, AT_(opage), 5, AT2_NO, 0},
+    {R_MO, 1, PG_OVL, AT_(opage), 6, AT2_NO, 0},
+    {R_SY, 0, PG_GLOBAL, AT_(gpage), 0, AT2_NO, 0},
+    {R_SU, 1, PG_GLOBAL, AT_(gpage), 2, AT2_NO, 0},
+    {R_SC, 2, PG_GLOBAL, AT_(gpage), 3, AT2_NO, 0},
+    {R_RS, 0, PG_GLOBAL, AT_(gpage), 5, AT2_NO, 0},
 };
+#pragma GCC diagnostic pop
 #define AT_N (sizeof AT / sizeof AT[0])
 static uint32_t pg_at(uint32_t *part)
 {
@@ -174,7 +196,7 @@ static uint32_t pg_at(uint32_t *part)
     }
     for (i = 0; i < AT_N; i++)
         if (AT[i].page == ui.page && (AT[i].b1 == AT_NO || ui.pos[AT[i].b1] == AT[i].v1) &&
-            (AT[i].b2 == AT_NO || ui.pos[AT[i].b2] == AT[i].v2)) {
+            (!AT[i].b2 || ui.pos[AT_B2[AT[i].b2]] == AT[i].v2)) {
             *part = AT[i].part;
             return AT[i].row;
         }
@@ -298,7 +320,7 @@ static void pg_chips(void)
     q = t == 6u && ROW[r].door == D_DR ? (n + 1u) / 2u : 0u;
     if (q) {
         const uint32_t two = p - ROW[r].first >= q, i0 = two ? q : 0u, i1 = two ? n : q;
-        cv_begin(240, 18, C_BLACK);
+        cv_new(18);
         f = &FONT_XS;
         for (w = 14u, i = i0; i < i1; i++)
             w += (uint32_t)text_w(f, pg_chip(r, ROW[r].first + i)) + 2u;
@@ -322,12 +344,12 @@ static void pg_chips(void)
         }
         if (!two)
             text_fit(&FONT_XS, x, 0, 12, 15, ">", C_GRAY, 0);
-        cv_blit(0, CHIP_Y);
+        cv_put(CHIP_Y);
         return;
     }
 #endif
     w = w < 232u ? 232u - w : 0u;        /* (the room left, shared) */
-    cv_begin(240, 18, C_BLACK);
+    cv_new(18);
     for (i = 0; i < ROW[r].n; i++) {
         const char *c = pg_chip(r, ROW[r].first + i);
         int on = ROW[r].first + i == p;
@@ -342,7 +364,7 @@ static void pg_chips(void)
         pg_litn = (int)k;
 #endif
     }
-    cv_blit(0, CHIP_Y);
+    cv_put(CHIP_Y);
 }
 
 /* the line each button was left on (EDIT's three groups apart), the part each line was left on */
@@ -400,8 +422,8 @@ static void pg_put(uint32_t r, uint32_t p)
                 ui.page = AT[i].page;
                 if (AT[i].b1 != AT_NO)
                     ui.pos[AT[i].b1] = AT[i].v1;
-                if (AT[i].b2 != AT_NO)
-                    ui.pos[AT[i].b2] = AT[i].v2;
+                if (AT[i].b2)
+                    ui.pos[AT_B2[AT[i].b2]] = AT[i].v2;
                 break;
             }
     if (IS_PERC)
@@ -603,8 +625,7 @@ static void page_say(void)               /* the header, 3.5 s or until a key, a 
         return;
     t[0] = 0;
     if (ROW[r].tab || fx_ty(r - R_FX)) {   /* (an empty slot is FX1, not FX  FX1) */
-        text_cat(t, pg_btn(r));
-        text_cat(t, "  ");
+        cat_two(t, pg_btn(r), "  ");
     }
     text_cat(t, pg_word(r));
     ui.msg_until = 0u;                   /* (what the page before was saying: over) */
@@ -651,7 +672,7 @@ static void tr_draw(const brk_status_t *st, uint32_t now)
     for (y = pg_top(); y < pg_end(); y += n) {
         n = pg_end() - y < 60u ? pg_end() - y : 60u;
         cv_begin(240, n, C_BLOCK);
-        cv_blit(0, y);
+        cv_put(y);
     }
     tr.v[TR_DRAW]++;
 }
@@ -802,7 +823,7 @@ static int pg_cmd(const char *cmd, const char *a, const char *b)
                                 v[1][j][0] = 0, knob_value((int)j, v[1][j]);
                             ok |= kp_moved() || pg_part() != p ? 1u : 0u;
                             if (nh_is(page_why(k)) && !as_lock_t && (strncmp(head_l[1], NOT_HEARD, sizeof NOT_HEARD - 1u) ||
-                                text_w(&FONT_XS, head_l[0]) > 212 || text_w(&FONT_XS, head_l[1]) > 212)) {
+                                w_xs(head_l[0]) > 212 || w_xs(head_l[1]) > 212)) {
                                 bad++;
                                 printf("  turnall: the header: %s / %s\n", head_l[0], head_l[1]);
                             }

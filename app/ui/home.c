@@ -15,8 +15,7 @@ static void home_value(uint32_t k, char *t)
     if (k == 0u && (!set.gate || set.gate >= 100u))
         text_cat(t, "OFF");
     else if (k == 0u) {
-        int_text(set.gate, t);
-        text_cat(t, "%");
+        num_unit(set.gate, t, "%");
     } else if (k == 1u)
         brk_flt_text(t);
     else if (k == 2u)
@@ -68,7 +67,7 @@ static int pf_view(void)
     set.bkeys.bk[BK_VIEW] = (uint8_t)!ui.blocks;
     pf_load();
     app_say("PERFORM VIEW", ui.blocks ? "SLICES" : "WAVEFORM");
-    set_dirty = 1u;
+    dirty();
     return 1;
 }
 #ifdef PLAT_HOST

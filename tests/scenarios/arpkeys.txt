@@ -19,6 +19,7 @@ expect bk_fn 11
 turn K4 3 10
 wait 300
 expect bk_arpfx 3
+expect_text EFFECTS
 shot a_arpkeys.png
 # the old ARP key (7) keeps its own
 key b6 down

@@ -89,6 +89,7 @@ droptempo                # (SUB DROP lands on its 1 when the tempo is turned dow
 brkload
 brklink LB_CLEAR1=1
 brklinkchain
+keypics2                 # (a black key held, its picture: ARP, the kick's, the break's; LB_VIS, the CUSTOM BLACK alone)
 row4                     # (the black keys' fourth row, SEL and REC held; the clear, three presses of the two; the CUSTOM BLACK alone)
 arplayer                 # (an ARP key with SEL: its LATCH; a plain one under its own SEL function)
 latchfree                # (KILL BREAK, the drums' switches: they let go when no key does them any more; DRV on SEL + OCT- alone)

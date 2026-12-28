@@ -43,8 +43,8 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
         uint16_t c = ((at % 16) + 16) % 16 ? C_GRAY : C_HI;
         if (xb < 0)
             break;
-        cv_rect(xb, 0 - top, 1, 5, c);
-        cv_rect(xb, ht - 5 - top, 1, 5, c);
+        cv_vl(xb, 0 - top, 5, c);
+        cv_vl(xb, ht - 5 - top, 5, c);
     }
     cv_rect(237, 0 - top, 3, ht, C_WHITE);   /* the playhead, at the edge */
     if (!top) {                          /* LOAF BREAKER TEST: a track playing: how far along it (a line at the top), and
@@ -58,28 +58,26 @@ static void cdj_picture(const brk_status_t *st, uint32_t w, int32_t top, int32_t
             if (din > 0 && din <= 8) {
                 char d[16] = "DROP IN ";
                 int_text(din, d + 8);
-                cv_text(232 - text_w(&FONT_XS, d), 6, &FONT_XS, d, din <= 1 ? C_WHITE : C_AMB);   /* (clear of the playhead) */
+                cv_right(232, 6, &FONT_XS, d, din <= 1 ? C_WHITE : C_AMB);   /* (clear of the playhead) */
             }
         }
     }
     if (!top) {                          /* the bar and the beat, as a CDJ counts them */
         char t[12], u[4];
-        int_text((int32_t)(st->bar % 999u) + 1, t);
-        text_cat(t, ".");
+        num_unit((int32_t)(st->bar % 999u) + 1, t, ".");
         int_text(s16 / 4 + 1, u);
         text_cat(t, u);
-        x = text_w(&FONT_XS, t) + 6;
-        cv_rect(1, 4, x, 16, C_BLACK);   /* (24 Dec 2026: white on a light wave it wasn't read) */
-        text_in(1, 4, x, 16, t, C_WHITE, 0, 0);
+        x = w_xs(t) + 6;
+        box_in(1, 4, x, 16, t, C_BLACK, C_WHITE, 0u);   /* (24 Dec 2026: white on a light wave it wasn't read) */
     }
 }
 static void draw_cdj(const brk_status_t *st)
 {
     uint32_t row, w = scope_w;
     for (row = 0; row < 2u; row++) {     /* (y 88..191, two strips) */
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         cdj_picture(st, w, (int32_t)row * 52, 104);
-        cv_blit(0, 88u + row * 52u);
+        cv_put(88u + row * 52u);
     }
 }
 
@@ -95,19 +93,19 @@ static void draw_kkscroll(const brk_status_t *st, uint32_t keys)
     int32_t top = 0, r = kk_mode == 4u ? (kick_rcn ? kk_chn[kick_rci % kick_rcn] : -1) : kr_key >= 0 ? kr_key : kr_lat;
     for (i = 0; i < (v == 1u ? 1u : 3u); i++) {
         int32_t h = i ? 52 : 44;
-        cv_begin(240, (uint32_t)h, C_BLACK);
+        cv_new((uint32_t)h);
         cdj_picture(st, w, top, v == 1u ? 44 : 148);
         if (!MS_NOCHAIN && !MS_NOBANDS && !i)
             chain_bands();
         if (i == 2u && r >= 0 && r < 15) {   /* (SCROLL: the key playing, its tile and its name) */
             const char *nm = kr_name_s((uint32_t)r);
-            int32_t tw = text_w(&FONT_XS, nm) + 8;
+            int32_t tw = w_xs(nm) + 8;
             cv_rect(3, 0, 32, 52, C_BLACK);
             hk_tile((uint32_t)r, 5, keys, kk_now(st));
             cv_rect(35, 35, tw, 17, C_BLACK);
             text_in(35, 36, tw, 15, nm, C_AMB, 0, 0);
         }
-        cv_blit(0, 44u + (uint32_t)top);
+        cv_put(44u + (uint32_t)top);
         top += h;
     }
     if (v == 1u)

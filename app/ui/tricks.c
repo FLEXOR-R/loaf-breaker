@@ -625,7 +625,7 @@ static void ts_strip(const brk_status_t *st, int32_t hand)   /* (hand: the key i
         a = 0, z = how || hot ? N : 0, how += how == 2u;
     a = a * 240 / N;
     z = (z < N ? z : N) * 240 / N;
-    cv_begin(240, 44, C_BLACK);
+    cv_new(44);
     if (how == 1u)                       /* COMING: the beats left before it, one block each, eaten by the line */
         for (k = 0; k < N / 4; k++) {
             int32_t x0 = k * 960 / N, x1 = (k + 1) * 960 / N - 4;
@@ -636,11 +636,11 @@ static void ts_strip(const brk_status_t *st, int32_t hand)   /* (hand: the key i
                 }
         }
     for (k = 1; k < N / 4 && !how; k++)
-        cv_rect(k * 960 / N, 5, 1, 34, k % 4 ? C_LINE : C_DIM);
+        cv_vl(k * 960 / N, 5, 34, k % 4 ? C_LINE : C_DIM);
     for (x = 0; x < 240; x++) {
         const uint8_t *v = wave_b[x];
         if (how == 1u && (a > now ? x >= now && x < a : x >= now || x < a))
-            cv_rect(x, 22 - v[0] * 3 / 4, 1, v[0] * 3 / 2 + 1, C_AMB);
+            cv_vl(x, 22 - v[0] * 3 / 4, v[0] * 3 / 2 + 1, C_AMB);
         else
             wave_col(x, 22, v[0], v[1], v[2], v[3], how ? 70u : hot ? 100u : 185u, SS_WS[strip_style()], 0);
     }
@@ -663,7 +663,7 @@ static void ts_strip(const brk_status_t *st, int32_t hand)   /* (hand: the key i
     }
     if (!how)
         chain_bands();
-    cv_blit(0, 44);
+    cv_put(44);
 }
 static uint16_t ts_fam(uint32_t e)       /* a colour a family, BRK SEQ's: hits, pitch, cuts, the break turned */
 {
@@ -678,7 +678,7 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
     int32_t h = ts_who(hw), n = ts_who(nw);
     (void)st, (void)now;
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             int32_t x = 1 + (int32_t)(i & 7u) * 30;
             uint32_t c = ts_cfg(i), g = ts_start(c);
@@ -699,7 +699,7 @@ static void ts_draw(const brk_status_t *st, uint32_t now)
             if (ts_plays(c) != 1u)
                 text_in(x + 3, 38, 8, 10, ts_plays(c) ? "L" : "H", wh, 0, 0);
         }
-        cv_blit(0, 88u + band * 52u);
+        cv_put(88u + band * 52u);
     }
 }
 static const page_t TS_DOOR = {.say = TS_SAY, .name = ts_name, .value = ts_value, .turn = ts_turn, .algo = ts_algo, .white = ts_white, .lit = ts_lit,

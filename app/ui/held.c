@@ -35,12 +35,11 @@ static void bk_kick_knob(int pad, int k, int32_t d, char *t)
         kick_layer_t *l = &set.kick.l[KL_PUNCH + (pad - (int)BKF_PNC)];
         char v[12];
         if (d) {
-            l->level = knob_f(l->level, d, 0.02f, 0.0f, 1.0f);
+            f1_pct(&l->level, d);
             changed_kick();
         }
         v[0] = 0;
-        int_text((int32_t)(l->level * 100.0f + 0.5f), v);
-        text_cat(v, "%");
+        num_unit((int32_t)(l->level * 100.0f + 0.5f), v, "%");
         if (d)
             app_say(BKF_LONG[pad], v);
         else {
@@ -110,7 +109,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
         uint32_t id = pad == BKF_MOD ? K2_MSUB + (uint32_t)(k == 3 ? 2 : k) : K2_ROLL;
         if (d) {
             if (pad == BKF_MOD)          /* (its own key held, a mode turned: heard) */
-                kpx_at(set.kslot)->xoff2 &= (uint8_t)~KO2_MOD;
+                kpx_now()->xoff2 &= (uint8_t)~KO2_MOD;
             k2_turn(id, d);
         } else
             k2_value(id, t);
@@ -118,13 +117,13 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
     }
     if (pad == BKF_RSB) {                /* (its amount: the kick's own ROLL SUB when it has one, else the key's; the key
                                           * does the off: 5 at least) */
-        kick_src_t *s = k2_at(set.kslot);
+        kick_src_t *s = k2_now();
         if (d) {
             uint32_t r = s->roll ? s->roll : dx.rsa && dx.rsa <= 100u ? dx.rsa : 100u;
             *(s->roll ? &s->roll : &dx.rsa) = (uint8_t)clamp((int32_t)r + d * 5, 5, 100);
             dx.rs = RS_ON;
             changed_kick();
-            set_dirty = 1u;
+            dirty();
         }
         v[0] = 0;
 #if LB_MYK                               /* (28 Dec 2026: the amount, its key off or not: 0% while the knob moved it) */
@@ -141,14 +140,14 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
     if (d && k == 3)                     /* (LATCH: AIR's bit 0 on, CRACK's bit 1 off: on at first) */
         dx.airl = (uint8_t)((dx.airl & ~(1u << cr)) | ((uint32_t)(d > 0) ^ cr) << cr);
     else if (d && k == 1)                /* (CRACK's LENGTH) */
-        dx.crkt = (uint8_t)(1 + clamp((int32_t)k2_crk_time() + d * 5, 0, 100));
+        dx.crkt = (uint8_t)(1 + c100((int32_t)k2_crk_time() + d * 5));
     else if (d) {
         uint8_t *on = cr ? &k2_crk : &k2_air, n = (uint8_t)clamp((int32_t)(cr ? k2_crk_key() : k2_air_key()) + d * 5, 5, 100);
         *(cr ? &dx.crk : &dx.air) = n;
         if (*on)
             *on = n;
     } else if (k == 3)
-        text_cat(t, (dx.airl >> cr & 1u) ^ cr ? "ON" : "OFF");
+        text_cat(t, on_off((dx.airl >> cr & 1u) ^ cr));
     else if (k == 1)
         ms_text(40.0f * brk_exp2f_c((float)k2_crk_time() * 0.0332193f), t);
     else
@@ -158,7 +157,7 @@ static int bk_k2(int pad, int k, int32_t d, char *t)   /* (22 Dec 2026: MOD, AIR
         (void)bk_k2(pad, k, 0, v);
         app_say(k == 3 ? "LATCH" : k ? "LENGTH" : BKF_LONG[pad], v);
         changed_kick();
-        set_dirty = 1u;
+        dirty();
     }
     return 1;
 }
@@ -326,12 +325,12 @@ static void hk_kil_turn(int f, int k, int32_t d)
             kil_link_turn(d);
         return;
     }
-    set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off | 4u : set.half_mt_off & ~4u);   /* (LATCH: right on, held now: it stays
+    u8_bit(&set.half_mt_off, 4u, d);   /* (LATCH: right on, held now: it stays
                                           * quiet; left off) */
     if (d > 0)
         kick_hold = 1u;
-    set_dirty = 1u;
-    app_say("KIL LATCH", d > 0 ? "ON" : "OFF");
+    dirty();
+    app_say("KIL LATCH", on_off(d > 0));
     ui.redraw |= RG_FOOT;
 }
 static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on, left off; 0.9.55 X4, TRI; 22 Dec 2026: K2 ROLL SUB) */
@@ -345,13 +344,13 @@ static void hk_x2_turn(int f, int k, int32_t d)   /* (0.9.48: K1 LATCH, right on
     }
 #endif
     (void)k;
-    set.half_mt_off = (uint8_t)(d > 0 ? set.half_mt_off & ~lb : set.half_mt_off | lb);
+    u8_bit(&set.half_mt_off, lb, d <= 0);
     if (d > 0) {
         kick_x2 = (uint8_t)(kick_x2 | 1u << q);
         x2_solo(q);
     }
-    set_dirty = 1u;
-    app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", d > 0 ? "ON" : "OFF");
+    dirty();
+    app_say(q == 0u ? "X2 LATCH" : q == 1u ? "X4 LATCH" : "TRI LATCH", on_off(d > 0));
     ui.redraw |= RG_FOOT;
 }
 /* why black key f, just pressed, does nothing (24 Dec 2026), from what its own code tests; 0: it does something */
@@ -366,14 +365,12 @@ static const char *no_kick_why(void)     /* (no kick in the pattern playing, nor
     if (kick_rhy | kick_rtri | kick_rcn | k16_rep)
         return 0;
     t[0] = 0;
-    text_cat(t, WY_KICK);
-    int_text((int32_t)pat_cur() + 1, t + text_n(t));
-    text_cat(t, WY_KICK2);
+    cat_num(t, WY_KICK, (int32_t)pat_cur() + 1, WY_KICK2);
     return t;
 }
 static const char *pad_mute_why(int f)
 {
-    const uint32_t s = set.kslot % KICK_MEMS, bp = set2.pl_cur % PL_WHEEL, e = arpk_fx(arpk_focus());
+    const uint32_t s = ks_now(), bp = set2.pl_cur % PL_WHEEL, e = arpk_fx(arpk_focus());
     const kick_px_t *x = kpx_at(s);
     const kick_me_t *m = kme_at(s);
     const kick_t *k = &set.kick;

@@ -141,7 +141,7 @@ static void ov_hand(uint32_t e)
     if (!(arp_lat >> arpk_focus() & 1u))
         arpk_set_fx(arpk_focus(), e);    /* (0.9.45: the ARP key touched last plays it; 28 Dec 2026: latched, it goes on with its own) */
     ovl_last_put(e);
-    set_dirty = 1u;
+    dirty();
 }
 static int ov_white(uint32_t i, uint32_t down)
 {
@@ -177,7 +177,7 @@ static int ov_white(uint32_t i, uint32_t down)
             ovl_latched ^= b;
         else
             ovl_held |= b;
-        app_say(OVL_NAME[i], lat ? (ovl_latched & b ? "ON" : "OFF") : "");
+        app_say(OVL_NAME[i], lat ? (on_off(ovl_latched & b)) : "");
     }
     ovl_push();
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -335,14 +335,14 @@ static void flexor_lay_fix(int force)    /* (0.9.58, FLEXOR: set once on an FM-1
     if (!rl_ok()) {                      /* (0.9.93: its REC layer at once, where REC MODE was never set: 0.9.138 asks its bit) */
         (void)rl_at(0u);
         kx2.rsv[RL_RSV] |= 1u;
-        set_dirty = 1u;
+        dirty();
     }
     if (!force && kx2.rsv[52] == FLAY_TAG)
         return;
     arpk_set_fx(FLAY_A);
     arpk_set_fx(FLAY_B);
     kx2.rsv[52] = FLAY_TAG;
-    set_dirty = 1u;
+    dirty();
 }
 static void lay_fx(uint32_t n)           /* (26 Dec 2026: LOAF's and FLEXOR's ARP keys, as they are picked) */
 {
@@ -377,7 +377,7 @@ static void ky_layout(uint32_t n)        /* LAYOUT: which one is read, no more; 
     flexor_lay_fix(1);
     lay_fx(n);
     bk_release_all();
-    set_dirty = 1u;
+    dirty();
 }
 static void bk_custom_of(void)           /* a ready layout edited: YOURS from here, its copy (0.9.78: FLEXOR LAYOUT's three layers) */
 {
@@ -500,7 +500,7 @@ static void ky_put(uint32_t p, uint32_t j, uint32_t v)   /* key j of layer p doe
         bk_custom_of();
     *ky_at(p, j) = (uint8_t)(p ? v : v - 1u);
     bk_release_all();
-    set_dirty = 1u;
+    dirty();
 }
 static int ky_keep(uint32_t p, uint32_t j)   /* (a ready layout's key given a function makes YOURS its copy: never over keys the player chose) */
 {
@@ -583,7 +583,7 @@ static void ky_turn(uint32_t p, uint32_t k, int32_t d)
             ovl_last_put(f);
         ovl_push();
     }
-    set_dirty = 1u;
+    dirty();
 }
 static int ky_black(uint32_t i)          /* (a black key pressed picks itself and does its job, the part shown's, pads.c bk_layer: OCT- and OCT+ where
                                           * they have one) */
@@ -595,6 +595,20 @@ static int ky_black(uint32_t i)          /* (a black key pressed picks itself an
 /* the picture (4 Dec 2026, FLEXOR: "une vue globale ... garder les touches noires en visuel"): the eleven keys as the FM-1 has them (3, 2, 3, 2, 1), what
  * each does on this layer, the one in hand lit (grey: its own there); that function in full, and OCT-'s and OCT+'s; then every function by
  * family, the key's lit, those on another key of the layer white */
+/* (28 Dec 2026, FLEXOR: "faire ressortir ARP ... ce n'est pas un simple effet, c'est 32 effets différents": the cells that hold many, ARP's and the CUSTOM
+ * BLACK's TRICK, on a colour of their own, and which of how many at the right of the line) */
+static void ky_of(int32_t x, uint32_t n, uint32_t of, const char *w)   /* (x: where the line ends; no room for the word: the figures alone, or none) */
+{
+    char t[20] = "";
+    int32_t e = pg_part() ? 147 : 236;   /* (SEL's, REC's: OCT-'s box and OCT+'s are there) */
+    cat_num(t, "", (int32_t)n, " OF ");
+    cat_num(t, "", (int32_t)of, "");
+    x += 8 + text_w(&FONT_XS, t);
+    if (x + text_w(&FONT_XS, w) <= e)
+        text_cat(t, w);
+    if (x <= e)
+        cv_right(e, 29, &FONT_XS, t, DR_COL[3]);
+}
 static void ky_draw(const brk_status_t *st, uint32_t now)
 {
     static const uint8_t GRP[11] = {0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4};
@@ -604,7 +618,7 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
         if (i != s && (f = ky_raw(p, i)) != 0u)
             used[(f - 1u) >> 5] |= 1u << ((f - 1u) & 31u);
     for (band = 0; band < 2u; band++) {  /* (64..123, 124..173) */
-        cv_begin(240, band ? 50u : 60u, C_BLACK);
+        cv_new(band ? 50u : 60u);
         cv_oy = -(int32_t)band * 60;
         for (i = 0; !band && i < (p ? 13u : 11u); i++) {
             int32_t x = i > 10u ? 152 + (int32_t)(i - 11u) * 44 : 1 + (int32_t)i * 21 + GRP[i] * 2, y = i > 10u ? 30 : 1, h = i > 10u ? 13 : 28,
@@ -631,14 +645,13 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
             for (i = 1; i < KY_N && KY_FN[i] != cur; i++)
                 ;
             if (cur && i < KY_N)
-                x = cv_text(x, 29, &FONT_XS, KY_FAM[KY_ODD(i) ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
+                x = cv_xs(x, 29, KY_FAM[KY_ODD(i) ? 0u : ky_cell(i) / 20u * 2u], ky_col(ky_cell(i))) + 6;
             f = ky_fn(p, s);
             if (!cur)
                 text_cat(t, KY_ITS ": ");
             text_cat(t, !f ? (s > 11u ? "PITCH UP" : "PITCH DOWN") : BKF_LONG[f - 1u]);
             if (f == 1u + BKF_ARP && s < 11u) {
-                text_cat(t, " ");
-                text_cat(t, OVL_NAME[arpk_fx(s)]);
+                cat_two(t, " ", OVL_NAME[arpk_fx(s)]);
             }
 #if LB_TRK
             if (KY_TRK(f) && s < 11u) {
@@ -646,18 +659,24 @@ static void ky_draw(const brk_status_t *st, uint32_t now)
                 tkk_value(s, 0u, t);
             }
 #endif
-            cv_text(x, 29, &FONT_XS, t, C_HI);
+            x = cv_xs(x, 29, t, C_HI);
+            if (f == 1u + BKF_ARP && s < 11u)
+                ky_of(x, arpk_fx(s) + 1u, OVL_N, " EFFECTS");
+#if LB_TRK
+            if (KY_TRK(f) && s < 11u)
+                ky_of(x, tkk_fx(s), BRK_TK_N - 1u, " TRICKS");
+#endif
         }
         for (i = !p; i < KY_N; i++) {
             uint32_t c = ky_cell(i), v = KY_FN[i];
             int32_t x = 2 + (int32_t)(c % 10u) * 23, y = 45 + (int32_t)(c / 10u) * KY_DY, w = v ? 22 : 68;
-            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u;
-            cv_rect(x, y, w, KY_DY - 1, on ? C_HI : C_BLOCK);
+            int on = v == cur, use = v && used[(v - 1u) >> 5] >> ((v - 1u) & 31u) & 1u, many = v == 1u + BKF_ARP || KY_TRK(v);
+            cv_rect(x, y, w, KY_DY - 1, on ? C_HI : many ? RGB(96, 48, 160) : C_BLOCK);
             cv_rect(x, y, 2, KY_DY - 1, v ? ky_col(c) : C_GRAY);
-            text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : C_GRAY, 0, 0);
+            text_in(x + 1, y, w, KY_DY - 1, v ? BKF_NAME[v - 1u] : KY_ITS, on ? C_BLACK : use ? C_WHITE : many ? RGB(208, 176, 255) : C_GRAY, 0, 0);
         }
         cv_oy = 0;
-        cv_blit(0, 64u + band * 60u);
+        cv_put(64u + band * 60u);
     }
 }
 static int ky_here(uint32_t p) { return p != 2u || rec_bk(); }   /* (REC + : while REC MODE gives it a layer) */
@@ -696,19 +715,18 @@ static void ov_value(uint32_t p, uint32_t k, char *t)
 {
     (void)p;
     if (!k) {
-        int_text(ov_amt(ov_e(p)), t);
-        text_cat(t, " %");
+        num_unit(ov_amt(ov_e(p)), t, " %");
         return;
     }
     text_cat(t, k == 1u ? ARP_THRU[arp_route(ov_e(p))] : k == 2u ? O2_K3_TEXT(ov_e(p), ovl_time_kind(ov_e(p)) == 1 ? OVL_RATE_NAME[set.ovl_rate & 3u] :
-             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ov_e(p) == OV_RISE ? rise_ret_name() : OV_LAT(ov_e(p)) ? "ON" : "OFF");
+             OVL_SWEEP_NAME[set.ovl_sweep & 3u]) : ov_e(p) == OV_RISE ? rise_ret_name() : on_off(OV_LAT(ov_e(p))));
 }
 static float ov_norm(uint32_t p, uint32_t k) { (void)p; return k ? -1.0f : (float)ov_amt(ov_e(p)) * 0.01f; }
 static void ov_turn(uint32_t p, uint32_t k, int32_t d)
 {
     (void)p;
     if (!k)
-        ov_amt_put(ov_e(p), clamp((int32_t)ov_amt(ov_e(p)) + d * 2, 0, 100));
+        ov_amt_put(ov_e(p), by_pct((int32_t)ov_amt(ov_e(p)), d));
     else if (k == 1u)                    /* (0.9.50, FLEXOR: each effect its own) */
         arp_thru_turn(ov_e(p), d);
     else if (k == 2u) {
@@ -718,7 +736,7 @@ static void ov_turn(uint32_t p, uint32_t k, int32_t d)
         else
 #endif
         if (ovl_time_kind(ov_e(p)) == 1)
-            set.ovl_rate = (uint8_t)clamp((int32_t)set.ovl_rate + d, 0, 3);
+            u8_by(&set.ovl_rate, d, 0, 3);
         else
             sweep_turn(d);
     } else if (ov_e(p) == OV_RISE)
@@ -758,7 +776,7 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
     char t[4];
     (void)st, (void)now, (void)p;
     for (band = 0; band < 2u; band++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         for (i = band * 8u; i < band * 8u + 8u; i++) {
             const uint32_t e = OV_AT(p, i);
             int32_t x = 1 + (int32_t)(i % 4u) * 60, y = (int32_t)((i / 4u) & 1u) * 26;
@@ -781,7 +799,7 @@ static void ov_draw(const brk_status_t *st, uint32_t now)
             cv_rect(x + 3, y + 21, 51, 2, lit ? C_BLOCK_HI : up ? C_BLOCK : C_LINE);
             cv_rect(x + 3, y + 21, (int32_t)ov_amt(e) * 51 / 100, 2, lit ? C_BLACK : lat ? C_AMB : C_GRAY);
         }
-        cv_blit(0, 88u + band * 52u);
+        cv_put(88u + band * 52u);
     }
 }
 #if LB_FX2
@@ -818,7 +836,7 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
     } else if (!strcmp(cmd, "ksw"))
         ksw_put((uint32_t)atoi(a));
     else if (!strcmp(cmd, "arpoff"))
-        set.ovl_pad = (uint8_t)(atoi(a) ? set.ovl_pad | 32u : set.ovl_pad & ~32u);
+        u8_bit(&set.ovl_pad, 32u, atoi(a));
     else if (!strcmp(cmd, "recbtn"))
         kx2.rsv[50] = (uint8_t)atoi(a);
     else if (!strcmp(cmd, "arpold"))     /* (arpold: the ARP effects' numbers as a save of 0.9.55 to VERSION 13 has them, 13-15 the kick's) */
@@ -855,3 +873,8 @@ static int ky_cmd(const char *cmd, const char *a, const char *b)
     return 1;
 }
 #endif
+/* (27 Dec 2026, for room: written out at four places) the black key i lit, its function being f */
+static __attribute__((noinline)) int key_lit(uint32_t f, uint32_t i, const brk_status_t *st)
+{
+    return f == BKF_ARP ? arpk_lit(i) : f == BKF_NTE ? ntk_on(i) : BK_LIT(f, i, st);
+}

@@ -53,10 +53,9 @@ typedef union { uint32_t w; brk_keyset_t k; } keyword_t;
 const char *const BRK_ROLL_DIV_NAME[BRK_ROLL_DIVS] = {"1/4", "1/8", "1/16", "1/32", "1/64", "1/8T", "1/16T", "1/32T",
                                                            "3/8", "3/16", "3/32"};
 const uint8_t BRK_ROLL_ORDER[BRK_ROLL_DIVS] = {8u, 0u, 9u, 1u, 10u, 2u, 3u, 4u, 5u, 6u, 7u};
-const char *const BRK_GATE_DIV_NAME[BRK_GATE_DIVS] = {"1/8", "1/16", "1/32"};
-static const float ROLL_STEPS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f,
+const float BRK_ROLL_STEPS[BRK_ROLL_DIVS] = {4.0f, 2.0f, 1.0f, 0.5f, 0.25f, 4.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f,
                                                     6.0f, 3.0f, 1.5f};
-static const float GATE_STEPS[BRK_GATE_DIVS] = {2.0f, 1.0f, 0.5f};
+#define GATE_STEPS (BRK_ROLL_STEPS + 1)
 const float BRK_KEY_SLICES[BRK_KEY_LENS] = {0.125f, 0.25f, 0.5f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 1.5f, 3.0f, 0.75f};
 const uint8_t BRK_KEY_ORDER[BRK_KEY_LENS] = {0u, 1u, 2u, 10u, 3u, 8u, 4u, 9u, 5u, 6u, 7u};
 const char *const BRK_KEY_MODE_NAME[BRK_KEY_MODES] = {"LOOP", "PING-PONG", "REVERSE", "ONE SHOT"};
@@ -687,7 +686,7 @@ BRK_COLD static void key_begin(lane_t *k, const brk_break_t *b, int32_t s)
 
 /* the key let go (or tapped): playing, lane 0's sound runs on into the loop; stopped (and the layer always), it ends
  * with its window */
-static void key_let_go(lane_t *k, const brk_break_t *b)
+BRK_COLD static void key_let_go(lane_t *k, const brk_break_t *b)
 {
     voice_t *c = &k->pv[*k->pc];
     int run = p_playing && k == K0;
@@ -716,13 +715,20 @@ static lane_t *lane_for(const brk_break_t *b, int32_t s)
 }
 
 /* (8 Dec 2026) the split's DISPO: a slice of the half the 16th doesn't want, the other half's at the same place */
-static int32_t sp_map(const brk_break_t *b, int32_t s)
+#if LB_VIS
+#define SP_ST st                         /* (the loop's step: brk_look asks for any) */
+static int32_t sp_map(const brk_break_t *b, int32_t s, uint32_t st)
+#else
+#define SP_ST (uint32_t)step
+#define sp_map(b, s, st) (sp_map)(b, s)
+static int32_t (sp_map)(const brk_break_t *b, int32_t s)
+#endif
 {
     uint32_t na = b->split, nb, t;
     if (!p_spon || !na || s < 0 || (uint32_t)s >= b->nslices || na >= b->nslices)
         return s;
     nb = b->nslices - na;
-    t = p_spm >> ((uint32_t)step & 31u) & 1u;
+    t = p_spm >> (SP_ST & 31u) & 1u;
     if (t == ((uint32_t)s >= na))
         return s;
     return t ? (int32_t)(na + (uint32_t)s * nb / na) : (int32_t)(((uint32_t)s - na) * na / nb);
@@ -792,9 +798,14 @@ BRK_COLD static void ch_apply(const brk_break_t *b, uint32_t st, uint32_t n, uin
     static const int8_t CPITCH[4] = {-12, -7, 7, 12};
     uint32_t amt = p_chaos & 0xFFu, rolls = p_chaos >> 16 & 0xFFu, seed = p_chaos >> 24, ev = p_chaos2 & 7u,
              tg = p_chaos2 >> 3 & 3u, col = p_chaos2 >> 7 & 3u, h, h2, r;
-    if (bc_shuf && amt < 60u)
+#if LB_VIS
+    const uint32_t shuf = bc_shuf | (uint32_t)(*cut & 2);   /* (brk_look's SHUFFLE: cut's bit 1) */
+#else
+#define shuf bc_shuf
+#endif
+    if (shuf && amt < 60u)
         amt = 60u;
-    if (!(amt || rolls) || (!ch_where(st, n, lp) && !bc_shuf))
+    if (!(amt || rolls) || (!ch_where(st, n, lp) && !shuf))
         return;
     if (ev)
         seed += lp >> (ev > 4u ? 3u : ev - 1u);   /* (EVOLVE: another seed every 1, 2, 4, 8 loops) */
@@ -955,63 +966,51 @@ BRK_COLD static void key_press(lane_t *k, const brk_break_t *b, int32_t s, int p
 /* ---- BRKCORE (29 Nov 2026): the schemes and moves, a byte a 16th: kind bits 0-2 (0 a hold: the hit before rings on,
  * 1 K, 2 S, 3 H, 4 G (the last snare: a ghost), 5 the loop's own 16th, 6 silence, 7 a tape stop to the next hit), code
  * bits 3-6 (1..9 a ROLL BRK_SROLL_*, 10 a 1/32 roll rising, 11 a rush (faster and higher each hit), 12 a 1/32 roll
- * diving, 13 an octave down, 14 up, 15 cut short), bit 7 reversed; a segment its length then its 16ths
+ * diving, 13 an octave down, 14 up, 15 cut short), bit 7 reversed (BC_VAL: the 30 there are); a bar 16 of them
  * (BC_SEG, made by the session's gen.py from the BREAKCORE LAB's renders) */
-static const uint8_t BC_SEG[595] = {
-    0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04, 0x00, 0x01, 0x03, 0x01, 0x02, 0x00, 0x04,
-    0x03, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x04, 0x02, 0x00, 0x01, 0x02, 0x00, 0x02, 0x04,
-    0x02, 0x02, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x04, 0x02, 0x00, 0x01, 0x02, 0x00, 0x02,
-    0x04, 0x82, 0x42, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04, 0x00, 0x01, 0x03, 0x01,
-    0x5A, 0x00, 0x00, 0x00, 0x10, 0x01, 0x00, 0x02, 0x00, 0x01, 0x02, 0x00, 0x42, 0x00, 0x00, 0x01,
-    0x00, 0x02, 0x00, 0x42, 0x00, 0x10, 0x01, 0x00, 0x03, 0x01, 0x82, 0x00, 0x03, 0x04, 0x00, 0x01,
-    0x03, 0x01, 0x82, 0x00, 0x00, 0x00, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x84, 0x00,
-    0x01, 0x03, 0x01, 0x02, 0x00, 0x04, 0x03, 0x10, 0x01, 0x00, 0x03, 0x01, 0x02, 0x00, 0x03, 0x04,
-    0x00, 0x01, 0x82, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x69, 0x00, 0x00, 0x00, 0x6A, 0x00, 0x00,
-    0x00, 0x69, 0x00, 0x69, 0x00, 0x6A, 0x00, 0x00, 0x00, 0x10, 0x41, 0x43, 0x42, 0x43, 0x41, 0x41,
-    0x42, 0x43, 0x41, 0x43, 0x42, 0x44, 0x41, 0x42, 0x42, 0x42, 0x10, 0x02, 0x00, 0x00, 0x00, 0x02,
-    0x00, 0x02, 0x00, 0x02, 0x02, 0x02, 0x02, 0x42, 0x42, 0x4A, 0x72, 0x10, 0x05, 0x7D, 0x05, 0x7D,
-    0x05, 0x7D, 0x85, 0x7D, 0x05, 0x7D, 0x05, 0x7D, 0x05, 0x7D, 0x85, 0x7D, 0x10, 0x05, 0x7D, 0x05,
-    0x7D, 0x85, 0x00, 0x05, 0x7D, 0x05, 0x7D, 0x05, 0x7D, 0x02, 0x7A, 0x82, 0x7A, 0x10, 0x05, 0x7D,
-    0x05, 0x7D, 0x05, 0x7D, 0x05, 0x7D, 0x42, 0x00, 0x42, 0x00, 0x4A, 0x00, 0x5A, 0x00, 0x10, 0x05,
-    0x00, 0x05, 0x05, 0x00, 0x05, 0x05, 0x00, 0x05, 0x00, 0x05, 0x05, 0x00, 0x05, 0x05, 0x00, 0x10,
-    0x05, 0x05, 0x00, 0x05, 0x00, 0x00, 0x05, 0x05, 0x00, 0x05, 0x05, 0x00, 0x05, 0x00, 0x05, 0x05,
-    0x10, 0x05, 0x00, 0x05, 0x00, 0x05, 0x00, 0x05, 0x05, 0x05, 0x00, 0x05, 0x00, 0x42, 0x00, 0x5D,
-    0x00, 0x10, 0x05, 0x05, 0x05, 0x05, 0x85, 0x85, 0x85, 0x85, 0x05, 0x05, 0x05, 0x05, 0x85, 0x85,
-    0x85, 0x85, 0x10, 0x05, 0x85, 0x05, 0x85, 0x05, 0x85, 0x05, 0x85, 0x85, 0x85, 0x05, 0x05, 0x85,
-    0x85, 0x05, 0x05, 0x10, 0x85, 0x85, 0x85, 0x85, 0x85, 0x85, 0x85, 0x85, 0x05, 0x05, 0x05, 0x05,
-    0xC2, 0x00, 0xCA, 0x00, 0x10, 0x7D, 0x7D, 0x00, 0x7D, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x7D, 0x00,
-    0x7D, 0x7D, 0x00, 0x7D, 0x00, 0x10, 0x7D, 0x00, 0x7D, 0x7D, 0x00, 0x7D, 0x00, 0x7D, 0x7D, 0x00,
-    0x7D, 0x00, 0x7D, 0x7D, 0x7D, 0x7D, 0x10, 0x7D, 0x7D, 0x00, 0x7D, 0x7D, 0x00, 0x7D, 0x00, 0x7A,
-    0x7A, 0x7A, 0x7A, 0x4A, 0x00, 0x00, 0x00, 0x10, 0x45, 0x05, 0x45, 0x05, 0x45, 0x05, 0x45, 0x05,
-    0x45, 0x05, 0x45, 0x05, 0x45, 0x05, 0x45, 0x05, 0x10, 0x05, 0x05, 0x45, 0x05, 0x05, 0x05, 0x45,
-    0x05, 0x05, 0x05, 0x45, 0x05, 0x45, 0x45, 0x4D, 0x05, 0x10, 0x45, 0x45, 0x45, 0x45, 0x4D, 0x4D,
-    0x4D, 0x4D, 0x45, 0x45, 0x45, 0x45, 0x4A, 0x00, 0x52, 0x00, 0x10, 0x05, 0x75, 0x05, 0x05, 0x6D,
-    0x05, 0x75, 0x05, 0x05, 0x75, 0x05, 0x05, 0x6D, 0x6D, 0x75, 0x05, 0x10, 0x75, 0x05, 0x05, 0x75,
-    0x05, 0x6D, 0x05, 0x05, 0x75, 0x75, 0x05, 0x6D, 0x05, 0x75, 0x6D, 0x05, 0x10, 0x05, 0x75, 0x75,
-    0x05, 0x6D, 0x6D, 0x05, 0x75, 0x05, 0x75, 0x75, 0x75, 0x62, 0x00, 0x00, 0x00, 0x10, 0x01, 0x00,
-    0x05, 0x01, 0x05, 0x01, 0x05, 0x00, 0x01, 0x01, 0x05, 0x00, 0x05, 0x01, 0x05, 0x05, 0x10, 0x01,
-    0x05, 0x01, 0x00, 0x05, 0x01, 0x05, 0x01, 0x01, 0x00, 0x05, 0x01, 0x05, 0x01, 0x01, 0x05, 0x10,
-    0x01, 0x01, 0x05, 0x01, 0x01, 0x05, 0x01, 0x01, 0x41, 0x00, 0x41, 0x00, 0x49, 0x00, 0x5A, 0x00,
-    0x10, 0x05, 0x05, 0x02, 0x05, 0x05, 0x02, 0x05, 0x02, 0x05, 0x05, 0x02, 0x05, 0x02, 0x42, 0x02,
-    0x4A, 0x10, 0x05, 0x02, 0x05, 0x02, 0x02, 0x05, 0x02, 0x05, 0x05, 0x02, 0x02, 0x05, 0x02, 0x02,
-    0x02, 0x02, 0x10, 0x05, 0x02, 0x02, 0x05, 0x02, 0x02, 0x05, 0x02, 0x42, 0x00, 0x42, 0x00, 0x4A,
-    0x00, 0x5A, 0x72,
+static const uint8_t BC_VAL[30] = {
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x41, 0x42, 0x43, 0x44, 0x45, 0x49, 0x4A, 0x4D, 0x52, 0x5A,
+    0x5D, 0x62, 0x69, 0x6A, 0x6D, 0x72, 0x75, 0x7A, 0x7D, 0x82, 0x84, 0x85, 0xC2, 0xCA,
 };
-static const uint16_t BC_SCH[BRK_BC_SCHEMES][4] = {   /* (each its four bars, by place in BC_SEG) */
-    {0, 17, 0, 34},   /* AMEN CUT */
-    {0, 17, 0, 51},   /* RUSH */
-    {0, 0, 0, 68},   /* ODD 5/8 */
-    {85, 102, 85, 119},   /* REVERSE */
-    {0, 136, 153, 0},   /* HALF DOUBLE */
-    {0, 170, 0, 17},   /* STUTTER */
-    {187, 204, 187, 221},   /* HARD CUT */
-    {238, 255, 238, 272},   /* SKIPPY */
-    {289, 306, 289, 323},   /* FLIP */
-    {340, 357, 340, 374},   /* STABS */
-    {391, 408, 391, 425},   /* DOUBLE */
-    {442, 459, 442, 476},   /* PITCH JUMP */
-    {493, 510, 493, 527},   /* KICK PUSH */
-    {544, 561, 544, 578},   /* SNARE SPRAY */
+static const uint8_t BC_SEG[351] = {     /* (35 bars of 16, 5 bits a 16th, its place in BC_VAL: 27 Dec 2026, for room) */
+    0x01, 0x8C, 0x20, 0xC0, 0x20, 0x20, 0x8C, 0x20, 0x00, 0x19, 0x01, 0x8C, 0x20, 0x00, 0x11, 0x20,
+    0x08, 0x20, 0x88, 0x10, 0x01, 0x8C, 0x20, 0x00, 0x11, 0x20, 0x08, 0x20, 0x48, 0x3E, 0x01, 0x8C,
+    0x20, 0xC0, 0x20, 0x20, 0x8C, 0xF0, 0x00, 0x00, 0x01, 0x08, 0x10, 0x04, 0x38, 0x00, 0x04, 0x20,
+    0xC0, 0x01, 0x01, 0x8C, 0x90, 0xC1, 0x20, 0x20, 0x8C, 0x90, 0x01, 0x00, 0x01, 0x8C, 0x20, 0xC0,
+    0xD0, 0x20, 0x8C, 0x20, 0x00, 0x19, 0x01, 0x8C, 0x20, 0xC0, 0x20, 0x20, 0x64, 0x00, 0x00, 0x00,
+    0x12, 0x00, 0x30, 0x01, 0x00, 0x12, 0x48, 0x30, 0x01, 0x00, 0x06, 0x1D, 0x64, 0xCC, 0x41, 0x06,
+    0x9D, 0x64, 0xCE, 0x39, 0x02, 0x00, 0x20, 0x80, 0x00, 0x42, 0x08, 0x71, 0x0E, 0xAB, 0x05, 0x17,
+    0x5C, 0xF0, 0xC6, 0x05, 0x17, 0x5C, 0xF0, 0xC6, 0x05, 0x17, 0xBC, 0x41, 0xC1, 0x05, 0x17, 0x2C,
+    0x6E, 0xBE, 0x05, 0x17, 0x5C, 0x70, 0xC1, 0x07, 0x1C, 0xC0, 0xC0, 0x03, 0x05, 0x94, 0x02, 0x4A,
+    0x01, 0x05, 0x94, 0x02, 0x4A, 0x01, 0xA5, 0x80, 0x02, 0x40, 0x29, 0xA0, 0x14, 0x50, 0x40, 0x29,
+    0x05, 0x14, 0x50, 0x40, 0x29, 0x05, 0x14, 0x70, 0x00, 0x04, 0xA5, 0x94, 0xB2, 0xF7, 0xDE, 0xA5,
+    0x94, 0xB2, 0xF7, 0xDE, 0x65, 0x97, 0x5D, 0x76, 0xD9, 0x7B, 0x97, 0xB2, 0x77, 0x29, 0x7B, 0xEF,
+    0xBD, 0xF7, 0xDE, 0xA5, 0x94, 0xC2, 0x41, 0x07, 0x18, 0x03, 0x8C, 0x01, 0x06, 0x18, 0x03, 0x8C,
+    0x01, 0x06, 0x18, 0x60, 0x0C, 0x30, 0xC0, 0x18, 0x60, 0x80, 0x31, 0xC6, 0x18, 0x03, 0x8C, 0x01,
+    0x06, 0xF7, 0xDE, 0xCB, 0x00, 0x00, 0xAA, 0xA8, 0xA2, 0x8A, 0x2A, 0xAA, 0xA8, 0xA2, 0x8A, 0x2A,
+    0xA5, 0xA8, 0x52, 0x8A, 0x2A, 0xA5, 0xA8, 0xA2, 0x54, 0x2B, 0x4A, 0x29, 0xD5, 0x5A, 0x6B, 0x4A,
+    0x29, 0xC5, 0x80, 0x03, 0xC5, 0x96, 0x42, 0x8B, 0x2D, 0xC5, 0x96, 0x42, 0xA9, 0x2D, 0xB6, 0x14,
+    0x5B, 0x68, 0x29, 0xD6, 0x16, 0x5A, 0x2C, 0x2D, 0xC5, 0xDA, 0x42, 0x69, 0xB1, 0xC5, 0x5A, 0x1B,
+    0x01, 0x00, 0x01, 0x94, 0x50, 0x42, 0x01, 0x21, 0x14, 0x50, 0x42, 0x29, 0xA1, 0x04, 0x50, 0x42,
+    0x09, 0x01, 0x94, 0x50, 0x42, 0x28, 0x21, 0x94, 0x10, 0x4A, 0x08, 0x06, 0x18, 0xB0, 0xC0, 0x03,
+    0xA5, 0x88, 0x52, 0x44, 0x11, 0xA5, 0x88, 0x22, 0x8E, 0x60, 0x45, 0x14, 0x21, 0x8A, 0x28, 0x45,
+    0x88, 0x22, 0x84, 0x10, 0x45, 0x88, 0x22, 0x44, 0x11, 0x07, 0x1C, 0xC0, 0xC0, 0xAB, 0x00,
+};
+static const uint8_t BC_SCH[BRK_BC_SCHEMES][4] = {   /* (each its four bars, of BC_SEG's 35) */
+    {0, 1, 0, 2},   /* AMEN CUT */
+    {0, 1, 0, 3},   /* RUSH */
+    {0, 0, 0, 4},   /* ODD 5/8 */
+    {5, 6, 5, 7},   /* REVERSE */
+    {0, 8, 9, 0},   /* HALF DOUBLE */
+    {0, 10, 0, 1},   /* STUTTER */
+    {11, 12, 11, 13},   /* HARD CUT */
+    {14, 15, 14, 16},   /* SKIPPY */
+    {17, 18, 17, 19},   /* FLIP */
+    {20, 21, 20, 22},   /* STABS */
+    {23, 24, 23, 25},   /* DOUBLE */
+    {26, 27, 26, 28},   /* PITCH JUMP */
+    {29, 30, 29, 31},   /* KICK PUSH */
+    {32, 33, 32, 34},   /* SNARE SPRAY */
 };
 static const uint8_t BC_MOVE[72] = {
     0x04, 0x5A, 0x00, 0x00, 0x00, 0x08, 0x4B, 0x00, 0x4A, 0x00, 0x4B, 0x00, 0x52, 0x00, 0x04, 0x82,
@@ -1032,14 +1031,10 @@ BRK_COLD void brk_bcore_fire(void) { p_bc_fire++; }
 BRK_COLD uint32_t brk_bcore_moving(void) { return LB_TRICKS ? bc_mv == 1u : bc_mv; }
 BRK_COLD static uint32_t bc_sch(uint32_t sc, uint32_t pos)   /* scheme sc's 16th at pos, round */
 {
-    const uint16_t *l = BC_SCH[sc % BRK_BC_SCHEMES];
-    uint32_t i, tot = 0u;
-    for (i = 0; i < 4u; i++)
-        tot += BC_SEG[l[i]];
-    pos %= tot;
-    for (i = 0; pos >= BC_SEG[l[i]]; i++)
-        pos -= BC_SEG[l[i]];
-    return BC_SEG[l[i] + 1u + pos];
+    uint32_t o;
+    pos &= 63u;
+    o = (BC_SCH[sc % BRK_BC_SCHEMES][pos >> 4] * 16u + (pos & 15u)) * 5u;
+    return BC_VAL[((uint32_t)BC_SEG[o >> 3] | (uint32_t)BC_SEG[(o >> 3) + 1u] << 8) >> (o & 7u) & 31u];
 }
 BRK_COLD static int bc_at(uint32_t pos, int decide, uint32_t *t)   /* the 16th BRKCORE gives pattern step pos, 0: none */
 {
@@ -1105,10 +1100,17 @@ BRK_COLD static int32_t bc_role(const brk_break_t *b, uint32_t k)   /* (K S H G:
 }
 /* (2 Dec 2026, FLEXOR) POLY's PICK (brk.h brk_poly_mix): a K S H G hit's slice among all of its role's, not the first;
  * pp the pattern's 16th, st the loop's step (n of them); FIRST: bc_role's */
+#if LB_VIS                               /* (CYCLE's counts the caller's, brk_look has its own: cyc[0] the 16th before, 1-4 a role's) */
+#define cyc_pp cyc[0]
+static uint32_t bc_cyc[5];
+static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t pp, uint32_t st, uint32_t n, uint32_t *cyc)
+{
+#else
 static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t pp, uint32_t st, uint32_t n)
 {
     static uint8_t cyc[5];
     static uint32_t cyc_pp;
+#endif
     uint8_t idx[BRK_MAX_SLICES];
     uint32_t i, c = 0u, ns = b->nslices < BRK_MAX_SLICES ? b->nslices : BRK_MAX_SLICES, r = k == 1u ? BRK_ROLE_KICK :
              k == 3u ? BRK_ROLE_HAT : BRK_ROLE_SNARE, own;
@@ -1131,7 +1133,7 @@ static int32_t bc_pick(const brk_break_t *b, uint32_t k, uint32_t mode, uint32_t
             for (i = 0; i < 5u; i++)
                 cyc[i] = 0u;
         cyc_pp = pp;
-        return idx[cyc[k]++ % c];
+        return idx[(uint8_t)cyc[k]++ % c];
     }
     return idx[ch_hash(pp % 256u * 7u + k * 131u + 0x5EEDu) % c];   /* RANDOM */
 }
@@ -1150,7 +1152,7 @@ BRK_COLD static void bc_step(const brk_break_t *b, uint32_t t, brk_step_t *q)
 /* POLY (brk.h): four lanes of steps (KICK SNARE HAT LOOP), the FX row (a step's effect, BRKCORE's codes), their mix */
 static volatile uint32_t p_pl[5], p_pb[4][2], p_pfx[16], p_pm;
 static uint8_t p_pl_on;
-static const uint8_t PL_DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};   /* (1/16 1/8 1/4, 1/16 x2 x3 x4, */
+const uint8_t BRK_PL_DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};   /* (1/16 1/8 1/4, 1/16 x2 x3 x4, */
 static const uint8_t PL_RAT[BRK_PL_RATES] = {1u, 1u, 1u, 2u, 3u, 4u, 2u, 3u};   /* 1/8 x2 x3) */
 BRK_COLD static void pl_on_set(void)
 {
@@ -1198,7 +1200,7 @@ BRK_COLD static int pl_tok(uint32_t pos, uint32_t *t, uint32_t *rat)
     uint32_t i, m = p_pm, vary = m >> 8 & 127u, r, k = 0u, fx = pl_fx_at(pos);
     *rat = 1u;
     for (i = 0; i < 4u && !k; i++) {
-        uint32_t l = ORD[i], w = p_pl[l], n = w & 127u, rate = (w >> 8 & 7u) % BRK_PL_RATES, div = PL_DIV[rate], s;
+        uint32_t l = ORD[i], w = p_pl[l], n = w & 127u, rate = (w >> 8 & 7u) % BRK_PL_RATES, div = BRK_PL_DIV[rate], s;
         n = n ? (n > 64u ? 64u : n) : 16u;
         if (pos % div)
             continue;
@@ -1257,7 +1259,7 @@ BRK_COLD static void roll_catch(const brk_break_t *b)
         float fr = (float)(p * b->nslices % steps) / (float)steps;
         if (f >= b->nslices)
             return;
-        f = (uint32_t)sp_map(b, (int32_t)f);   /* (9 Dec 2026: the split's DISPO, the half that 16th plays) */
+        f = (uint32_t)sp_map(b, (int32_t)f, (uint32_t)step);   /* (9 Dec 2026: the split's DISPO, the half that 16th plays) */
         roll_slice = (int32_t)f;
         roll_pos = (float)b->slice[f] + fr * (float)(b->slice[f + 1] - b->slice[f]);
         voice_start(b, roll_slice, (PN >> PAD_REVERSE) & 1u, roll_pos, 1.0f);
@@ -1526,7 +1528,11 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             FO_TOK(k);
             bc_step(b, t, &pq);
             if (k >= 1u && k <= 4u && (p_pm >> 2 & 3u))   /* (2 Dec 2026: PICK, which of the role's slices) */
+#if LB_VIS
+                pq.slice = (int8_t)bc_pick(b, k, p_pm >> 2 & 3u, pp, (uint32_t)step, n, bc_cyc);
+#else
                 pq.slice = (int8_t)bc_pick(b, k, p_pm >> 2 & 3u, pp, (uint32_t)step, n);
+#endif
             if (rat > pq.ratchet)
                 pq.ratchet = (uint8_t)rat;
             p = &pq;
@@ -1575,7 +1581,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             s = generate(b, f);         /* (fewer: a saved GENERATOR still plays) */
         else
             return;
-        s = sp_map(b, s);
+        s = sp_map(b, s, (uint32_t)step);
         if (p->flags & STEP_REVERSE)
             rev ^= 1;
         step_pitch = (float)p->pitch;
@@ -1630,7 +1636,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
 }
 
 /* pads pressed and let go since the last render */
-static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
+BRK_COLD static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
 {
     uint32_t on = now & ~pads_now & ~(uint32_t)MFX_PADOFF, off = pads_now & ~now & ~(uint32_t)MFX_PADOFF;
     voice_t *c = &v[cur];
@@ -1644,7 +1650,7 @@ static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
             if ((rolls >> k) & 1u)
                 roll_pad = (int32_t)k;
     if (rolls) {
-        roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
+        roll_len = BRK_ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
         roll_tap = 0u;
         if (roll_slice < 0 && !roll_arm) {
             if (p_playing && roll_start() == BRK_RS_NOW)
@@ -1986,6 +1992,10 @@ BRK_COLD static void dt_16th(const brk_break_t *b, float len)
         dt_play(b, 0u);
 }
 #endif
+BRK_COLD static float ratio_of(const brk_break_t *b)   /* (the break's own speed to the tempo's) */
+{
+    return (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) * (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+}
 BRK_COLD void brk_render(float *out, uint32_t n)
 {
     const brk_break_t *b = brk_now;
@@ -2002,17 +2012,17 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         b = swap_keep(&sk_po);
         sk_po = -1.0f;
     }
+    for (i = 0; i < n; i++) {            /* (27 Dec 2026, for room: here once; it was here with no break, and in each of the runs below) */
+        out[i] = 0.0f;
+        if (!MFX_NOSPARE && duck_part)
+            duck_part[i] = 0.0f;
+        if (send_echo)
+            send_echo[i] = 0.0f;
+        if (send_verb)
+            send_verb[i] = 0.0f;
+    }
     if (!b || !b->len || !b->nslices) {
         hs_cnt = 0u;
-        for (i = 0; i < n; i++) {
-            out[i] = 0.0f;
-            if (!MFX_NOSPARE && duck_part)
-                duck_part[i] = 0.0f;
-            if (send_echo)
-                send_echo[i] = 0.0f;
-            if (send_verb)
-                send_verb[i] = 0.0f;
-        }
         return;
     }
     role_gains(b);
@@ -2106,13 +2116,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
     if (pads != pads_now)
         pads_changed(b, pads, sl);
     if (roll_pad >= 0 && roll_slice >= 0)    /* the settings, followed while the pads are held */
-        roll_len = ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
+        roll_len = BRK_ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
     half = ((pads & ~(uint32_t)MFX_PADOFF) >> PAD_HALF) & 1u ? brk_clampf(p_ps.half_speed, 0.25f, 0.75f) : 1.0f;
     hmt = p_half_mt ? 1.0f / half : 1.0f;   /* GLOUPI BREAKS: HALF SPEED's master tempo, the grains read as fast
                                           * as before: the break slower, its pitch kept (off: an octave down) */
     if (((pads & ~(uint32_t)MFX_PADOFF) >> PAD_REVERSE) & 1u)
         half *= brk_clampf(p_ps.rev_speed, 0.5f, 2.0f);
-    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) * (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+    ratio = ratio_of(b);
     for (i = 0; i < n; i += m) {
         /* (26 Dec 2026: the samples before the next thing that begins in one go, the same as one by one, bit for bit; while the tape
          * turns, VINYL BREAK's or BRKCORE's (ts), TV_N at most, each at its own speed) */
@@ -2156,15 +2166,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 if (p_swap && (!p_bhalf || !((steps_total - pat_org) & 1u))) {   /* a break waiting: in on this step
                                           * (the main loop asks at a bar's end) */
                     b = swap_now();
-                    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
-                            (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+                    ratio = ratio_of(b);
                 }
                 if (p_swap_loop && (!p_bhalf || !((steps_total - pat_org) & 1u)) &&
                     ((uint32_t)(step + 1)) % loop_steps(b) == 0u) {   /* (the loop's first step: the next break in,
                                           * the voices carried over) */
                     b = swap_keep(&sk_po);
-                    ratio = (float)b->rate / (float)BRK_SR * (p_tempo * 100.0f / (float)b->bpm_x100) *
-                            (p_bhalf ? 0.5f : p_bdbl ? 2.0f : 1.0f);
+                    ratio = ratio_of(b);
                 }
                 hs_new = 0u;
 #if LB_FX2
@@ -2306,7 +2314,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 float pa = (p_pitch + step_pitch + fxp) * (1.0f / 12.0f);
                 if (pa != pf_arg) {
                     pf_arg = pa;
-                    pf_val = brk_exp2f(pa);
+                    pf_val = brk_exp2f_c(pa);
                 }
                 pf = pf_val;
             }
@@ -2330,20 +2338,11 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             }
             pf = keep ? pf * hmt : hmt;
         }
-        for (j = i; j < i + m; j++) {
-            out[j] = 0.0f;
-            if (!MFX_NOSPARE && duck_part)
-                duck_part[j] = 0.0f;
-            if (send_echo)
-                send_echo[j] = 0.0f;
-            if (send_verb)
-                send_verb[j] = 0.0f;
-        }
         for (j = 0; j < 2u; j++)
             if (v[j].active)
                 voice_run(b, &v[j], iv, ts, pf, out, i, m);
         if (lv[0].active | lv[1].active) {   /* the layer: the tempo, HALF, REVERSE's speed, the tape, its own pitch */
-            const float lpf = brk_exp2f((p_pitch + K1->pitch) * (1.0f / 12.0f));
+            const float lpf = brk_exp2f_c((p_pitch + K1->pitch) * (1.0f / 12.0f));
             for (j = 0; j < (ts ? m : 1u); j++)
                 iv[j] = ratio * half * tv[j] * (keep ? 1.0f : lpf);
             for (j = 0; j < 2u; j++)
@@ -2414,12 +2413,12 @@ BRK_COLD void brk_render(float *out, uint32_t n)
     status.roll_slice = roll_slice;
     status.tape = tape;
     status.gate = gate_amp;
-    status.phase = step_in_len ? brk_clampf(step_age / (float)step_in_len, 0.0f, 1.0f) : 0.0f;
+    status.phase = step_in_len ? brk_c01(step_age / (float)step_in_len) : 0.0f;
     if (p_bhalf || p_bdbl || DT_ON) {    /* (16 Dec 2026) the tempo's 16th: to_next is what is left of it, its length
                                           * the loop's (swing); NORMAL's step is the 16th, phase itself (no RAM spare
                                           * for a count of its own) */
         float l16 = 2.0f * sl * (((steps_total - 1u - pat_org) & 1u) ? 1.0f - sw : sw);
-        status.phase16 = l16 > 0.0f ? brk_clampf(1.0f - to_next / l16, 0.0f, 1.0f) : 0.0f;
+        status.phase16 = l16 > 0.0f ? brk_c01(1.0f - to_next / l16) : 0.0f;
     } else
         status.phase16 = status.phase;
 #if LB_FX2
@@ -2434,13 +2433,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
     status.key_lo = K0->lo;
     status.key_w = K0->w;
     status.key_phase = K0->slice >= 0 && K0->steps > 0.0f
-                       ? brk_clampf(1.0f - K0->left / (K0->steps * bsl), 0.0f, 1.0f) : 0.0f;
+                       ? brk_c01(1.0f - K0->left / (K0->steps * bsl)) : 0.0f;
     status.key_n = (uint16_t)K0->n;
     status.layer = K1->slice;
     status.layer_lo = K1->lo;
     status.layer_w = K1->w;
     status.layer_phase = K1->slice >= 0 && K1->steps > 0.0f
-                         ? brk_clampf(1.0f - K1->left / (K1->steps * bsl), 0.0f, 1.0f) : 0.0f;
+                         ? brk_c01(1.0f - K1->left / (K1->steps * bsl)) : 0.0f;
     status.layer_pos = lv[lcur].active ? lv[lcur].pos : -1.0f;
     status.half = -1;
     status.resets = (uint8_t)reset_seen;
@@ -2745,15 +2744,95 @@ BRK_COLD void brk_chaos_peek(uint32_t st, brk_step_t *io)
     if (s < 0)
         return;                          /* (no slice starts here: the step stays as it is) */
     rev = (io->flags & STEP_REVERSE) != 0u;
-    cut = (io->flags & STEP_CUT) != 0u;
+    cut = LB_VIS ? io->flags >> 1 & 3 : (io->flags & STEP_CUT) != 0u;   /* (LB_VIS: 4, brk_look's FILL SHUFFLE) */
     ratch = io->ratchet ? io->ratchet : 1u;
     pitch = (float)io->pitch;
     ch_apply(b, st % n, n, bar, &s, &rev, &ratch, &dp, &pitch, &cut);
     io->slice = (int8_t)s;
-    io->flags = (uint8_t)((rev ? STEP_REVERSE : 0u) | (cut ? STEP_CUT : 0u));
+    io->flags = (uint8_t)((rev ? STEP_REVERSE : 0u) | ((LB_VIS ? cut & 1 : cut) ? STEP_CUT : 0u));
     io->ratchet = (uint8_t)(ratch > 4u ? 4u : ratch);
     io->pitch = (int8_t)(pitch > 24.0f ? 24 : pitch < -24.0f ? -24 : (int32_t)pitch);
 }
+
+#if LB_VIS
+/* (27 Dec 2026, a black key held, its picture: ui/pads.c fx_bb) main loop: the loop's thirty-two steps as what is set has them played, with the numbers
+ * and the dice on_step_in plays them with: the pattern, BRK SEQ, SPLIT, CHAOS. q[i].on 0: the slice before rings on; bit 1: a tape stop from there;
+ * slice -1: a REST. A FILL move in it while it is asked for, due or playing. at: the step playing, pp BRK SEQ's 16th there, tp the tempo's; what 0 nothing,
+ * 1 BRK SEQ, 2 CHAOS, 3 SPLIT (its B), 4 FILL. A bit a step: what that one makes of it */
+static uint32_t look_sum(const brk_step_t *x) { return (uint32_t)(x->slice + x->pitch * 64) * 128u + x->ratchet * 8u + (x->flags & 3u); }
+BRK_COLD uint32_t brk_look(uint32_t what, uint32_t at, uint32_t pp, uint32_t tp, brk_step_t *q)
+{
+    const brk_break_t *b = brk_now;
+    const uint32_t bc = p_bc, wh = bc >> 26, lc = bc >> 24 & 3u, ev = (bc >> 16 & 255u) - 1u, mode = p_pm >> 2 & 3u, half = p_bhalf, d = half && !p_bslow ? 2u : 1u;
+    uint32_t mv = bc >> 8 & 255u;
+    const int shuf4 = mv > BRK_BC_MOVES;
+    const uint8_t *m = &BC_MOVE[BC_MOFF[(mv - 1u) % BRK_BC_MOVES]];
+    const uint32_t L = shuf4 ? 16u : lc ? 2u << lc : m[0], age = (tp + 1u - bc_from) & 0xFFFFu, mm = p_chaos >> 8 & 0xFFu;
+    const int live = bc_from != 0xFFFFFFFFu && (age <= (tp & 15u) + 1u || age <= L);   /* (the move: it plays, or has in this bar) */
+    const uint32_t from = live ? bc_from : wh == 2u ? (tp | 3u) + 1u : wh || shuf4 ? 0u : 16u - L;
+    uint32_t bits = 0u, cyc[8], i, n, pos;
+    int32_t sl = 0;
+    if (!b || !b->nslices)
+        return 0u;
+    n = loop_steps(b);
+    if (!live && p_bc_fire == bc_seen && (wh || shuf4 || ev > 4u || ((tp >> 4) + 1u) & ((1u << ev) - 1u)))
+        mv = 0u;                         /* (neither asked nor due at this bar's end: BY KEY's comes once) */
+    pos = pp - ((d - 1u) & tp) - at * d;   /* (the pattern's 16th at the loop's first step, HALF FAST two a step; the pattern began later: < 0) */
+    for (i = 0; i < 8u; i++)             /* (PICK's CYCLE: the render's counts, less the loop's hits it has played) */
+        cyc[i] = i && i < 5u ? bc_cyc[i] : 0u;
+    if (bc_cyc[0] - pos < 70u)
+        for (i = pos; bc_cyc[0] - i < 70u; i += d) {
+            uint32_t t = 0u, k;
+            pl_tok(i, &t, &k);
+            cyc[t & 7u]--;
+        }
+    cyc[0] = 0u;
+    for (i = 0; i < 32u; i++) {
+        const int32_t dt = (int32_t)(half ? (i - at) * 2u - (tp & 1u) : p_bdbl ? (uint32_t)((int32_t)(i - at + (pp & 1u)) >> 1) : i - at);   /* (tempo 16ths from now) */
+        const uint32_t st = i % n, j = (tp - from + (uint32_t)dt) & 15u;
+        brk_step_t x = pat[st];
+        uint32_t t = 0u, rat = 1u, hit = 0u, k, pq = pos + i * d;
+        const int come = mv && j < L && (live || dt < 0 || (uint32_t)dt > ((from - tp - 1u) & 15u)), in = come && !shuf4;   /* (ahead of the line, once it is there) */
+        if (mm >= 2u && mm < BRK_STEPS_PER_BAR && ch_where(st, n, bar))   /* (CHAOS's MATH, on BRK SEQ's place: on_step_in's) */
+            pq = pq - pq % BRK_STEPS_PER_BAR + (p_chaos2 >> 9 & 1u ? pq % mm : pq % BRK_STEPS_PER_BAR % mm);
+        if (in)
+            t = m[1u + ((j - L) & (m[0] - 1u))];   /* (its lengths powers of two; it ends on its end) */
+        else if (p_pl_on && pl_tok(pq, &t, &rat))
+            hit = what == 1u && t;
+        else
+            t = 256u;
+        k = t & 7u;
+        if (t < 256u) {
+            bc_step(b, t, &x);
+            if (k - 1u < 4u && !in)
+                x.slice = (int8_t)bc_pick(b, k, mode, pq, st, n, cyc);
+            x.ratchet = (uint8_t)rat;
+        }
+        t = ch_mathq(st, n, bar);        /* (CHAOS's MATH) */
+        hit |= what == 2u && t != st && x.slice < 0;
+        x.slice = (int8_t)sp_map(b, x.slice < 0 ? follow_slice(b, t) : x.slice, st);
+        x.on = x.on && x.slice >= 0;
+        x.flags |= come && shuf4 ? 4u : 0u;   /* (SHUFFLE: on CHAOS's dice, brk_chaos_peek) */
+        t = look_sum(&x);
+        if (x.on && k != 6u)
+            brk_chaos_peek(st, &x);
+        hit |= (what == 2u || (what == 4u && come && shuf4)) && look_sum(&x) != t;
+        if (x.on)
+            sl = x.slice;
+        if (what == 3u)
+            hit = (uint32_t)half_of(b, sl);
+        if (what == 4u && !shuf4)
+            hit = mv && j < L;           /* (where it lands, there yet or not) */
+        bits |= hit << i;
+        if (k >= 6u)
+            x.on |= (uint8_t)(k - 5u);
+        if (k == 6u)
+            x.slice = -1;
+        q[i] = x;
+    }
+    return bits;
+}
+#endif
 
 /* LOAF BREAKER (0.9.75): the break's Slice Map, heard: CHOPPAH's mc_auto_roles (MATHCORE, MM-SM, MPL-2.0, Laurens
  * Profittlich), the same rules. The first 60 ms of each slice through three bands: a low one (under ~120 Hz, a kick's

@@ -37,8 +37,8 @@ key b0 up
 wait 1000
 expect shown -1
 expect blkdraws >0
-# NTE: no picture, the page goes on
-bkput 1 NTE
+# CRK: no picture, the page goes on
+bkput 1 CRK
 wait 100
 key b0 down
 wait 600
