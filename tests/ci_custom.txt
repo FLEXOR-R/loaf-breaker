@@ -114,3 +114,4 @@ trickstop                # (TRICKS, MY KEYS stopped: no line on the strip; the C
 trickkbr                 # (a trick's white key while KBR holds the break out says why; the CUSTOM BLACK alone)
 myempty                  # (MY KEYS, an empty key: ASSIGN K1 gives its page; the CUSTOM BLACK alone)
 mycard                   # (SEL's card on MY KEYS: REC clears this KEY; the CUSTOM BLACK alone)
+trkpic                   # (a TRK black key's picture follows its K2; the CUSTOM BLACK alone)

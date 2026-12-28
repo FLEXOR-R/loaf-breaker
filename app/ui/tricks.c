@@ -473,7 +473,8 @@ static uint32_t tkk_foc(void)            /* the one its knobs turn: pressed last
                 return j;
     return tkk_last;
 }
-static uint32_t tkk_fx(uint32_t j) { return ts_cfg(TS_BK + j % 11u) & 31u; }
+static uint32_t tkk_c(uint32_t j) { return ts_cfg(TS_BK + j % 11u); }
+static uint32_t tkk_fx(uint32_t j) { return tkk_c(j) & 31u; }
 static const char *tkk_tname(uint32_t e) { return TS_NAME[e]; }
 static int tkk_on(uint32_t j)            /* (lit: pressed, waiting for its START, or heard) */
 {

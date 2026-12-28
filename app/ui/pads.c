@@ -400,7 +400,7 @@ static void sweep_turn(int32_t d)        /* (SWEEP alone: RETURN's bits kept) */
  * ARP key's K1, K2); the DST and SUB keys do nothing there (main.c) */
 #if LB_TRK
 static const char *tkk_name(uint32_t k);   /* (ui/tricks.c: a TRK key's) */
-static uint32_t tkk_foc(void), tkk_fx(uint32_t j);
+static uint32_t tkk_foc(void), tkk_c(uint32_t j), tkk_fx(uint32_t j);
 static void tkk_value(uint32_t j, uint32_t k, char *t), tkk_turn(uint32_t j, uint32_t k, int32_t d), tkk_off(void), tkk_clear(void);
 static int tkk_on(uint32_t j);
 static const char *tkk_tname(uint32_t e);
@@ -1116,7 +1116,7 @@ static __attribute__((noinline)) void draw_fx_key(int pad)
 /* EFFECTS 2 AND TRICKS ON A BLACK KEY, HELD (27 Dec 2026): one bar of the break, 15 px a 16th, as the effect makes it, the white line where it is in the bar.
  * Its colours, its height: PERFORM's; a kick (four a bar, what the kick's own effects change) the same way, all lows. The first sixteen keep their box */
 enum { FP_REP, FP_RUSH, FP_UP, FP_DOWN, FP_BAR, FP_HALF, FP_GRAIN, FP_ZIG, FP_SPIN, FP_ECHO, FP_DBL, FP_FOL, FP_SWAP, FP_THROW, FP_RTAIL, FP_TCUT, FP_CLIMB,
-       FP_FALL, FP_OCT, FP_STOP, FP_GATE, FP_HITS, FP_RSNR, FP_DICE, FP_REV };
+       FP_FALL, FP_OCT, FP_STOP, FP_GATE, FP_HITS, FP_RSNR, FP_DICE, FP_REV };   /* (REV: p its speed, 32nds, back or on) */
 static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_status_t *st)   /* p: its piece, its period (px); the way, for the kick's */
 {
     static int32_t from;                 /* (the break's column as the key went down) */
@@ -1166,7 +1166,7 @@ static __attribute__((noinline)) void fx_bar(uint32_t k, int32_t p, const brk_st
         case FP_HITS: g = u < 12 ? g : 0u; break;
         case FP_RSNR: c = from + n - u, g = (uint32_t)(u * u * 256 / (n * n)); break;
         case FP_DICE: c = (int32_t)(fx_hash((uint32_t)(q + (st->step & ~3)) + 7u) & 31u) * 15 + u; break;
-        case FP_REV: c = from - x; break;
+        case FP_REV: c = (p < 0 ? from : b0) + (x * p >> 5); break;
         default: break;
         }
         if (kick >= 0) {
@@ -1194,11 +1194,15 @@ static int fx_bar_of(int pad, const brk_status_t *st)   /* the key held's: 1 dra
     int32_t p;
 #if LB_TRK
     static const uint8_t KT[BRK_TK_N - 1u][2] = {{FP_RUSH, 120}, {FP_RUSH, 120}, {FP_REP, 15}, {FP_REP, 30}, {FP_UP, 30}, {FP_DOWN, 30}, {FP_OCT, 15}, {FP_STOP, 0},
-        {FP_GATE, 15}, {FP_HITS, 30}, {FP_RSNR, 60}, {FP_REP, 210}, {FP_DICE, 15}, {FP_REV, 0}, {FP_REP, 15}, {FP_HALF, 240}, {FP_DICE, 15}, {FP_THROW, 45}};
+        {FP_GATE, 15}, {FP_HITS, 30}, {FP_RSNR, 60}, {FP_REP, 210}, {FP_DICE, 15}, {FP_REV, 0}, {FP_REP, 15}, {FP_REV, 0}, {FP_DICE, 15}, {FP_THROW, 45}};
+    static const int8_t SP[3][5] = {{-16, -24, -32, -48, -64}, {30, 15, 8, 4}, {8, 11, 16, 21, 24}};
     char t[12] = "";
     if (pad == BKF_TRK) {
-        e = tkk_fx(tkk_foc());
+        uint32_t c = tkk_c(tkk_foc());
+        e = c & 31u;
         n = tkk_tname(e), k = KT[e - 1u][0], p = KT[e - 1u][1];
+        if (e - BRK_TK_REV < 3u)         /* (28 Dec 2026: as K2 has it: REVERSE's SPEED, FREEZE's PIECE, HALF SPEED's SPEED) */
+            p = SP[e - BRK_TK_REV][c >> 5 & 7u];
         if (tkk_name(1u))
             tkk_value(tkk_foc(), 1u, t);
         if (t[0] && t[0] != 'A' && t[0] != 'O')   /* (AUTO, RANDOM's PITCH OFF: nothing to say, or the wrong thing) */
