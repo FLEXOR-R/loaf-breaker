@@ -75,3 +75,21 @@ ear same
 turn K4 1
 wait 100
 expect k2mov 101
+# a kick that ends before its dirt comes back: said as it is turned (28 Dec 2026)
+kset src.mov 0
+kset lab.end 3
+wait 1500
+turn K4 1
+wait 100
+expect k2mov 101
+expect_msg SLAM 1/2 / THE KICK ENDS TOO SOON
+wait 1500
+turn K4 2 100
+wait 100
+expect_msg STROKES 3 / THREE HITS OF DIRT
+kset lab.end 0
+kset src.mov 0
+wait 1500
+turn K4 1
+wait 100
+expect_msg DIRT GONE, THEN BACK
