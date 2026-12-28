@@ -65,7 +65,8 @@ case "$1" in
             [ -f app/loader/ldr_loaf.h ] && cp app/loader/ldr_loaf.h base/bsp/loader/ldr_loaf.h
         fi ;;
 esac
-"$PY" base/tools/build.py app "$@"
+# (27 Dec 2026) base/tools/build.py; with 2,772 B more for the application if tools/room_on.py says TAIL (off): tools/fm1_build.py
+"$PY" tools/fm1_build.py app "$@"
 # (23 Dec 2026) tools/outline_pass.py keeps the instruction sequences that come back once: each is put back in its place and
 # the image compared, instruction by instruction, with the same code sharing nothing. No package with a difference.
 # (24 Dec 2026) tools/stack_calls.py: the stacks' static worst with every call counted: the build's own check misses those the

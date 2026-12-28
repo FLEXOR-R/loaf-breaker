@@ -1,4 +1,4 @@
-# SOUND's K1, PRESET (24 Dec 2026, S2): OWN at its left end, then the eleven built-in kicks, an end each side. A wheel's left end is what was
+# SOUND's K1, PRESET (24 Dec 2026, S2): OWN at its left end, then the eleven built-in kicks (and COPY K n past them). A wheel's left end is what was
 # there before it was turned: PRESET's OWN gives the kick back to the last byte, its switches with it; a BASE or a DIRT turned over a built-in
 # makes that one its OWN, a PRESET over a kick made keeps the kick made; the volume is every kick's. mkpre: 0 OWN, 1 + its place; khash: every
 # byte of the kick playing
@@ -11,7 +11,7 @@ expect kslot 3
 expect mkpre 0
 expect_text OWN
 khash keep
-# left of OWN there is nothing; eleven to the right, and no more
+# left of OWN there is nothing; the eleven built-in ones to the right (then COPY K n: presetk.txt)
 turn K1 -3 10
 wait 200
 expect mkpre 0
@@ -25,7 +25,7 @@ khash other
 turn K1 4 10
 wait 200
 expect kpreset 3
-turn K1 9 10
+turn K1 6 10
 wait 200
 expect mkpre 11
 expect kpreset 11

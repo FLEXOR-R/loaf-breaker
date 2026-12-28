@@ -39,6 +39,7 @@ homeselcustom            # (SELECT alone HOME's tabs, SEL + SELECT the tempo, wh
 kickspause
 mkmake
 kickown
+presetk
 factkicks LOAF_FRESH=1
 factnine LOAF_FRESH=1
 freshcustom LOAF_FRESH=1  # (FLEXOR's own settings, only there)
@@ -81,6 +82,7 @@ arpheard
 brkload
 brklink LB_CLEAR1=1
 brklinkchain
+keypics2                 # (a black key held, its picture: ARP, the kick's, the break's; LB_VIS, the CUSTOM BLACK alone)
 row4                     # (the black keys' fourth row, SEL and REC held; the clear, three presses of the two; the CUSTOM BLACK alone)
 eqshelf LB_CLEAR1=1      # (the EQs, further, app/lb_custom.h LB_KEQ: PRE EQ's DB to +-30, a SHELF; the CUSTOM BLACK alone)
 eqkinds LB_CLEAR1=1      # (.. EQ, MID TYPE: a band of the MID EQ a CLIP or a PHASE; the CUSTOM BLACK alone)

@@ -444,6 +444,8 @@ and it plays what the layer shown gives it, so you hear what you choose.
 | K3 FUNCTION | Any of the forty-four (§5); on SEL + and REC +, ITS OWN first: what the key does without |
 | K4 | What that function asks: an ARP key's EFFECT, an NTE key's NOTE, what R8 R16 R32 roll |
 
+ARP's cell is on violet: it isn't one effect but sixteen, and the line above the cells says which one the key has (1 OF 16 EFFECTS). K4 picks it.
+
 LOAF's are R8 R16 R32 REV DUB HLF GAT RND ARP VNL KIL, FLEXOR's R8 R16 R32 ARP ARP TRI X4 X2 GAT DUB KIL (DIVE, RISE), nothing with SEL nor REC on
 either. Change one and YOURS starts as its copy; GLO › RESET ›
 KEYS AND KNOBS brings LOAF back. An FM-1 that had the keys of before (LOAF 1, FLEXOR 1) stays on them until you turn LAYOUT.
@@ -634,8 +636,8 @@ four do most of a kick.
 ![PRESET, MAKE: a base through a dirt](img/kick-make.png "PRESET, MAKE")
 
 **SOUND.** K1 **PRESET** puts a ready kick there: 909, 909 DRIVE, TECHNO, ROTTERDAM, EARLY HC, INDUSTRIAL, TERROR, SPINE, GABBER,
-MILLENNIUM, DOOMCORE. Its left end, **OWN**, is your kick, back as it was however far you went. K2, K3 and K4 say how its three
-sources are made:
+MILLENNIUM, DOOMCORE. Past them, **COPY K1** to **COPY K20**: any of your other kicks, whole. Its left end, **OWN**, is your kick,
+back as it was however far you went. K2, K3 and K4 say how its three sources are made:
 
 | K2 SUB | The low end | Its COLOUR (BODY › SUB, K4) |
 | --- | --- | --- |

@@ -43,8 +43,8 @@ static void ask_input(uint32_t kdn, uint32_t bdn, int32_t d)
         return;
     hint_put(!c);
     ask_drawn = 0u;
-    set_dirty = 1u;
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+    dirty();
+    lcd_black();
     ui.redraw = RG_ALL;
 }
 static void ask_draw(void)
@@ -53,23 +53,23 @@ static void ask_draw(void)
     if (ask_drawn == ask_sel + 1u)
         return;
     if (!ask_drawn)
-        lcd_fill(0, 0, 240, 240, C_BLACK);
+        lcd_black();
     ask_drawn = (uint8_t)(ask_sel + 1u);
-    cv_begin(240, 48, C_BLACK);
+    cv_new(48);
     cv_text2((240 - text2_w(&FONT_B, "LOAF BREAKER")) / 2, 8, &FONT_B, "LOAF BREAKER", C_HI);
-    cv_blit(0, 8);
+    cv_put(8);
     for (c = 0; c < 2u; c++) {           /* the two, one a strip */
         int on = c == ask_sel;
-        cv_begin(240, 60, C_BLACK);
+        cv_new(60);
         cv_rect(14, 2, 212, 52, on ? C_HI : C_BLOCK);
         text_in(14, 6, 212, 24, ASK[c][0], on ? C_BLACK : C_WHITE, 2, 0);
         text_in(14, 32, 212, 14, ASK[c][1], on ? C_BLACK : C_GRAY, 0, 0);
-        cv_blit(0, 64u + c * 60u);
+        cv_put(64u + c * 60u);
     }
-    cv_begin(240, 44, C_BLACK);
+    cv_new(44);
     text_in(0, 4, 240, 14, ASK_HOW, C_WHITE, 0, 0);
     text_in(0, 24, 240, 14, ASK_LATER, C_DIM, 0, 0);
-    cv_blit(0, 190);
+    cv_put(190);
 }
 static const char *pg_btn(uint32_t r);
 static int tut_here(uint32_t s)          /* the step's page is on the screen */
@@ -95,7 +95,7 @@ static int tut_press(uint32_t btn, uint32_t bdn)   /* the buttons, before anythi
         return 0;
     ui.tap_combo = 1u;                   /* (SEL + GLO: SEL let go is no tap) */
     tut_to(0xFEu);
-    set_dirty = 1u;
+    dirty();
     app_say("TUTORIAL OFF", "GLO, SETUP, K4");
     return 1;
 }
@@ -121,14 +121,12 @@ static void tut_line(uint32_t s, int play)   /* what to say: the step's own, or 
     if (tut_here(s))
         return;
     tut_btn = 0u, tut_keys = 0u;
-    text_cat(wb, "TO ");
-    text_cat(wb, TUT[s].at == TN_KICK ? "THE KICK" : TUT[s].at == TN_FX ? "THE EFFECTS" : ROW[to].tab);
+    cat_two(wb, "TO ", TUT[s].at == TN_KICK ? "THE KICK" : TUT[s].at == TN_FX ? "THE EFFECTS" : ROW[to].tab);
     if (r < ROWS && ROW[to].btn != B_HOME && ROW[r].btn == ROW[to].btn && ROW[r].grp == ROW[to].grp)
         text_cat(wa, "TURN SELECT");
     else {
         tut_btn = (uint16_t)(1u << ROW[to].btn);
-        text_cat(wa, "PRESS ");
-        text_cat(wa, pg_btn(to));
+        cat_two(wa, "PRESS ", pg_btn(to));
         if (r < ROWS && ROW[r].btn == ROW[to].btn)
             text_cat(wa, " AGAIN");
     }
@@ -162,7 +160,7 @@ static void hint_frame(uint32_t now)     /* each frame: is the step done, what i
             hn.ok = now;
         if (now - hn.ok >= TUT[s].wait * 100u) {
             tut_to(s + 1u < TUT_N ? 0x81u + s : 0xFEu);
-            set_dirty = 1u;
+            dirty();
             return;
         }
     } else {
@@ -191,11 +189,10 @@ static int tut_head(void)                /* the header's, 1 drawn: the step's nu
     if (!hint_on() || !tut_a)
         return 0;
     cv_rect(0, 0, 216, 27, C_HI);
-    int_text((int32_t)tut_step() + 1, t);
-    text_cat(t, "/");
-    int_text(TUT_N, t + text_n(t));
+    num_unit((int32_t)tut_step() + 1, t, "/");
+    num_cat(TUT_N, t);
     text_in(2, 1, 32, 25, t, C_BLACK, 1, 0);
-    cv_rect(35, 3, 1, 21, C_BLACK);
+    cv_vl(35, 3, 21, C_BLACK);
     text_in(40, 0, 174, 13, tut_a, C_BLACK, 1, 1);
     text_in(40, 13, 174, 13, tut_b, C_BLACK, 0, 1);
     return 1;
@@ -227,8 +224,8 @@ static void news_done(void)
     if (!playing_now() && !wiped)
         (void)klab_save();
     else
-        set_dirty = 1u;
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+        dirty();
+    lcd_black();
     ui.redraw = RG_ALL;
 }
 static uint32_t news_save(void)          /* the line this save needs, words.c NEWS_SAVE: the first that is true */
@@ -266,10 +263,10 @@ static void news_draw(void)              /* (two lines, seven boxes with theirs,
     uint32_t band, i;
     for (band = 0; band < 4u; band++) {
         int32_t top = (int32_t)band * 60;
-        cv_begin(240, 60, C_BLACK);
+        cv_new(60);
         cv_oy = -top;
         cv_text2((240 - text2_w(&FONT_B, "WHAT'S NEW")) / 2, 4, &FONT_B, "WHAT'S NEW", C_HI);
-        cv_rect(20, 64, 200, 1, C_HI);
+        cv_hl(20, 64, 200, C_HI);
         for (i = 0; i < NEWS_L; i++) {
             const char *b = NEWS[i][0], *l = NEWS[i][1];
             if (i == 8u && set.novice && !LB_CUSTOM)   /* (GONE's; a BEGINNER's save) */
@@ -278,14 +275,13 @@ static void news_draw(void)              /* (two lines, seven boxes with theirs,
                 l = NEWS_SAVE[news_save()];
             if (b[0]) {
                 int32_t y = 42 + 15 * (int32_t)i;
-                cv_rect(8, y - 2, 44, 13, C_BLOCK);
-                text_in(8, y - 2, 44, 13, b, C_HI, 0, 0);
-                cv_text(58, y - 3, &FONT_XS, l, C_WHITE);
+                box_in(8, y - 2, 44, 13, b, C_BLOCK, C_HI, 0u);
+                cv_xs(58, y - 3, l, C_WHITE);
             } else
-                cv_text((240 - text_w(&FONT_XS, l)) / 2, LY[i < 2u ? i : i - 7u], &FONT_XS, l, i < 2u ? C_WHITE : i < 12u ? C_AMB : C_GRAY);
+                cv_mid(LY[i < 2u ? i : i - 7u], &FONT_XS, l, i < 2u ? C_WHITE : i < 12u ? C_AMB : C_GRAY);
         }
         cv_oy = 0;
-        cv_blit(0, (uint32_t)top);
+        cv_put((uint32_t)top);
     }
 }
 /* the mark: sixteen bars like a break's hits, two of them chopped out of line */
@@ -299,7 +295,7 @@ static const char *hdr_brk_name(void)
     (void)n;
     (void)j;
     memcpy(t, "KICK ", 5u);
-    k = 1u + set.kslot % KICK_MEMS;
+    k = 1u + ks_now();
     if (k >= 10u) {
         t[5] = (char)('0' + k / 10u);
         t[6] = (char)('0' + k % 10u);
@@ -371,23 +367,19 @@ static int32_t gl_shift(int32_t row)     /* a band of rows: shifted, or not (a t
 static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                       int32_t y0, int32_t r0)   /* (rows r0.. at y0: 29 Nov 2026, the start screen's lettering the
                                           * splash's own, its last rows: title_data.h's 6.2 KB gone; 5 Dec 2026 each
-                                          * pixel range coded from its neighbours, SPLASH_AC: 5.2 KB, 8.7 KB Huffman
-                                          * coded, 12.7 KB as RLE; decoded once a drawing, 2.9 KB of stack) */
+                                          * pixel range coded from its neighbours, SPLASH_AC: 4.8 KB, 8.7 KB Huffman
+                                          * coded, 12.7 KB as RLE; decoded once a drawing, 2.6 KB of stack) */
 {
-    uint16_t pr[AC_CTX];
-    uint8_t rw[2][SPLASH_W];
     ac_t a;
     int32_t r, sh, y = 0;
-    ac_open(&a, pr, SPLASH_AC, sizeof SPLASH_AC);
+    ac_mem_t m;
+    ac_open(&a, &m, SPLASH_AC);
     for (r = r0; r < h; r += sh) {
         sh = h - r < 60 ? h - r : 60;
-        cv_begin(240, (uint32_t)sh, C_BLACK);
+        cv_new((uint32_t)sh);
         for (; y < r + sh; y++) {
-            uint8_t *cur = rw[y & 1], *up = rw[(y & 1) ^ 1];
+            const uint8_t *cur = ac_row(&a, (uint32_t)y, (uint32_t)w);
             int32_t x, x1;
-            uint32_t left = 0u;
-            for (x = 0; x < w; x++)
-                cur[x] = (uint8_t)(left = ac_grey(&a, pr, left, y ? up[x] : 0u));
             if (y < r)
                 continue;
             for (x = 0; x < w; x = x1) {     /* (drawn as runs of one grey) */
@@ -396,7 +388,7 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                     ;
                 if (c) {
                     int32_t g = gl_shift(y);   /* (the glitch: the band shifted, its light greyed) */
-                    cv_rect(x0 + x + g, y - r, x1 - x, 1, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
+                    cv_hl(x0 + x + g, y - r, x1 - x, g ? (g & 1 ? RGB(150, 150, 156) : pal[c]) : pal[c]);
                 }
             }
         }
@@ -407,15 +399,15 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
                 int32_t row = r + k, in = row >= gl_band && row < gl_band + 7;
                 uint32_t hsh = ((uint32_t)row * 2246822519u) ^ (gl_seed * 3266489917u), m;
                 if (row == gl_band - 1)
-                    cv_rect(0, k, 240, 1, C_BLACK);
+                    cv_hl(0, k, 240, C_BLACK);
                 for (m = 0; m < (in ? 26u : 2u); m++) {
                     uint32_t q = (hsh += 0x9E3779B9u) * 2654435761u, lv = 90u + (q >> 25);
-                    cv_rect((int32_t)((q >> 8) % 240u), k, in ? 2 + (int32_t)((q >> 4) & 7u) : 1, 1,
+                    cv_hl((int32_t)((q >> 8) % 240u), k, in ? 2 + (int32_t)((q >> 4) & 7u) : 1,
                             RGB(lv, lv, lv + 6u));
                 }
             }
         }
-        cv_blit(0, (uint32_t)(y0 + r - r0));
+        cv_put((uint32_t)(y0 + r - r0));
     }
 }
 #endif
@@ -425,13 +417,13 @@ static void grey_draw(const uint16_t *pal, int32_t w, int32_t h, int32_t x0,
 #if !CH_LOGO
 static void txt_logo(uint32_t y)         /* (the CUSTOM: no picture, its name in words, LOAF BREAKER and CUSTOM) */
 {
-    cv_begin(240, 44, C_BLACK);         /* (CUSTOM over LOAF, BREAKER under it: 76 rows) */
-    cv_text((240 - text_w(&FONT_T, "CUSTOM")) / 2, 0, &FONT_T, "CUSTOM", C_AMB);
-    cv_text2((240 - 2 * text_w(&FONT_B, "LOAF")) / 2, 10, &FONT_B, "LOAF", C_HI);
-    cv_blit(0, y);
-    cv_begin(240, 32, C_BLACK);
-    cv_text2((240 - 2 * text_w(&FONT_B, "BREAKER")) / 2, 0, &FONT_B, "BREAKER", C_HI);
-    cv_blit(0, y + 44u);
+    cv_new(44);         /* (CUSTOM over LOAF, BREAKER under it: 76 rows) */
+    cv_mid(0, &FONT_T, "CUSTOM", C_AMB);
+    cv_text2((240 - 2 * w_b("LOAF")) / 2, 10, &FONT_B, "LOAF", C_HI);
+    cv_put(y);
+    cv_new(32);
+    cv_text2((240 - 2 * w_b("BREAKER")) / 2, 0, &FONT_B, "BREAKER", C_HI);
+    cv_put(y + 44u);
 }
 #endif
 
@@ -455,7 +447,7 @@ static void splash_glitch(uint32_t age)  /* LOAF BREAKER TEST: the start-up pict
 }
 void app_splash(void)
 {
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+    lcd_black();
 #if CH_LOGO
     sfx_splash_d = 2u;                   /* (LOAF BREAKER: the picture's red two pixels off) */
     grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 240 - SPLASH_H, 0);
@@ -463,9 +455,9 @@ void app_splash(void)
     {
         char t[24];                     /* (a TEST's "0.268 TEST 12" too) */
         version_text(t);
-        cv_begin(240, 240 - SPLASH_H, C_BLACK);
-        cv_text(234 - text_w(&FONT_T, t), 1, &FONT_T, t, C_GRAY);
-        cv_blit(0, 0);
+        cv_new(240 - SPLASH_H);
+        cv_right(234, 1, &FONT_T, t, C_GRAY);
+        cv_put(0);
     }
     splash_t = plat_ms() | 1u;
 #else
@@ -473,9 +465,9 @@ void app_splash(void)
     {
         char t[24];
         version_text(t);
-        cv_begin(240, 20, C_BLACK);
-        cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
-        cv_blit(0, 210);
+        cv_new(20);
+        cv_mid(2, &FONT_T, t, C_GRAY);
+        cv_put(210);
     }
 #endif
 }
@@ -487,47 +479,48 @@ static void intro_draw(uint32_t now)
     if (shown > 16u)
         shown = 16u;
     if (!ui.intro_drawn)                 /* GLOUPI BREAKS: the splash's picture away first (this screen draws in bands) */
-        lcd_fill(0, 0, 240, 240, C_BLACK);
+        lcd_black();
     if (shown != ui.intro_drawn) {       /* LOAF BREAKER: a bar of APACHE with the kick on 1 and 9 through SUB DRIVE,
                                           * as the CDJ view draws it (pp_wave.h: the lows red, the mids green, the highs
                                           * blue), across the screen, nearly as tall as it goes, coming in a step at a
                                           * time, clean of the screen effects */
         uint32_t x, band;
+        const uint8_t *w = TAB(PP_WAVE, 3u);   /* (at the canvas's end: past the bands of 36) */
         ui.intro_drawn = (uint8_t)shown;
         for (band = 0; band < 2u; band++) {   /* (y 38..110, two bands of 36 about y 74) */
-            cv_begin(240, 36, C_BLACK);
+            cv_new(36);
             for (x = 0; x < shown * 15u && x < 240u; x++) {
-                const uint8_t *v = PP_WAVE[x];
+                const uint8_t *v = w + x * 3u;
                 int32_t h = v[2];
                 if (h)
-                    cv_rect((int32_t)x, 36 - (int32_t)band * 36 - h, 1, 2 * h + 1, (uint16_t)(v[0] << 8 | v[1]));
+                    cv_vl((int32_t)x, 36 - (int32_t)band * 36 - h, 2 * h + 1, (uint16_t)(v[0] << 8 | v[1]));
             }
             sfx_splash_d = 255u;         /* (no screen effect on it: its colours clean) */
-            cv_blit(0, 38u + band * 36u);
+            cv_put(38u + band * 36u);
             sfx_splash_d = 0u;
         }
     }
     if (ui.redraw & RG_HEAD) {
         const brk_break_t *b = brk_get_break();
-        cv_begin(240, 20, C_BLACK);      /* the version, at the top */
+        cv_new(20);      /* the version, at the top */
         version_text(t);
-        cv_text((240 - text_w(&FONT_T, t)) / 2, 2, &FONT_T, t, C_GRAY);
-        cv_blit(0, 16);
+        cv_mid(2, &FONT_T, t, C_GRAY);
+        cv_put(16);
 #if CH_LOGO                              /* LOAF BREAKER: its lettering */
         grey_draw(SPLASH_PAL, SPLASH_W, SPLASH_H, (240 - SPLASH_W) / 2, 116,
                   SPLASH_LOGO_ROW);      /* (the splash's lettering, its last rows) */
 #else
         txt_logo(112);
 #endif
-        cv_begin(240, 50, C_BLACK);
+        cv_new(50);
         t[0] = 0;
         text_cat(t, LB_NOBRK ? hdr_brk_name() : b ? b->name : "");   /* (LOAF KICKER: the kick, its break unheard) */
-        cv_text((240 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, C_GRAY);
-        cv_text((240 - text_w(&FONT_T, "PRESS PLAY")) / 2, 20, &FONT_T, "PRESS PLAY", C_AMB);
-        cv_text((240 - text_w(&FONT_T, "BY FLEXOR - BASED ON CHOPPAH")) / 2, 36, &FONT_T,   /* (0.268, FLEXOR: his
+        cv_mid(2, &FONT_XS, t, C_GRAY);
+        cv_mid(20, &FONT_T, "PRESS PLAY", C_AMB);
+        cv_t((240 - w_t("BY FLEXOR - BASED ON CHOPPAH")) / 2, 36,   /* (0.268, FLEXOR: his
                                           * own firmware now, CHOPPAH credited) */
                 "BY FLEXOR - BASED ON CHOPPAH", C_DIM);
-        cv_blit(0, 190);
+        cv_put(190);
         ui.redraw = 0u;
     }
 }
@@ -567,7 +560,7 @@ static int intro_leds(uint32_t now)
 static void intro_end(void)
 {
     ui.intro = 0u;
-    lcd_fill(0, 0, 240, 240, C_BLACK);
+    lcd_black();
     ui.redraw = RG_ALL;
 }
 
@@ -619,16 +612,16 @@ static void draw_batt(int32_t x, int b)
 static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now)
 {
     char t[24];
-    cv_begin(240, 28, C_BLACK);
+    cv_new(28);
     ui.meter_x = 0;
     if (now < ui.msg_until) {            /* (15 Dec 2026, FLEXOR: "bien cadré": never under the battery, x 220: FONT_B,
                                           * else FONT_XS, else on two lines as head_say's) */
-        if (text_w(&FONT_B, ui.msg[0]) + 8 + text_w(&FONT_B, ui.msg[1]) <= 212) {
+        if (w_b(ui.msg[0]) + 8 + w_b(ui.msg[1]) <= 212) {
             int32_t x = cv_text(8, 6, &FONT_B, ui.msg[0], C_WHITE);
             cv_text(x + 8, 6, &FONT_B, ui.msg[1], C_HI);
-        } else if (text_w(&FONT_XS, ui.msg[0]) + 6 + text_w(&FONT_XS, ui.msg[1]) <= 212) {
-            int32_t x = cv_text(8, 7, &FONT_XS, ui.msg[0], C_WHITE);
-            cv_text(x + 6, 7, &FONT_XS, ui.msg[1], C_HI);
+        } else if (w_xs(ui.msg[0]) + 6 + w_xs(ui.msg[1]) <= 212) {
+            int32_t x = cv_xs(8, 7, ui.msg[0], C_WHITE);
+            cv_xs(x + 6, 7, ui.msg[1], C_HI);
         } else {
             text_in(6, 1, 214, 12, ui.msg[0], C_WHITE, 0, 1);
             text_in(6, 13, 214, 12, ui.msg[1], C_HI, 0, 1);
@@ -642,16 +635,16 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
         if (st->playing) {               /* a play triangle, or a stop square */
             int32_t r;
             for (r = 0; r < 6; r++)
-                cv_rect(8 + r, 8 + r, 1, 13 - 2 * r, C_HI);
+                cv_vl(8 + r, 8 + r, 13 - 2 * r, C_HI);
         } else
             cv_rect(8, 9, 10, 10, C_DIM);
         char tp[12];
         tenths_text(set.tempo_x10, tp);
-        ui.meter_x = (int16_t)(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, "BPM") - 12);   /* the level meter, left of BPM */
+        ui.meter_x = (int16_t)(218 - w_b(tp) - w_t("BPM") - 12);   /* the level meter, left of BPM */
         {                                /* the break, the pattern (> one queued), BRK SEQ's, T1, REC: all left of the meter, 3 px clear of it */
             const char *bn = LB_NOBRK ? hdr_brk_name() : !b ? "NO BREAK" : brk_pick >= 0 ? break_name((uint32_t)brk_pick) : hdr_brk_name();
-            int32_t x, g, end = ui.meter_x - 3 - (ui.rec ? 5 + text_w(&FONT_T, "REC") : 0) -
-                             (!LB_CUSTOM && !MS_NOTRK && ui.trk_on ? 5 + text_w(&FONT_T, "T8") : 0);
+            int32_t x, g, end = ui.meter_x - 3 - (ui.rec ? 5 + w_t("REC") : 0) -
+                             (!LB_CUSTOM && !MS_NOTRK && ui.trk_on ? 5 + w_t("T8") : 0);
             t[0] = 0;
             if ((!MS_NOCHAIN && ch_run >= 0) || (!MS_NOCHAIN && ch_pend >= 0)) {   /* (8 Dec 2026: the chain playing, or picked: "C1 P3", "C2>") */
                 chain_name(t, 0, (uint32_t)((!MS_NOCHAIN && ch_pend >= 0) ? ch_pend : ch_run));
@@ -664,21 +657,20 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 if (pat_next >= 0)
                     text_cat(t, ">");
             }
-            g = 24 + text_w(&FONT_B, bn) + 6 + text_w(&FONT_T, t) + (poly_heard() ? 8 + text_w(&FONT_T, PL_CHIP) : 0) <= end ? 6 : 4;   /* (24 Dec 2026: a long name in FONT_XS, the number and REC whole:
+            g = 24 + w_b(bn) + 6 + w_t(t) + (poly_heard() ? 8 + w_t(PL_CHIP) : 0) <= end ? 6 : 4;   /* (24 Dec 2026: a long name in FONT_XS, the number and REC whole:
                                           * they went under the meter, "P" for P1 beside TOAFIRE+BANGPHS) */
             x = cv_text(24, g == 6 ? 6 : 7, g == 6 ? &FONT_B : &FONT_XS, bn, brk_pick >= 0 ? C_GRAY : brk_next >= 0 ? C_AMB : C_WHITE);   /* (amber:
                                           * still to come; grey: browsed, 9 Dec 2026) */
-            x = cv_text(x + g, 10, &FONT_T, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
+            x = cv_t(x + g, 10, t, pat_next >= 0 || (!MS_NOCHAIN && ch_pend >= 0) ? C_AMB : C_GRAY);
             if (!NOVICE && !LB_NOBRK) {    /* (7 Dec 2026, FLEXOR: "à côté de P1 ... BP avec le nom du pattern de break
                                           * ... pas en mode débutant": BRK SEQ's pattern behind it, BPn or the preset's
                                           * name, dim while off or empty, amber with > when one is asked; cut to the
                                           * room left: a ready one's letters; BPn whole or not at all, "BP1" isn't BP12; THE BREAK says BREAK) */
                 char nm[24];
-                if (poly_heard() && x + g + 4 + text_w(&FONT_T, PL_CHIP) <= end) {   /* (26 Dec 2026, FLEXOR: "un moyen de savoir qu'il y a un pattern
+                if (poly_heard() && x + g + 4 + w_t(PL_CHIP) <= end) {   /* (26 Dec 2026, FLEXOR: "un moyen de savoir qu'il y a un pattern
                                           * de break allumé": a lit chip before its name) */
-                    int32_t cw = text_w(&FONT_T, PL_CHIP) + 4;
-                    cv_rect(x + g - 1, 8, cw, 12, C_HI);
-                    text_in(x + g - 1, 8, cw, 12, PL_CHIP, C_BLACK, 1, 0);
+                    int32_t cw = w_t(PL_CHIP) + 4;
+                    box_in(x + g - 1, 8, cw, 12, PL_CHIP, C_HI, C_BLACK, 1u);
                     x += cw + 1;
                 }
                 int32_t room = end - (x + g - 1);
@@ -692,37 +684,37 @@ static void draw_head(const brk_status_t *st, const brk_break_t *b, uint32_t now
                 pl_name(c, nm + n);
                 if (pl_next != PL_SAME)
                     text_cat(nm, ">");
-                if (text_w(&FONT_T, nm) > room && (c == PL_THEBREAK || c % PL_WHEEL < PL_PATS)) {
+                if (w_t(nm) > room && (c == PL_THEBREAK || c % PL_WHEEL < PL_PATS)) {
                     nm[n] = 0;
-                    if (c == PL_THEBREAK && text_w(&FONT_T, "BREAK>") <= room)
+                    if (c == PL_THEBREAK && w_t("BREAK>") <= room)
                         text_cat(nm, pl_next != PL_SAME ? "BREAK>" : "BREAK");
                 }
                 for (n = 0u; nm[n]; n++)
                     ;
-                while (n > 2u && text_w(&FONT_T, nm) > room)
+                while (n > 2u && w_t(nm) > room)
                     nm[--n] = 0;
-                if (n && text_w(&FONT_T, nm) <= room)
-                    x = cv_text(x + g - 1, 10, &FONT_T, nm, pl_next != PL_SAME ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
+                if (n && w_t(nm) <= room)
+                    x = cv_t(x + g - 1, 10, nm, pl_next != PL_SAME ? C_AMB : poly_heard() ? C_GRAY : C_DIM);
             }
             if (!LB_CUSTOM && !MS_NOTRK && ui.trk_on) {   /* LOAF BREAKER: a track playing: "T1" */
                 t[0] = 'T';
                 int_text((int32_t)set.trk + 1, t + 1);
-                x = cv_text(x + 5, 10, &FONT_T, t, C_HI);
+                x = cv_t(x + 5, 10, t, C_HI);
             }
             if (ui.rec)
-                cv_text(x + 5, 10, &FONT_T, "REC", C_AMB);
+                cv_t(x + 5, 10, "REC", C_AMB);
         }
-        cv_text(222 - text_w(&FONT_B, tp), 6, &FONT_B, tp,   /* (LOAF BREAKER: 10 left, the battery's room; TEST: white
+        cv_right(222, 6, &FONT_B, tp,   /* (LOAF BREAKER: 10 left, the battery's room; TEST: white
                                           * on each beat) */
                 st->playing && st->bar16 >= 0 && !(st->bar16 & 3) ? C_WHITE : C_HI);
-        cv_text(218 - text_w(&FONT_B, tp) - text_w(&FONT_T, ext_active() ? "EXT" : "BPM"), 10, &FONT_T,
+        cv_t(218 - w_b(tp) - w_t(ext_active() ? "EXT" : "BPM"), 10,
                 ext_active() ? "EXT" : "BPM", ext_active() ? C_AMB : C_GRAY);
     }
     draw_batt(229, plat_battery());      /* LOAF BREAKER: the battery (CHOPPAH 1.0's), always at the right end */
-    cv_rect(0, 27, 240, 1, now - ui.kick_t < 90u ? C_HI : C_LINE);   /* (TEST: lit on each kick) */
+    cv_hl(0, 27, 240, now - ui.kick_t < 90u ? C_HI : C_LINE);   /* (TEST: lit on each kick) */
     if (st->playing && st->bar16 >= 0)   /* (TEST: the bar's beats, four ticks under the header, the one now lit) */
-        cv_rect(2 + (st->bar16 >> 2) * 60, 26, 56, 1, C_GRAY);
-    cv_blit(0, 0);
+        cv_hl(2 + (st->bar16 >> 2) * 60, 26, 56, C_GRAY);
+    cv_put(0);
 }
 
 /* the whole break: its waveform, the slice markers, the slice sounding lit, the playhead (44 rows, under the tab
@@ -736,7 +728,7 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
     if (ui.page == PG_HOME && ON_HKICK && kkv_view())
         return;                          /* (19 Dec 2026: KICKS's TOP and SCROLL views draw the strip themselves,
                                           * cdj.c draw_kkscroll) */
-    cv_begin(240, (uint32_t)H, C_BLACK);
+    cv_new((uint32_t)H);
 #if LB_NOBRK                             /* (LOAF KICKER: no break: the strip is what leaves the mix, the kicks and drums,
                                           * the last bar scrolling in from the right as HOME's CDJ view, a column a 15th
                                           * of a 16th; the beats ticked, the bar's first lit) */
@@ -760,7 +752,7 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
             if (!m || !h)
                 continue;
             if (strip_style() == SS_GREY)
-                cv_rect((int32_t)x, M - h, 1, 2 * h + 1, C_GRAY);
+                cv_vl((int32_t)x, M - h, 2 * h + 1, C_GRAY);
             else
                 wave_col((int32_t)x, M, h, v[0], v[1], v[2], 110u + (uint32_t)v[3] * 145u / 255u, ws_style(), 0);
         }
@@ -768,12 +760,12 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
             int32_t at = s16 - s16 % 4 - 4 * k, xb = 239 - (int32_t)((float)(s16 % 4 + 4 * k) * spx + ph * spx);
             if (xb < 0)
                 break;
-            cv_rect(xb, 0, 1, 4, ((at % 16) + 16) % 16 ? C_GRAY : C_HI);
-            cv_rect(xb, H - 4, 1, 4, ((at % 16) + 16) % 16 ? C_GRAY : C_HI);
+            cv_vl(xb, 0, 4, ((at % 16) + 16) % 16 ? C_GRAY : C_HI);
+            cv_vl(xb, H - 4, 4, ((at % 16) + 16) % 16 ? C_GRAY : C_HI);
         }
         cv_rect(238, 0, 2, H, C_WHITE);  /* the playhead, at the edge */
     }
-    cv_blit(0, 44);
+    cv_put(44);
     return;
 #endif
     if (b && b->len) {
@@ -788,25 +780,25 @@ static void draw_wave(const brk_status_t *st, const brk_break_t *b)
         if (strip_style() == SS_GREY)    /* (GREY: as it always was, the peaks) */
             for (i = 0; i < 240u; i++) {
                 int32_t h = wave_px[i] * 5 * H / 264;
-                cv_rect((int32_t)i, M - h, 1, 2 * h + 1, (int32_t)i >= lit_a && (int32_t)i < lit_z ? C_HI : C_DIM);
+                cv_vl((int32_t)i, M - h, 2 * h + 1, (int32_t)i >= lit_a && (int32_t)i < lit_z ? C_HI : C_DIM);
             }
         else {                           /* (0.9.70, FLEXOR: in colour, by its level as heard; the beats behind, the
                                           * bar's first brighter; out of the slice sounding a little darker) */
             uint32_t nb = (b->bars ? b->bars : 2u) * 4u, k;
             for (k = 1u; k < nb; k++)
-                cv_rect((int32_t)(k * 240u / nb), H / 7, 1, H - H / 7, k % 4u ? C_LINE : C_DIM);
+                cv_vl((int32_t)(k * 240u / nb), H / 7, H - H / 7, k % 4u ? C_LINE : C_DIM);
             for (i = 0; i < 240u; i++)
                 wave_col((int32_t)i, M, H == 44 ? wave_b[i][0] : wave_b[i][0] * H / 44, wave_b[i][1], wave_b[i][2], wave_b[i][3],
                          (int32_t)i >= lit_a && (int32_t)i < lit_z ? 255u : 185u, SS_WS[strip_style()], 0);
         }
         for (i = 1; i < b->nslices; i++)
-            cv_rect((int32_t)(b->slice[i] * 240u / b->len), 0, 1, H / 9, C_GRAY);
+            cv_vl((int32_t)(b->slice[i] * 240u / b->len), 0, H / 9, C_GRAY);
         if (st->slice >= 0)
-            cv_rect((int32_t)((uint32_t)st->pos * 240u / b->len), 0, 1, H, C_WHITE);
+            cv_vl((int32_t)((uint32_t)st->pos * 240u / b->len), 0, H, C_WHITE);
     }
     if (!MS_NOCHAIN && !MS_NOBANDS && HOME_PG(ui.page))
         chain_bands();
-    cv_blit(0, 44);
+    cv_put(44);
 }
 static void chain_bands(void)
 {
@@ -854,7 +846,7 @@ LC_NOINLINE static void hk_tile(uint32_t k, int32_t x, uint32_t keys, int32_t no
     if (k == 15u) {                      /* (a kick by hand: its shape) */
         for (j = 0; j < 22u; j++) {
             int32_t h = (int32_t)(30u - j * 30u / 24u);
-            cv_rect(x + 3 + (int32_t)j, 18 - h / 2, 1, h, !kk_mode ? C_LINE : on ? C_BLACK : C_HI);
+            cv_vl(x + 3 + (int32_t)j, 18 - h / 2, h, !kk_mode ? C_LINE : on ? C_BLACK : C_HI);
         }
     } else                               /* (18 Dec 2026: the bank played, SEQ › KICK KEYS) */
         kr_dots(x + 3, 4, 7, k, on, on ? now : -1, kk_mode ? C_HI : C_GRAY, mark ? C_BLOCK : C_LINE);
@@ -862,8 +854,7 @@ LC_NOINLINE static void hk_tile(uint32_t k, int32_t x, uint32_t keys, int32_t no
     text_in(x + 2, 31, co ? 13 : 24, 16, t, on ? C_BLACK : kk_mode ? C_AMB : C_LINE, 0, 1);
     if (co) {                            /* (its place in the chain, boxed at the right) */
         char c2[2] = {(char)('0' + co), 0};
-        cv_rect(x + 14, 33, 10, 13, on ? C_BLACK : C_WHITE);
-        text_in(x + 14, 33, 10, 13, c2, on ? C_WHITE : C_BLACK, 0, 0);
+        box_in(x + 14, 33, 10, 13, c2, on ? C_BLACK : C_WHITE, on ? C_WHITE : C_BLACK, 0u);
     }
 }
 static int32_t kk_now(const brk_status_t *st) { return st->playing && st->bar64 >= 0 ? st->bar64 & 15 : -1; }
@@ -871,10 +862,10 @@ LC_NOINLINE static void draw_kkeys(const brk_status_t *st, uint32_t keys)   /* (
 {
     uint32_t row, k;
     for (row = 0; row < 2u; row++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         for (k = row * 8u; k < row * 8u + 8u; k++)
             hk_tile(k, 1 + (int32_t)(k % 8u) * 30, keys, kk_now(st));
-        cv_blit(0, 88u + row * 52u);
+        cv_put(88u + row * 52u);
     }
 }
 static void draw_blocks(const brk_status_t *st, uint32_t keys)
@@ -882,7 +873,7 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
     uint32_t row, k, c;
     char t[4];
     for (row = 0; row < 2u; row++) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         for (k = row * 8u; k < row * 8u + 8u; k++) {
             int32_t x = 1 + (int32_t)(k % 8u) * 30, held = (keys >> WK[k]) & 1u;
             int on = ui.rec && !st->playing ? k == rec_step % 16u   /* LOAF BREAKER: REC stopped, the step the
@@ -914,7 +905,7 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
                         wave_col(x + 3 + (int32_t)c, 24, h / 2, wave_b[w][1], wave_b[w][2], wave_b[w][3], on ? 255u : 215u,
                                  SS_WS[ss], 0);
                     else
-                        cv_rect(x + 3 + (int32_t)c, 24 - h / 2, 1, h + 1, ink);
+                        cv_vl(x + 3 + (int32_t)c, 24 - h / 2, h + 1, ink);
                 }
             }
             if (have) {                  /* (29 Nov 2026, FLEXOR, as CHOPPAH's: the slice's role heard, K S H P, top
@@ -925,16 +916,16 @@ static void draw_blocks(const brk_status_t *st, uint32_t keys)
                                  r & 1u << BRK_ROLE_HAT ? "H" : r & 1u << BRK_ROLE_PERC ? "P" : "";
                 if (rl[0])               /* (white, as at first, the shape lower so they never meet: FLEXOR "pas fan
                                           * des couleurs") */
-                    cv_text(x + 3, 0, &FONT_XS, rl, on ? C_BLACK : C_WHITE);   /* (15 Dec 2026: a pixel up, clear of
+                    cv_xs(x + 3, 0, rl, on ? C_BLACK : C_WHITE);   /* (15 Dec 2026: a pixel up, clear of
                                           * the shape) */
             }
             int_text((int32_t)k + 1, t);
-            cv_text(x + 3, 35, &FONT_T, t, on ? C_BLACK : have ? C_AMB : C_LINE);
+            cv_t(x + 3, 35, t, on ? C_BLACK : have ? C_AMB : C_LINE);
             if (have && key_custom((int)k))  /* a loop of its own: a dot */
                 cv_rect(x + 21, 39, 4, 4, on ? C_BLACK : C_HI);
             if (have && slx_own((int)k))   /* an effect or a level of its own: its tag, top right (keys.c), a pixel clear of a held key's frame */
-                cv_text(x + 12, 0, &FONT_XS, set.slx[k].type && set.slx[k].type < BRK_SLX ? SLX_TAG[set.slx[k].type] : "LV", on ? C_BLACK : C_HI);
+                cv_xs(x + 12, 0, set.slx[k].type && set.slx[k].type < BRK_SLX ? SLX_TAG[set.slx[k].type] : "LV", on ? C_BLACK : C_HI);
         }
-        cv_blit(0, 88u + row * 52u);
+        cv_put(88u + row * 52u);
     }
 }

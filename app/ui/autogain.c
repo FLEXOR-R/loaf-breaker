@@ -48,9 +48,7 @@ static void ag_go(uint32_t k)            /* (kick k, to be heard in silence) */
     kick_mem_go(k);                      /* (to the engine at the next pass, apply_flush) */
     ag.moved = 1u;
     t[0] = 0;
-    text_cat(t, "KICK ");
-    int_text(ag.roll, t + 5);
-    text_cat(t, " OF 20");
+    cat_num(t, "KICK ", ag.roll, " OF 20");
     app_say("LISTENING", t);
 }
 static void lu_poll(void)                /* (each frame, from kv_poll) */
@@ -178,7 +176,7 @@ static void lu_turn(int i, int32_t d)
         return;
     o = ag_own();
     if (i == 0)
-        set.kick.volume = knob_f(set.kick.volume, d, lvl_step(d), 0.0f, 1.0f);
+        f1_by(&set.kick.volume, d, lvl_step(d));
     else if (i == 1) {
         set2.agm = (uint8_t)(AG_SET | (uint32_t)clamp((int32_t)ag_mode() + d, 0, 3));
         ag.ask = !ag_code(set.kslot);
@@ -201,7 +199,7 @@ static void lu_turn(int i, int32_t d)
         ag_post();
     } else
         changed_kick();
-    set_dirty = 1u;
+    dirty();
     lu_value(i, t);
     app_say(i == 1 ? AG_SAY[ag_mode()] : n, i == 1 && !ag_mode() ? "KICKS AS THEY WERE"
                                             : (i & 1) && set.drums_chain ? AG_THRU : i == 1 ? "ALL QUIETER: MASTER UP" : t);
@@ -227,13 +225,13 @@ static void lu_picture(void)
             int32_t a = ag_y(ag_lev(k, 1)), w = ag_y(ag_lev(k, 0));
             cv_rect(x, a, 8, 118 - a, k == c ? C_HI : C_AMB);
             if (w < a)
-                cv_rect(x, w, 8, 1, k == c ? C_HI : C_GRAY);
+                cv_hl(x, w, 8, k == c ? C_HI : C_GRAY);
         }
         if (k == c || ((!k || k % 5u == 4u) && k + 1u != c && k != c + 1u)) {
             int_text((int32_t)k + 1, t);
             text_in(x - 6, 119, 20, 10, t, k == c ? C_WHITE : C_GRAY, 0, 0);
         }
     }
-    cv_rect(4, y, 200, 1, m ? C_WHITE : C_GRAY);
+    cv_hl(4, y, 200, m ? C_WHITE : C_GRAY);
     text_in(206, y - 5, 32, 12, "909", m ? C_WHITE : C_GRAY, 1, 0);
 }

@@ -188,6 +188,7 @@ chainwheel
 chainboot
 unfix
 splitdispo
+splitbar2
 brkpick
 wavetable
 midistart
@@ -280,6 +281,7 @@ patwrote                 # (what makes a pattern written: PRESETS off SEQ stops 
 site_kick                # (the manual's chapter 9 walked in its order: what each of its pictures shows)
 mkmake                   # (MAKE's two lists without a hand, as a new FM-1's KICK 12-20 are made)
 kickown
+presetk
 autogain
 agsilent                 # (a kick struck over LEVEL's silent listening: nothing of what it hears)
 pastends                 # (a knob's end, and what a save has past it)

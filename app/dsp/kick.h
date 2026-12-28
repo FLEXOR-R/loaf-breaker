@@ -15,6 +15,7 @@ enum { KL_SUB, KL_PUNCH, KL_GRIT, KL_CLICK, KICK_LAYERS };
 enum { KFX_OFF, KFX_DRIVE, KFX_CRUNCH, KFX_FILTER, KFX_RING, KICK_FX };
 extern const char *const KICK_LAYER_NAME[KICK_LAYERS];
 extern const char *const KICK_FX_NAME[KICK_FX];
+extern const float KICK_EQ_F0[3];          /* (the PRE EQ's three bells, Hz) */
 
 typedef struct {
     float level;                         /* 0..1 */

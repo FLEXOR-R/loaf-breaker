@@ -67,7 +67,7 @@ static void trk_kick_go(uint32_t i, int now)   /* a pattern item coming: its own
 {
     uint32_t k = *trk_kick(i);
     trk_kick_due = 0u;
-    if (!k || k > KICK_MEMS || k - 1u == set.kslot % KICK_MEMS)
+    if (!k || k > KICK_MEMS || k - 1u == ks_now())
         return;
     if (now)
         kick_mem_go(k - 1u);
@@ -373,8 +373,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
             int_text((cr & 7) + 1, c + 5);
             if (cr >= 8)                 /* (BRK CHAIN's place: its BRK SEQ pattern) */
                 pl_name((uint32_t)kfxm.bchn[bch_run][cr & 7] - 1u, t);
-            text_cat(c, " ");
-            text_cat(c, t);
+            cat_two(c, " ", t);
             ch_drow = (int8_t)cr;
             ch_dt = cat;
             ch_dm = 1u;
@@ -608,7 +607,7 @@ static void chain_keep(int moved)
     if (v != ch_kept || (moved && v != (set2.chp & 15u))) {
         ch_kept = v;
         set2.chp = (uint8_t)((set2.chp & 0x80u) | v);
-        set_dirty = 1u;
+        dirty();
     }
     if (ch_song) {
         ch_song = 0u;
@@ -829,9 +828,9 @@ static void cn_turn(uint32_t p, uint32_t k, int32_t d)
         int32_t w = clamp((*c ? (int32_t)pl_pos(*c - 1u) + 1 : 0) + d, 0, (int32_t)PL_WHEEL);
         *c = (uint8_t)(w ? pl_ord((uint32_t)w - 1u) + 1u : 0u);
     } else
-        *c = (uint8_t)clamp((int32_t)*c + d, 0, (int32_t)NPAT_ALL);
+        u8_by(c, d, 0, (int32_t)NPAT_ALL);
     if (k > 1u)
-        set_dirty = 1u;
+        dirty();
     cn_say(k);
     if (k == 2u && !CHN_BRK && chain_count(ui.chn_c) != was) {   /* (15 Dec 2026: 4 or 8 patterns to play) */
         char t[16];
@@ -860,7 +859,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
     for (c = 0u; c < 8u; c++) {
         int32_t x = 1 + (int32_t)c * 30;
         chain_name(t, brk, c);
-        cv_text(x + (28 - text_w(&FONT_XS, t)) / 2, 2, &FONT_XS, t, (int32_t)c == run ? C_HI
+        cv_xs(x + (28 - w_xs(t)) / 2, 2, t, (int32_t)c == run ? C_HI
                 : brk || c == (ui.chn_c & 7u) || chain_ok(c) || !chain_count(c) ? C_GRAY : C_LINE);   /* (15 Dec 2026: a pattern chain
                                           * that can't play, not 4 or 8, dim; 24 Dec: never the one being written) */
         for (r = 0u; r < 8u; r++) {
@@ -871,7 +870,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
             if (v || now)
                 cv_rect(x, y, 28, ch, bg);
             else
-                cv_rect(x + 10, y + ch / 2, 8, 1, C_LINE);
+                cv_hl(x + 10, y + ch / 2, 8, C_LINE);
             if (c == (ui.chn_c & 7u) && r == ui.chn_r)
                 cv_frame(x - 1, y - 1, 30, ch + 2, C_WHITE);
             if (v) {
@@ -884,7 +883,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
                 }
                 for (n = 0u; t[n]; n++)
                     ;
-                while (n > 1u && text_w(&FONT_T, t) > 27)   /* (a preset's long name cut to the cell) */
+                while (n > 1u && w_t(t) > 27)   /* (a preset's long name cut to the cell) */
                     t[--n] = 0;
                 text_in(x, y, 28, ch, t, now || nxt ? C_BLACK : C_WHITE, 0, 0);
             }
@@ -898,8 +897,7 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
             t[1] = '/';
             t[2] = n < 4u ? '4' : '8';
             t[3] = 0;
-            cv_rect(x, 129, 28, 14, dr ? C_AMB : C_BLOCK);
-            text_in(x, 129, 28, 14, ok ? TS[v] : t, dr ? C_BLACK : v && ok ? C_WHITE : C_GRAY, 0, 0);
+            box_in(x, 129, 28, 14, ok ? TS[v] : t, dr ? C_AMB : C_BLOCK, dr ? C_BLACK : v && ok ? C_WHITE : C_GRAY, 0u);
         }
     }
 }
@@ -935,13 +933,11 @@ static void dp_value(uint32_t p, uint32_t k, char *t)
     else if (q == 0u && v)
         int_text((int32_t)DROP_BARS[v % 5u], t);
     else if (q == 4u && v) {             /* (NEXT says where it lands) */
-        text_cat(t, v == 1u ? HD_NEXT : "P");
-        int_text((int32_t)(v == 1u ? drop_lands() + 1u : v - 1u), t + text_n(t));
+        cat_num(t, v == 1u ? HD_NEXT : "P", (int32_t)(v == 1u ? drop_lands() + 1u : v - 1u), 0);
     } else if (q == 6u && v > 1u)
         text_cat(t, break_name(v - 2u));
     else if ((q == 7u || q == 9u) && v) {
-        int_text((int32_t)(q == 9u ? 2u * v : v), t);
-        text_cat(t, "%");
+        num_unit((int32_t)(q == 9u ? 2u * v : v), t, "%");
     } else
         text_cat(t, q == 1u ? DS_NAME[v % DS_N] : q == 2u ? DP_ROLL[v] : q == 3u ? DP_GAP[v % 6u] : q == 8u ? SWEEP_NAME[v & 3u]
                  : q == 10u ? GAPM_NAME[v] : q == 0u ? "NONE" : q == 4u ? "SAME" : q == 6u ? v ? "NEXT" : "SAME" : "OFF");
@@ -988,7 +984,7 @@ static int dp_presets(int32_t d)
 {
     char t[4];
     drop_go((drop_sel() + (d > 0 ? 1u : NDROPS - 1u)) % NDROPS);
-    set_dirty = 1u;
+    dirty();
     int_text((int32_t)drop_sel() + 1, t);
     app_say("DROP", t);
     return 1;
@@ -1007,8 +1003,7 @@ static void drop_picture(void)
     for (i = 0; i < NDROPS; i++) {
         s[0] = (char)('1' + i);
         s[1] = 0;
-        cv_rect(76 + (int32_t)i * 20, 2, 18, 15, i == drop_sel() ? C_HI : C_BLOCK);
-        text_in(76 + (int32_t)i * 20, 2, 18, 15, s, i == drop_sel() ? C_BLACK : C_GRAY, 0, 0);
+        box_in(76 + (int32_t)i * 20, 2, 18, 15, s, i == drop_sel() ? C_HI : C_BLOCK, i == drop_sel() ? C_BLACK : C_GRAY, 0u);
     }
     for (i = 0; i < 4u; i++) {
         y = 23 + (int32_t)i * 26;
@@ -1060,14 +1055,14 @@ static void env_draw(const brk_status_t *st, uint32_t now)
     uint32_t y0 = pg_top(), y1 = pg_end(), y;
     (void)st, (void)now;
     for (y = y0; y < y1; y += 60u) {     /* (the canvas holds 60 rows) */
-        cv_begin(240, y1 - y < 60u ? y1 - y : 60u, C_BLACK);
+        cv_new(y1 - y < 60u ? y1 - y : 60u);
         cv_oy = (int32_t)y0 - (int32_t)y;
         if (pg_row() == R_CN)
             chain_picture();
         else
             drop_picture();
         cv_oy = 0;
-        cv_blit(0, y);
+        cv_put(y);
     }
 }
 static void drop_clip(void);             /* (main.c) */

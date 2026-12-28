@@ -44,7 +44,7 @@ static void bmx_turn(int i, int32_t d)
 {
     char t[16];
     if (i == 3) {
-        bmx_b[3] = (uint8_t)clamp((int32_t)bmx_act() + (d > 0 ? 1 : -1), 0, 5);
+        bmx_b[3] = (uint8_t)by_one((int32_t)bmx_act(), d, 5);
         if (bmx_b[3])
             bmx_last = (uint8_t)bmx_b[3];
     } else if (i >= 0 && i < 3) {        /* (FLEXOR: "1,5x plus vite": 3 of 100 a detent, 2 before) */
@@ -59,13 +59,12 @@ static void bmx_turn(int i, int32_t d)
             set2.ptest[8] = (uint8_t)now;
             set2.ptest[9] = (uint8_t)(now >> 8);
         }
-        bmx_b[i] = (uint8_t)(1 + clamp(n, 0, 100));
+        bmx_b[i] = (uint8_t)(1 + c100(n));
     } else
         return;
     bmx_value(i, t);
     app_say(i == 3 ? "BRK MIX WHEN" : mx_name(M_BX, (uint32_t)i), t);
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty_bf();
     changed_fx();
 }
 /* (5 Dec 2026, FLEXOR: crossbreed) MIX › CROSS: the kick's attack under a snare of the break (app.c xb_*): K1 AMOUNT
@@ -79,12 +78,10 @@ static void xb_value(uint32_t c, uint8_t i, char *t)
         if (!xb_amt())
             text_cat(t, "OFF");
         else {
-            int_text((int32_t)xb_amt() * 5, t);
-            text_cat(t, "%");
+            num_unit((int32_t)xb_amt() * 5, t, "%");
         }
     } else if (i == 1 || i == 2) {
-        int_text(XB_MS[i == 1 ? xb_len() : xb_ret()], t);
-        text_cat(t, " MS");
+        num_unit(XB_MS[i == 1 ? xb_len() : xb_ret()], t, " MS");
     } else
         text_cat(t, XB_ON_NAME[xb_on()]);
 }
@@ -93,11 +90,11 @@ static void xb_set(uint32_t c, uint8_t i, int32_t d)
     (void)c;
     xb_tag();
     if (i == 0)
-        set2.ptest[1] = (uint8_t)clamp((int32_t)xb_amt() + (d > 0 ? 1 : -1), 0, 20);
+        set2.ptest[1] = (uint8_t)by_one((int32_t)xb_amt(), d, 20);
     else if (i == 1 || i == 2)
-        set2.ptest[i + 1] = (uint8_t)clamp((int32_t)(i == 1 ? xb_len() : xb_ret()) + (d > 0 ? 1 : -1), 0, (int32_t)XB_N - 1);
+        set2.ptest[i + 1] = (uint8_t)by_one((int32_t)(i == 1 ? xb_len() : xb_ret()), d, (int32_t)XB_N - 1);
     else if (i == 3)
-        set2.ptest[4] = (uint8_t)clamp((int32_t)xb_on() + (d > 0 ? 1 : -1), 0, (int32_t)XB_ONS - 1);
+        set2.ptest[4] = (uint8_t)by_one((int32_t)xb_on(), d, (int32_t)XB_ONS - 1);
 }
 static void xb_turn(int i, int32_t d)
 {
@@ -108,8 +105,7 @@ static void xb_turn(int i, int32_t d)
         xb_set(0u, i, d);
     xb_value(0u, i, t);
     app_say(i == 0 ? "CROSS AMOUNT" : mx_name(M_CR, (uint32_t)i), t);
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty_bf();
 }
 static float xb_norm(int i)
 {
@@ -282,16 +278,15 @@ static void mb_knob_turn(int i, int32_t d)
     char t[16], n[24];
     i &= 3;
     if (ui.fx_page == MBP_GAIN && i == 3)
-        m->solo = (uint8_t)clamp((int32_t)m->solo + (d > 0 ? 1 : -1), 0, MB_BANDS);
+        u8_one(&m->solo, d, MB_BANDS);
     else {
         float *v = mb_knob_val(m, i);
-        *v = knob_f(*v, d, MB_STEP[ui.fx_page % NMBP][i], 0.0f, 1.0f);
+        f1_by(v, d, MB_STEP[ui.fx_page % NMBP][i]);
     }
     mb_value(i, t);
     n[0] = 0;
     if (ui.fx_page >= MBP_LOW && ui.fx_page <= MBP_HIGH) {   /* "LOW RATIO" */
-        text_cat(n, MB_BAND_NAME[ui.fx_page - MBP_LOW]);
-        text_cat(n, " ");
+        cat_two(n, MB_BAND_NAME[ui.fx_page - MBP_LOW], " ");
     } else if (ui.fx_page == MBP_GAIN && i < 3)
         text_cat(n, "GAIN ");
     text_cat(n, mb_knob_name(i));
@@ -453,7 +448,7 @@ static void x_knob_turn(int i, int32_t d)
     char t[16];
     if (ui.fx_page == XP_MORE && !k)
         return;
-    x->x[j] = knob_f(x->x[j], d, n ? 1.0f / (float)(n - 1u) : 0.02f, 0.0f, 1.0f);
+    f1_by(&x->x[j], d, n ? 1.0f / (float)(n - 1u) : 0.02f);
     x_value(i, t);
     app_say(x_name(i), t);
     ui.redraw |= RG_BLOCKS;
@@ -571,7 +566,7 @@ static void spd_turn(uint32_t p, uint32_t k, int32_t d)
     if (k == 1u)
         set.fx.dub_div = (uint8_t)clamp((int32_t)(set.fx.dub_div % BRK_DUB_DIVS) + d, 0, (int32_t)BRK_DUB_DIVS - 1);
     else
-        set2.space[i] = (uint8_t)(1 + clamp((int32_t)spc_at(i) + d * 2, 0, 100));
+        set2.space[i] = (uint8_t)(1 + by_pct((int32_t)spc_at(i), d));
     spd_value(p, k, t);
     app_say(spd_name(p, k), t);
     changed_fx();
@@ -607,24 +602,24 @@ static void spd_draw(const brk_status_t *st, uint32_t now)   /* what goes in, li
     (void)now;
     for (top = 0; top < 104; top += 52) {
         float h = (float)spc_at(SP_E) * 0.68f, r = (float)spc_at(SP_V) * 0.68f;
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         cv_oy = -top;
         cv_text(4, 0, &FONT_B, SP_NAME[spc_room()], spc_lit() && !w ? C_HI : C_GRAY);
-        cv_text(236 - text_w(&FONT_XS, SP_TAKE[spc_at(SP_T)]), 1, &FONT_XS, SP_TAKE[spc_at(SP_T)], C_GRAY);
+        cv_right(236, 1, &FONT_XS, SP_TAKE[spc_at(SP_T)], C_GRAY);
         cv_rect(4, 18, 6, 68, in ? C_WHITE : C_DIM);
         for (i = 0; i < 222; i++) {
-            cv_rect(14 + i, 86 - (int32_t)r, 1, (int32_t)r, C_DIM);
+            cv_vl(14 + i, 86 - (int32_t)r, (int32_t)r, C_DIM);
             r *= 0.985f + 0.000135f * (float)spc_at(SP_S);
         }
         for (i = 4 + dt; i < 230; i += dt) {
             cv_rect(i, 86 - (int32_t)h, 6, (int32_t)h, w ? C_DIM : C_HI);
-            h *= brk_clampf(set.fx.dub_fb, 0.0f, 1.0f);
+            h *= brk_c01(set.fx.dub_fb);
         }
-        cv_rect(0, 86, 240, 1, C_LINE);
+        cv_hl(0, 86, 240, C_LINE);
         if (w || !spc_lit())
-            cv_text(4, 90, &FONT_XS, w ? w : SP_OFF, C_HI);
+            cv_xs(4, 90, w ? w : SP_OFF, C_HI);
         cv_oy = 0;
-        cv_blit(0, 88u + (uint32_t)top);
+        cv_put(88u + (uint32_t)top);
     }
 }
 static const page_t SP_DOOR = {.say = SP_SAY, .name = spd_name, .value = spd_value, .norm = spd_norm, .wait = spd_wait, .turn = spd_turn,
@@ -809,11 +804,11 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
                                           * FX puts it on; the kick's two have no such switch: SWITCHED OFF: TURN A KNOB) */
         sl->on = 1u;
     if (sl->type == FXT_DRIVE && i == 1)
-        fxx_of(slot)->x[0] = knob_f(fxx_of(slot)->x[0], d, 1.0f / 3.0f, 0.0f, 1.0f);
+        f1_by(&fxx_of(slot)->x[0], d, 1.0f / 3.0f);
     else if (sl->type == FXT_DRIVE && i == 2)
-        sl->p[1] = knob_f(sl->p[1], d, 0.02f, 0.0f, 1.0f);
+        f1_pct(&sl->p[1], d);
     else if (i == 3)
-        sl->mix = knob_f(sl->mix, d, 0.02f, 0.0f, 1.0f);
+        f1_pct(&sl->mix, d);
     else {
         if (sl->type == FXT_FILTER && i == 2)
             step = 0.5f;                 /* LP, BP, HP */
@@ -821,7 +816,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
             step = 1.0f / (float)(BRK_TREM_DIVS - 1u);
         else if (sl->type == FXT_DELAY && i == 0)
             step = 1.0f / (float)(BRK_DLY_DIVS - 1u);
-        sl->p[i] = knob_f(sl->p[i], d, step, 0.0f, 1.0f);
+        f1_by(&sl->p[i], d, step);
     }
     fx_value(slot, i, t);
     app_say(fx_param_name(slot, i), t);
@@ -830,7 +825,7 @@ static void fx_knob_turn(uint32_t slot, int i, int32_t d)
 }
 
 /* LOAF BREAKER: each effect's settings remembered (pats.mem): put as a slot leaves it, got back as one turns to it */
-static uint16_t fxm_q(float v) { return (uint16_t)(brk_clampf(v, 0.0f, 1.0f) * 65535.0f + 0.5f); }
+static uint16_t fxm_q(float v) { return (uint16_t)(brk_c01(v) * 65535.0f + 0.5f); }
 static float fxm_f(uint16_t q) { return (float)q * (1.0f / 65535.0f); }
 static void fx_mem_put(const brk_fxslot_t *sl, const brk_fxx_t *x)
 {
@@ -969,8 +964,7 @@ static void fx_reset(void)
             pats.mem.fx_ok &= (uint16_t)~(1u << t);
         app_say(fx_name(k), PL_UNDO);
     }
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 static void fx_switch(int on)            /* the effect in hand on, off (SEL + FX; the Studio's) */
 {
@@ -978,7 +972,7 @@ static void fx_switch(int on)            /* the effect in hand on, off (SEL + FX
     if (!fx_ty(k) || on == fx_on(k))
         return;
     fx_sl(k)->on = on != 0;
-    app_say(fx_name(k), on ? "ON" : "OFF");
+    app_say(fx_name(k), on_off(on));
     fx_wake(k);
 }
 
@@ -997,8 +991,7 @@ static void fx_move(int32_t d)
     ui.fx_focus = (uint8_t)b;
     int_text((int32_t)(b - base) + 1, n);
     app_say("MOVED TO", n);
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed();
+    changed_bf();
 }
 static int delay_slot(void)              /* the chain's DELAY in use (the first one on), -1 none */
 {
@@ -1016,7 +1009,7 @@ static mb_eff_t mb_eff(uint32_t slot, uint32_t b)
 {
     const brk_fxslot_t *sl = fx_sl(slot);
     const brk_mbc_t *m = mbc_at(slot);
-    float amt = brk_clampf(sl->p[b % MB_BANDS], 0.0f, 1.0f);
+    float amt = brk_c01(sl->p[b % MB_BANDS]);
     mb_eff_t e;
     e.thr = brk_mb_thr_db(m->thr[b]) * amt;
     e.ratio = 1.0f + (brk_mb_ratio(m->ratio[b]) - 1.0f) * amt;
@@ -1032,20 +1025,20 @@ static void fx_chips(const char *const *nm, uint32_t n, uint32_t sel, int32_t w,
     for (b = 0; b < n; b++) {
         int32_t cx = 2 + (int32_t)b * (w + 2), on = b == sel;
         cv_rect(cx, 0, w, 11, on ? C_HI : C_BLOCK);
-        cv_text(cx + (w - text_w(&FONT_T, nm[b])) / 2, 0, &FONT_T, nm[b], on ? C_BLACK : C_GRAY);
+        cv_t(cx + (w - w_t(nm[b])) / 2, 0, nm[b], on ? C_BLACK : C_GRAY);
     }
     if (st)
-        cv_text(237 - text_w(&FONT_T, st), 0, &FONT_T, st, stc);
+        cv_right(237, 0, &FONT_T, st, stc);
 }
 
 static const char *const SLOT_NUM[4] = {"1", "2", "3", "4"};   /* (the FX page's chain, the tabs: main.c) */
 
 static void cv_frame(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)
 {
-    cv_rect(x, y, w, 1, c);
-    cv_rect(x, y + h - 1, w, 1, c);
-    cv_rect(x, y, 1, h, c);
-    cv_rect(x + w - 1, y, 1, h, c);
+    cv_hl(x, y, w, c);
+    cv_hl(x, y + h - 1, w, c);
+    cv_vl(x, y, h, c);
+    cv_vl(x + w - 1, y, h, c);
 }
 
 /* the FX page with an MB COMP focused (PRD A-49a; the simpler view since 9 Dec 2026, FLEXOR: "ok pour la vue plus simple
@@ -1080,31 +1073,31 @@ static void draw_mbcomp(uint32_t now)
     }
 
     /* ---- above: the parts, the bands across the spectrum */
-    cv_begin(240, 52, C_BLACK);
+    cv_new(52);
     fx_chips(MBP_TAB, NMBP, ui.fx_page, 30, !sl->on ? "BYPASS" : solo ? "SOLO" : "ON",
              !sl->on ? C_DIM : solo ? MB_COL[solo - 1u] : C_HI);
     for (b = 0; b < MB_BANDS; b++) {     /* 1 px a dB under 0 dB (row 17), to row 39 */
         int32_t y = 17 + (int32_t)(brk_clampf(grdb[b], 0.0f, 22.0f) + 0.5f);
         int dim = !sl->on || (solo && solo != b + 1u);
         cv_rect(xs[b], y, xs[b + 1] - xs[b], 40 - y, dim ? C_BLOCK : (int32_t)b == focus || focus < 0 ? MB_DIM[b] : MB_TINT_HI[b]);
-        cv_rect(xs[b], y, xs[b + 1] - xs[b], 1, dim ? C_GRAY : MB_COL[b]);
+        cv_hl(xs[b], y, xs[b + 1] - xs[b], dim ? C_GRAY : MB_COL[b]);
     }
     for (x = 0; x < 240; x += 4)         /* 0 dB */
-        cv_rect(x, 17, 2, 1, C_DIM);
+        cv_hl(x, 17, 2, C_DIM);
     for (b = 1; b < 3u; b++) {           /* the splits, their frequencies under them (lit on X-OVER) */
         int32_t w;
         uint16_t c = ui.fx_page == MBP_XOVER ? C_WHITE : C_GRAY;
-        cv_rect(xs[b], 13, 1, 27, c);
+        cv_vl(xs[b], 13, 27, c);
         hz_text(b == 2u ? fhi : flo, t);
-        w = text_w(&FONT_T, t);
+        w = w_t(t);
         x = xs[b] - w / 2;
         x = x < 1 ? 1 : x + w > 239 ? 239 - w : x;
-        cv_text(x, 40, &FONT_T, t, c);
+        cv_t(x, 40, t, c);
     }
-    cv_blit(0, 88);
+    cv_put(88);
 
     /* ---- below: each band */
-    cv_begin(240, 52, C_BLACK);
+    cv_new(52);
     for (b = 0; b < MB_BANDS; b++) {
         int32_t x0 = (int32_t)b * 80, by = 14;
         int dim = !sl->on || (solo && solo != b + 1u);
@@ -1112,10 +1105,10 @@ static void draw_mbcomp(uint32_t now)
         float in_db = lvl[b] > 0.0039f ? 6.0206f * brk_log2f(lvl[b]) : -48.0f;   /* (-48 dB and under: the floor) */
         if ((int32_t)b == focus)
             cv_frame(x0 + 1, 0, 78, 52, C_WHITE);
-        cv_text(x0 + 4, 1, &FONT_T, MB_BAND_NAME[b], col);
+        cv_t(x0 + 4, 1, MB_BAND_NAME[b], col);
         if (grdb[b] >= 0.1f) {           /* its reduction now */
             signed_tenths(-grdb[b], "DB", t);
-            cv_text(x0 + 76 - text_w(&FONT_T, t), 1, &FONT_T, t, C_WHITE);
+            cv_right(x0 + 76, 1, &FONT_T, t, C_WHITE);
         }
         {                                /* its level in (up from the floor), the threshold marked */
             int32_t h = (int32_t)((in_db + 48.0f) * (34.0f / 48.0f) + 0.5f), ty;
@@ -1124,7 +1117,7 @@ static void draw_mbcomp(uint32_t now)
                 cv_rect(x0 + 5, by + 34 - h, 12, h, dim ? C_DIM : MB_DIM[b]);
             ty = by + 33 - (int32_t)((e[b].thr + 48.0f) * (33.0f / 48.0f) + 0.5f);
             if (e[b].ratio > 1.001f)
-                cv_rect(x0 + 3, ty, 16, 1, C_WHITE);
+                cv_hl(x0 + 3, ty, 16, C_WHITE);
         }
         {                                /* its reduction (down from the top, 0 .. 24 dB), the peak held */
             int32_t h = (int32_t)(brk_clampf(grdb[b], 0.0f, 24.0f) * (34.0f / 24.0f) + 0.5f);
@@ -1133,23 +1126,23 @@ static void draw_mbcomp(uint32_t now)
             if (h > 0)
                 cv_rect(x0 + 20, by, 12, h, C_HI);
             if (hh > 1)
-                cv_rect(x0 + 20, by + hh - 1, 12, 1, C_WHITE);
+                cv_hl(x0 + 20, by + hh - 1, 12, C_WHITE);
         }
         ratio_text(e[b].ratio, t);       /* its ratio, threshold and gain as they act */
-        cv_text(x0 + 38, by - 1, &FONT_T, t, e[b].ratio > 1.001f ? col : C_DIM);
+        cv_t(x0 + 38, by - 1, t, e[b].ratio > 1.001f ? col : C_DIM);
         if (e[b].ratio > 1.001f) {
             int_text((int32_t)(e[b].thr - 0.5f), t);
-            cv_text(x0 + 38, by + 11, &FONT_T, t, C_GRAY);
+            cv_t(x0 + 38, by + 11, t, C_GRAY);
         }
         {
             float gdb = brk_mb_db24(m->gain[b]);
             if (gdb > 0.05f || gdb < -0.05f) {
                 signed_tenths(gdb, "", t);
-                cv_text(x0 + 38, by + 23, &FONT_T, t, C_GRAY);
+                cv_t(x0 + 38, by + 23, t, C_GRAY);
             }
         }
     }
-    cv_blit(0, 140);
+    cv_put(140);
 }
 
 #define FX_NOPIC (MFX_OFF | MFX_HID)     /* (an effect off the wheel, a save's: no curve of its own, the mix as it leaves, scrolling) */
@@ -1286,29 +1279,29 @@ static void draw_xview(uint32_t now)
     brk_fx_meter(k, &m);
     for (i = 0; i < 4u; i++)             /* the settings as the modulator leaves them (as set while it is off) */
         p[i] = sl->on ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
-    cv_begin(240, 52, C_BLACK);
+    cv_new(52);
     fx_chips(XP_NAME, NXP, ui.fx_page, 40, sl->on ? "ON" : "BYPASS", sl->on ? C_HI : C_DIM);
     {
     int32_t mid = 32, amp = 19;          /* (KICK FX 0.9.2-0.9.28 lower, its section's parts under it; 0.9.29: FX1, FX2
                                           * sections of their own, the slot's parts in the row above, as the chain's) */
     for (x = 0; x < 240; x += 4)         /* the middle (the tones), 0 dB (the responses) */
-        cv_rect(x, mid, 2, 1, C_LINE);
+        cv_hl(x, mid, 2, C_LINE);
     if (t == FXT_EMPTY)
-        cv_text(6, mid - 6, &FONT_T, "OFF: PRESETS PUTS AN EFFECT HERE", C_GRAY);
+        cv_t(6, mid - 6, "OFF: PRESETS PUTS AN EFFECT HERE", C_GRAY);
     for (x = 0; t != FXT_EMPTY && x < 240; x++) {
         float in, base, v = x_plot(t, x, p, xx, now, &in, &base);
         y = mid - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * (float)amp);
         yb = mid - (int32_t)(base * (float)amp);
-        cv_rect(x, y < yb ? y : yb, 1, y < yb ? yb - y : y - yb, sl->on ? MB_DIM[1] : C_BLOCK);
+        cv_vl(x, y < yb ? y : yb, y < yb ? yb - y : y - yb, sl->on ? MB_DIM[1] : C_BLOCK);
         if (in > -1.5f)
-            cv_rect(x, mid - (int32_t)(brk_clampf(in, -1.0f, 1.0f) * (float)amp), 1, 1, C_GRAY);
+            cv_hl(x, mid - (int32_t)(brk_clampf(in, -1.0f, 1.0f) * (float)amp), 1, C_GRAY);
         if (x)
             cv_line(x - 1, py, x, y, col);
         py = y;
     }
     }
-    cv_blit(0, 88);
-    cv_begin(240, 52, C_BLACK);
+    cv_put(88);
+    cv_new(52);
     for (i = 0; !FX_KICK() && i < 4u; i++) {   /* the chain: each slot's effect, this one lit (KICK FX: its two in the
                                           * parts' row above, 0.9.2) */
         uint32_t j = FX_KICK() ? BRK_FX_SLOTS + i : i;
@@ -1317,17 +1310,15 @@ static void draw_xview(uint32_t now)
             break;
         o = fx_sl(j);
         nm[0] = 0;
-        text_cat(nm, SLOT_NUM[i]);
-        text_cat(nm, " ");
+        cat_two(nm, SLOT_NUM[i], " ");
         text_cat(nm, o->type ? fx_name(j) : "-");
-        cv_rect(2 + (int32_t)i * 60, 0, 56, 12, j == k ? C_HI : C_BLOCK);
-        text_in(2 + (int32_t)i * 60, 0, 56, 12, nm, j == k ? C_BLACK : o->on ? C_GRAY : C_DIM, 0, 1);
+        box_in(2 + (int32_t)i * 60, 0, 56, 12, nm, j == k ? C_HI : C_BLOCK, j == k ? C_BLACK : o->on ? C_GRAY : C_DIM, 4u);
     }
 #if !MFX_NOMOD
     cv_rect(0, 14, 176, 38, C_BLOCK);    /* the modulator: its cycle, where it is, what it moves */
     shape = brk_idx(xx[FXX_SHAPE], BRK_MOD_SHAPES);
     if (t == FXT_EMPTY || (depth > -0.01f && depth < 0.01f))
-        cv_text(6, 26, &FONT_T, FX_KICK() ? "MOD OFF  (FX AGAIN: MOD)" : "MOD OFF  (ALGORITHM: MOD)", C_DIM);
+        cv_t(6, 26, FX_KICK() ? "MOD OFF  (FX AGAIN: MOD)" : "MOD OFF  (ALGORITHM: MOD)", C_DIM);
     else {
         for (x = 0; shape < MOD_SH && x < 176; x++) {
             y = 33 - (int32_t)(brk_mod_wave(shape, (float)x * (1.0f / 176.0f)) * 14.0f);
@@ -1337,12 +1328,11 @@ static void draw_xview(uint32_t now)
         }
         x = shape < MOD_SH ? (int32_t)(m.ph * 176.0f) : 88;
         y = 33 - (int32_t)((shape == MOD_ENV ? 2.0f * m.mod - 1.0f : m.mod) * 14.0f);
-        cv_rect(x, 14, 1, 38, C_GRAY);
+        cv_vl(x, 14, 38, C_GRAY);
         cv_rect(x - 2, y - 2, 5, 5, C_WHITE);
         nm[0] = 0;
-        text_cat(nm, "> ");
-        text_cat(nm, base_param_name(k, (int)brk_idx(xx[FXX_TARGET], 4u)));
-        cv_text(4, 14, &FONT_T, nm, MB_COL[1]);
+        cat_two(nm, "> ", base_param_name(k, (int)brk_idx(xx[FXX_TARGET], 4u)));
+        cv_t(4, 14, nm, MB_COL[1]);
     }
 #else
     (void)shape, (void)depth;
@@ -1353,15 +1343,15 @@ static void draw_xview(uint32_t now)
         h = h > 26 ? 26 : h;             /* (over 0 dB: full) */
         cv_rect(186 + (int32_t)i * 28, 14, 12, 26, C_BLOCK);
         cv_rect(186 + (int32_t)i * 28, 40 - h, 12, h, i ? col : C_GRAY);
-        cv_text(184 + (int32_t)i * 26, 40, &FONT_T, i ? "OUT" : "IN", C_GRAY);
+        cv_t(184 + (int32_t)i * 26, 40, i ? "OUT" : "IN", C_GRAY);
     }
-    cv_blit(0, 140);
+    cv_put(140);
 }
 
 static int32_t meter_px(float lv, int32_t h)   /* a level's height on an h-pixel meter: -48..0 dBFS */
 {
     float db = lv > 0.0039f ? 6.0206f * brk_log2f(lv) : -48.0f;
-    return (int32_t)(brk_clampf((db + 48.0f) * (1.0f / 48.0f), 0.0f, 1.0f) * (float)h + 0.5f);
+    return (int32_t)(brk_c01((db + 48.0f) * (1.0f / 48.0f)) * (float)h + 0.5f);
 }
 /* FX's first four tabs: the chain's four slots under the names of what is in them, a door of four (SPEC 2.5) */
 static const char *fxd_name(uint32_t p, uint32_t k)
@@ -1445,7 +1435,7 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
         p[i] = lit ? m.p[i] : i < 3u ? sl->p[i] : sl->mix;
     w = !t ? FX_NONE : w ? w : "";
     for (top = 0; top < 104; top += 52) {
-        cv_begin(240, 52, C_BLACK);
+        cv_new(52);
         if (FX_NOPIC >> t & 1u)
             cdj_picture(st, scope_w, top, 88);
         cv_oy = -top;
@@ -1456,7 +1446,7 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
                 cv_rect(x, 16, 68, 70, C_BLOCK);
                 cv_rect(x, 86 - h, 68, h, on ? MB_DIM[i] : C_DIM);
                 cv_rect(x, 86 - h, 68, r < h ? r : h, MB_COL[i]);
-                cv_text(x + 2, 0, &FONT_XS, MB_BAND_NAME[i], C_GRAY);
+                cv_xs(x + 2, 0, MB_BAND_NAME[i], C_GRAY);
             }
         else if (t != FXT_EMPTY && !(FX_NOPIC >> t & 1u)) {
             if (t == FXT_EQ)             /* (the scope's lows, mids, highs: under 200 Hz, over 2.5 kHz) */
@@ -1472,9 +1462,9 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
                 float in, base, v = x_plot(t, x, p, xx, now, &in, &base);
                 y = 44 - (int32_t)(brk_clampf(v, -1.0f, 1.0f) * 41.0f);
                 yb = 44 - (int32_t)(base * 41.0f);
-                cv_rect(x, y < yb ? y : yb, 1, y < yb ? yb - y : y - yb, on ? MB_DIM[1] : C_BLOCK);
+                cv_vl(x, y < yb ? y : yb, y < yb ? yb - y : y - yb, on ? MB_DIM[1] : C_BLOCK);
                 if (in > -1.5f)
-                    cv_rect(x, 44 - (int32_t)(brk_clampf(in, -1.0f, 1.0f) * 41.0f), 1, 1, C_GRAY);
+                    cv_hl(x, 44 - (int32_t)(brk_clampf(in, -1.0f, 1.0f) * 41.0f), 1, C_GRAY);
                 if (x)
                     cv_line(x - 1, py, x, y, col);
                 py = y;
@@ -1485,9 +1475,9 @@ static void fxd_draw(const brk_status_t *st, uint32_t now)
             cv_rect(226 + (int32_t)i * 7, 2, 5, 84, C_BLOCK);
             cv_rect(226 + (int32_t)i * 7, 86 - h, 5, h, i ? col : C_GRAY);
         }
-        cv_text(4, t ? 90 : 44, &FONT_XS, w, on ? C_GRAY : C_HI);
+        cv_xs(4, t ? 90 : 44, w, on ? C_GRAY : C_HI);
         cv_oy = 0;
-        cv_blit(0, 88u + (uint32_t)top);
+        cv_put(88u + (uint32_t)top);
     }
 }
 static const page_t FX_DOOR = {.name = fxd_name, .value = fxd_value, .norm = fxd_norm, .wait = fxd_wait, .turn = fxd_turn, .presets = fxd_presets,

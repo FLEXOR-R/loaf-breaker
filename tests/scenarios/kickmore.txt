@@ -192,29 +192,35 @@ pg PRESET 0
 turn PRESET 1
 wait 100
 expect kslot 1
-turn K1 9
+turn K1 2
 wait 100
-expect_text 909 DRIVE
-use PUNCH
-turn K1 -7
-wait 100
-expect_text TECHNO
+expect mkpre 2
+expect_msg 909 DRIVE
 use PUNCH
 turn K1 1
 wait 100
-expect_text EARLY HC
-use PUNCH
-turn K1 7
-wait 100
-expect_text GABBER
+expect mkpre 3
+expect_msg TECHNO
 use PUNCH
 turn K1 1
 wait 100
-expect_text MILLENNIUM
-use -
+expect mkpre 4
+expect_msg EARLY HC
+use PUNCH
+turn K1 5
+wait 100
+expect mkpre 9
+expect_msg GABBER
+use PUNCH
 turn K1 1
 wait 100
-expect_text DOOMCORE
+expect mkpre 10
+expect_msg MILLENNIUM
+use PUNCH
+turn K1 1
+wait 100
+expect mkpre 11
+expect_msg DOOMCORE
 use -
 pg BODY 0
 wait 60

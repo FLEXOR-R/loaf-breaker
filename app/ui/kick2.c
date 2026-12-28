@@ -43,7 +43,7 @@ static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE", "TORN"},
 #else
 static const char *const K2_LCHN[2][KLC_N] = {{"ROUND", "PULSE"}, {"THE LOWS PUSH IT", "BREATHES WITH THE SUB"}};
 #endif
-static uint32_t k2_lch(void) { uint32_t c = k2_at(set.kslot)->lch; return c < KLC_N ? c : 0u; }
+static uint32_t k2_lch(void) { uint32_t c = k2_now()->lch; return c < KLC_N ? c : 0u; }
 #endif
 /* a mode's knobs as it is first picked: COLOUR; DEPTH HEIGHT TIME own; LEVEL PITCH LENGTH own */
 static const uint8_t K2_ST[3][K2_MODES][4] = {
@@ -53,7 +53,7 @@ static const uint8_t K2_ST[3][K2_MODES][4] = {
     {{0u, 0u, 0u, 0u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}, {70u, 50u, 50u, 50u}}};
 static const char *const K2_POWN[KPM_N] = {"", "HANG", "FALL", "BODY", "FLOORS", "GRAIN", "BODY"};   /* (PUNCH's K4) */
 
-static kick_src_t *k2_cur(void) { return k2_at(set.kslot); }
+static kick_src_t *k2_cur(void) { return k2_now(); }
 static uint8_t *k2_modep(kick_src_t *s, uint32_t w) { return w == 0u ? &s->sub : w == 1u ? &s->punch : &s->hit; }
 static uint32_t k2_mode(uint32_t w)      /* (the kick playing's mode of source w: 0 SUB, 1 PUNCH, 2 HIT) */
 {
@@ -114,7 +114,7 @@ static uint8_t *k2_byte(uint32_t id)     /* (a 0..100 setting's byte; the modes,
 /* the two that go both ways from an OFF in their middle, -100 .. 100, 2 a detent, a moment there. EVOLVE (LAST's K3; dsp/kick.c la_out_of): right
  * LAST comes in along the tail, left it is the hit's alone. MOVE (TAIL's END K4; mv_make): right the dirt leaves and comes back before the
  * next beat, from KICK_MOVE_LOW on the lows too; left the growl opens into separate knocks */
-static uint8_t *k2_two(uint32_t id) { kick_src_t *s = k2_at(set.kslot); return id == K2_EVO ? &s->evo : LB_KMV && id == K2_MOVE ? &s->mov : 0; }
+static uint8_t *k2_two(uint32_t id) { kick_src_t *s = k2_now(); return id == K2_EVO ? &s->evo : LB_KMV && id == K2_MOVE ? &s->mov : 0; }
 static int32_t k2_way(uint32_t id) { int32_t v = (int8_t)*k2_two(id); return v < -100 || v > 100 ? 0 : v; }   /* (past them: another firmware's) */
 static const char *k2_way_say(uint32_t id)
 {
@@ -204,14 +204,13 @@ static void k2_value(uint32_t id, char *t)
         int32_t n = k2_way(id);
         text_cat(t, !n ? "OFF" : !LB_KMV || id == K2_EVO ? (n > 0 ? "TAIL " : "HIT ") : n > 0 ? "SWELL " : "KNOCKS ");
         if (n)
-            int_text(n < 0 ? -n : n, t + text_n(t));
+            num_cat(n < 0 ? -n : n, t);
         return;
     }
 #endif
     if (id == K2_END) {                  /* (left of OFF, AIR: the tail over before the next kick, by a share of the gap) */
         if (s->air) {
-            int_text((int32_t)s->air, t);
-            text_cat(t, "%");
+            num_unit((int32_t)s->air, t, "%");
         } else if (klab.cur.end)
             ms_text(kick_lab_ms(KLM_END, klab.cur.end), t);
         else
@@ -264,10 +263,7 @@ static void k2_value(uint32_t id, char *t)
     }
     if (id == K2_H1) {                   /* (the HIT's, kick.c hit_make: PITCH 18 semitones down .. up, LENGTH; DUCK a %) */
         int32_t s = (int32_t)(v * 36u + 50u) / 100 - 18;
-        if (s > 0)
-            text_cat(t, "+");
-        int_text(s, t + (s > 0));
-        text_cat(t, " ST");
+        num_sgn(s, t, " ST");
         return;
     }
     if (id == K2_H2) {
@@ -275,8 +271,7 @@ static void k2_value(uint32_t id, char *t)
         return;
     }
     int_text((int32_t)v, u);
-    text_cat(t, u);
-    text_cat(t, "%");
+    cat_two(t, u, "%");
 }
 static float k2_norm(uint32_t id)
 {
@@ -344,7 +339,7 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
     kick_src_t *s = k2_cur();
     (void)i;
     if (id == K2_COL && k2_grid()) {     /* (its six, a detent each) */
-        *b = K2_MOTC[clamp((int32_t)kick_motor_rate(*b) + (d > 0 ? 1 : -1), 0, 5)];
+        *b = K2_MOTC[by_one((int32_t)kick_motor_rate(*b), d, 5)];
         return;
     }
 #if LB_KM3
@@ -377,7 +372,7 @@ static void k2_turn_in(uint32_t id, uint8_t i, int32_t d)   /* (a 0..100 setting
     if (id == K2_ROLL && !sk_quiet)      /* (23 Dec 2026: its own knob turned: the RSB key's word over, the kick's back) */
         dx.rs = RS_OWN;
     if (b)
-        *b = (uint8_t)clamp((int32_t)*b + d * 2, 0, 100);
+        u8_pct(b, d);
     if (id >= K2_SC0 && id <= K2_SC2)    /* (the three back at 0: no jump to SCREAM as it was) */
         s->fix |= KICK_FIX_SCREAM;
 }
@@ -403,14 +398,14 @@ static void k2_turn(uint32_t id, int32_t d)
             app_say(id == K2_DARK ? "TONE" : K2_NAME[id], id == K2_DICE && !mk_dices() ? "THE KICK AS IT WAS" : t);
     } else if (id >= K2_MSUB && id <= K2_MHIT) {
         uint32_t w = id - K2_MSUB, m = k2_mode(w);
-        int32_t n = clamp((int32_t)m + (d > 0 ? 1 : -1), 0, (int32_t)K2_MN[w] - 1);
+        int32_t n = by_one((int32_t)m, d, (int32_t)K2_MN[w] - 1);
         k2_foc = (uint8_t)(1u + w);
         if ((uint32_t)n != m)
             k2_mode_set(w, (uint32_t)n);
         app_say(K2_MODE[w][n], K2_SAY[w][n]);
 #if LB_KM3
     } else if (id == K2_LCH) {
-        int32_t n = clamp((int32_t)k2_lch() + (d > 0 ? 1 : -1), 0, KLC_N - 1);
+        int32_t n = by_one((int32_t)k2_lch(), d, KLC_N - 1);
         k2_cur()->lch = (uint8_t)n;
         app_say(K2_LCHN[0][n], K2_LCHN[1][n]);
 #endif
@@ -436,9 +431,8 @@ static void k2_turn(uint32_t id, int32_t d)
         if (!sk_quiet)
             app_say(k2_name(id), t);
     }
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
-    changed_kick();
+    dirty();
+    changed_kick_bf();
 }
 static const char *k2_words(void)        /* (the picture's few words where a mode is on or picked; 0: the page's) */
 {

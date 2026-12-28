@@ -13,7 +13,7 @@ static void sfx_toggle(uint32_t e)       /* SCREEN's white keys 1-8: that effect
     uint8_t b = (uint8_t)(1u << (e - 1u));
     set.sfx_on ^= b;
     changed();
-    app_say(SFX_NAME[e], set.sfx_on & b ? "ON" : "OFF");
+    app_say(SFX_NAME[e], on_off(set.sfx_on & b));
     ui.redraw = RG_ALL;
 }
 #ifdef PLAT_HOST
@@ -25,7 +25,7 @@ static uint32_t lt_lb, lt_lk, lt_mb, lt_mk, lt_db, lt_dk;   /* (the lights as ma
 static void cpu2_turn(int32_t d)
 {
     set2.cpu1 = d > 0 ? 0u : 1u;
-    set_dirty = 1u;
+    dirty();
 #if CPU2_ON
     if (set2.cpu1 && plat_cpu2_on())
         (void)plat_cpu2_set(0);          /* (off now: the main loop, no job outstanding) */
@@ -140,19 +140,13 @@ static void glk_put(uint32_t i, uint32_t v)
     }
 }
 static const char *gl_name(uint32_t p, uint32_t k) { return GLK_NAME[p * 4u + k]; }
-static void num_cat(int32_t v, char *t)  /* (text_cat's, of a number) */
-{
-    while (*t)
-        t++;
-    int_text(v, t);
-}
 static void gl_value(uint32_t p, uint32_t k, char *t)
 {
     uint32_t i = p * 4u + k, v = i == GLK_BPM ? 0u : glk_get(i);
     const char *s = i == GLK_IN ? CLK_IN_NAME[v] : i == GLK_NOTES ? !v ? "OFF" : v == 1u ? "ALL" : v == 2u ? "DRUMS" : v > 18u ? "DRUMS CH" : "CH " :
         i == GLK_LIGHTS ? !v ? "OFF" : v < 8u ? "GLOW " : v == 8u ? "PULSE" : "YOURS" : i == GLK_SPK ? SPK_NAME[v] :
         i == GLK_SKIN ? SKIN_NAME[v] : i == GLK_WAVES ? WS_NAME[v % WS_N] : i == GLK_ZOOM ? CDJ_ZNAME[v] :
-        i == GLK_FX ? v < SFX_N ? SFX_NAME[v] : "YOURS" : v ? "ON" : "OFF";
+        i == GLK_FX ? v < SFX_N ? SFX_NAME[v] : "YOURS" : on_off(v);
     t[0] = 0;
     if (i == GLK_BPM) {
         tenths_text(set.tempo_x10, t);   /* (a clock coming in: its own, app.c's ext) */
@@ -195,11 +189,10 @@ static void rec_layer_off(void);         /* (main.c: REC held or locked, no more
 static void gl_two(int32_t y, const char *what, const char *const *nm, uint32_t on)   /* ALGORITHM's own, under a picture: two words, the one in use lit */
 {
     uint32_t j;
-    cv_text(4, y + GL_TWH / 2 - 4, &FONT_XS, what, C_GRAY);
+    cv_xs(4, y + GL_TWH / 2 - 4, what, C_GRAY);
     for (j = 0; j < 2u; j++) {
         int32_t x = 121 + (int32_t)j * 59;
-        cv_rect(x, y, 57, GL_TWH, on == j ? C_HI : C_BLOCK);
-        text_in(x, y, 57, GL_TWH, nm[j], on == j ? C_BLACK : C_GRAY, 0, 0);
+        box_in(x, y, 57, GL_TWH, nm[j], on == j ? C_HI : C_BLOCK, on == j ? C_BLACK : C_GRAY, 0u);
     }
 }
 #if LB_MYK
@@ -275,40 +268,38 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
     char t[sizeof GL_VER + sizeof CH_VERSION + 40u];   /* (SETUP's line, the longest: ": 12 BREAKS, 12 OF YOURS", whatever the version is
                                           * called; 26 Dec 2026: 40 letters, a TEST's name and breaks of one's own: written past it, a crash) */
     for (s = 0; s < 3u; s++) {
-        cv_begin(240, s < 2u ? 60u : 28u, C_BLACK);
+        cv_new(s < 2u ? 60u : 28u);
         cv_oy = -(int32_t)s * 60;
         if (!p) {
             tenths_text(set.tempo_x10, t);
             x = cv_text2(6, 4, &FONT_B, t, ex ? C_AMB : tap_last && now - tap_last < 130u ? C_WHITE : C_HI);
-            cv_text(x + 4, 20, &FONT_T, "BPM", C_GRAY);
+            cv_t(x + 4, 20, "BPM", C_GRAY);
             for (j = 0; j < 4u && !LB_CUT_METRO; j++)
                 cv_rect(4 + (int32_t)j * 59, 42, 55, 12, gl_beat(st) == j ? j ? C_HI : C_WHITE : C_BLOCK);
             if (!LB_CUT_METRO && !ex)
-                cv_text(4, 62, &FONT_XS, GL_TAP, C_GRAY);
+                cv_xs(4, 62, GL_TAP, C_GRAY);
             for (j = 0; j < 3u; j++) {
                 static const char *const L[3] = {"CLOCK IN", "CLOCK OUT", "MIDI"};
                 y = GL_Y + (int32_t)j * 22;
-                cv_text(4, y, &FONT_XS, L[j], C_GRAY);
+                cv_xs(4, y, L[j], C_GRAY);
                 t[0] = 0;
                 if (!j && !ex)
                     text_cat(t, set.clk_in ? GL_NOCLK : "OFF");
                 else if (!j) {
-                    text_cat(t, ext.port == PORT_TRS ? "FROM TRS" : "FROM USB");
-                    text_cat(t, ext.run ? ", RUNNING" : ", STOPPED");
+                    cat_two(t, ext.port == PORT_TRS ? "FROM TRS" : "FROM USB", ext.run ? ", RUNNING" : ", STOPPED");
                     if (ext.run && st->playing) {   /* (issue #6: how far the loop is from the clock, in ms, + ahead: a few at most, steady) */
                         x = (int32_t)(brk_sync_err() * 15000.0f / (ext.bpm > 1.0f ? ext.bpm : 1.0f) + (brk_sync_err() < 0.0f ? -0.5f : 0.5f));
-                        text_cat(t, x < 0 ? " -" : " +");
-                        num_cat(clamp(x < 0 ? -x : x, 0, 999), t);   /* (a clock just taken up, far off: minutes) */
+                        cat_num(t, x < 0 ? " -" : " +", clamp(x < 0 ? -x : x, 0, 999), 0);   /* (a clock just taken up, far off: minutes) */
                         text_cat(t, " MS");
                     }
                 } else if (j == 1u)
                     text_cat(t, !set.clk_out ? "OFF" : st->playing ? "TO USB" : "TO USB, WHILE PLAYING");
-                cv_text(70, y, &FONT_XS, t, !j && ex ? C_AMB : j && set.clk_out && st->playing ? C_HI : C_WHITE);
+                cv_xs(70, y, t, !j && ex ? C_AMB : j && set.clk_out && st->playing ? C_HI : C_WHITE);
             }
             for (j = 0; j < 3u; j++) {   /* (what has just gone through each way: USB in, USB out, TRS in) */
                 static const char *const L[3] = {"USB IN", "USB OUT", "TRS IN"};
                 x = 70 + (int32_t)j * 56;
-                cv_text(x + 10, GL_Y + 44, &FONT_XS, L[j], C_GRAY);
+                cv_xs(x + 10, GL_Y + 44, L[j], C_GRAY);
                 cv_rect(x, GL_Y + 45, 7, 7, plat_midi_ago(j == 2u ? PORT_TRS : 0, j == 1u) < 300u ? C_HI : C_LINE);
             }
         } else if (p == 1u) {
@@ -326,29 +317,24 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
             t[0] = 0;
             text_cat(t, GL_VER);
             version_text(t + sizeof GL_VER - 1u);
-            text_cat(t, ": ");
-            num_cat((int32_t)n_bank, t);
-            text_cat(t, " BREAKS");
+            cat_num(t, ": ", (int32_t)n_bank, " BREAKS");
             if (n_user) {
-                text_cat(t, ", ");
-                num_cat((int32_t)n_user, t);
-                text_cat(t, " OF YOURS");
+                cat_num(t, ", ", (int32_t)n_user, " OF YOURS");
             }
 #if defined(LB_BIG) && LB_BIG
-            cv_text(4, 128, &FONT_XS, t, C_GRAY);
+            cv_xs(4, 128, t, C_GRAY);
 #else
 #if LB_MYK
-            cv_text(4, 105, &FONT_XS, t, C_GRAY);
+            cv_xs(4, 105, t, C_GRAY);
             gl_two(116, GL_RECM, RM_NAME, rec_bk());
             gl_two(131, GL_WHK, WHK_NAME, (uint32_t)my_all());
 #else
-            cv_text(4, 118, &FONT_XS, t, C_GRAY);
+            cv_xs(4, 118, t, C_GRAY);
             gl_two(131, GL_RECM, RM_NAME, rec_bk());
 #endif
 #endif
         } else {
-            cv_rect(2, 0, 236, 16, C_BLOCK);
-            text_in(2, 0, 236, 16, break_name(set.brk), C_WHITE, 0, 1);
+            box_in(2, 0, 236, 16, break_name(set.brk), C_BLOCK, C_WHITE, 4u);
             for (j = 0; j < 236u; j++) {
                 const uint8_t *w = wave_b[j * 240u / 236u];
                 wave_col(2 + (int32_t)j, 24, w[0] * 7 / 44, w[1], w[2], w[3], 255u, SS_WS[strip_style()], 0);
@@ -356,9 +342,8 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
             }
             if (glk_get(GLK_WAVES) >= WS_N) {
                 t[0] = 0;
-                text_cat(t, "THE STRIP: ");
-                text_cat(t, SS_NAME[strip_style()]);
-                cv_text(4, 79, &FONT_XS, t, C_GRAY);
+                cat_two(t, "THE STRIP: ", SS_NAME[strip_style()]);
+                cv_xs(4, 79, t, C_GRAY);
             }
             for (j = 0; j < SFX_N - 1u && !LB_CUT_SFX; j++) {
                 uint32_t on = set.sfx_on >> j & 1u;
@@ -368,14 +353,13 @@ static void gl_draw(const brk_status_t *st, uint32_t now)
                 t[1] = ' ';
                 t[2] = 0;
                 text_cat(t, SFX_NAME[j + 1u]);
-                cv_rect(x, y, 57, 16, on ? C_HI : C_BLOCK);
-                text_in(x, y, 57, 16, t, on ? C_BLACK : C_GRAY, 0, 0);
+                box_in(x, y, 57, 16, t, on ? C_HI : C_BLOCK, on ? C_BLACK : C_GRAY, 0u);
             }
             y = LB_CUT_SFX ? 98 : 131;
             gl_two(y, GL_ROLLV, RV_NAME, rv_mode() == RV_WAVE);   /* (what R8, R16, R32 held show) */
         }
         cv_oy = 0;
-        cv_blit(0, 44u + s * 60u);
+        cv_put(44u + s * 60u);
     }
 }
 static const page_t GL_DOOR = {.say = GL_SAY, .name = gl_name, .value = gl_value, .wait = gl_wait, .turn = gl_turn, .presets = gl_presets,
@@ -419,7 +403,7 @@ static void hset_turn(int i, int32_t d)
         return;
     }
     bt_gt = d < 0 && m == 2u ? plat_ms() : 0u;
-    set.bkeys.bk[BK_BHALF] = BT_B[clamp((int32_t)m + (d > 0 ? 1 : -1), 0, 3)];   /* (13 Dec 2026: DOUBLE last) */   /* (right HALF: a 115
+    set.bkeys.bk[BK_BHALF] = BT_B[by_one((int32_t)m, d, 3)];   /* (13 Dec 2026: DOUBLE last) */   /* (right HALF: a 115
                                           * break under a 230 kick at its own speed; then HALF FAST) */
     changed();
     app_say("BREAK TIME", BT_NAME[bt_mode()]);
@@ -456,7 +440,7 @@ static void split_value(int i, char *t)
         pct_text((float)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) * 0.01f, t);
         return;
     }
-    text_cat(t, i == SPT_ON ? split_on() ? "ON" : "OFF" : i == SPT_B ? break_name(split_b_of(set.brk)) :
+    text_cat(t, i == SPT_ON ? on_off(split_on()) : i == SPT_B ? break_name(split_b_of(set.brk)) :
                 i == SPT_DISPO ? SPD_NAME[spd_of(a)] : i == SPT_PITCH ? kfxm.spd[a] >> 4 & 1u ? "ITS OWN" : "LOCKED" :
                 i == SPT_CHANGE ? SPC_NAME[kfxm.spc < SPC_N ? kfxm.spc : 1u] : i == SPT_BARS ? SP_BARS_NAME[split_bars_of(set.brk)] :
                 split_bars_of(set.brk) >> (i - SPT_BAR_A) & 1u ? "BAR 2" : "BAR 1");
@@ -466,7 +450,7 @@ static void split_turn(int i, int32_t d)
     uint32_t a = set.brk, was = sp_get(a), v = was, b, own;
     char t[16];
     if (i == SPT_CHANGE)
-        kfxm.spc = (uint8_t)clamp((int32_t)(kfxm.spc < SPC_N ? kfxm.spc : 1u) + (d > 0 ? 1 : -1), 0, SPC_N - 1);
+        kfxm.spc = (uint8_t)by_one((int32_t)(kfxm.spc < SPC_N ? kfxm.spc : 1u), d, SPC_N - 1);
     else if (a >= WK_NB) {
         app_say("SPLIT", "NOT ON THIS BREAK");
         return;
@@ -476,7 +460,7 @@ static void split_turn(int i, int32_t d)
         if (spd_of(a) == SPD_GRID && !kfxm.spg[a])   /* (a GRID nobody wrote: the arrangement left for it, to go on from) */
             kfxm.spg[a] = b;
     } else if (i == SPT_LEVEL)
-        kfxm.spl[a] = (uint8_t)(1 + clamp((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d, 0, 100));
+        kfxm.spl[a] = (uint8_t)(1 + c100((int32_t)(kfxm.spl[a] ? kfxm.spl[a] - 1u : 100u) + 2 * d));
     else {                               /* (B as shown, the one after A until one is picked; every other break, round, never A itself:
                                           * OFF at A's own name gave the same B back, the breaks after A never reached by a turn right;
                                           * off, all this gets B ready) */
@@ -492,7 +476,7 @@ static void split_turn(int i, int32_t d)
         if (i == SPT_ON)
             v = d > 0 ? v | SP_ON : v & ~SP_ON;
         else if (i == SPT_PITCH)
-            kfxm.spd[a] = (uint8_t)(d > 0 ? kfxm.spd[a] | 16u : kfxm.spd[a] & ~16u);
+            u8_bit(&kfxm.spd[a], 16u, d);
         else if (i == SPT_BARS) {        /* (A1+B1, A1+B2, A2+B1, A2+B2, round: counted by B's bar first) */
             b = ((b >> 1 | (b & 1u) << 1) + (d > 0 ? 1u : 3u)) & 3u;
             b = b >> 1 | (b & 1u) << 1;
@@ -504,7 +488,7 @@ static void split_turn(int i, int32_t d)
             break_ask(a);
     }
     split_push();
-    set_dirty = 1u;
+    dirty();
     split_value(i, t);
     app_say(SPLIT_NAME[i], t);           /* (after break_ask's own) */
     ui.redraw |= RG_BLOCKS | RG_HEAD | RG_FOOT;
@@ -517,7 +501,7 @@ static void split_key(uint32_t i)        /* GRID: a white key, its 16th of the b
     kfxm.spg[a] ^= 1u << (ui.spbar * 16u + i);
     kfxm.spd[a] = (uint8_t)((kfxm.spd[a] & 0xF0u) | SPD_GRID);
     split_push();
-    set_dirty = 1u;
+    dirty();
     ui.redraw |= RG_BLOCKS;
 }
 static uint32_t split_keys_lit(const brk_status_t *st, int8_t *head)
@@ -568,12 +552,12 @@ static void st_draw(const brk_status_t *st, uint32_t now)
     const brk_break_t *bk = brk_get_break();
     char t[40] = "PRESETS: BAR 1 OF A, BAR 1 OF B", v[12] = "AT ";
     (void)now;
-    cv_begin(240, 60, C_BLACK);
-    cv_text(4, 0, &FONT_XS, break_name(set.brk), C_GRAY);
-    cv_text(124, 0, &FONT_XS, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
+    cv_new(60);
+    cv_xs(4, 0, break_name(set.brk), C_GRAY);
+    cv_xs(124, 0, break_name(split_b_of(set.brk)), on ? C_AMB : C_DIM);
     split_value(SPT_LEVEL, v + 3);       /* (B LEVEL, no knob's: a save's or the Studio's, right of the longest name) */
     if (set.brk < WK_NB && (kfxm.spl[set.brk] ? kfxm.spl[set.brk] : 101u) != 101u)
-        cv_text(236 - text_w(&FONT_T, v), 3, &FONT_T, v, C_GRAY);
+        cv_right(236, 3, &FONT_T, v, C_GRAY);
     for (r = 0; r < 2u; r++) {
         int32_t y = 14 + (int32_t)r * 24;
         if (g && ui.spbar == r)
@@ -594,8 +578,8 @@ static void st_draw(const brk_status_t *st, uint32_t now)
             }
         }
     }
-    cv_blit(0, 88);
-    cv_begin(240, 44, C_BLACK);
+    cv_put(88);
+    cv_new(44);
     if (g) {
         t[0] = 0;
         text_cat(t, "KEYS: A OR B. PRESETS: BAR 1");
@@ -604,10 +588,10 @@ static void st_draw(const brk_status_t *st, uint32_t now)
         t[13] = (char)('1' + (bars & 1u));
         t[25] = (char)('1' + (bars >> 1));
     }
-    cv_text(4, 6, &FONT_XS, t, C_GRAY);
+    cv_xs(4, 6, t, C_GRAY);
     if (!on)
-        cv_text(4, 22, &FONT_XS, ST_OFF, C_HI);
-    cv_blit(0, 148);
+        cv_xs(4, 22, ST_OFF, C_HI);
+    cv_put(148);
 }
 static const page_t ST_DOOR = {.say = ST_SAY, .name = st_name, .value = st_value, .wait = st_wait, .turn = st_turn, .presets = st_presets, .white = st_white,
     .lit = st_lit, .draw = st_draw};
@@ -799,8 +783,7 @@ static uint32_t pl_hits(uint32_t l)      /* (the steps on in what the lane plays
 }
 static int32_t pl_step_now(const brk_status_t *st, uint32_t l)   /* (the lane's step playing, -1 stopped) */
 {
-    static const uint8_t DIV[BRK_PL_RATES] = {1u, 2u, 4u, 1u, 1u, 1u, 2u, 2u};
-    uint32_t div = DIV[*pl_ratep(l) % BRK_PL_RATES], pos = bt_bpos(st->pat_pos);   /* (BREAK
+    uint32_t div = BRK_PL_DIV[*pl_ratep(l) % BRK_PL_RATES], pos = bt_bpos(st->pat_pos);   /* (BREAK
                                           * TIME HALF: the break's own 16ths, as the engine counts them, 2 Dec 2026) */
     if (!st->playing)
         return -1;
@@ -843,8 +826,7 @@ static void pl_changed(int knob)         /* (an edit: a step, a paste, a clear i
         set2.pl_off &= (uint8_t)~1u;
     pl_ld_at = 0xFFu;                    /* (a hand on it: what it is now is what REC + PRESETS comes back to) */
     poly_push();
-    set_dirty = 1u;
-    ui.redraw |= RG_BLOCKS | RG_FOOT;
+    dirty_bf();
 }
 static uint32_t pl_kept;                 /* (when it said KEPT AS, ms: the next detents leave it there a moment, the card has the value) */
 static int pl_keep(void)                 /* a touch on a ready one, on THE BREAK: it goes on as the first empty BP, this pattern's. 0: none is
@@ -891,7 +873,7 @@ static int pl_load_turn(int32_t d)
         plx_was = set2.plx[c];
         ld = 0u;
     }
-    ld = (uint8_t)clamp((int32_t)ld + (d > 0 ? 1 : -1), 0, (int32_t)(PL_WHEEL - PL_PATS));
+    u8_one(&ld, d, (int32_t)(PL_WHEEL - PL_PATS));
     set2.pl[c] = pl_was;
     set2.plx[c] = plx_was;
     pl_name(c, t);
@@ -933,8 +915,7 @@ static void poly_value(int i, char *t)
         return;
     }
     if (i == 0) {
-        int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t);
-        text_cat(t, "%");
+        num_unit((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t, "%");
     } else if (i == 1)
         text_cat(t, p->gaps & 1u ? "BREAK" : "HOLD");
     else if (i == 2)
@@ -992,7 +973,7 @@ static void poly_turn(int i, int32_t d)
             return;
         *pl_ratep(l) = (uint8_t)clamp((int32_t)(*pl_ratep(l) % BRK_PL_RATES) + sg, 0, BRK_PL_RATES - 1);
     } else if (i == 0)
-        p->vary = (uint8_t)clamp((int32_t)p->vary + sg, 0, 20);
+        u8_by(&p->vary, sg, 0, 20);
     else if (i == 1)
         p->gaps = (uint8_t)((p->gaps & ~1u) | (d > 0 ? 1u : 0u));
     else if (i == 2)                     /* (2 Dec 2026, FLEXOR: PICK, which slice of the role: FIRST FOLLOW CYCLE RANDOM) */
@@ -1005,15 +986,13 @@ static void poly_turn(int i, int32_t d)
         if (s && !pl_free && bch_run < 0 && bch_pend < 0)
             scene_in(2u, n);
         app_say(pl_free ? PL_STAYS : PL_FOLLOWS, pl_free ? PL_STAYS2 : PL_FOLLOWS2);
-        set_dirty = 1u;
-        ui.redraw |= RG_BLOCKS | RG_FOOT;
+        dirty_bf();
         return;
     }
     poly_value(i, t);
     nm[0] = 0;
     if (r < PL_MIX) {
-        text_cat(nm, PL_LANE[l]);
-        text_cat(nm, " ");
+        cat_two(nm, PL_LANE[l], " ");
     }
     text_cat(nm, pl_kname(i));
     if (pl_in() >= PL_PATS || plat_ms() - pl_kept >= 1300u)
@@ -1032,8 +1011,7 @@ static void pl_row_say(void)
     char t[12];
     t[0] = 0;
     if (r < PL_MIX) {
-        text_cat(t, "BAR ");
-        int_text(r % 4u + 1u, t + 4);
+        cat_num(t, "BAR ", r % 4u + 1u, 0);
     }
     app_say(r < PL_MIX ? PL_LANE[r / 4u] : "MIX", t);
 }
@@ -1149,7 +1127,7 @@ static void poly_preset_turn(int32_t d)  /* PRESETS: THE BREAK (on this page alo
         pl_next = PL_SAME;
         pl_set(n);
         pl_assign();
-        set_dirty = 1u;
+        dirty();
         app_say(n == PL_THEBREAK ? "BRK SEQ OFF" : pre ? "BRK SEQ PRESET" : n < PL_PATS && pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
@@ -1164,7 +1142,7 @@ static void pl_key(void)                 /* the BSQ key: BRK SEQ off, on again. 
     } else
         set2.pl_off ^= 1u;
     poly_push();
-    set_dirty = 1u;
+    dirty();
     pl_name(pl_in(), t);
     app_say(poly_off || pl_bare == 1u ? "BRK SEQ OFF" : pl_empty(poly_now, polyx_now) ? "BRK SEQ EMPTY" : "BRK SEQ", t);
     ui.redraw |= RG_FOOT | RG_BLOCKS;
@@ -1314,30 +1292,29 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         t[0] = 0;
         text_cat(t, "BAR ");
         int_text(pl_dbar + 1u, u);
-        text_cat(t, u);
-        text_cat(t, "/");
+        cat_two(t, u, "/");
         int_text((int32_t)nb, u);
         text_cat(t, u);
-        bx = 237 - text_w(&FONT_XS, t);
-        cv_text(bx, 63, &FONT_XS, t, nb > 1u ? C_WHITE : C_DIM);
+        bx = 237 - w_xs(t);
+        cv_xs(bx, 63, t, nb > 1u ? C_WHITE : C_DIM);
         pl_name(pl_in(), nm);
         nx[0] = 0;
         if (pl_next != PL_SAME)
             pl_name(pl_next, nx);
-        need = text_w(&FONT_XS, nm) + 6 + text_w(sf, st_) + 6;
+        need = w_xs(nm) + 6 + text_w(sf, st_) + 6;
         if (nx[0])
-            nxw = text_w(&FONT_XS, nx) + text_w(&FONT_XS, "NEXT") + 4;
-        if (pre && xx + text_w(&FONT_XS, "PRESET") + 4 + need + nxw > bx - 4)
+            nxw = w_xs(nx) + w_xs("NEXT") + 4;
+        if (pre && xx + w_xs("PRESET") + 4 + need + nxw > bx - 4)
             pre = 0;
         if (pre)
-            xx = cv_text(xx, 63, &FONT_XS, "PRESET", C_AMB) + 4;
-        xx = cv_text(xx, 63, &FONT_XS, nm, C_WHITE) + 6;
+            xx = cv_xs(xx, 63, "PRESET", C_AMB) + 4;
+        xx = cv_xs(xx, 63, nm, C_WHITE) + 6;
         xx = cv_text(xx, 63 + (sf == &FONT_T), sf, st_, poly_off || ow ? C_GRAY : C_HI) + 6;   /* (OFF BY THE BSQ KEY: its Q clear of the frame) */
-        if (nx[0] && xx + text_w(&FONT_XS, ">") + 4 + text_w(&FONT_XS, nx) <= bx - 4) {
-            xx = cv_text(xx, 63, &FONT_XS, xx + nxw > bx - 4 ? ">" : "NEXT", C_DIM) + 4;
-            cv_text(xx, 63, &FONT_XS, nx, C_AMB);
-        } else if (!nx[0] && poly_heard() && xx + text_w(&FONT_XS, PL_HOWOFF) <= bx - 4)   /* (26 Dec 2026: how to put it off) */
-            cv_text(xx, 63, &FONT_XS, PL_HOWOFF, C_GRAY);
+        if (nx[0] && xx + w_xs(">") + 4 + w_xs(nx) <= bx - 4) {
+            xx = cv_xs(xx, 63, xx + nxw > bx - 4 ? ">" : "NEXT", C_DIM) + 4;
+            cv_xs(xx, 63, nx, C_AMB);
+        } else if (!nx[0] && poly_heard() && xx + w_xs(PL_HOWOFF) <= bx - 4)   /* (26 Dec 2026: how to put it off) */
+            cv_xs(xx, 63, PL_HOWOFF, C_GRAY);
     }
     if (pl_v16()) {                      /* (6 Dec 2026, FLEXOR: SYSTEM › DISPLAY's BRK SEQ 16: one bar across the screen,
                                           * as before 5 Dec 2026; the row framed white, its letter filled) */
@@ -1349,8 +1326,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             if (sel) {
                 cv_rect(0, y - 1, 240, h + 1, C_WHITE);
                 cv_rect(1, y, 238, h - 1, C_LINE);
-                cv_rect(1, y, 15, h - 1, LC[l]);
-                text_in(1, y, 15, h - 1, LT[l], C_BLACK, 1, 0);
+                box_in(1, y, 15, h - 1, LT[l], LC[l], C_BLACK, 1u);
             } else
                 text_in(1, y, 15, h - 1, LT[l], own ? LC[l] : C_DIM, 1, 0);
             for (s = 0; s < 16u && s < pl_n(l); s++) {
@@ -1381,8 +1357,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
             int now = pl_step_now(st, l), sel = !on_mix && r / 4u == l;
             y = y0 + (int32_t)l * h;
             if (sel) {
-                cv_rect(1, y + 1, 15, h - 2, LC[l]);   /* (15 Dec 2026, FLEXOR: the H "collé au bas de la case": on its ink) */
-                text_in(1, y + 1, 15, h - 2, LT[l], C_BLACK, 1, 0);
+                box_in(1, y + 1, 15, h - 2, LT[l], LC[l], C_BLACK, 1u);   /* (15 Dec 2026, FLEXOR: the H "collé au bas de la case": on its ink) */
             } else
                 text_in(1, y + 1, 15, h - 2, LT[l], LC[l], 1, 0);
             for (hb = 0; hb < 2u; hb++) {
@@ -1408,13 +1383,13 @@ static void poly_strip(const brk_status_t *st, int32_t top)
                 cv_rect(HX[ab] - 1, y + h - 2, 104, 2, C_WHITE);
             }
         }
-        cv_rect(126, y0 - 2, 1, 5 * h + 2, C_LINE);   /* (the two halves apart) */
+        cv_vl(126, y0 - 2, 5 * h + 2, C_LINE);   /* (the two halves apart) */
         if (!on_mix) {                   /* (the bar edited framed, its 16 steps over the five rows) */
             int32_t fx = HX[ab] - 3, fy = y0 - 2, fw = 108, fh = 5 * h + 2;
-            cv_rect(fx, fy, fw, 1, C_WHITE);
-            cv_rect(fx, fy + fh - 1, fw, 1, C_WHITE);
-            cv_rect(fx, fy, 1, fh, C_WHITE);
-            cv_rect(fx + fw - 1, fy, 1, fh, C_WHITE);
+            cv_hl(fx, fy, fw, C_WHITE);
+            cv_hl(fx, fy + fh - 1, fw, C_WHITE);
+            cv_vl(fx, fy, fh, C_WHITE);
+            cv_vl(fx + fw - 1, fy, fh, C_WHITE);
         }
     }
     y = y0 + 5 * h + 1;
@@ -1428,8 +1403,7 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         int sel = r == PL_MIX;
         uint32_t i;
         t[0] = 0;
-        int_text((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t);
-        text_cat(t, "%");
+        num_unit((int32_t)(p->vary > 20u ? 20u : p->vary) * 5, t, "%");
         cn[0] = "VARY";
         cv[0] = t;
         cc[0] = p->vary ? C_AMB : C_GRAY;
@@ -1449,18 +1423,18 @@ static void poly_strip(const brk_status_t *st, int32_t top)
         cv[3] = pl_free ? PL_FREE : "PATTERN";
         cc[3] = pl_free ? C_AMB : C_GRAY;
         cv_rect(0, y, 240, h, sel ? C_LINE : C_BLOCK);
-        cv_rect(0, y - 1, 240, 1, sel ? C_WHITE : C_AMB);
-        cv_text(18 - 2 - text_w(&FONT_T, "MIX"), y + 8, &FONT_T, "MIX", sel ? C_WHITE : C_AMB);
+        cv_hl(0, y - 1, 240, sel ? C_WHITE : C_AMB);
+        cv_right(18 - 2, y + 8, &FONT_T, "MIX", sel ? C_WHITE : C_AMB);
         for (i = 0; i < 4u; i++) {       /* (2 Dec 2026, FLEXOR: "rien n'est cadré": a cell a beat, on the steps' own
                                           * columns above, framed alike; its name small on top, its value under it, both
                                           * centred) */
-            int32_t cx = 18 + (int32_t)i * 53, cw = 51, vw = text_w(&FONT_XS, cv[i]);
+            int32_t cx = 18 + (int32_t)i * 53, cw = 51, vw = w_xs(cv[i]);
             const felucca_font_t *vf = vw <= cw - 4 ? &FONT_XS : &FONT_T;
             uint16_t fr = sel ? C_WHITE : C_GRAY;
             vw = text_w(vf, cv[i]);
             cv_rect(cx, y + 1, cw, h - 2, fr);
             cv_rect(cx + 1, y + 2, cw - 2, h - 4, C_BLACK);
-            cv_text(cx + (cw - text_w(&FONT_T, cn[i])) / 2, y + 3, &FONT_T, cn[i], C_DIM);
+            cv_t(cx + (cw - w_t(cn[i])) / 2, y + 3, cn[i], C_DIM);
             cv_text(cx + (cw - vw) / 2, y + 13, vf, cv[i], sel ? C_WHITE : cc[i]);
         }
     }
@@ -1508,7 +1482,7 @@ static void pe_turn(int i, int32_t d)
     if (i == 3) {
         pl_pick_put((uint32_t)clamp((int32_t)pl_pick() + sg, 0, BRK_PL_PICKS - 1));
         poly_push();
-        set_dirty = 1u;
+        dirty();
         app_say("PICK", PL_PICK_NAME[pl_pick()]);
     } else {
         int32_t p = clamp((int32_t)pe_pos() + sg, 0, (int32_t)PE_N);
@@ -1534,7 +1508,7 @@ static void pe_turn(int i, int32_t d)
                 app_say("BRK SEQ PRESET", t);
             }
         }
-        set_dirty = 1u;
+        dirty();
     }
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -1553,13 +1527,12 @@ static void draw_pe(void)                /* (y 64..205: the name, its place, the
         pl_name(set2.pl_cur, nm);
     for (top = 64; top < 206; top += 48) {
         uint32_t n = top + 48 > 206 ? (uint32_t)(206 - top) : 48u, l, s;
-        cv_begin(240, n, C_BLACK);
+        cv_new(n);
         cv_oy = -top;
-        cv_text(6, 68, &FONT_XS, "BRK SEQ PRESET", C_AMB);
+        cv_xs(6, 68, "BRK SEQ PRESET", C_AMB);
         u[0] = 0;
         if (pe_pos()) {
-            int_text((int32_t)pe_pos(), u);
-            text_cat(u, " / ");
+            num_unit((int32_t)pe_pos(), u, " / ");
             {
                 char *e = u;
                 while (*e)
@@ -1567,22 +1540,22 @@ static void draw_pe(void)                /* (y 64..205: the name, its place, the
                 int_text((int32_t)PE_N, e);
             }
         }
-        cv_text(234 - text_w(&FONT_XS, u), 68, &FONT_XS, u, C_GRAY);
+        cv_right(234, 68, &FONT_XS, u, C_GRAY);
         if (text2_w(&FONT_B, nm) <= 228)
             cv_text2((240 - text2_w(&FONT_B, nm)) / 2, 82, &FONT_B, nm, !poly_heard() ? C_DIM : C_WHITE);
         else
-            cv_text((240 - text_w(&FONT_B, nm)) / 2, 90, &FONT_B, nm, !poly_heard() ? C_DIM : C_WHITE);
+            cv_mid(90, &FONT_B, nm, !poly_heard() ? C_DIM : C_WHITE);
         if (pl_next < PL_WHEEL) {
             u[0] = 0;
             text_cat(u, "NEXT ");
             pl_name(pl_next, u + 5);
-            cv_text((240 - text_w(&FONT_XS, u)) / 2, 118, &FONT_XS, u, C_AMB);
+            cv_mid(118, &FONT_XS, u, C_AMB);
         }
         for (l = 0; l < 4u; l++) {       /* (the lanes, 32 steps at a time: the window the step playing is in) */
             int32_t now = poly_off ? -1 : pl_step_now(&st, l), w0 = now >= 0 ? now / 32 * 32 : 0;
             uint32_t ln = pl_n(l);
             y = 132 + (int32_t)l * 15;
-            cv_text(2, y + 2, &FONT_XS, LT[l], poly_off ? C_DIM : LC[l]);
+            cv_xs(2, y + 2, LT[l], poly_off ? C_DIM : LC[l]);
             for (s = 0; s < 32u; s++) {
                 uint32_t k = (uint32_t)w0 + s;
                 int32_t x = 12 + (int32_t)s * 7;
@@ -1593,9 +1566,9 @@ static void draw_pe(void)                /* (y 64..205: the name, its place, the
                 cv_rect(x, y + (s % 4u ? 2 : 0), 6, s % 4u ? 9 : 13, c);
             }
         }
-        cv_text(6, 194, &FONT_XS, "K1 / PRESETS: PICK A PRESET", C_GRAY);
+        cv_xs(6, 194, "K1 / PRESETS: PICK A PRESET", C_GRAY);
         cv_oy = 0;
-        cv_blit(0, (uint32_t)top);
+        cv_put((uint32_t)top);
     }
 }
 static void draw_poly(void)
@@ -1609,9 +1582,9 @@ static void draw_poly(void)
     }
     for (y = 64; y < 206; y += 48) {     /* (64..111, 112..159, 160..205: the cards from 206) */
         uint32_t n = y + 48 > 206 ? (uint32_t)(206 - y) : 48u;
-        cv_begin(240, n, C_BLACK);
+        cv_new(n);
         poly_strip(&st, y);
-        cv_blit(0, (uint32_t)y);
+        cv_put((uint32_t)y);
     }
 }
 /* SEL + REC: the sixteen steps in hand empty, a touch as a step is; again within 4 s, nothing written there since: back */
@@ -1743,7 +1716,7 @@ static void chaos_turn(int i, int32_t d)
         return;
     if (i >= CHK_GEN) {
         float *p = &set.gen.complexity + (i - CHK_GEN);
-        *p = knob_f(*p, d, 0.02f, 0.0f, 1.0f);
+        f1_pct(p, d);
         changed();
     } else {
         int32_t v, top = CH_TOP[i];
@@ -1773,7 +1746,7 @@ static void chaos_turn(int i, int32_t d)
         if (i == CHK_FILL && v)
             brk_bcore_fire();            /* (picked: heard at the bar's end) */
         chaos_push();
-        set_dirty = 1u;
+        dirty();
     }
     chaos_value(i, t);
     app_say(CH_NAME[i], t);
@@ -1817,7 +1790,7 @@ static void chaos_preset_turn(int32_t d)
     set2.ch[4] = (uint8_t)((set2.ch[4] & ~2u) | c[8] << 1);
     set2.ch[5] = (uint8_t)n;
     chaos_push();
-    set_dirty = 1u;
+    dirty();
     app_say("CHAOS STYLE", c == ch_own ? "YOURS" : CH_STYLE_NAME[n - 1u]);
     ui.redraw |= RG_BLOCKS | RG_FOOT;
 }
@@ -1891,10 +1864,10 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
                 CH_STYLE_NAME[set2.ch[5] - 1u] : "A STYLE");
     for (r = 0; r < 2u; r++) {
         int32_t y = r ? 0 : 14;
-        cv_begin(240, y + 36, C_BLACK);
+        cv_new(y + 36);
         if (!r) {
-            cv_text(4, 0, &FONT_XS, t, C_GRAY);
-            cv_text(236 - text_w(&FONT_XS, w), 0, &FONT_XS, w, on ? C_AMB : chaos_off ? C_HI : C_GRAY);   /* (why it is silent: read) */
+            cv_xs(4, 0, t, C_GRAY);
+            cv_right(236, 0, &FONT_XS, w, on ? C_AMB : chaos_off ? C_HI : C_GRAY);   /* (why it is silent: read) */
         }
         for (i = 0; i < 16u; i++) {
             brk_step_t s, o;
@@ -1915,16 +1888,15 @@ static void ch_draw(const brk_status_t *st, uint32_t now)
             c = rl < 4u ? DR_COL[rl] : C_LINE;
             n = on && s.ratchet > 1u ? s.ratchet : 1u;
             k = on && (s.slice != o.slice || n > 1u || s.pitch != o.pitch || (s.flags ^ o.flags) & STEP_CUT);   /* (what CHAOS changed: lit) */
-            cv_rect(x, y, 12, 22, k ? c : C_BLOCK);
-            text_in(x, y, 12, 22, RL[rl], k ? C_BLACK : c, 1, 0);
+            box_in(x, y, 12, 22, RL[rl], k ? c : C_BLOCK, k ? C_BLACK : c, 1u);
             for (k = 2u; k < 2u * n; k++)   /* (the roll's cuts, above and under the letter) */
-                cv_rect(x + (int32_t)(12u * (k / 2u) / n) - 1, y + (k & 1u ? 17 : 0), 1, 5, C_BLACK);
+                cv_vl(x + (int32_t)(12u * (k / 2u) / n) - 1, y + (k & 1u ? 17 : 0), 5, C_BLACK);
             if (on && (s.flags & STEP_REVERSE))
-                cv_text(x, y + 23, &FONT_XS, "<", C_WHITE);
+                cv_xs(x, y + 23, "<", C_WHITE);
             if (on && s.pitch != o.pitch)   /* (TWIST: up or down) */
-                cv_text(x + 6, y + 23, &FONT_XS, s.pitch > o.pitch ? "+" : "-", C_WHITE);
+                cv_xs(x + 6, y + 23, s.pitch > o.pitch ? "+" : "-", C_WHITE);
         }
-        cv_blit(0, r ? 138 : 88);
+        cv_put(r ? 138 : 88);
     }
 }
 static const page_t CH_DOOR = {.say = CH_SAY, .part = CH_PART, .here = ch_here, .name = ch_name, .value = ch_value, .norm = ch_norm,
@@ -1952,7 +1924,7 @@ static uint32_t pl_lit(const brk_status_t *st)   /* (the row's steps, the one pl
 static int pl_view(void)                 /* SEL + HOME: 32 steps, the two bars, or 16 */
 {
     kkv_put(!pl_v16(), kkv_view());
-    set_dirty = 1u;
+    dirty();
     app_say("BRK SEQ VIEW", pl_v16() ? "16 STEPS" : "32 STEPS");
     return 1;
 }

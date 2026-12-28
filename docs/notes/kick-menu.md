@@ -117,6 +117,12 @@
   wheel is turned: the built-in a kick came from (0.9.2, `kick_lab_t.pre`) is no longer on the page, `kpre_mem` still knows it (S6: is that
   memory still as built?). TONE is DARK / RAW's name on the screen (the Studio still reads DARK RAW, `K2_NAME`), its middle 0, where it stops a
   moment as at an OFF. Its first bar was the VOLUME's. Scenarios kickown, presetcopy, kick20, kickkeep; probe mkpre, commands kfn, mkmake, memhash.
+- **COPY K1 to K20 are back on SOUND's PRESET** (27 Dec 2026, VERSION 31, every firmware; FLEXOR: "Il y a un problème, dans les presets de kick je n'ai
+  plus copy kick***"): past the eleven built-in kicks, the kick in hand skipped, an end at COPY K20 (COPY K19 on KICK 20). `mk_t.pre` is the wheel's place:
+  1-11 built-in, `KPRE_CP` + n COPY K 1 + n. The copy is `kick_copy_from`, whole as SEL + ARP's paste (its FX1, FX2 and its knobs' functions too, the
+  volume kept), but OWN stays: this kick's FX section and functions, which no built-in touches, are put by in `mk_t.rest` before the first copy and come
+  back on the way to a built-in or OWN (`kpre_rest`; 972 B of SRAM). RAM only, as OWN is: a power-off, and the copy is the kick. SEL + ARP copies as
+  before. Scenario presetk.
 - The names of the sounds (24 Dec 2026, FLEXOR: "On va quand même trouver des noms un petit peu moins bizarres"): plain words, SUB, PUNCH, HIT and the few words each
   says, a list a line in ui/kick2.c (`K2_MODE K2_SAY K2_MOTOR`); BASE, DIRT the first two lines of tools/make_kicks.json (then `python3 tools/make_kicks.py
   app/ui/make2_tab.h`: 8 letters, none twice). Working names until FLEXOR says; what is saved is a place in the list, never moved. BASE 909 OLDSKOOL
