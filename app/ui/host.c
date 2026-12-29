@@ -76,6 +76,9 @@ static int (*const PROBE[])(const char *name, int *v) = {
     sq_probe,
     /* ENV, what every page has */
     env_probe,
+#if LB_DP2
+    dp2_probe,
+#endif
     /* EDIT: the KICK */
     kp_probe,
 #if LB_KM2

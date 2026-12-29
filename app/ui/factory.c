@@ -195,7 +195,11 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
         {3u, 0u, 0u, 100u, 0u, DS_SWEEP, 0u, 0u, 3u, AKICK_TAG | 18u, 0xE1u, DM_NEXT | 2u},
         {2u, 0u, DBRK_NEXT, 100u, 0u, DS_SNARE, 2u, 100u, 0u, AKICK_TAG, 0xE0u, DM_NEXT},
         {3u, DROP_SAME, 0u, 100u, 0u, DS_STUTTER, 1u, 50u, 1u, AKICK_TAG, 0xE0u, DM_NEXT | 3u},
+#if LB_DP2                               /* (29 Dec 2026: DROP 8 by chance: roll, sweep, gap, effect, and a kick of the twenty) */
+        {1u, 0u, 0u, 50u, 0u, DS_RANDOM, 3u, 50u, DGAP_RND, AKICK_TAG | AKICK_BANK, 0xE0u | DROLL_RND, DM_NEXT},
+#else
         {1u, 0u, 0u, 50u, 0u, DS_RANDOM, 3u, 50u, 3u, AKICK_TAG, 0xE9u, DM_NEXT},
+#endif
     };
     uint8_t own[DM_N] = {0};
     dm_put(own);
@@ -205,6 +209,10 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
     steps.dsel = 0u;                     /* (DROP 1 the one in hand) */
     steps.dtag = DM_TAG;
     dm_get(steps.dm[0]);
+#if LB_DP2
+    memset(dx.dp, 0, sizeof dx.dp);
+    dx.dp[7][0] = DF_N, dx.dp[7][1] = 1u;   /* (DROP 8's EFFECT by chance, half a bar) */
+#endif
 #endif
 }
 static void fact_rest(void)

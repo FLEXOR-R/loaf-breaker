@@ -530,15 +530,15 @@ wait 40
 at CLAP 8
 pg DROP 0
 wait 40
-turn ALGO 2
+turn ALGO 5
 wait 40
-at DROP 2
+at DROP 5
 turn ALGO 1
 wait 40
 at DROP 0
 turn ALGO -1
 wait 40
-at DROP 2
+at DROP 5
 pg KEYS 0
 wait 40
 turn ALGO 2

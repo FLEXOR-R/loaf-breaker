@@ -68,8 +68,13 @@ static const char *const SQ_SAY[6] = {"WRITE THE PATTERN, A BAR AT A TIME", "THE
     "THE HAT ALONE, ALL ITS BARS", "THE CLAP ALONE, ALL ITS BARS", "THE BREAK'S SLICES, STEP BY STEP"};
 static const char *const KQ_SAY[1] = {"WRITE THE RHYTHMS OF HOME, KICKS"};
 #define DP_LINE "SEL + ENV: A BUILD, THEN THE DROP"
+#if LB_DP2
+static const char *const DP_SAY[6] = {DP_LINE, DP_LINE, DP_LINE, "WHAT THE BUILD DOES AT ITS END", "KICKS THE DROP DRAWS FROM", "THE KICK, OTHER AT EACH DROP"};
+static const char *const DP_PART[6] = {"BUILD", "AFTER", "SOUND", "EFFECT", "BANK", "VARY"};
+#else
 static const char *const DP_SAY[3] = {DP_LINE, DP_LINE, DP_LINE};
 static const char *const DP_PART[3] = {"BUILD", "AFTER", "SOUND"};
+#endif
 static const char *const CN_SAY[1] = {"PATTERNS ONE AFTER ANOTHER"};
 
 /* EDIT, KICK (S2): the door kp's thirty parts, in ROW[]'s order. The five a stage has while it is in use, at its row's end: no sentence of
@@ -212,6 +217,8 @@ static const char *const RS_SAY[1] = {"ONE THING BACK AS IT CAME"};
 #define NH_KK "KICK KEYS IS OFF"         /* (LATCH) */
 #define NH_BARS "NO BARS: BUILD, K1"     /* (DROP: what only a build plays) */
 #define NH_GAP "NO GAP: BUILD, K4"
+#define NH_DFX "NO EFFECT: K1"
+#define NH_BANK "KICK ISN'T BANK: AFTER, K2"
 
 #define KEY_NEW "AS NEW"                 /* (KEY 3, held, SEL pressed) */
 

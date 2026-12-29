@@ -153,17 +153,17 @@ card K3 GAP_KEEPS=ECHOES
 card K4 BUILD_KICK=SAME
 turn ALGO -2 10
 wait 100
-# DROP 8
+# DROP 8 (29 Dec 2026: by chance: ROLL, BREAK, GAP, SWEEP, its EFFECT, a kick of the twenty)
 turn PRESET 1 10
 wait 100
 card K1 BARS=1
 card K2 ROLL=RANDOM
-card K3 BREAK=ROLLS_1/4
-card K4 GAP=1_BEAT
+card K3 BREAK=RANDOM
+card K4 GAP=RANDOM
 turn ALGO 1 10
 wait 100
 card K1 PATTERN=NEXT:_P2
-card K2 KICK=SAME
+card K2 KICK=BANK
 card K3 BREAK=SAME
 card K4 CRASH=50%
 turn ALGO 1 10
@@ -172,6 +172,8 @@ card K1 SWEEP=RANDOM
 card K2 RISER=100%
 card K3 GAP_KEEPS=NOTHING
 card K4 BUILD_KICK=SAME
+expect dget12 22
+expect dget13 1
 turn ALGO -2 10
 wait 100
 turn PRESET -7 10

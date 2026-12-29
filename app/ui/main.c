@@ -80,6 +80,7 @@ static void drop_clip(void)
     if (clip_new(t, &clip_drop, cur))
         return;
     memcpy(steps.dm[cur], steps.dm[clip_drop % NDROPS], DM_N);   /* (the copied one's memory is its own: not selected) */
+    DP2_IF(memcpy(dx.dp[cur], dx.dp[clip_drop % NDROPS], DP2_N);)
     dm_get(steps.dm[cur]);
     changed();
     clip_done(t, &clip_drop, cur);
@@ -2487,9 +2488,10 @@ void app_frame(void)
      * bytes keep it, read by nothing now) */
     if (build_p >= 0.0f && brk_pick < 0 && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far (never over the
                                           * breaks browsed: their names were wiped until ALGORITHM rested, since 9 Dec 2026) */
-        char t[8];
+        char t[20];
         ui.build_said = now;
         num_unit((int32_t)(build_p * 100.0f + 0.5f), t, "%");
+        DP2_IF(if (set.drop_accel == (AKICK_TAG | AKICK_BANK)) cat_num(t, " > KICK ", bank_k, 0);)   /* (the bank's one coming) */
         if (drop_tpick && drop_last == 4u)
             drop_tpick_say();            /* (24 Dec 2026: the pattern it lands on, turned last) */
         else if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))
@@ -2528,6 +2530,7 @@ void app_frame(void)
             kick_mem_go(drop_kpick - 1u);
             drop_kpick = drop_last = 0u;
         }
+        DP2_IF(if (!playing_now()) vary_in(0);)
         if (!b)
             drop_kearly = 0u;
         else if (!drop_kearly && playing_now()) {   /* (29 Nov 2026, FLEXOR: "le premier kick du drop, ce sera quand
@@ -2538,10 +2541,13 @@ void app_frame(void)
             brk_status_t bs;
             uint32_t k = drop_kick_target();
             brk_status(&bs);
-            if (k && (gap_live || (build_last_bar() && loop_last_beat()))) {
-                kick_go1(k);
-                drop_kick_back = 0u;
-                drop_kearly = (uint8_t)k;
+            if ((k || LB_DP2) && (gap_live || (build_last_bar() && loop_last_beat()))) {
+                if (k) {
+                    kick_go1(k);
+                    drop_kick_back = 0u;
+                    drop_kearly = (uint8_t)k;
+                }
+                DP2_IF(vary_in(1);)
             }
         }
     }
@@ -2573,6 +2579,7 @@ void app_frame(void)
             uint32_t k = drop_kick_target();
             if (k)
                 kick_go1(k);
+            DP2_IF(vary_in(1);)
         }
         drop_kick_back = 0u;
         drop_kick_want = 0u;
@@ -2655,8 +2662,9 @@ void app_frame(void)
                                           * let go at the drop */
         static const float BF[3] = {0.0f, 0.5f, 0.75f};   /* (0.9.50, FLEXOR: SONG › BREAK, ROLL from) */
         uint32_t br = MS_NOBROLL ? 0u : bk_broll();
+        DP2_IF(if (br == DROLL_RND) br = b_brl;)
         float f = br & 1u && b_style != DS_STUTTER && !b_stut ? BF[(br >> 2) % 3u] : 0.0f, q = (build_p - f) / (1.0f - f);
-        int want = build_p >= f && build_len && ((!MS_NOSTYLES && b_style == DS_STUTTER) || b_stut || br & 1u)
+        int want = build_p >= f && build_len DP2_IF(&& !b_fkd) && ((!MS_NOSTYLES && b_style == DS_STUTTER) || b_stut || br & 1u)
                    ? (q < 0.5f ? PAD_ROLL8 : q < 0.8f ? PAD_ROLL16 : PAD_ROLL32) : -1;
         if (want != build_stut) {
             int was = build_stut;

@@ -610,17 +610,32 @@ Your hand comes first, then what the drop brings, then what the pattern has of i
 
 ![DROP, AFTER: what the drop brings](img/env-after.png "DROP, AFTER")
 
-**DROP 1–8**, on **PRESETS**: SEL + ENV plays the one in hand, on every page. **ALGORITHM** goes through its three parts, SEL +
+**DROP 1–8**, on **PRESETS**: SEL + ENV plays the one in hand, on every page. **ALGORITHM** goes through its six parts, SEL +
 ARP copies it. The picture is the build as it will play, bar by bar.
 
 | | BUILD | AFTER, what it brings | SOUND |
 | --- | --- | --- | --- |
-| K1 | **BARS**: NONE, 1, 2, 4, 8 | **PATTERN**: SAME, NEXT, P1–P64 | **SWEEP**: HIGH-PASS, LOW-PASS, NONE, RANDOM |
-| K2 | **ROLL**: SNARE ROLL, KICK ROLL, KICK+SNARE, STUTTER, SWEEP ONLY, RANDOM | **KICK**: SAME, KICK 1–20 | **RISER**, the noise that climbs |
-| K3 | **BREAK**: PLAYS ON, or rolled tighter and tighter: ROLLS, from half way, from the last quarter | **BREAK**: SAME, NEXT, any | **GAP KEEPS**: NOTHING, BREAK, DRUMS, ECHOES |
-| K4 | **GAP**, the silence: NONE to 1 BAR | **CRASH** | **BUILD KICK**, the kick of the build |
+| K1 | **BARS**: NONE, 1, 2, 4, 8 | **PATTERN**: SAME, NEXT, P1–P64, RANDOM | **SWEEP**: HIGH-PASS, LOW-PASS, NONE, RANDOM |
+| K2 | **ROLL**: SNARE ROLL, KICK ROLL, KICK+SNARE, STUTTER, SWEEP ONLY, RANDOM | **KICK**: SAME, KICK 1–20, BANK | **RISER**, the noise that climbs |
+| K3 | **BREAK**: PLAYS ON, or rolled tighter and tighter: ROLLS, from half way, from the last quarter; RANDOM | **BREAK**: SAME, NEXT, any, RANDOM | **GAP KEEPS**: NOTHING, BREAK, DRUMS, ECHOES |
+| K4 | **GAP**, the silence: NONE to 1 BAR, RANDOM | **CRASH** | **BUILD KICK**, the kick of the build |
 
 NEXT is the pattern after the one playing; if nobody wrote it, the one playing again: a drop never lands in silence.
+
+| | EFFECT, how it ends and lands | BANK, the kicks it draws from | VARY, the kick by chance |
+| --- | --- | --- | --- |
+| K1 | **EFFECT**, held for you at the build's end: VINYL, REVERSE, HALF SPEED, FREEZE, DUB, ARP's sixteen, RANDOM | **KICK**, the one in hand | **PITCH**, up to five semitones |
+| K2 | **LENGTH**: 1 BEAT, 1/2 BAR, 1 BAR, 2 BARS, ALL OF IT, up to the GAP | **IN BANK**: IN or OUT | **LENGTH** |
+| K3 | **FAKE DROP**: the GAP begins with a false drop, a kick and the crash, then the silence. ON, or RANDOM: one time in two | **ORDER**: RANDOM, all of them once before one comes twice; IN TURN | **DRIVE** |
+| K4 | **ENTRY**, who comes in first: ALL, the KICK alone or the BREAK without it for 1 or 2 bars, RANDOM | | **TONE** |
+
+**A new kick at each drop, one you chose.** AFTER, K2 all the way right: **BANK**. As it is, the bank is your twenty kicks; on BANK put in the
+ones you want (K1 the kick, K2 IN), and only those come. The header says which while it builds, and SEL + PRESETS still picks another.
+
+**VARY** changes the kick the drop brings, a little or a lot, another way each time, whether it comes from the bank or stays the SAME. Your
+kick itself is never touched: stop, and it is back as you made it.
+
+**RANDOM**, the last place of a knob, draws again at each drop. On a new FM-1, DROP 8 is made of it.
 
 ### CHAIN
 

@@ -21,6 +21,8 @@ static float mute_amp = 1.0f;
 static volatile float p_tempo = 136.9f, p_pitch, p_swing = 0.5f;
 static volatile int p_playing;
 static volatile uint32_t p_pads;         /* bit PAD_*: held */
+static uint32_t p_also;                  /* (29 Dec 2026: held by a build's EFFECT, the render's own: no finger on them) */
+static float p_also_n;                   /* (and for how many 16ths: VINYL's stop takes them all) */
 static volatile uint32_t p_reset;        /* a count: changed = reset at the next render */
 static volatile int p_keep;              /* pitch keeps the length (granular), not the speed */
 static volatile int p_half_mt = 1;       /* GLOUPI BREAKS: HALF SPEED keeps the pitch (master tempo) */
@@ -1586,6 +1588,21 @@ BRK_COLD static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         }
     }
 }
+BRK_COLD static uint32_t also_out(const brk_break_t *b, float sl)   /* (the drop: they end on its very sample) */
+{
+    brk_pads_also(0u, 0.0f);
+    pads_changed(b, p_pads, sl);
+    return p_pads;
+}
+static float pads_half(uint32_t pads, float *hmt)   /* HALF SPEED's and REVERSE's part of the speed (hmt: HALF's MASTER TEMPO) */
+{
+    float half = ((pads & ~(uint32_t)MFX_PADOFF) >> PAD_HALF) & 1u ? brk_clampf(p_ps.half_speed, 0.25f, 0.75f) : 1.0f;
+    *hmt = p_half_mt ? 1.0f / half : 1.0f;   /* GLOUPI BREAKS: HALF SPEED's master tempo, the grains read as fast
+                                          * as before: the break slower, its pitch kept (off: an octave down) */
+    if (((pads & ~(uint32_t)MFX_PADOFF) >> PAD_REVERSE) & 1u)
+        half *= brk_clampf(p_ps.rev_speed, 0.5f, 2.0f);
+    return half;
+}
 
 static inline float grain_at(const brk_break_t *b, float p)   /* (round the break: a loop's grains run on) */
 {
@@ -1860,7 +1877,7 @@ BRK_COLD static float ratio_of(const brk_break_t *b)   /* (the break's own speed
 BRK_COLD void brk_render(float *out, uint32_t n)
 {
     const brk_break_t *b = brk_now;
-    uint32_t i, m, pads = p_pads;
+    uint32_t i, m, pads = p_pads | p_also;
     float sl = step_len(), pf, half, hmt, ratio, sw = brk_clampf(p_swing, 0.5f, 0.75f);
     float bsl = p_bhalf ? 2.0f * sl : p_bdbl ? 0.5f * sl : sl;   /* (a 16th of the break: two of the tempo's at half time) */
     float sk_po = -1.0f;                 /* (16 Dec 2026: the glide's swap on this step: the voice playing's place in the old
@@ -1975,11 +1992,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
         pads_changed(b, pads, sl);
     if (roll_pad >= 0 && roll_slice >= 0)    /* the settings, followed while the pads are held */
         roll_len = BRK_ROLL_STEPS[p_ps.roll_div[roll_pad] % BRK_ROLL_DIVS] * sl;
-    half = ((pads & ~(uint32_t)MFX_PADOFF) >> PAD_HALF) & 1u ? brk_clampf(p_ps.half_speed, 0.25f, 0.75f) : 1.0f;
-    hmt = p_half_mt ? 1.0f / half : 1.0f;   /* GLOUPI BREAKS: HALF SPEED's master tempo, the grains read as fast
-                                          * as before: the break slower, its pitch kept (off: an octave down) */
-    if (((pads & ~(uint32_t)MFX_PADOFF) >> PAD_REVERSE) & 1u)
-        half *= brk_clampf(p_ps.rev_speed, 0.5f, 2.0f);
+    half = pads_half(pads, &hmt);
     ratio = ratio_of(b);
     for (i = 0; i < n; i += m) {
         /* (26 Dec 2026: the samples before the next thing that begins in one go, the same as one by one, bit for bit; while the tape
@@ -2006,6 +2019,10 @@ BRK_COLD void brk_render(float *out, uint32_t n)
 #endif
                 if (p_rewind != rewind_seen) {   /* LOAF BREAKER: a new pattern: this step is its first */
                     rewind_seen = p_rewind;
+                    if (p_also) {
+                        pads = also_out(b, sl);
+                        half = pads_half(pads, &hmt);
+                    }
                     step = -1;
                     pat_org = steps_total;
                 }
@@ -2179,7 +2196,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
 #if !(MFX_PADOFF >> 6 & 1)
                 /* tape stop: stop_beats down to nothing, spin_steps back up */
                 if ((PN >> PAD_TAPESTOP) & 1u) {
-                    tape -= 1.0f / (brk_clampf(p_ps.stop_beats, 0.25f, 16.0f) * 4.0f * sl);
+                    tape -= 1.0f / ((p_also >> PAD_TAPESTOP & 1u ? p_also_n : brk_clampf(p_ps.stop_beats, 0.25f, 16.0f) * 4.0f) * sl);
                     if (tape < 0.0f)
                         tape = 0.0f;
                 } else if (tape < 1.0f) {
@@ -2924,6 +2941,13 @@ BRK_COLD void brk_key(int slice, int down)
     q_w++;
 }
 
+void brk_pads_also(uint32_t mask, float n)   /* (the render's, before brk_render; VINYL let go: the record at speed at once) */
+{
+    if ((p_also & ~mask & ~p_pads) >> PAD_TAPESTOP & 1u)
+        tape = 1.0f;
+    p_also = mask;
+    p_also_n = n;
+}
 BRK_COLD void brk_pad(int pad, int down)
 {
     if (pad < 0 || pad >= BRK_NPADS)

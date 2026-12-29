@@ -295,6 +295,7 @@ static void reset_all(void)
     chaos_push();
     kx2.sp_tag = SP_TAG2;
     drops_init();                        /* (0.9.58: DROP 1-8 all as the defaults, DROP 1 selected) */
+    DP2_IF(memset(dx.dp, 0, sizeof dx.dp);)
     mo_defaults();                       /* (0.9.85: no motion) */
     set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
     set2.news = NEWS_SAID;               /* (24 Dec 2026: as a new FM-1: no WHAT'S NEW) */
@@ -616,6 +617,7 @@ static void rw_play(void)                /* a much played FM-1: legal values all
     }
     steps.b[1][0] = 2u, steps.b[1][70] = 5u, steps.dm[1][0] = 2u;
     dx.b[2][3][0] = 0x8001u;
+    DP2_IF(dx.dp[0][0] = 3u; dx.dp[0][1] = 0x2Au; dx.dp[1][2] = 5u; dx.dp[7][8] = 40u;)
     fx_apply();
 }
 static int rs_cmd(const char *cmd, const char *a, const char *b)

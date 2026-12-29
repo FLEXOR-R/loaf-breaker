@@ -59,3 +59,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **A roll on a reversed or a pitched hit** keeps it reversed, or at its pitch, as long as you hold the key.
 - **LOAF BREAKER's name in its real lettering**, bigger on the start screens: LOAF LORD's own typeface.
 - **The black keys take the drums too**: ARP › KEYS, GAT, DUB, REV, FRZ, HLF or RND in hand, K4 **TAKES**: BRK+DRUMS. Your snare, hat and clap are gated, echoed, reversed, frozen, slowed and shuffled with the break. BREAK, as before, to start.
+- **A new kick at each drop, one you chose**: ENV › DROP, AFTER, K2 all the way right: **BANK**. Every drop brings another of your kicks; on the new BANK part (ALGORITHM) you pick which ones may come, by chance or in turn.
+- **VARY**, new on ENV › DROP: the kick's PITCH, LENGTH, DRIVE and TONE changed by chance at each drop, as far as you say. Your saved kick never changes.
+- **EFFECT**, new on ENV › DROP: the build ends on VINYL, REVERSE, HALF SPEED, FREEZE, DUB or any ARP effect, held for you; a **FAKE DROP** in the silence; and **ENTRY**: the kick alone, or the break without it, for the drop's first bars.
+- **RANDOM** on GAP, BREAK and PATTERN too, as ROLL and SWEEP had it: another drop each time. On a new FM-1, DROP 8 is made of it.

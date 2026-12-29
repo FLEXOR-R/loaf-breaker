@@ -2,6 +2,22 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **DROP HAS SIX PARTS: EFFECT, BANK AND VARY** (29 Dec 2026, VERSION 43; FLEXOR: "cherche aussi une bonne façon d'améliorer le système de drop. je veux pouvoir régler des paramètres aléatoires ou mettre plusieurs kicks possibles dans une
+  banque pour avoir des kicks nouveaux mais choisis a chaque drop, il faudrait intégrer ça de façon digeste, garder le coeur mais tout améliorer et pousser plus loin. aussi les effets et les possibilités des drops, inspire toi de ce qui se fait
+  déjà et garde l'ame du firmware dans le mélange entre accessibilité et power tool"). ui/drop2.c (included twice by track.c: what a drop draws, then the pages), `LB_DP2` (= LB_KM2). The three parts of before are where they were, all new things off:
+  a drop nobody touched sounds the same, sample for sample.
+  - *Kept*: `dx.dp[8][9]` (OBJ_DX's end, a save before it: 0): [0] EFFECT (0 none, 1-5 `DF_PAD`: VINYL REVERSE HALF FREEZE DUB, 6-21 ARP's sixteen, 22 RANDOM), [1] LENGTH bits 0-2, FAKE 3-4, ENTRY 5-7, [2..4] the bank's twenty bits (0: all twenty), bit 23
+    IN TURN, [5..8] VARY's PITCH LENGTH DRIVE TONE. In the old bytes: AFTER › KICK's BANK is `drop_accel` tag | 21 (`AKICK_BANK`; an older firmware reads SAME), BREAK's RANDOM `drop_brk` 0xFE, PATTERN's `drop_after` 0xFE, GAP's 6, the build's BREAK 13.
+  - *Drawn* by `drop_draw` as the drop is asked for (`drop_start_k`), so all that came ahead still does: `drop_akick()` says the bank's kick (`bank_k`), the header names it (BUILD 40% > KICK 7), a hand's pick in the build wins. RANDOM in the bank
+    is a bag: all of them once before one twice, never the one playing.
+  - *VARY* (`kick_vary`, app.c): laid over the kick in `kick_now`, never in set.kick nor its memory; from half to all of what the knob says, up or down, so each drop is heard as another; PITCH is a factor on its hits (`dv_pm`, 100 %: 5 semitones). In with
+    the drop's kick (`vary_in`), gone when another kick comes by a hand or at STOP.
+  - *EFFECT* (render): `brk_pads_also`, `ovl_also`: held beside the fingers, `b_fxl` 16ths up to the GAP's start; the engine lets go of the pads on the rewind's own sample, so the drop's first slice is whole (REVERSE, HALF: from the drop on the same
+    samples as without). VINYL and the sweeps (DIVE, RISE) take the LENGTH, not their own settings; in a build VINYL lowers the roll, it doesn't bring the pattern's kicks back.
+  - *FAKE DROP*: the GAP's first half (a beat at most) is a kick, the crash, the break open, sweep and effect over (`b_fkd`); then its silence. *ENTRY*: `b_in`, `in_left`: from the drop the kick alone (the break out as KILL BREAK's CUT, a hair ahead of the step; the
+    drums quiet) or all but the kick, 16 or 32 16ths.
+  - Not done, to offer if it is asked: BARS and GAP KEEPS by chance, a varied kick kept into a memory. The Studio's DROP panel shows the first three parts.
+  - A new FM-1's DROP 8 (and RESET's) is by chance: ROLL, BREAK, GAP, SWEEP, EFFECT 1/2 BAR, KICK BANK of all twenty. Room: 4.3 KB of flash, 170 B of SRAM. Scenarios dropbank, dropsfresh, dropscustom.
 - **PLAY BEGINS WITH 1:2** (28 Dec 2026, everybody): `pat_cycle` is 0 at PLAY and HOME + PLAY (`brk_play_n`), where it went on from the power-on: one PLAY in two began without the step. What it counts stays
   four bars (64 16ths) whatever the pattern's length, so a 32-step pattern plays twice with it, twice without: saved patterns would play otherwise; FLEXOR's to say. The manual says it. Scenario onetwo.
 - **TRACKS STAY OUT** (26 Dec 2026; FLEXOR asked what they would cost so that nobody loses a song: 3,044 B measured for the playing alone, about 4 KB with a way to pick and start them, 7 to 8 KB with their editor, of 9,496 free; then: "on va laisser

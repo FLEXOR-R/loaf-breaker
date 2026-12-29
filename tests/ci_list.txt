@@ -341,6 +341,7 @@ drumtwo                  # (KDR KSN KHH KCP, one with LATCH OFF over another's s
 mypublic                 # (GLO, SETUP: MY KEYS OFF, TAB, ALL; the public alone, the BLACK: mywhite)
 takesbd                  # (BRK+DRUMS: ARP's TAKES, the rolls, VINYL, FILTER)
 bkdrums                  # (29 Dec 2026: the break's black keys on the drums)
+dropbank                 # (29 Dec 2026: DROP's EFFECT, BANK, VARY, RANDOM's places)
 # from the CUSTOM BLACK to the public, FLEXOR's page to tick (28 Dec 2026)
 kickfour                 # (the kick's second round, app/lb_custom.h LB_KM3)
 lasttype                 # (DIST, LAST: its TYPE and its EVOLVE)

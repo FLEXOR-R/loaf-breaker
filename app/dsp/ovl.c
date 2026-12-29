@@ -24,6 +24,7 @@ static volatile uint32_t p_on;
 static volatile uint8_t p_amt[OVL_N];
 #endif
 static volatile uint32_t p_rate, p_sweep, p_ret;
+static uint32_t p_also, p_also_n;        /* (a build's EFFECT, the render's own: ovl_also) */
 static float rise_tr;                    /* (0.9.95: RISE's place in its sweep, 0..1: RETURN takes it back down) */
 static float env[OVL_N];                 /* each one's fade, 0..1 */
 static uint32_t held[OVL_N];             /* samples since it came on (the sweeps) */
@@ -89,6 +90,14 @@ BRK_COLD void ovl_set(uint32_t on, const uint8_t *amount, uint32_t rate, uint32_
     p_sweep = sweep & 3u;
     p_ret = sweep >> 4 & 7u;             /* (0.9.95: RISE's RETURN: 0 CUT, 1..4 1/4 bar .. 2 bars; 1 Dec 2026 5 1/16, 6 1/8) */
     p_on = on;
+}
+
+BRK_COLD void ovl_also(uint32_t on, uint32_t n)
+{
+    if (p_also & ~on)
+        rise_tr = 0.0f;                  /* (the drop: RISE cut, whatever its RETURN) */
+    p_also = on;
+    p_also_n = n;
 }
 
 #if LB_FX2
@@ -266,9 +275,9 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
 #else
 #define p_live p_on
 #endif
-    uint32_t on = p_live & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
+    uint32_t on = (p_live | p_also) & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
     uint8_t ak[OV_LAST];
-    float amt[OV_LAST], div = (float)(1u << rate), sweep_n = (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
+    float amt[OV_LAST], div = (float)(1u << rate), sweep_n = p_also ? (float)p_also_n * 0.25f * spb : (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
     svc_t c_dive, c_rise, c_radio, c_lcut;
     float org[2][OVL_CH];                /* (JET heard: the input of the samples taken, for its line) */
     own = !(MFX_OVOFF >> 12 & 1) && (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */

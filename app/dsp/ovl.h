@@ -41,6 +41,7 @@ void ovl_init(int16_t *line);            /* the line: 2 * OVL_LINE (the pool); e
 /* main loop: on (bit OV_*), each one's amount (0..100), the rate of the ones on the beat (0..3: 1/4 .. 1/32: CHOP;
  * GATE twice as fast, WAH half, PAN a quarter), the sweeps' length (0..3: 1/4 bar .. 2 bars: DIVE, RISE) */
 void ovl_set(uint32_t on, const uint8_t *amount, uint32_t rate, uint32_t sweep);
+void ovl_also(uint32_t on, uint32_t n);  /* (29 Dec 2026: held by a build's EFFECT too, for n 16ths: the sweeps that long; the render's) */
 /* the render: l and r in place. beat: where the block starts, in beats (playing: the engine's; stopped: a clock of
  * its own); spb: samples a beat */
 void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t mask);

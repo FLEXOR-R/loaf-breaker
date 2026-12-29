@@ -252,6 +252,8 @@ void brk_duck_part(float *p, uint32_t mode);   /* (5 Dec 2026, FLEXOR: what the 
                                           * or 0 / mode 0: none. mode 1 SNARE, 2 HAT, 3 SN + HAT (those slices whole), 4
                                           * RAISED (a role BREAK MIX raises: its dB / 12, 0 .. 1) */
 void brk_pad(int pad, int down);
+void brk_pads_also(uint32_t mask, float n);   /* (29 Dec 2026: the pads a build's EFFECT holds, bit PAD_*, for n 16ths; the render's, before
+                                          * brk_render; the pattern's rewind, the drop, lets go of them on its sample) */
 void brk_gen(const brk_gen_t *g);
 /* LOAF BREAKER (0.9.75, FLEXOR: "une fonction un peu mathcore lite ... scramble ... pour rajouter du chaos", the break):
  * HOME › CHAOS. b's roles heard (main loop, when a break is loaded: CHOPPAH's MATHCORE Slice Map, MPL-2.0); then each

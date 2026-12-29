@@ -87,6 +87,10 @@
                                           * snare, the hat and the clap too: dsp/drum_keys.h */
 #define LB_KD !LB_CUT_DRUMS
 #endif
+#ifndef LB_DP2                           /* (29 Dec 2026, FLEXOR: "améliorer le système de drop ... plusieurs kicks possibles dans une banque") a drop's EFFECT and BANK parts: ui/drop2.c,
+                                          * dx.dp */
+#define LB_DP2 LB_KM2
+#endif
 #ifndef LB_FX2                           /* (26 Dec 2026, FLEXOR: "Et pourquoi pas faire une deuxième page de [ARP FX] si on trouve des trucs qui sont
                                           * pertinents") ARP's second sixteen, tab EFFECTS 2: the list dsp/ovl2.h, a line an effect. The CUSTOM BLACK's
                                           * alone (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
