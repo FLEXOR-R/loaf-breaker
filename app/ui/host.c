@@ -1016,6 +1016,8 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "ov_heard"))       /* (27 Dec 2026: the ARP effects heard, a bit each: the lights, the tiles; ovl_on, arp_bits: those pressed) */
         return *got = (int)ov_heard(), 1;
 #endif
+    if (!strcmp(what, "kdo"))            /* (29 Dec 2026: the break's black keys take the drums too) */
+        return *got = (int)kd_opt(), 1;
     if (!strcmp(what, "rollrole")) {     /* (29 Dec 2026: the hit the roll repeats: 0 a kick, 1 a snare, 2 a hat, 3 another; -1 no roll) */
         const brk_break_t *b = brk_get_break();
         brk_status_t st;

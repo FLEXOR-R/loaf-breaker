@@ -227,6 +227,24 @@ static void roll_thru_turn(int32_t d)
     roll_thru_now();
     app_say("ROLL", ROLL_THRU_NAME[roll_tk()]);
 }
+/* (29 Dec 2026, FLEXOR: "une option pour traiter les drums comme le break pour les black keys (gate, dub, roll etc)") one switch for every black key of the
+ * break: GATE DUB REVERSE FREEZE HALF RANDOM (kd_opt, dsp/drum_keys.h), and the roll keys', VINYL's and FILTER's own choices go with it where they took the
+ * break without the drums, or with them; what else they were given (KICK, DRUMS, ALL) stays */
+#define KD_KEY(f) (LB_KD && ((f) == PAD_GATE || (f) == PAD_DUB || (f) == PAD_REVERSE || (f) == PAD_FREEZE || (f) == PAD_HALF || (f) == PAD_RANDOM))
+static const char *kdo_text(void) { return kd_opt() ? TK_BDN : "BREAK"; }
+static void kdo_turn(int32_t d)
+{
+    const uint32_t on = d > 0, r = roll_tk(), f = bk_fthru(), v = set.vinyl & 3u;
+    (void)rl_at(0u);
+    kx2.rsv[RL_RSV] = (uint8_t)((kx2.rsv[RL_RSV] & ~2u) | on << 1);
+    set.pads.rsv[0] = (uint8_t)(on ? (r == 0u ? 3u : r == 2u ? 4u : r) : r == 3u ? 0u : r == 4u ? 2u : r);
+    roll_thru_now();
+    if (f == (on ? 0u : 2u))
+        set.bkeys.bk[BK_FTHRU] = (uint8_t)(0xC0u | (on ? 2u : 0u));
+    if (v == (on ? TK_BRK : TK_BD))
+        set.vinyl = (uint8_t)((set.vinyl & ~3u) | (on ? TK_BD : TK_BRK));
+    app_say("BLACK KEYS", kdo_text());
+}
 static void roll_key(uint32_t pad, int down)   /* a roll pad down or up, through its THRU */
 {
     if (down) {

@@ -83,6 +83,10 @@
                                           * samples bit for bit. Since 23 Dec 2026 the public firmware's too (never the
                                           * VST's core, nor KICKER and BREAK): the drums first, then the DUCK, the GAP's
                                           * break share and the chain's first pass, app.c pub_job */
+#ifndef LB_KD                            /* (29 Dec 2026, FLEXOR: "une option pour traiter les drums comme le break pour les black keys") the break's black keys on the
+                                          * snare, the hat and the clap too: dsp/drum_keys.h */
+#define LB_KD !LB_CUT_DRUMS
+#endif
 #ifndef LB_FX2                           /* (26 Dec 2026, FLEXOR: "Et pourquoi pas faire une deuxième page de [ARP FX] si on trouve des trucs qui sont
                                           * pertinents") ARP's second sixteen, tab EFFECTS 2: the list dsp/ovl2.h, a line an effect. The CUSTOM BLACK's
                                           * alone (tools/custom_commit.py): at 0 the image is byte for byte the one without it */

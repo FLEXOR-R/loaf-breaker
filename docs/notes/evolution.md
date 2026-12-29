@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 42** (29 Dec 2026, FLEXOR: "une option pour traiter les drums comme le break pour les black keys"): ARP › KEYS, K4 TAKES (drums.md, first entry). In the simulator.
 - **VERSION 41** (29 Dec 2026, FLEXOR: "juste j'appuie sur rolls et puis ça fait le taf"): the rolls play BRK SEQ, its last hit, never the recording behind it (brkseq-chaos.md, *THE ROLLS PLAY BRK SEQ*). In the simulator; nobody has heard it on an FM-1 yet.
 - **VERSION 40** (28 Dec 2026, FLEXOR: "POUSSE la modification du lettrage partout"): the name in LOAF LORD's own face, everywhere it is a picture (ui.md, *THE NAME*). Everybody's and the BLACK's.
 - **VERSION 39** (28 Dec 2026): CROSS takes the drums' snare, WHEN DRUM SN and BOTH SN (mix-fx.md).

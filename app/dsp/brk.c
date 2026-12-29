@@ -1615,6 +1615,10 @@ void brk_duck_part(float *p, uint32_t mode)
     duck_part = mode && mode <= 4u ? p : 0;
     ds_mode = duck_part ? mode : 0u;
 }
+static float *gate_to;                   /* (29 Dec 2026, FLEXOR: "traiter les drums comme le break pour les black keys": the GATE key's gain, a sample each, for the drums; 0: none asked) */
+static uint8_t gate_did;                 /* (it moved in this block) */
+void brk_gate_to(float *g) { gate_to = g; }
+uint32_t brk_gate_on(void) { return gate_did; }
 void brk_role_onkick(uint32_t on, uint32_t lo, uint32_t hi)
 {
     rg_km[0] = on == 1u ? lo : 0xFFFFFFFFu;
@@ -1863,6 +1867,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                                           * loop, 0..1: carry_twin) */
     int playing = p_playing, keep = p_keep;
     n_renders++;
+    gate_did = 0u;
     if (p_swap && (!playing || !b))      /* stopped: a break waiting takes over at once */
         b = swap_now();
     if (p_swap_loop && (!playing || !b)) {   /* (stopped: at once, too) */
@@ -2206,8 +2211,13 @@ BRK_COLD void brk_render(float *out, uint32_t n)
             const float mt = p_mute ? 0.0f : 1.0f;
             const float per = GATE_STEPS[p_ps.gate_div % BRK_GATE_DIVS] * sl, op = brk_clampf(p_ps.gate_len, 0.1f, 0.9f) * per;
             const int gt = ((PN >> PAD_GATE) & 1u) && playing;
-            const int still = !ts && !gt && gate_amp + (1.0f - gate_amp) * 0.02f == gate_amp &&
-                              mute_amp + (mt - mute_amp) * 0.02f == mute_amp;
+            const int gs = !gt && gate_amp + (1.0f - gate_amp) * 0.02f == gate_amp;
+            const int still = !ts && gs && mute_amp + (mt - mute_amp) * 0.02f == mute_amp;
+            if (gate_to && !gs && !gate_did) {
+                gate_did = 1u;
+                for (j = 0; j < n; j++)
+                    gate_to[j] = 1.0f;
+            }
             for (j = 0; j < m; j++) {
                 float g = 1.0f, k;
                 if (gt) {
@@ -2217,6 +2227,8 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                     g = ph < op ? 1.0f : 0.0f;
                 }
                 gate_amp += (g - gate_amp) * 0.02f;
+                if (gate_did)
+                    gate_to[i + j] = gate_amp;
                 mute_amp += (mt - mute_amp) * 0.02f;   /* (-60 dB in 8 ms) */
                 k = (1.0f / 32768.0f) * gate_amp * mute_amp * (p_vinyl && tv[j * ts] < 0.02f ? tv[j * ts] * 50.0f : 1.0f);
                 if (still) {             /* (the same one to the run's end) */

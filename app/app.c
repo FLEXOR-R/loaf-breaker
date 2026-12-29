@@ -1660,6 +1660,7 @@ static uint32_t rec_bk(void) { return rl_ok() && (kx2.rsv[RL_RSV] & 1u); }
 #else
 static uint32_t rec_bk(void) { return !NOVICE && rl_ok() && (kx2.rsv[RL_RSV] & 1u); }
 #endif
+static uint32_t kd_opt(void) { return LB_KD && rl_ok() && kx2.rsv[RL_RSV] >> 1 & 1u; }   /* (29 Dec 2026: its bit 1: the break's black keys take the drums too, dsp/drum_keys.h) */
 static uint8_t *rl_at(uint32_t i)        /* (i 0..14: the keys', then the knobs'; tagged first) */
 {
     if (!rl_ok()) {
@@ -2471,7 +2472,11 @@ static struct {
     const uint16_t *at;
     const uint8_t *who;
     uint32_t n, nat;
+    const float *gate;                   /* (the GATE key's gain on the drums, 0 none) */
 } pj;
+#if LB_KD
+static void kd_made(float *x, uint32_t m, const float *gate);   /* (dsp/drum_keys.h) */
+#endif
 static uint8_t pj_on;
 static void perc_job(uint32_t a)
 {
@@ -2484,6 +2489,9 @@ static void perc_job(uint32_t a)
     }
 #else
     perc_render(pj.out, pj.n, pj.at, pj.who, pj.nat);
+#if LB_KD
+    kd_made(pj.out, pj.n, pj.gate);
+#endif
 #endif
 }
 #if LB_CPU2K
@@ -5932,6 +5940,14 @@ static float duck_pt[APP_BLOCK];
                                         /* (5 Dec 2026: the break's share the DUCK spares, brk_duck_part; 0 when off) */
 static float lw1, lw2;                  /* (20 Dec 2026: D SPARE's LOW: the split's low-pass, its state) */
 static uint8_t lw_on, dsp_blk;          /* (its state live; D SPARE as this block read it) */
+/* (27 Dec 2026, for room) the block's hits as they are found, 8 at most of each: the kicks (at, their note, key: a white key's, a bit each, KIL
+ * leaves them), the drums (at, who) */
+typedef struct { uint16_t at[8]; float pm[8]; uint32_t n, key; } khits_t;
+typedef struct { uint16_t at[8]; uint8_t who[8]; uint32_t n; } phits_t;
+#if LB_KD
+static __attribute__((noinline)) void ph_put(phits_t *h, uint32_t at, uint32_t who);
+#include "dsp/drum_keys.h"
+#endif
 #if LB_CPU2K && !LB_CUT_DRUMS
 /* (23 Dec 2026, MOTEUR 2 in the public firmware) the second core's whole job there, while this one makes the kick: the
  * drums, then what follows them on the break: the DUCK (the break, its throws, the drums), a GAP's share of the break,
@@ -5960,6 +5976,10 @@ static void pub_job(uint32_t a)
 {
     perc_job(a);
     duck_run(cj.in, cj.echo, cj.verb, pj.out, pj.n, pu.ka, pu.nk);
+#if LB_KD
+    if (pu.split)                        /* (THRU the chain: in it with the break) */
+        kd_dub(cj.echo, pj.out, pj.n);
+#endif
     if (pu.gap)
         gap_run(pj.n, pu.gap_was, pu.ngev, pu.gev_at, pu.gev_v, cj.in, cj.echo, cj.verb, 0);
     if (pu.split)
@@ -5999,10 +6019,6 @@ static __attribute__((noinline)) void kp_break(float *mono, float *echo, float *
 static volatile uint32_t ov_stay;        /* (bit OV_*: latched: it does not end by itself on the 1) */
 #include "dsp/fx2_hits.h"
 #endif
-/* (27 Dec 2026, for room) the block's hits as they are found, 8 at most of each: the kicks (at, their note, key: a white key's, a bit each, KIL
- * leaves them), the drums (at, who) */
-typedef struct { uint16_t at[8]; float pm[8]; uint32_t n, key; } khits_t;
-typedef struct { uint16_t at[8]; uint8_t who[8]; uint32_t n; } phits_t;
 static __attribute__((noinline)) void kh_put(khits_t *h, uint32_t at, float pm, uint32_t key)
 {
     uint32_t n = h->n;
@@ -6154,6 +6170,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         brk_duck_part(set.duck && set.duck_what != 2u && dsp_blk < DSP_LOW ? duck_pt : 0,
                       dsp_blk < DSP_LOW ? dsp_blk : 0u);   /* (5 Dec 2026: what the DUCK spares, D SPARE; its LOW
                                           * modes split the break below instead) */
+#endif
+#if LB_KD
+        const uint32_t kdo = kd_opt();
+        brk_gate_to(kdo ? kr : 0);       /* (kr: nobody's before the overlays) */
 #endif
         brk_render(mono, m);
 #if LB_FX2
@@ -6325,6 +6345,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 half_due = -1;
             kr_ask(&krl, krq ? krq : (kxm & 4u || kick_rtri) ? KR_TRI : 0u, st.playing);   /* (the rolls: their comment, above) */
             kr_ask(&krd, droll, st.playing);
+#if LB_KD
+            kd_begin(&ph, kdo && !b_on ? st.pads & ~(uint32_t)MFX_PADOFF : 0u, st.playing, s16);
+#endif
             uint32_t lp = loop_len16();
             for (k = 0; k < ne; k++) {
                 uint32_t s = idx[k] & 15u;   /* the step's place in the bar (idx: in four bars, the kick's) */
@@ -6425,8 +6448,13 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #else
                 const uint32_t dbt = 0u, fol = 0u;
 #endif
+#if LB_KD
+                const uint32_t di = kd_src(idx[k]), db = di >> 4, dsx = di & 15u;   /* (REVERSE, RANDOM: another 16th of the pattern) */
+#else
+                const uint32_t db = bar, dsx = s;
+#endif
                 for (d = DR_SNARE; d < NDRUMS; d++)   /* (LOAF BREAKER: every drum, its bar) */
-                    w |= (uint32_t)(drum_now[d][bar] >> s & 1u) << (d - 1u);
+                    w |= (uint32_t)(drum_now[d][db] >> dsx & 1u) << (d - 1u);
                 w &= ~(dbt >> 1);
                 krm = krm >> s & 1u ? 2u : krm ? 1u : 0u;   /* (from here: 0 no rhythm held, 1 one, 2 its hit on this step) */
                 const uint32_t dk = drum_now[DR_KICK][bar];
@@ -6461,7 +6489,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     uint32_t dd2, now = 0u;
                     const pat_t *pp = &pats.p[set.pattern % NPAT];
                     for (dd2 = DR_SNARE; dd2 < NDRUMS; dd2++) {
-                        uint32_t ds = (bar % drum_bars(pp, dd2)) * 16u + s;
+                        uint32_t ds = (db % drum_bars(pp, dd2)) * 16u + dsx;
                         uint8_t wb = (uint8_t)(1u << (dd2 - 1u) |   /* (0.9.97: the hat's step open: bit PV_STAB) */
                                                (dd2 == DR_HAT && hat_open(set.pattern, ds) ? 1u << PV_STAB : 0u));
                         if (w >> (dd2 - 1u) & 1u &&
@@ -6496,6 +6524,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         q++;
                     }
                 }
+#if LB_KD
+                kd_hits(&ph, off, idx, ne, m, s16);
+#endif
                 nk = kh.n;
                 np = ph.n;
 #if LB_FX2
@@ -6536,6 +6567,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 np = 0u;                 /* (0.9.85: KIL's MUTES DRUMS or ALL: the snare, the hat, the clap too) */
 #if !LB_CUT_DRUMS
             np = kr_drums(pa, who, np, m, st.playing);   /* (held by hand: over KIL, as the kick's) */
+#if LB_KD
+            kd_rolls(pa, np);
+#endif
 #endif
             if (krl.on && st.playing) {   /* the roll's hits in this block, at its rate */
                 uint32_t a;
@@ -6601,6 +6635,14 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             kick_speed(vs && vik ? spd : 0);
             if (!LB_CUT_DRUMS)
                 perc_speed(vs ? spd : 0);
+#if LB_KD
+            if (KD_ON(PAD_HALF) && set.half_mt_off & 1u) {   /* (HALF SPEED, its MASTER TEMPO off: the drums lower too; kl: nobody's before the chain) */
+                const float hs = brk_clampf(set.pads.half_speed, 0.25f, 0.75f);
+                for (i = 0; i < m; i++)
+                    kl[i] = hs * (vs ? spd[i] : 1.0f);
+                perc_speed(kl);
+            }
+#endif
             if (k16_n != k16_seen && (!st.playing || !k16q) && nk < 8u) {   /* (key 16 FREE, or stopped: at once,
                                           * first in the block) */
                 for (i = nk; i > 0u; i--) {
@@ -6706,6 +6748,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             pj.who = who;
             pj.n = m;
             pj.nat = np;
+#if LB_KD
+            pj.gate = kdo && brk_gate_on() ? kr : 0;
+#endif
 #if LB_CPU2K && !LB_CUT_DRUMS            /* (23 Dec 2026, the public: pub_job, the kinds and the limiter's place before) */
             brk_fx_drum_type(dft_kind());
             brk_fx_brk_type(set2.bft < BRK_DFTS ? set2.bft : BRK_DFT_CLASSIC);
@@ -7011,6 +7056,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 brk_fx_process(mono, drums, echo, verb, 0, l, r, m, st.pads);
             }
 #else
+#if LB_KD
+            if (MFX_NODRCH || !set.drums_chain)
+                kd_dub(echo, perc, m);
+#endif
             brk_fx_late_limit((uint32_t)kick_dry);   /* (0.9.31: then the limiter after the kick joins, brk_fx_add_dry) */
             brk_fx_process(mono, !MFX_NODRCH && set.drums_chain ? drums : 0, echo, verb, !MFX_NODRCH && set.drums_chain ? 0 : drums, l, r, m,
                            st.pads);

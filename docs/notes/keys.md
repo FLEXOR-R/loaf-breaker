@@ -180,7 +180,7 @@
   - FUNCTION on a ready layout makes YOURS its copy (`bk_custom_of`, its three layers on FLEXOR's), only while YOURS holds nobody's keys (`ky_yours`: CHOPPAH's start, or LOAF); else the card waits:
     YOURS FIRST: K1 (`ky_keep`). Until then one detent of K3 on CHOPPAH wrote over the player's layout.
   - The grid is `KY_FN`: BREAK 20, KICK 17, DRUMS 7 (`KY_FAM`, the Studio's table 6: a row's family; ten a row, edx_view kind 1). HRM SCK D+ DEN PNC GRT HIT SUB, MOT SCH MBD are off it: a key that has one plays it,
-    shows its name, and FUNCTION finds it again past the end (`wheel_step`). BKF_* never move. K4: EFFECT, NOTE, or ROLLS (what R8 R16 R32 roll: set.pads.rsv[0], LFO, ROUTING until then).
+    shows its name, and FUNCTION finds it again past the end (`wheel_step`). BKF_* never move. K4: EFFECT, NOTE, or ROLLS (what R8 R16 R32 roll: set.pads.rsv[0], LFO, ROUTING until then); TAKES on GAT DUB REV FRZ HLF RND since VERSION 42 (drums.md, first entry).
   - A black key pressed there picks itself and does its job (it was swallowed); OCT- and OCT+ too, on the two layers. `bkto NAME`, `bkput K NAME` (S3, R3: with SEL, REC; S12 R13 the OCT) for a scenario.
   - LOAF is a word, never a place of the wheel: `ky_loaf()`, YOURS holding `KY_FACT` (SPEC 3.1's table, FLEXOR's three layers of 23 Dec key for key) and `KY_ARP`'s four effects. factory.c `fact_keys` writes them
     (a new FM-1; RESET, EVERYTHING and KEYS AND KNOBS), REC + K1-K4 PRE MID, its FREQ, DRUM FLT, X FREQ, set.half_mt_off 0x38 (X2 X4 TRI and KIL stop with the finger), LO-FI TAKES BREAK, REC MODE's bit for

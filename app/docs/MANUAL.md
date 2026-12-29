@@ -416,6 +416,10 @@ second: a tap leaves the page as it is, and so does a key with nothing to show. 
 **LATCH ON**: a press turns the key on, the next one off. LATCH OFF: on while you hold it (X2, X4, TRI as new). R8 R16 R32 roll the break, the drums with
 it (BRK+DRUMS), the kick, or all: ARP › KEYS, K4 on one of them. The drums rolled are those of the step you press on, or the last you heard.
 
+**The snare, the hat and the clap with the break**: ARP › KEYS, a key of GAT, DUB, REV, FRZ, HLF or RND in hand, K4 **TAKES**: BREAK, or BRK+DRUMS. One switch for
+the six, and the rolls, VNL and FLT go with it when they took the break alone. GAT chops the drums with the break, DUB throws them into the same echo, REV plays each
+hit backwards, FRZ loops the ones of the slice it holds (none in that slice: none heard), HLF slows their pattern down, RND plays other steps of it.
+
 ### On the kick
 
 | Key | Does | While it is held |

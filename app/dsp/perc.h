@@ -52,6 +52,7 @@ const char *perc_bank_name(uint32_t voice, uint32_t i);   /* (the built-in sampl
 void perc_hit(uint32_t voice);
 void perc_render(float *out, uint32_t n, const uint16_t *at, const uint8_t *who, uint32_t nat);
 void perc_speed(const float *sp);
+void perc_hush(void);                    /* the render's: whatever rings stops at its next block (hits made ahead of their time, nobody's now) */
 /* one hit's lows, mids, highs and peak a column, a slice at a time (1: done) */
 void perc_pic_start(uint32_t voice, const perc_voice_t *v, uint8_t (*col)[4], uint32_t n, uint32_t ms);
 int perc_pic_step(uint32_t ticks);

@@ -132,3 +132,4 @@ drumtwo                  # (KDR KSN KHH KCP, one with LATCH OFF over another's s
 whitepics                 # (a white key held: its effect's picture, EFFECTS, EFFECTS 2, MY KEYS)
 krkil                     # (KIL quiets the white keys' rhythms, KICKS and MY KEYS; let go, they play)
 takesbd LB_CLEAR1=1      # (BRK+DRUMS, 28 Dec 2026)
+bkdrums LB_CLEAR1=1      # (the break's black keys on the drums, 29 Dec 2026)

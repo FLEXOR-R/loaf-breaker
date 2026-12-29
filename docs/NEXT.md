@@ -58,3 +58,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **The rolls play BRK SEQ**: press R8, R16 or R32 while it plays and your pattern's last hit rolls. On its empty steps they rolled the original break.
 - **A roll on a reversed or a pitched hit** keeps it reversed, or at its pitch, as long as you hold the key.
 - **LOAF BREAKER's name in its real lettering**, bigger on the start screens: LOAF LORD's own typeface.
+- **The black keys take the drums too**: ARP › KEYS, GAT, DUB, REV, FRZ, HLF or RND in hand, K4 **TAKES**: BRK+DRUMS. Your snare, hat and clap are gated, echoed, reversed, frozen, slowed and shuffled with the break. BREAK, as before, to start.

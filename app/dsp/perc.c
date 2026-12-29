@@ -496,6 +496,8 @@ static const float *vs_sp;               /* the vinyl's speed a sample */
 static uint32_t vs_ph;                   /* (16.16) */
 static float vs_a, vs_b;
 void perc_speed(const float *sp) { vs_sp = sp; }
+static volatile uint8_t p_hush;
+void perc_hush(void) { p_hush = 1u; }
 
 static pc_t pc_c[PERC_VOICES];
 static uint32_t pc_gen;
@@ -520,6 +522,13 @@ BRK_COLD void perc_render(float *out, uint32_t n, const uint16_t *at, const uint
 #endif
         }
         pc_make(PV_HAT, &s.v[PV_STAB], s.volume, &pc_c[PV_STAB]);   /* (the hat open) */
+    }
+    if (p_hush) {
+        p_hush = 0u;
+        for (k = 0; k < 3u; k++) {
+            pv[k].on = 0u;
+            pv[k].last = pv[k].declick = 0.0f;
+        }
     }
     tw[0] = 0u;                          /* the keys' and MIDI's hits: now */
     ta[0] = 0u;

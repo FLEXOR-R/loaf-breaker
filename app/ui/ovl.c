@@ -538,7 +538,7 @@ static const char *ky_name(uint32_t p, uint32_t k)
 {
     static const char *const N[3] = {"LAYOUT", "KEY", "FUNCTION"};
     uint32_t j = ky_j(p), f = ky_fn(p, j);
-    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : j > 10u ? 0 : f == 1u + BKF_ARP ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
+    return k < 3u ? N[k] : f && f <= 1u + PAD_ROLL32 ? "ROLLS" : f && KD_KEY(f - 1u) ? "TAKES" : j > 10u ? 0 : f == 1u + BKF_ARP ? "EFFECT" : f == 1u + BKF_NTE ? "NOTE" : 0;
 }
 static void ky_value(uint32_t p, uint32_t k, char *t)
 {
@@ -551,6 +551,11 @@ static void ky_value(uint32_t p, uint32_t k, char *t)
         nte_text(j, t);
         return;
     }
+    if (k == 3u && (f = ky_fn(p, j)) != 0u && KD_KEY(f - 1u)) {
+        text_cat(t, kdo_text());
+        return;
+    }
+    f = ky_raw(p, j);
     text_cat(t, !k ? (ky_loaf() ? KY_LOAF : BKP_NAME[bk_preset()]) : k == 1u ? CARD_OCT[j - 11u] :
              k == 2u ? (f ? BKF_LONG[f - 1u] : KY_ITS) : ky_fn(p, j) == 1u + BKF_ARP ? OVL_NAME[arpk_fx(j)] : ROLL_THRU_NAME[roll_tk()]);
 }
@@ -590,6 +595,8 @@ static void ky_turn(uint32_t p, uint32_t k, int32_t d)
         ky_put(p, j, v);
     } else if ((f = ky_fn(p, j)) <= 1u + PAD_ROLL32)
         roll_thru_turn(d);
+    else if (KD_KEY(f - 1u))
+        kdo_turn(d);
     else if (f == 1u + BKF_NTE)
         ntk_set(j, ntk_note(j) + d, ntk_tgt(j));
     else {                               /* (0.9.45, FLEXOR: an ARP key's own effect, one for its three layers) */
