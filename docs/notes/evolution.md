@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 41** (29 Dec 2026, FLEXOR: "juste j'appuie sur rolls et puis ça fait le taf"): the rolls play BRK SEQ, its last hit, never the recording behind it (brkseq-chaos.md, *THE ROLLS PLAY BRK SEQ*). In the simulator; nobody has heard it on an FM-1 yet.
 - **VERSION 40** (28 Dec 2026, FLEXOR: "POUSSE la modification du lettrage partout"): the name in LOAF LORD's own face, everywhere it is a picture (ui.md, *THE NAME*). Everybody's and the BLACK's.
 - **VERSION 39** (28 Dec 2026): CROSS takes the drums' snare, WHEN DRUM SN and BOTH SN (mix-fx.md).
 - **VERSION 38** (28 Dec 2026): BRK SEQ shows BP1-BP4, all sixteen once three are written (brkseq-chaos.md).

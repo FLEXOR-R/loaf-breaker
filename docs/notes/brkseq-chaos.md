@@ -2,6 +2,16 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE ROLLS PLAY BRK SEQ** (29 Dec 2026, VERSION 41, both editions, in the simulator; FLEXOR: "est-ce que les rolls marchent seulement en suivant les steps du break ou peuvent fonctionner que sur l'algorithme du break seq ? j'ai pas
+  l'impression de roll le pattern de break mais bien le pattern du break original", then, asked which way: "Il n'y a pas plus simple, je pense juste faire le truc que j'ai envie de faire avec le break-sec, le jouer quand je fais des rolls.
+  Sans que ce soit compliqué, juste j'appuie sur rolls et puis ça fait le taf"). No setting, nothing to choose.
+  - *What it was*: a roll asked on a step where BRK SEQ has a hit took that hit; on an empty one it took what sounds there: the recording that comes after the last hit (GAPS HOLD) or the break's own step (GAPS BREAK). AMEN: 10 to 16 steps of 32.
+  - *Now*: BRK SEQ playing, dsp brk.c `roll_catch` takes **its last hit, from its start** (`pl_hs`, `pl_hr`, `pl_hp`: slice, reversed, pitch, written as a hit of its own begins, a SHRED move's too), whatever GAPS is, NEXT GRID, NOW, 1/8, BEAT, a tap, HALF and
+    DOUBLE alike. GAPS BREAK: the break's own step isn't begun when a roll is asked on it. START NOW: a hit begun less than half a repeat ago is the roll's first (never struck twice), its repeats counted from it. A white key held keeps the roll to itself.
+  - *Held*: the roll stays on the hit it took until it is let go, as on the plain break; BRK SEQ goes on counting under it and is back in its place.
+  - *Everybody's, found on the way*: a roll on a **reversed** hit (FX row, SEQ's step, CHAOS past 50) repeated what comes after it on the record, forwards: reversed now (`roll_rev`); on a **pitched** one it lost its pitch at the next step: kept (`roll_pitch`).
+  - Nothing else moves: 200 random evenings without BRK SEQ, 200 with BRK SEQ and no roll key, the same samples as VERSION 40 but for a roll on a reversed hit. Engine test test_rolls 6 (each 16th of its break at a level of its own: which one is heard);
+    scenario rollseq, probe rollrole. VST-X has an engine of its own: not there.
 - **THREE MORE OF THE SAME FAMILY** (28 Dec 2026, both editions, in the simulator):
   - *A pick made in a build is the drop's pattern's alone* (`drop_ppick_in`, `pbp_poll`): heard from the build's last 16th, it was written as the own of the pattern the build plays on too. Nobody's own while `pbp_drop` is 1; the drop come, the own of the
     pattern it brought, the one playing again too (AFTER SAME, a chain's place); stopped before the drop, or the build gone, of the pattern there is. Scenario droppickown (pbpdrop, dropppat hold).

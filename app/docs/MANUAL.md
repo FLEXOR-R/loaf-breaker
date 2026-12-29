@@ -331,6 +331,8 @@ keys are the row's steps. **SEL + HOME** shows one bar or two.
 GABBER, DRILL, HALFTIME ..), fourteen four-bar **schemes** (AMEN CUT, HARD CUT, ODD 5/8, STABS ..), then **BP1–BP16** yours, and
 the chains B1–B8 (§8). It comes in at the bar's end. BP1 to BP4 are there to start; write three and all sixteen are.
 
+**The rolls play it**: press R8, R16 or R32 (§5) while BRK SEQ plays and your pattern's last hit rolls, on its empty steps too.
+
 **Is it on?** While BRK SEQ plays, **BSQ** is lit in the top line of every page and HOME's BRK SEQ tab is underlined. To have the plain break
 again: PRESETS to the left, to THE BREAK.
 **Touch a ready one and it is yours**: it goes on as your first empty BP, and the screen says which.

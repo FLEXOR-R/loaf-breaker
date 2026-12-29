@@ -1,0 +1,194 @@
+# THE ROLLS PLAY BRK SEQ (29 Dec 2026, FLEXOR: "j'ai pas l'impression de roll le pattern de break mais bien le pattern du break original", "juste j'appuie
+# sur rolls et puis ça fait le taf"; app/dsp/brk.c roll_catch): a BP with one kick on step 1 and nothing else, a roll key pressed anywhere: its kick, GAPS on
+# HOLD or on BREAK, START on the grid or NOW; on THE BREAK the break's own hits, as ever. rollrole: 0 a kick, 1 a snare, 2 a hat, 3 another, -1 no roll.
+# (Which samples, from the hit's start: tests/engine/test_rolls.c, 6.)
+#   app/build/host/loaf-breaker_host tests/scenarios/rollseq.txt app/build/scenarios
+master 4096
+wait 4200
+bkput 1 R8
+bkput 2 R16
+bkput 3 R32
+go BRK_SEQ
+wait 300
+# (a BP nobody wrote begins from the break's own hits: the kick on step 1 alone is left)
+key w1 down
+wait 40
+key w1 up
+wait 100
+turn K2 -32 10
+wait 40
+key w0 down
+wait 40
+key w0 up
+wait 100
+turn ALGO 1 10
+turn K2 -32 10
+turn ALGO 1 10
+turn K2 -32 10
+turn ALGO 1 10
+turn K2 -32 10
+turn ALGO -3 60
+wait 100
+expect pls 32000
+expect plh 32000
+expect pll 32000
+expect plk 32001
+expect plpick 1
+tap PLAY
+wait 1000
+# GAPS HOLD, NEXT GRID
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 170
+key b2 down
+wait 200
+expect rollrole 0
+key b2 up
+wait 30
+expect rollrole -1
+wait 230
+key b0 down
+wait 200
+expect rollrole 0
+key b0 up
+wait 30
+expect rollrole -1
+wait 310
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 130
+key b2 down
+wait 200
+expect rollrole 0
+key b2 up
+wait 30
+expect rollrole -1
+wait 270
+key b0 down
+wait 200
+expect rollrole 0
+key b0 up
+wait 30
+expect rollrole -1
+wait 190
+# GAPS BREAK: MIX, left of K
+turn ALGO -1
+wait 100
+turn K2 1
+wait 200
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 170
+key b2 down
+wait 200
+expect rollrole 0
+key b2 up
+wait 30
+expect rollrole -1
+wait 230
+key b0 down
+wait 200
+expect rollrole 0
+key b0 up
+wait 30
+expect rollrole -1
+wait 310
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 130
+key b2 down
+wait 200
+expect rollrole 0
+key b2 up
+wait 30
+expect rollrole -1
+wait 270
+key b0 down
+wait 200
+expect rollrole 0
+key b0 up
+wait 30
+expect rollrole -1
+wait 190
+# START NOW (R16's K2, held)
+key b1 down
+wait 60
+turn K2 -4 30
+wait 60
+key b1 up
+wait 300
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 170
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 230
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 310
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 130
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 270
+key b1 down
+wait 200
+expect rollrole 0
+key b1 up
+wait 30
+expect rollrole -1
+wait 190
+# NEXT BEAT too
+key b1 down
+wait 60
+turn K2 3 30
+wait 60
+key b1 up
+wait 300
+key b1 down
+wait 500
+expect rollrole 0
+key b1 up
+wait 200
+shot rollseq.png
+# THE BREAK, no BRK SEQ: the break's own hits, whichever is there (the last four beats' worth: a hat and a snare among them)
+turnto PRESET THE_BREAK
+wait 3000
+expect plcur 254

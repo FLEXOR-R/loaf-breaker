@@ -112,6 +112,11 @@ static uint32_t roll_start(void)
 static uint8_t roll_tap;                 /* (3 Dec 2026, FLEXOR: "les input des rolls sont incohérents") the roll pads
                                           * let go before its step came: the roll all the same, for that one step */
 static float roll_gain = 1.0f;           /* this repeat's level (the decay) */
+static uint8_t roll_rev;                 /* (29 Dec 2026: the hit rolled is a reversed one: its repeats too; they read on past its end, the recording after it) */
+static float roll_pitch;                 /* (its own pitch, as long as the roll holds it: it was lost at the next step) */
+static int32_t pl_hs = -1;               /* (BRK SEQ's last hit, a SHRED move's: its slice, -1 none yet; reversed; its pitch; begun on this step) */
+static uint8_t pl_hr, pl_hn;
+static float pl_hp;
 static float gate_pos;                   /* samples into the gate's cycle */
 static float rat_len, rat_left;
 static uint32_t rat_count;
@@ -887,6 +892,8 @@ BRK_COLD static void roll_begin(const brk_break_t *b)   /* the roll repeats the 
         return;
     roll_slice = c->slice;
     roll_pos = c->dir > 0.0f ? (float)b->slice[c->slice] : (float)b->slice[c->slice + 1] - 1.0f;
+    roll_rev = (uint8_t)((c->dir < 0.0f) != (int)((PN >> PAD_REVERSE) & 1u));
+    roll_pitch = step_pitch;
     v[cur].gate_left = -1.0f;            /* (the roll owns its voice: no GATE or CUT on its first hit) */
     bc_tape = 1.0f, bc_tdec = 0.0f;      /* (nor a tape stop: the steps it holds would have ended it) */
     roll_left = roll_len;                /* this hit has just started: the next one a roll's length on */
@@ -1236,15 +1243,35 @@ static void on_step_in(const brk_break_t *b);
 /* (3 Dec 2026, FLEXOR: "toujours pas fixé": a roll asked waited for the next step that played a hit of its own: a step
  * the break holds (a slice two steps long, the pattern's step off, a REST, BRK SEQ's step empty, a chance missed) left
  * it waiting one more, or more: 1, 2, 3 steps late from one press to the next) the roll begins on the step it was asked
- * for, whatever it plays: what sounds there, from where it is (nothing sounding: the break's own audio there) */
+ * for, whatever it plays: what sounds there, from where it is (nothing sounding: the break's own audio there)
+ * (29 Dec 2026, FLEXOR: "j'ai pas l'impression de roll le pattern de break mais bien le pattern du break original", "juste
+ * j'appuie sur rolls et puis ça fait le taf") BRK SEQ playing, its last hit from its start, never the recording: on its empty
+ * steps what sounds is what comes after that hit on the record (GAPS HOLD) or the break's own step (GAPS BREAK). START NOW:
+ * one just begun is the roll's first, never struck twice */
 BRK_COLD static void roll_catch(const brk_break_t *b)
 {
     const voice_t *c = &v[cur];
+    int rv = (int)((PN >> PAD_REVERSE) & 1u);
     roll_arm = 0u;
     bc_tape = 1.0f, bc_tdec = 0.0f;
-    if (c->active && c->slice >= 0 && (uint32_t)c->slice < b->nslices) {
+    roll_left = roll_len;
+    roll_rev = 0u;
+    if (p_pl_on && K0->slice < 0 && pl_hs >= 0 && (uint32_t)pl_hs < b->nslices) {
+        roll_slice = pl_hs;
+        roll_pos = -1.0f;                /* (the slice's start, its end backwards) */
+        roll_rev = pl_hr;
+        step_pitch = pl_hp;
+        sr_slice = -1;                   /* (a step's own ROLL or ratchet: over) */
+        rat_count = 0u;
+        if (pl_hn && c->amp_to > 0.0f && step_age < 0.5f * roll_len) {   /* (sounding still: no GATE nor CUT over it) */
+            v[cur].gate_left = -1.0f;
+            roll_left -= step_age;
+        } else
+            voice_start(b, roll_slice, rv ^ pl_hr, -1.0f, 1.0f);
+    } else if (c->active && c->slice >= 0 && (uint32_t)c->slice < b->nslices) {
         roll_slice = c->slice;
         roll_pos = c->pos;
+        roll_rev = (uint8_t)((c->dir < 0.0f) != rv);
         if (c->amp_to <= 0.0f || c->gate_left >= 0.0f)   /* (gated, cut, a REST: on fading out) */
             voice_start(b, roll_slice, c->dir < 0.0f, roll_pos, 1.0f);   /* (the roll's own voice from there) */
     } else {
@@ -1256,9 +1283,9 @@ BRK_COLD static void roll_catch(const brk_break_t *b)
         f = (uint32_t)sp_map(b, (int32_t)f, (uint32_t)step);   /* (9 Dec 2026: the split's DISPO, the half that 16th plays) */
         roll_slice = (int32_t)f;
         roll_pos = (float)b->slice[f] + fr * (float)(b->slice[f + 1] - b->slice[f]);
-        voice_start(b, roll_slice, (PN >> PAD_REVERSE) & 1u, roll_pos, 1.0f);
+        voice_start(b, roll_slice, rv, roll_pos, 1.0f);
     }
-    roll_left = roll_len;
+    roll_pitch = step_pitch;
     roll_n = 0u;
     roll_gain = (float)(p_ps.roll_level ? p_ps.roll_level : 100u) * 0.01f;
     if (roll_gain > 1.0f)
@@ -1294,14 +1321,15 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
     uint32_t n = loop_steps(b);
     const brk_step_t *p;
     int32_t s = BRK_NO_SLICE;
-    int rev = (PN >> PAD_REVERSE) & 1u, cut = 0;
+    int rev = (PN >> PAD_REVERSE) & 1u, cut = 0, own = 0;
     int32_t sr_keep;
     step = (int32_t)(((uint32_t)(step + 1)) % n);
     if (!step)
         bar++;
     step_age = 0.0f;
     rat_count = 0u;
-    step_pitch = 0.0f;
+    pl_hn = 0u;
+    step_pitch = roll_slice >= 0 ? roll_pitch : 0.0f;
     sr_keep = sr_slice;                  /* (a step's ROLL: on through a REST, else this step's own or none) */
     sr_slice = -1;
     if (p_ps.gate_div != 0u || !(step & 1))
@@ -1320,7 +1348,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             FO_TOK(k);
             bc_step(b, t, &bq);
             p = &bq;
-            bc_mv = (uint8_t)(w == 2u);
+            own = bc_mv = (uint8_t)(w == 2u);
             if (k && k != 7u)
                 bc_tape = 1.0f, bc_tdec = 0.0f;
             if (k == 6u) {               /* (silence: the voice out) */
@@ -1352,6 +1380,7 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
             pp = pp - pp % BRK_STEPS_PER_BAR + (p_chaos2 >> 9 & 1u ? pp % m : pp % BRK_STEPS_PER_BAR % m);
         if (pl_tok(pp, &t, &rat)) {
             uint32_t k = t & 7u;
+            own = 1;
             FO_TOK(k);
             bc_step(b, t, &pq);
             if (k >= 1u && k <= 4u && (p_pm >> 2 & 3u))   /* (2 Dec 2026: PICK, which of the role's slices) */
@@ -1375,8 +1404,11 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
                     q++;
                 bc_tdec = 1.0f / ((float)q * step_len() * bfac());
             }
-        } else
+        } else {
             bc_tape = 1.0f, bc_tdec = 0.0f;
+            if (roll_arm && pl_hs >= 0 && K0->slice < 0 && K0->pending == BRK_NO_SLICE)
+                return;                  /* (GAPS BREAK, a roll asked: on BRK SEQ's last hit, roll_catch, not on the break's own) */
+        }
     }
     if (K0->pending != BRK_NO_SLICE && K0->pending_wait < 0.0f && steps_total >= K0->pending_at) {   /* the snap */
         key_snapped(K0, b);
@@ -1434,6 +1466,12 @@ BRK_COLD static void on_step_in(const brk_break_t *b)   /* (8 Dec 2026: a step's
         float keep = step_pitch;         /* (trigger leaves it; the random step set its own) */
         trigger(b, s, rev);
         step_pitch = keep;
+        if (own) {                       /* (BRK SEQ's last hit, for a roll) */
+            pl_hs = s;
+            pl_hr = (uint8_t)(rev != (int)((PN >> PAD_REVERSE) & 1u));
+            pl_hp = keep;
+            pl_hn = 1u;
+        }
         if (cut && s >= 0 && (uint32_t)s < b->nslices)   /* (0.9.95: CUT: a quarter of the slice, then its fade) */
             v[cur].gate_left = 0.25f * (float)(b->slice[s + 1] - b->slice[s]);
         if (p->rsv[0] && p->rsv[0] < BRK_SROLL_N && s >= 0 && !(((PN >> PAD_RANDOM) & 1u))) {   /* (its ROLL) */
@@ -2097,7 +2135,7 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                 roll_left += roll_len;
                 float dc = brk_clampf(p_ps.roll_decay, -0.9f, 0.9f);
                 roll_n++;                /* each repeat at the level, then quieter (the decay) or louder (a swell) */
-                voice_start(b, roll_slice, (PN >> PAD_REVERSE) & 1u, roll_pos, roll_gain);
+                voice_start(b, roll_slice, (int)((PN >> PAD_REVERSE) & 1u) ^ roll_rev, roll_pos, roll_gain);
                 if (dc >= 0.0f)
                     roll_gain *= 1.0f - dc;
                 else
@@ -2312,6 +2350,8 @@ BRK_COLD void brk_init(void)
     roll_pad = -1;
     roll_n = 0u;
     roll_gain = 1.0f;
+    roll_rev = pl_hn = 0u;
+    pl_hs = -1;
     gate_pos = 0.0f;
     rat_count = 0u;
     sr_slice = -1;

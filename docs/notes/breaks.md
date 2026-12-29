@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **With BRK SEQ playing, a roll takes BRK SEQ's last hit, never the recording** (29 Dec 2026, VERSION 41): brkseq-chaos.md, *THE ROLLS PLAY BRK SEQ*. Without it `roll_catch` is what is told below; a roll on a reversed or a pitched hit keeps it so, everywhere.
 - **A BUILD'S ROLL AND A FINGER'S** (28 Dec 2026, both editions, in the simulator, #97): the engine has one bit a roll pad, and ENV › DROP's ROLLS (and STUTTER) used the same as R8 R16 R32: a key held past the drop went silent at the drop, one tapped in
   the build stopped the build's roll until its next speed. pads.c `roll_put` alone sets it: on while the build holds that roll (`build_stut`) or a finger does with THRU not KICK (`roll_dn`). CONTROLLER clears `roll_dn` as it begins. Scenario buildtwo.
   *Left*: the layout changed in the middle of a build (ARP › KEYS, RESET) still stops the build's roll until its next speed (`bk_release_all` lets every pad go).

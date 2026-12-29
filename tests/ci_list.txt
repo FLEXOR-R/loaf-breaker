@@ -352,3 +352,4 @@ breakhits                # (EDIT, SNARE and HAT, BREAK: a hit of any break, LB_B
 hitsix                   # (.. one of the bank's sixth, the player's own breaks added and taken out)
 keypics2                 # (a black key held, its picture: ARP, the kick's, the break's; LB_VIS)
 whitepic1                # (.. a white key's, on ARP, EFFECTS)
+rollseq                  # (BRK SEQ playing, a roll key takes its last hit, never the recording)

@@ -230,6 +230,80 @@ int main(void)
         CHECK(held < 700u && after < 700u, "PLAY with %s on, pressed %s: heard (quiet %u samples), and let go (%u)", k & 1u ? "HALF SPEED" : "FREEZE",
               k < 2u ? "before the STOP" : "stopped", held, after);
     }
+    /* 6. (29 Dec 2026, FLEXOR: "j'ai pas l'impression de roll le pattern de break mais bien le pattern du break original") BRK SEQ playing, a roll key
+     * plays BRK SEQ: its last hit from its start, on its empty steps too, GAPS HOLD or BREAK, START NEXT GRID or NOW; a reversed or pitched hit as it is.
+     * Each 16th of this break has a level of its own: what is heard says which one plays */
+    {
+        static const uint32_t KIT[2] = {0x04050C05u, 0x42909290u};   /* (AMEN's kicks and snares: half the steps are empty) */
+        static const int32_t FIRST[2] = {0, 5};   /* (the break's first kick, its first snare: slices of two steps) */
+        uint32_t c, q, i, nb = 0u, bad = 0u, nr = 0u, wr = 0u, np = 0u, wp = 0u, sl16 = (uint32_t)(44100.0f * 15.0f / 145.0f);
+        for (c = 0; c < 24u; c++)        /* gaps, START, the key, the hit: plain, reversed, an octave up */
+            for (q = 0; q < 32u; q += c < 8u ? 1u : 3u) {
+                uint32_t gaps = c & 1u, now = c >> 1 & 1u, pad = c >> 2 & 1u ? PAD_ROLL32 : PAD_ROLL16, fx = c >> 3, z = q, n = 0u, off = 0u, at, hit;
+                brk_padset_t ps;
+                brk_status_t st;
+                start(0, 145.0f, 0, 1.0f);
+                brk_play(0);
+                for (i = 0; i < bk[0].len; i++)
+                    pcm[i] = (int16_t)(600u * (i * 32u / bk[0].len + 1u));
+                for (i = 0; i < 16u; i++)
+                    bk[0].roles[i] = (uint8_t)(1u << (i == 5u || i == 13u ? BRK_ROLE_SNARE : i == 0u || i == 8u ? BRK_ROLE_KICK : BRK_ROLE_HAT));
+                brk_padset_defaults(&ps);
+                ps.rsv[1] = (uint8_t)(BRK_RS_TAG | (now ? BRK_RS_NOW * 21u : BRK_RS_GRID * 21u));
+                brk_padset(&ps);
+                for (i = 0; i < 5u; i++) {
+                    brk_poly(i, 32u);
+                    if (i < 4u)
+                        brk_poly_steps(i, 0u, i < 2u ? KIT[i] : 0u);
+                }
+                for (i = 0; i < 16u; i++) {   /* (the FX row's byte on the hits' steps) */
+                    uint32_t j, w = 0u;
+                    for (j = 0; j < 4u; j++)
+                        if ((KIT[0] | KIT[1]) >> ((i * 4u + j) & 31u) & 1u)
+                            w |= (fx == 1u ? 0x80u : fx == 2u ? 14u << 3 : 0u) << (8u * j);
+                    brk_poly_fx(i, i < 8u ? w : 0u);
+                }
+                brk_poly_mix(1u | gaps << 1);
+                brk_play(1);
+                do {                     /* (the loop once round; pressed in the step before for the grid, in the step for NOW) */
+                    brk_render(buf, 32u);
+                    brk_status(&st);
+                    n += 32u;
+                } while (n < sl16 * 33u || (uint32_t)st.step % 32u != (now ? q : (q + 31u) % 32u) || st.phase < 0.6f);
+                brk_pad((int)pad, 1);
+                do {
+                    brk_render(buf, 32u);
+                    brk_status(&st);
+                } while (st.roll_slice < 0);
+                while (!((KIT[0] | KIT[1]) >> z & 1u))
+                    z = (z + 31u) & 31u;
+                hit = (uint32_t)FIRST[KIT[1] >> z & 1u] * 2u;
+                at = pad == PAD_ROLL16 ? sl16 : sl16 / 2u;
+                n = at * 3u;
+                brk_render(buf, at);
+                for (i = at; i < n; i += 64u)   /* (from the first repeat on) */
+                    brk_render(buf + i, n - i < 64u ? n - i : 64u);
+                for (i = at; i < n; i++) {
+                    float lv = buf[i] * 32768.0f / 600.0f - 1.0f;   /* (the 16th that plays) */
+                    int32_t p = (int32_t)(lv + 0.5f);
+                    if (fx == 0u ? p != (int32_t)hit : fx == 1u ? p != (int32_t)hit + 1 : p != (int32_t)hit && p != (int32_t)hit + 1)
+                        off++;
+                    if (fx == 2u && p == (int32_t)hit + 1)
+                        nb++;
+                }
+                if (fx == 0u)
+                    nr++, bad += off > (n - at) / 8u || st.roll_slice != (int8_t)(hit / 2u);
+                else if (fx == 1u)
+                    np++, wr += off > (n - at) / 8u;
+                else
+                    wp += off > (n - at) / 8u || (pad == PAD_ROLL16 && nb < at / 2u);
+                nb = 0u;
+                brk_pad((int)pad, 0);
+            }
+        CHECK(!bad, "BRK SEQ on, a roll plays BRK SEQ's last hit from its start, on every step (%u of %u not)", bad, nr);
+        CHECK(!wr, "a roll on a reversed hit keeps it reversed (%u of %u not)", wr, np);
+        CHECK(!wp, "a roll on a hit an octave up keeps it there (%u not)", wp);
+    }
     printf("%d of %d checks passed\n", checks - fails, checks);
     return fails ? 1 : 0;
 }

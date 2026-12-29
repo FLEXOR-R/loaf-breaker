@@ -1016,6 +1016,15 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "ov_heard"))       /* (27 Dec 2026: the ARP effects heard, a bit each: the lights, the tiles; ovl_on, arp_bits: those pressed) */
         return *got = (int)ov_heard(), 1;
 #endif
+    if (!strcmp(what, "rollrole")) {     /* (29 Dec 2026: the hit the roll repeats: 0 a kick, 1 a snare, 2 a hat, 3 another; -1 no roll) */
+        const brk_break_t *b = brk_get_break();
+        brk_status_t st;
+        brk_status(&st);
+        for (*got = -1; b && st.roll_slice >= 0 && *got < 3;)
+            if (b->roles[st.roll_slice] >> ++*got & 1u)
+                break;
+        return 1;
+    }
     static const char *const W[] = {"page", "gpage", "kpage", "seq_lane", "fx_focus", "fx_on", "lane_kick",
                                     "lane_hat", "pattern", "brk", "brk_next", "help", "drums_chain", "lobo",
                                     "ovl_on", "ovl_last", "ovl_latch", "roll_pitch_x10", "demo", "fx_page",
