@@ -883,7 +883,7 @@ at KEYS 2
 turn ALGO 1 10
 wait 60
 at KEYS 0
-# K4: ROLLS on a roll key, one for the three; an NTE key's NOTE; an ARP key's EFFECT, none on the others
+# K4: ROLLS on a roll key, one for the three; an NTE key's NOTE; an ARP key's EFFECT; TAKES on the break's six; none on the others
 turn K2 -20 5
 card K4 ROLLS=BREAK
 turn K4 1 10
@@ -910,6 +910,10 @@ card K4 EFFECT=DIVE
 turn K4 7 10
 wait 20
 card K4 EFFECT=CHOP
+# (29 Dec 2026: the six of the break: TAKES, scenario bkdrums; none on the KICK's own keys)
 bkto REV
+wait 20
+card K4 TAKES=BREAK
+bkto KIL
 wait 20
 card K4 -
