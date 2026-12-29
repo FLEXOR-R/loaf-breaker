@@ -64,8 +64,6 @@ static void drop_draw(void)              /* (a drop asked for: what this one is 
     uint32_t e = d[0], v, i, n = 16u * build_bars;
     if (e >= DF_N)                       /* (what a build likes: the five black keys, DIVE .. GATE) */
         e = 1u + drop_rand(DF_PADS + 9u);
-    b_fxp = (uint16_t)(e && e <= DF_PADS ? 1u << DF_PAD[e - 1u] : 0u);
-    b_fxo = (uint16_t)(e > DF_PADS ? 1u << (e - DF_PADS - 1u) : 0u);
     v = d[1] >> 3 & 3u;
     b_fake = (uint8_t)(v == 1u || (v == 2u && drop_rand(2u)));
     v = d[1] >> 5;
@@ -77,7 +75,11 @@ static void drop_draw(void)              /* (a drop asked for: what this one is 
     v = DF_LEN[(d[1] & 7u) % 5u];
     n = n > b_gap + 1u ? n - 1u - b_gap : 0u;   /* (it ends as the GAP begins) */
     b_fxl = (uint8_t)(v < n ? v : n);
-    b_fxn = (uint8_t)(b_fxl ? b_fxl + b_gap : 0u);
+    b_fxn = (uint8_t)(b_fxl + b_gap);
+    if (!b_fxl)                          /* (no build, or no room before its GAP) */
+        e = 0u;
+    b_fxp = (uint16_t)(e && e <= DF_PADS ? 1u << DF_PAD[e - 1u] : 0u);
+    b_fxo = (uint16_t)(e > DF_PADS ? 1u << (e - DF_PADS - 1u) : 0u);
     v = drop_rand(4u);
     b_brl = (uint8_t)(v ? 1u | (v - 1u) << 2 : 0u);
     if (set.drop_brk == DBRK_RND && n_breaks > 1u)

@@ -17,7 +17,8 @@
   - *FAKE DROP*: the GAP's first half (a beat at most) is a kick, the crash, the break open, sweep and effect over (`b_fkd`); then its silence. *ENTRY*: `b_in`, `in_left`: from the drop the kick alone (the break out as KILL BREAK's CUT, a hair ahead of the step; the
     drums quiet) or all but the kick, 16 or 32 16ths.
   - Not done, to offer if it is asked: BARS and GAP KEEPS by chance, a varied kick kept into a memory. The Studio's DROP panel shows the first three parts.
-  - A new FM-1's DROP 8 (and RESET's) is by chance: ROLL, BREAK, GAP, SWEEP, EFFECT 1/2 BAR, KICK BANK of all twenty. Room: 4.3 KB of flash, 170 B of SRAM. Scenarios dropbank, dropsfresh, dropscustom.
+  - A new FM-1's DROP 8 (and RESET's) is by chance: ROLL, BREAK, GAP, SWEEP, EFFECT 1/2 BAR, KICK BANK of all twenty. Room: 4.3 KB of flash, 170 B of SRAM. Scenarios dropbank, dropold (a save of 1.0.1: `old_save 1`), dropsfresh, dropscustom.
+    A scenario that turned ALGORITHM past SOUND to come back to BUILD now lands on EFFECT: turn it back (gapkeep, stage, doors).
 - **PLAY BEGINS WITH 1:2** (28 Dec 2026, everybody): `pat_cycle` is 0 at PLAY and HOME + PLAY (`brk_play_n`), where it went on from the power-on: one PLAY in two began without the step. What it counts stays
   four bars (64 16ths) whatever the pattern's length, so a 32-step pattern plays twice with it, twice without: saved patterns would play otherwise; FLEXOR's to say. The manual says it. Scenario onetwo.
 - **TRACKS STAY OUT** (26 Dec 2026; FLEXOR asked what they would cost so that nobody loses a song: 3,044 B measured for the playing alone, about 4 KB with a way to pick and start them, 7 to 8 KB with their editor, of 9,496 free; then: "on va laisser

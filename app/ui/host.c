@@ -349,8 +349,8 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 #if LB_KM2
     if (!strcmp(cmd, "old_save")) {      /* old_save: the drums' bars 3-4 as a firmware before MOTEUR 2 SAVEs them (its part
                                           * of the object alone: the kicks' modes, the motions' new functions gone); then
-                                          * reboot */
-        plat_store_save(OBJ_DX, &dx, DX_OLD);
+                                          * reboot. old_save 1: as 1.0.1 does, without the drops' EFFECT, BANK, VARY */
+        plat_store_save(OBJ_DX, &dx, atoi(a) ? offsetof(dx_t, dp) : DX_OLD);
         return 1;
     }
 #endif

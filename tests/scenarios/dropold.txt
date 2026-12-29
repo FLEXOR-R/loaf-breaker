@@ -1,0 +1,41 @@
+# DROP's EFFECT, BANK and VARY in a save (29 Dec 2026): kept by SAVE; a save of 1.0.1 has none of them (dx_t ends before dx.dp): the drops as they
+# were, and the rest of that object, MOTEUR 2's modes, whole
+wait 4500
+kick_part 32
+wait 100
+turn K2 3 10
+wait 200
+expect k2sub 3
+go DROP
+turn ALGO 3 10
+wait 60
+at DROP 3
+turn K1 1 10
+turn K4 2 10
+turn ALGO 1 10
+turn K2 1 10
+turn ALGO 1 10
+turn K1 8 10
+wait 60
+expect dget12 1
+expect dget15 2
+expect dbankm >0
+expect dget20 40
+tap SAVE
+wait 1200
+reboot
+wait 4500
+expect k2sub 3
+expect dget12 1
+expect dget15 2
+expect dget17 1
+expect dget20 40
+old_save 1
+reboot
+wait 4500
+expect k2sub 3
+expect dget12 0
+expect dget15 0
+expect dget20 0
+expect dbankm 1048575
+expect dget0 3

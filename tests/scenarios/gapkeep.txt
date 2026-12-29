@@ -19,11 +19,13 @@ expect_text GAP KEEPS  BREAK
 nh K3 NO_GAP:_BUILD,_K4
 turn K3 -1 10
 wait 60
-turn ALGO 1 10
+turn ALGO -2 10
 wait 200
+at DROP 0
 turn K4 3 10
 wait 200
-turn ALGO -1 10
+card K4 GAP=1_BEAT
+turn ALGO 2 10
 wait 200
 turn K3 1 10
 wait 300
@@ -62,12 +64,13 @@ expect dnext 1
 turn PRESET 1 10
 wait 200
 expect dsel 1
-turn ALGO 1 10
+turn ALGO -2 10
 wait 200
+at DROP 0
 turn K4 3 10
 wait 200
 texts
-turn ALGO -1 10
+turn ALGO 2 10
 wait 200
 expect_text NOTHING
 expect dnext 0

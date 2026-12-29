@@ -190,3 +190,4 @@ expect dget12 1
 expect dbankm 2116
 expect dget0 1
 expect dget3 6
+# kept by SAVE; a save of 1.0.1, before these: the drops as they were, the rest of that object (DISTO's and MOTEUR 2's modes) whole
