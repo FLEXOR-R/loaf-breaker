@@ -16,13 +16,14 @@
     samples as without). VINYL and the sweeps (DIVE, RISE) take the LENGTH, not their own settings; in a build VINYL lowers the roll, it doesn't bring the pattern's kicks back.
   - *FAKE DROP*: the GAP's first half (a beat at most) is a kick, the crash, the break open, sweep and effect over (`b_fkd`); then its silence. *ENTRY*: `b_in`, `in_left`: from the drop the kick alone (the break out as KILL BREAK's CUT, a hair ahead of the step; the
     drums quiet) or all but the kick, 16 or 32 16ths.
-  - *Read again by five reviewers, each finding tried by another* (30 Dec 2026, VERSION 44: 20 faults, all in 43's new things but one). What it taught:
+  - *Read again by five reviewers, each finding tried by another* (30 Dec 2026, VERSION 44: 22 faults with the repairs read again, all in 43's new things but one). What it taught:
     the build's pads are let go of when the app says so (`brk_pads_also`'s end: the drop, its GAP, its FAKE), not at any rewind (a chain changes its pattern in the middle of a
     build); FREEZE let go takes the voice's loop, so HALF SPEED still held must take its own again (`pads_changed`; two fingers did it too: the break stayed silent); a sweep a finger
     holds keeps its own SWEEP, only the build's own takes the LENGTH; what rings under the GAP's silence comes back at the drop (ENTRY BREAK: `kick_gone` in its last block); the
     drop's kick, brought in ahead, waits for the end of the FAKE; AUTO GAIN never measures a varied kick (`dv_k` in its `bad`); a kick put in the same slot (`ag_came`) ends
     VARY; BANK and BREAK RANDOM are drawn too when AFTER or the DROP in hand changes while it builds (`drop_late`); a STOP before the drop gives its turn back; a FAKE in 1/16 makes the
     GAP 1/8; PAN held by the build is never louder than the sound (its +6 dB held the limiter down on the drop's first kick).
+    "The next 16th in the next block" (`nx16`) counts SWING: the 16th before a beat is the pair's short one.
     PATTERN's RANDOM is kept as SAME and bit 3 of `dm[11]` (`drop_prnd`; 0xFE, VERSION 43's, still read): 1.0.1 read 0xFE as P62. Scenario dropedges.
     Left as they are: ENTRY BREAK with GAP NONE lets the last kick ring out; DUB in a build is as soft as under a finger (its MIX, ARP › KEYS).
   - Not done, to offer if it is asked: BARS and GAP KEEPS by chance, a varied kick kept into a memory. The Studio's DROP panel shows the first three parts.

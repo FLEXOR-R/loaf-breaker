@@ -247,3 +247,44 @@ turn K1 1 10
 wait 60
 card K1 EFFECT=VINYL
 nh K1 GAP_TOO_LONG:_BUILD,_K4
+# HOME + PLAY in a build with a FAKE, the GAP keeping the break: the drop's kick is in ahead all the same (DROP 3: BARS 1, GAP 1 BEAT, KICK 9)
+turn PRESET 1 10
+go DROP
+wait 60
+at DROP 0
+turn K1 -110 5
+turn K1 1 5
+turn K4 -110 5
+turn K4 3 5
+turn ALGO 1 10
+wait 60
+turn K1 -110 5
+turn K2 -110 5
+turn K2 9 5
+turn ALGO 1 10
+wait 60
+turn K3 -110 5
+turn K3 1 5
+turn ALGO 1 10
+wait 60
+turn K3 -110 5
+turn K3 1 5
+wait 60
+card K3 FAKE_DROP=ON
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 1700
+press HOME
+wait 30
+tap PLAY
+wait 30
+release HOME
+wait 3500
+expect building 0
+expect kslot 8
+expect dkat 9

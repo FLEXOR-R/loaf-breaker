@@ -6251,7 +6251,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         SOAK_CHK(SK_BRK, mono, m);
         brk_status(&st);
 #if LB_DP2
-        nx16 = st.playing && (1.0f - st.phase16) * s16 < 1.4f * (float)m;   /* (1.4: SWING's long 16ths) */
+        nx16 = st.playing && (1.0f - st.phase16) * s16 * (float)(100u - set.swing) < 70.0f * (float)m;   /* (1.4 blocks of a pair's second 16th,
+                                          * SWING's short one: what comes at a beat or a bar follows it) */
 #endif
 #if LB_FX2
         kp_off = st.playing ? 0u : 2u;

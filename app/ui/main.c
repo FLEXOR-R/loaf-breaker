@@ -2542,7 +2542,7 @@ void app_frame(void)
             brk_status_t bs;
             uint32_t k = drop_kick_target();
             brk_status(&bs);
-            if ((k || LB_DP2) DP2_IF(&& !(b_fkd && b_gap > 2u && b_left + b_fake >= b_gap)) && (gap_live ||   /* (never into the FAKE's) */
+            if ((k || LB_DP2) DP2_IF(&& !(b_fkd && b_gap > 2u && b_left < b_gap && b_left + b_fake >= b_gap)) && (gap_live ||   /* (never into the FAKE's) */
                  (build_last_bar() && loop_last_beat()))) {
                 if (k) {
                     kick_go1(k);
