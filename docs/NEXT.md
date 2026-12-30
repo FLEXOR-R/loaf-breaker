@@ -40,7 +40,7 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **The black keys that switch drums off, LATCH on OFF**: SAVE pressed while one is held no longer leaves those drums silent at the next power-on.
 - **MIDI notes and your fingers on the same slice**: the slice you hold on its white key goes on when the note ends. It stopped.
 - **The black keys that switch drums off** no longer undo each other: with LATCH on OFF, a key let go brings back only its own drums, not the ones another key has switched off.
-- **ENV › DROP, ROLLS, and your own roll keys**: a roll held through the build goes on after the drop, and tapping a roll in the build no longer stops the build's.
+- **ENV › DROP, the build's rolls, and your own roll keys**: a roll held through the build goes on after the drop, and tapping a roll in the build no longer stops the build's.
 - **The CHS key, LATCH on OFF**: SAVE pressed while it is held no longer leaves CHAOS on at the next power-on.
 - **BRK+DRUMS**: the break with your snare, hat and clap, the kick left alone. On ARP › EFFECTS › TAKES, on the roll keys (ARP › KEYS, K4 ROLLS), on VINYL BREAK's and FILTER's THRU. What you had saved sounds the same: the effects' old BREAK already took the drums and now reads BRK+DRUMS; BREAK is the break alone.
 - **FILTER key, THRU on ALL**: the kick goes through the filter too.
@@ -59,8 +59,8 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **A roll on a reversed or a pitched hit** keeps it reversed, or at its pitch, as long as you hold the key.
 - **LOAF BREAKER's name in its real lettering**, bigger on the start screens: LOAF LORD's own typeface.
 - **The black keys take the drums too**: ARP › KEYS, GAT, DUB, REV, FRZ, HLF or RND in hand, K4 **TAKES**: BRK+DRUMS. Your snare, hat and clap are gated, echoed, reversed, frozen, slowed and shuffled with the break. BREAK, as before, to start.
-- **A new kick at each drop, one you chose**: ENV › DROP, AFTER, K2 all the way right: **BANK**. Every drop brings another of your kicks; on the new BANK part (ALGORITHM) you pick which ones may come, by chance or in turn.
-- **VARY**, new on ENV › DROP: the kick's PITCH, LENGTH, DRIVE and TONE changed by chance at each drop, as far as you say. Your saved kick never changes.
-- **EFFECT**, new on ENV › DROP: the build ends on VINYL, REVERSE, HALF SPEED, FREEZE, DUB or any ARP effect, held for you; a **FAKE DROP** in the silence; and **ENTRY**: the kick alone, or the break without it, for the drop's first bars.
-- **RANDOM** on GAP, BREAK and PATTERN too, as ROLL and SWEEP had it: another drop each time. On a new FM-1, DROP 8 is made of it.
+- **DROPS by chance, made of what you chose**: ENV › DROP › **ROTATION**, new. Light the kicks, rolls, effects, patterns, breaks you want, and every drop draws among those alone: RANDOM, each once before one comes twice, or IN TURN. **AGAIN** plays the last one once more. You can even put several of the eight DROPS in rotation.
+- **VARY PITCH** and **VARY SOUND**, new on ENV › DROP › SOUND: the drop's kick a little or a lot different each time. Your saved kick never changes.
+- **EFFECT**, new on ENV › DROP: the build ends on VINYL, REVERSE, HALF SPEED, FREEZE, DUB or any ARP effect, held for you; **IN GAP**, with a FAKE drop in the silence; and **ENTRY**: the kick alone, or the break without it, for the drop's first bars.
+- **ENV › DROP, tidied**: GAP KEEPS is IN GAP, on EFFECT; the break rolled in the build is one of ROLL's places (SNARE+BRK, KICK+BRK, ALL ROLL, BRK ROLLS); ROLLS from half way or the last quarter can't be picked any more, a drop that has them keeps them. New: **KICK CLIMB**, a kick roll that climbs an octave, and RISER up to 400%. Your saved drops sound the same.
 - **HALF SPEED held or latched while you let FREEZE go**: the break goes on at half speed. It stayed silent until you let go of HALF SPEED.

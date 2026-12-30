@@ -17,7 +17,7 @@ The share is of the moment: FLEXOR may ask either of them for anything. What the
 - LOAF BREAKER: the VST redesigned, one window on mode X's base, picked by FLEXOR on pictures; lot A (UNDO / REDO, A|B, the tests) being built on GitHub. VST-X is to end inside the main VST; its repository, the site and the
   downloads stay as they are until FLEXOR says so. (Told by that session, 28 Dec 2026, FLEXOR's words to it: "le but sera de ne pas avoir une VST et une VST X, mais juste la VST principale, tout devra être fluide, autant pour faire avec
   une FM-1 que pour editer des kicks et préparer des patterns".) The new lettering is in the VST's branches next and perso/custom, the firmware pinned there at 4cbee1f7.
-- LOAF BREAKER 2: VERSIONS 43 and 44 (ENV › DROP's EFFECT, BANK, VARY: ui/drop2.c, seq-song.md), VERSION 42 (the black keys on the drums: dsp/drum_keys.h), VERSION 41 (the rolls play BRK SEQ: dsp/brk.c `roll_catch`; the VST gets it with its next pin of the firmware, VST-X has an engine of its own) and VERSION 40 (the name's lettering) are given to FLEXOR, their return is awaited. The logos to
+- LOAF BREAKER 2: VERSION 45 (ENV › DROP in five parts, ROTATION: ui/drop2.c, `dx.rt`, seq-song.md; it replaces 43's and 44's BANK and VARY; `LB_DP2` is gone), VERSION 42 (the black keys on the drums: dsp/drum_keys.h), VERSION 41 (the rolls play BRK SEQ: dsp/brk.c `roll_catch`; the VST gets it with its next pin of the firmware, VST-X has an engine of its own) and VERSION 40 (the name's lettering) are given to FLEXOR, their return is awaited. The logos to
   print and wear: files sent to FLEXOR, not in the repository.
 
 ## What links them

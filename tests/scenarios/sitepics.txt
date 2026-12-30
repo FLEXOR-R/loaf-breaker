@@ -338,9 +338,30 @@ card K2 KICK=KICK_6
 card K3 BREAK=NEXT
 shot man_env-after.png
 turn K1 -1
-turn K2 -6
 turn K3 -1
+turn K2 -5
 wait 200
+# four kicks in rotation (the last one turned: KICK)
+card K2 KICK=KICK_1
+turn ALGO 3
+wait 100
+at DROP 4
+card K1 LIST=KICK
+turn K2 1
+turn K3 1
+turn K2 3
+turn K3 1
+turn K2 5
+turn K3 1
+wait 2500
+card K2 KICK=KICK_11
+card K3 ROTATION=IN
+shot man_env-rotation.png
+turn ALGO -3
+wait 100
+turn K2 -30 5
+wait 200
+card K2 KICK=SAME
 # 10 EDIT: the snare, the hat, the break
 pg SNARE 0
 wait 300

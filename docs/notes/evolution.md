@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 45** (30 Dec 2026, FLEXOR: "fais un drop mode overhaul en gardant le corps"): ENV › DROP in five parts, everything a drop brings drawn among chosen things (ROTATION), KICK CLIMB, RISER to 400 % (seq-song.md, first entry). In the simulator.
 - **VERSION 44** (30 Dec 2026): twenty faults of 43's drops, found by reading it again (seq-song.md, first entry). In the simulator.
 - **VERSION 43** (29 Dec 2026, FLEXOR: "cherche aussi une bonne façon d'améliorer le système de drop"): ENV › DROP's EFFECT, BANK, VARY, RANDOM on its other wheels (seq-song.md, first entry). In the simulator.
 - **VERSION 42** (29 Dec 2026, FLEXOR: "une option pour traiter les drums comme le break pour les black keys"): ARP › KEYS, K4 TAKES (drums.md, first entry). In the simulator.
