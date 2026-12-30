@@ -1,0 +1,249 @@
+# DROP's EFFECT, BANK and VARY where they met something else (30 Dec 2026, what five readings of VERSION 43 found): the bank full, BANK turned to while
+# it builds, a turn not used up by a STOP, a PRESET over a varied kick, PATTERN RANDOM as an older firmware reads it, a FAKE in the shortest GAP, no
+# room for the EFFECT, FREEZE held by the build over a HALF SPEED latched by hand (the break stayed silent after the drop)
+wait 4500
+eight
+go DROP
+wait 60
+turn K1 -4 10
+turn K1 1 10
+turn ALGO 1 10
+turn K1 -90 5
+wait 60
+# the bank: the twenty put in one by one, all IN; the last taken out leaves nineteen
+turn ALGO 3 10
+wait 60
+at DROP 4
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+turn K1 1 10
+turn K2 1 10
+wait 60
+card K1 KICK=KICK_20
+card K2 IN_BANK=IN
+expect dbankm 1048575
+turn K2 1 10
+wait 60
+card K2 IN_BANK=IN
+expect dbankm 1048575
+turn K2 -1 10
+wait 60
+card K2 IN_BANK=OUT
+expect dbankm 524287
+# DROP 2: 6 and 9 in, IN TURN; AFTER's KICK turned to BANK while it builds: drawn then, and it comes at the drop
+turn PRESET 1 10
+wait 60
+turn K1 -30 5
+turn K1 5 10
+turn K2 1 10
+turn K1 3 10
+turn K2 1 10
+turn K3 1 10
+turn ALGO -3 10
+wait 60
+at DROP 1
+turn K1 -90 5
+turn K2 -30 5
+wait 60
+card K2 KICK=SAME
+expect dbankm 288
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 100
+turn K2 21 5
+wait 100
+card K2 KICK=BANK
+expect dbank 6
+turn ALGO -1 10
+wait 60
+wait 8600
+expect building 0
+expect kslot 5
+# a STOP before the drop: 9 hasn't had its turn, it comes at the next
+turn K1 -4 10
+turn K1 1 10
+wait 60
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 60
+expect dbank 9
+tap PLAY
+wait 300
+expect kslot 5
+expect dbank 6
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 4300
+expect kslot 8
+# a PRESET over the varied kick: it comes as it is
+turn ALGO 5 10
+wait 60
+at DROP 5
+turn K1 20 10
+turn K3 20 10
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 4300
+expect dvk 6
+tap EDIT
+wait 200
+at PRESET 0
+turn K1 1 10
+wait 100
+expect dvk 0
+expect dpm 1000
+tap PLAY
+wait 300
+# PATTERN RANDOM: SAME in the byte an older firmware reads
+go DROP
+turn ALGO 1 10
+wait 60
+turn K1 99 5
+wait 60
+card K1 PATTERN=RANDOM
+expect dafter 255
+turn K1 -1 10
+wait 60
+card K1 PATTERN=P64
+expect dafter 64
+turn K1 1 10
+wait 60
+turn K1 -99 5
+wait 60
+card K1 PATTERN=SAME
+expect dafter 255
+# FREEZE held by the build, HALF SPEED latched by hand: the break goes on after the drop (the kick at 0, no drum: the break alone)
+turn ALGO -1 10
+wait 60
+turn K4 -9 10
+turn ALGO 3 10
+wait 60
+at DROP 3
+turn K1 4 10
+turn K2 1 10
+wait 60
+card K1 EFFECT=FREEZE
+bkput 1 HLF
+go LEVELS
+wait 60
+turn K2 -100 5
+go PERFORM
+wait 60
+key b0 down
+wait 60
+turn K4 1 10
+wait 60
+key b0 up
+wait 100
+expect half_on 1
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 4400
+expect building 0
+peakreset
+wait 1000
+expect peak_db_max >-45
+key b0 down
+wait 60
+key b0 up
+tap PLAY
+wait 200
+go DROP
+wait 60
+turn ALGO 1 10
+wait 60
+at DROP 1
+# a FAKE in a GAP of 1/16: its silence after it
+turn ALGO -1 10
+wait 60
+turn K4 -9 10
+turn K4 1 10
+wait 60
+card K4 GAP=1/16
+turn ALGO 3 10
+wait 60
+turn K3 1 10
+wait 60
+card K3 FAKE_DROP=ON
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 100
+expect dgap16 2
+expect dfake 1
+tap PLAY
+wait 200
+# 1 BAR of build, 1 BAR of GAP: no room for an EFFECT, said
+turn K3 -1 10
+turn ALGO -3 10
+wait 60
+turn K4 4 10
+wait 60
+card K4 GAP=1_BAR
+turn ALGO 3 10
+wait 60
+turn K1 -30 5
+turn K1 1 10
+wait 60
+card K1 EFFECT=VINYL
+nh K1 GAP_TOO_LONG:_BUILD,_K4

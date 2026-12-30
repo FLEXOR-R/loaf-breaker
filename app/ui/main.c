@@ -2486,12 +2486,13 @@ void app_frame(void)
     }
     /* (BUILD's TEMPO RISE gone, 29 Nov 2026, FLEXOR: "supprime le tempo rise"; set.drop_accel, as the DROP BANK's
      * bytes keep it, read by nothing now) */
+    DP2_IF(if (build_on()) drop_late();)
     if (build_p >= 0.0f && brk_pick < 0 && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far (never over the
                                           * breaks browsed: their names were wiped until ALGORITHM rested, since 9 Dec 2026) */
         char t[20];
         ui.build_said = now;
         num_unit((int32_t)(build_p * 100.0f + 0.5f), t, "%");
-        DP2_IF(if (set.drop_accel == (AKICK_TAG | AKICK_BANK)) cat_num(t, " > KICK ", bank_k, 0);)   /* (the bank's one coming) */
+        DP2_IF(if (set.drop_accel == (AKICK_TAG | AKICK_BANK) && bank_k) cat_num(t, " > KICK ", bank_k, 0);)   /* (the bank's one coming) */
         if (drop_tpick && drop_last == 4u)
             drop_tpick_say();            /* (24 Dec 2026: the pattern it lands on, turned last) */
         else if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))
@@ -2541,7 +2542,8 @@ void app_frame(void)
             brk_status_t bs;
             uint32_t k = drop_kick_target();
             brk_status(&bs);
-            if ((k || LB_DP2) && (gap_live || (build_last_bar() && loop_last_beat()))) {
+            if ((k || LB_DP2) DP2_IF(&& !(b_fkd && b_gap > 2u && b_left + b_fake >= b_gap)) && (gap_live ||   /* (never into the FAKE's) */
+                 (build_last_bar() && loop_last_beat()))) {
                 if (k) {
                     kick_go1(k);
                     drop_kick_back = 0u;

@@ -405,7 +405,7 @@ static uint32_t drop_lands(void)         /* (the pattern a drop by hand brings: 
 {
     uint32_t a = set.drop_after, p = pat_cur(), n = (p + 1u) % NPAT_ALL;
     pfull[set.pgrp % NGRP] = pat_scan(pats.p);
-    DP2_IF(if (a == DROP_RND) return pat_rnd;)
+    DP2_IF(if (drop_prnd()) return pat_rnd;)
     return a == DROP_SAME || (!a && steps.dm[drop_sel()][11] & DM_NEXT && !pat_wrote(n)) ? p : a ? (a - 1u) % NPAT_ALL : n;
 }
 /* SEL + ENV: the drop, into DROP's PATTERN (a track playing: its next pattern, the track on from it) */
@@ -420,7 +420,7 @@ static void build_click(void)
             return;
         }
     }
-    DP2_IF(if (set.drop_after == DROP_RND && build_p < 0.0f && !build_wait) pat_draw();)
+    DP2_IF(if (drop_prnd() && build_p < 0.0f && !build_wait) pat_draw();)
     drop_start(drop_lands());
 }
 
@@ -926,7 +926,8 @@ static const char *const DP_GAP[7] = {"NONE", "1/16", "1/8", "1 BEAT", "1/2 BAR"
 #else
 #define DROLL_RND 16u
 #define DBRK_RND 0u
-#define DROP_RND 0u
+#define DM_RND 0u
+#define drop_prnd() 0
 #define DGAP_RND 5u
 #define AKICK_BANK KICK_MEMS
 #endif
@@ -939,7 +940,7 @@ static int32_t dp_get(uint32_t q)        /* a card's place on its wheel, 0 the f
     if (q == 2u)
         return v == DROLL_RND ? 4 : v & 1u ? 1 + (int32_t)((v >> 2) % 3u) : 0;
     if (q == 4u)                         /* (0.9.55, FLEXOR: SAME left of NEXT, then P1..P64) */
-        return set.drop_after == DROP_SAME ? 0 : LB_DP2 && set.drop_after == DROP_RND ? (int32_t)NPAT_ALL + 2 : (int32_t)set.drop_after + 1;
+        return drop_prnd() ? (int32_t)NPAT_ALL + 2 : set.drop_after == DROP_SAME ? 0 : (int32_t)set.drop_after + 1;
     if (q == 5u)
         return LB_DP2 && set.drop_accel == (AKICK_TAG | AKICK_BANK) ? (int32_t)AKICK_BANK : (int32_t)drop_akick();
     if (q == 6u)                         /* (0.9.71, FLEXOR: SAME, NEXT, then each break) */
@@ -1003,7 +1004,12 @@ static void dp_turn(uint32_t p, uint32_t k, int32_t d)
     if (q == 2u)
         set.bkeys.bk[BK_BROLL] = (uint8_t)(0xE0u | (v ? 1u | (uint32_t)(v - 1) << 2 : 0u));
     else if (q == 4u) {
-        set.drop_after = (uint8_t)(LB_DP2 && v > (int32_t)NPAT_ALL + 1 ? DROP_RND : v ? (uint32_t)v - 1u : DROP_SAME);
+        *g &= (uint8_t)~DM_RND;
+        if (LB_DP2 && v > (int32_t)NPAT_ALL + 1) {
+            *g |= DM_RND;
+            v = 0;
+        }
+        set.drop_after = (uint8_t)(v ? (uint32_t)v - 1u : DROP_SAME);
         if (v == 1)
             *g |= DM_NEXT;               /* (NEXT by a hand, here: sure to land on something) */
     } else if (q == 5u)

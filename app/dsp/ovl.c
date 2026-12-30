@@ -24,6 +24,7 @@ static volatile uint32_t p_on;
 static volatile uint8_t p_amt[OVL_N];
 #endif
 static volatile uint32_t p_rate, p_sweep, p_ret;
+static uint8_t pan_b;
 static uint32_t p_also, p_also_n;        /* (a build's EFFECT, the render's own: ovl_also) */
 static float rise_tr;                    /* (0.9.95: RISE's place in its sweep, 0..1: RETURN takes it back down) */
 static float env[OVL_N];                 /* each one's fade, 0..1 */
@@ -94,7 +95,7 @@ BRK_COLD void ovl_set(uint32_t on, const uint8_t *amount, uint32_t rate, uint32_
 
 BRK_COLD void ovl_also(uint32_t on, uint32_t n)
 {
-    if (p_also & ~on)
+    if ((p_also & ~on & ~p_on) >> OV_RISE & 1u)
         rise_tr = 0.0f;                  /* (the drop: RISE cut, whatever its RETURN) */
     p_also = on;
     p_also_n = n;
@@ -277,9 +278,18 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
 #endif
     uint32_t on = (p_live | p_also) & mask & ~(uint32_t)MFX_OVOFF, i, k, act = 0u, rate = p_rate, own, na = 0u, j, jet, i0, i1;
     uint8_t ak[OV_LAST];
-    float amt[OV_LAST], div = (float)(1u << rate), sweep_n = p_also ? (float)p_also_n * 0.25f * spb : (float)(1u << p_sweep) * spb, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
+    float amt[OV_LAST], div = (float)(1u << rate), sweep_d = (float)(1u << p_sweep) * spb, sweep_n = sweep_d, inv = spb > 1.0f ? 1.0f / spb : 0.0f;
     svc_t c_dive, c_rise, c_radio, c_lcut;
     float org[2][OVL_CH];                /* (JET heard: the input of the samples taken, for its line) */
+    i = p_also & ~p_live;                /* (a build's own DIVE, RISE: as long as its EFFECT; a finger's keeps its SWEEP) */
+    if (i >> OV_DIVE & 1u)
+        sweep_d = (float)p_also_n * 0.25f * spb;
+    if (i >> OV_RISE & 1u)
+        sweep_n = (float)p_also_n * 0.25f * spb;
+    if (i >> OV_PAN & 1u)                /* (a build's own PAN: never louder than the sound, or the limiter holds the drop's first kick down) */
+        pan_b = 1u;
+    else if (env[OV_PAN] <= 0.0f || p_live >> OV_PAN & 1u)
+        pan_b = 0u;
     own = !(MFX_OVOFF >> 12 & 1) && (mask >> OV_JET & 1u) != 0u;   /* (the line JET's pass's; 0.9.55: WOBBLE gone, JET its only reader) */
     {                                    /* (0.9.95, FLEXOR: RISE let go sweeps back down over RETURN, then fades) */
         uint32_t ret = p_ret > 6u ? 4u : p_ret;
@@ -345,7 +355,7 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
     if (!na)                             /* nothing heard on */
         return;
     {                                    /* the filters' coefficients, for this block */
-        float td = brk_clampf((float)held[OV_DIVE] / (sweep_n > 1.0f ? sweep_n : 1.0f), 0.0f, 1.0f);
+        float td = brk_clampf((float)held[OV_DIVE] / (sweep_d > 1.0f ? sweep_d : 1.0f), 0.0f, 1.0f);
         float tr = brk_clampf((float)held[OV_RISE] / (sweep_n > 1.0f ? sweep_n : 1.0f), 0.0f, 1.0f);
         if (on >> OV_RISE & 1u && mask >> OV_RISE & 1u)
             rise_tr = tr;                /* (where RETURN starts from) */
@@ -460,9 +470,9 @@ void ovl_process(float *l, float *r, uint32_t n, float beat, float spb, uint32_t
 #endif
 #if !(MFX_OVOFF >> 10 & 1)   /* PAN */
                         case OV_PAN: {           /* left, right, a cycle every four of the rate */
-                            float p = w * brk_sin_turns(bp_ * div * 0.25f);
-                            l[i] = xs[0] * (1.0f - p);
-                            r[i] = xs[1] * (1.0f + p);
+                            float p = w * brk_sin_turns(bp_ * div * 0.25f), g = pan_b ? 1.0f / (1.0f + brk_absf(p)) : 1.0f;
+                            l[i] = xs[0] * (1.0f - p) * g;
+                            r[i] = xs[1] * (1.0f + p) * g;
                             continue;
                         }
 #endif

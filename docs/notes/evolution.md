@@ -2,6 +2,7 @@
 
 (Notes for Claude sessions: CLAUDE.md has the rules and the index.)
 
+- **VERSION 44** (30 Dec 2026): twenty faults of 43's drops, found by reading it again (seq-song.md, first entry). In the simulator.
 - **VERSION 43** (29 Dec 2026, FLEXOR: "cherche aussi une bonne façon d'améliorer le système de drop"): ENV › DROP's EFFECT, BANK, VARY, RANDOM on its other wheels (seq-song.md, first entry). In the simulator.
 - **VERSION 42** (29 Dec 2026, FLEXOR: "une option pour traiter les drums comme le break pour les black keys"): ARP › KEYS, K4 TAKES (drums.md, first entry). In the simulator.
 - **VERSION 41** (29 Dec 2026, FLEXOR: "juste j'appuie sur rolls et puis ça fait le taf"): the rolls play BRK SEQ, its last hit, never the recording behind it (brkseq-chaos.md, *THE ROLLS PLAY BRK SEQ*). In the simulator; nobody has heard it on an FM-1 yet.

@@ -2225,12 +2225,17 @@ static void kick_now(kick_t *k, int8_t *sy)   /* (24 Dec 2026) the kick as the e
     kick_sw(k);
     kick_syn_sw(sy);
 }
+#if LB_AG
+#define DP2_AG(x) x
+#else
+#define DP2_AG(x)
+#endif
 static void kick_send(void)
 {
     kick_t k;
     int8_t sy[KS_N];
 #if LB_DP2
-    if (dv_k != ks_now() + 1u) {         /* (another kick: as it is) */
+    if (dv_k != ks_now() + 1u DP2_AG(|| ag_came)) {   /* (another kick, or another one put there, a PRESET, a paste: as it is) */
         dv_k = 0u;
         dv_pm = 1.0f;
     }
@@ -3710,7 +3715,7 @@ static volatile float b_riser = 1.0f;    /* its noise's level (1: as it always w
  * FAKE: a kick, the crash and the break open for half of the GAP, a beat at most, then its silence; the ENTRY: b_in bits 0-6 the 16ths the
  * kick (bit 7: all but the kick) plays alone from the drop */
 static volatile uint16_t b_fxp, b_fxo;
-static volatile uint8_t b_fxn, b_fxl, b_fake, b_in, b_fkd;   /* (b_fkd, the render's: the FAKE has come, the sweep and the effect over) */
+static volatile uint8_t b_fxn, b_fxl, b_fake, b_in, b_fkd;   /* (b_fake: the FAKE's 16ths, of the GAP's; b_fkd, the render's: the FAKE has come, the sweep and the effect over) */
 static uint8_t b_left, in_left, in_brk, nx16;         /* (the render's: 16ths left of the build; of the ENTRY, and who is alone; the next 16th in
                                           * the next block, or nearly: the break goes and comes a hair ahead) */
 #define DP_FX (b_on && build_len && !b_fkd && !gap_now && b_left < b_fxn)
@@ -6231,8 +6236,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         brk_gate_to(kdo ? kr : 0);       /* (kr: nobody's before the overlays) */
 #endif
 #if LB_DP2
-        const int in_mute = in_left ? !in_brk && !(in_left == 1u && nx16) : b_rew && nx16 && b_in && !(b_in & 128u);
-        brk_pads_also(DP_FX || (b_on && b_left == b_fxn && nx16) ? b_fxp : 0u, (float)b_fxl);
+        const int in_mute = b_rew && nx16 ? b_in && !(b_in & 128u) : in_left && !in_brk && !(in_left == 1u && nx16);
+        brk_pads_also(DP_FX || (b_on && b_left == b_fxn && nx16) ? b_fxp : 0u, (float)b_fxl, b_rew || b_left == b_gap);
 #else
         const int in_mute = 0;
 #endif
@@ -6458,20 +6463,21 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         drum_next_ok = 0u;
                         drop_n++;
                         crash = MS_NOCRASH ? 0.0f : drop_gain;
-                        DP2_IF(b_fkd = 0u; in_left = b_in & 127u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = 1.0f;)
+                        DP2_IF(b_fkd = 0u; in_left = b_in & 127u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = st.tape;)
                     } else if (build_len) {
                         uint32_t q4 = b_steps * 4u / build_len, div = q4 < 1u ? 4u : q4 < 2u ? 2u : 1u;
                         uint32_t sty = MS_NOSTYLES ? DS_SNARE : b_style, rem = !MS_NOCHAIN && !MS_NOLAND && ch_dm ? (uint16_t)(ch_dt - ab) : b_drop ? lp - lpos
                                                                                     : build_len - b_steps;
 #if LB_DP2
-                        const uint32_t fk = !b_fake || !b_gap ? 0u : b_gap > 7u ? 4u : (b_gap + 1u) / 2u;   /* (the FAKE's 16ths, of the GAP's) */
+                        const uint32_t fk = b_fake;
                         b_left = (uint8_t)(rem - 1u);
                         if (fk && rem <= b_gap && !b_fkd) {   /* (the false drop) */
                             b_fkd = 1u;
                             half_due = -1;
                             kh_put(&kh, off[k], 1.0f, 0u);
                             crash = MS_NOCRASH ? 0.0f : drop_gain;
-                            tape0 = st.tape = 1.0f;   /* (out of a VINYL: whole at once) */
+                            if (b_fxp >> PAD_TAPESTOP & 1u)
+                                tape0 = st.tape;   /* (out of the EFFECT's VINYL: whole at once) */
                         }
 #else
                         const uint32_t fk = 0u;
@@ -6509,7 +6515,6 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     b_on = b_rew = 1u;
                     b_drop = 0u;
                     build_len = 0u;
-                    DP2_IF(in_left = 0u;)
                     drop_rewind();
                 }
                 const uint32_t krp = krl.on;   /* (a roll: its hits instead of the pattern's) */
@@ -6749,6 +6754,15 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #if LB_NOKICK                             /* (LOAF BREAKER BREAK v2, 19 Dec 2026, FLEXOR: "enlève tout ce qui sert au
                                           * kick": no kick hit at all, not even a silent lane for DUCK or CROSS) */
             nk = 0u;
+#endif
+#if LB_DP2
+            if (b_rew && nx16 && gap_now && !ngev && b_gapm != 2u && b_in >> 7) {   /* (ENTRY, the BREAK first: the build's last kick, still
+                                          * ringing under the GAP's silence, doesn't come back at the drop) */
+                nk = 0u;
+                kick_gone();
+                if (b_gapm != 3u)
+                    brk_fx_kick_gone();
+            }
 #endif
             kick_hit_n += nk;
             const float kpf = nte_kf DP2_IF(* dv_pm);   /* (DROP's VARY: PITCH) */
@@ -7059,7 +7073,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     bad |= q < 0.88f || q > 1.13f;
                 }
 #if LB_KM2
-                bad |= ck_was;
+                bad |= ck_was DP2_IF(| dv_k);   /* (DROP's VARY: not the kick as it is) */
 #if LB_FX2
                 bad |= ovl_live(OV_TCUT, LV_KICK) | ovl_live(OV_THROW, LV_KICK) | ovl_live(OV_DOUBLE, LV_KICK) | ovl_live(OV_FOLLOW, LV_KICK) | kx.one;
 #endif

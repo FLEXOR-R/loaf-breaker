@@ -7,7 +7,7 @@
   déjà et garde l'ame du firmware dans le mélange entre accessibilité et power tool"). ui/drop2.c (included twice by track.c: what a drop draws, then the pages), `LB_DP2` (= LB_KM2). The three parts of before are where they were, all new things off:
   a drop nobody touched sounds the same, sample for sample.
   - *Kept*: `dx.dp[8][9]` (OBJ_DX's end, a save before it: 0): [0] EFFECT (0 none, 1-5 `DF_PAD`: VINYL REVERSE HALF FREEZE DUB, 6-21 ARP's sixteen, 22 RANDOM), [1] LENGTH bits 0-2, FAKE 3-4, ENTRY 5-7, [2..4] the bank's twenty bits (0: all twenty), bit 23
-    IN TURN, [5..8] VARY's PITCH LENGTH DRIVE TONE. In the old bytes: AFTER › KICK's BANK is `drop_accel` tag | 21 (`AKICK_BANK`; an older firmware reads SAME), BREAK's RANDOM `drop_brk` 0xFE, PATTERN's `drop_after` 0xFE, GAP's 6, the build's BREAK 13.
+    IN TURN, [5..8] VARY's PITCH LENGTH DRIVE TONE. In the old bytes: AFTER › KICK's BANK is `drop_accel` tag | 21 (`AKICK_BANK`; an older firmware reads SAME), BREAK's RANDOM `drop_brk` 0xFE, PATTERN's on `dm[11]` (below), GAP's 6, the build's BREAK 13.
   - *Drawn* by `drop_draw` as the drop is asked for (`drop_start_k`), so all that came ahead still does: `drop_akick()` says the bank's kick (`bank_k`), the header names it (BUILD 40% > KICK 7), a hand's pick in the build wins. RANDOM in the bank
     is a bag: all of them once before one twice, never the one playing.
   - *VARY* (`kick_vary`, app.c): laid over the kick in `kick_now`, never in set.kick nor its memory; from half to all of what the knob says, up or down, so each drop is heard as another; PITCH is a factor on its hits (`dv_pm`, 100 %: 5 semitones). In with
@@ -16,8 +16,17 @@
     samples as without). VINYL and the sweeps (DIVE, RISE) take the LENGTH, not their own settings; in a build VINYL lowers the roll, it doesn't bring the pattern's kicks back.
   - *FAKE DROP*: the GAP's first half (a beat at most) is a kick, the crash, the break open, sweep and effect over (`b_fkd`); then its silence. *ENTRY*: `b_in`, `in_left`: from the drop the kick alone (the break out as KILL BREAK's CUT, a hair ahead of the step; the
     drums quiet) or all but the kick, 16 or 32 16ths.
+  - *Read again by five reviewers, each finding tried by another* (30 Dec 2026, VERSION 44: 20 faults, all in 43's new things but one). What it taught:
+    the build's pads are let go of when the app says so (`brk_pads_also`'s end: the drop, its GAP, its FAKE), not at any rewind (a chain changes its pattern in the middle of a
+    build); FREEZE let go takes the voice's loop, so HALF SPEED still held must take its own again (`pads_changed`; two fingers did it too: the break stayed silent); a sweep a finger
+    holds keeps its own SWEEP, only the build's own takes the LENGTH; what rings under the GAP's silence comes back at the drop (ENTRY BREAK: `kick_gone` in its last block); the
+    drop's kick, brought in ahead, waits for the end of the FAKE; AUTO GAIN never measures a varied kick (`dv_k` in its `bad`); a kick put in the same slot (`ag_came`) ends
+    VARY; BANK and BREAK RANDOM are drawn too when AFTER or the DROP in hand changes while it builds (`drop_late`); a STOP before the drop gives its turn back; a FAKE in 1/16 makes the
+    GAP 1/8; PAN held by the build is never louder than the sound (its +6 dB held the limiter down on the drop's first kick).
+    PATTERN's RANDOM is kept as SAME and bit 3 of `dm[11]` (`drop_prnd`; 0xFE, VERSION 43's, still read): 1.0.1 read 0xFE as P62. Scenario dropedges.
+    Left as they are: ENTRY BREAK with GAP NONE lets the last kick ring out; DUB in a build is as soft as under a finger (its MIX, ARP › KEYS).
   - Not done, to offer if it is asked: BARS and GAP KEEPS by chance, a varied kick kept into a memory. The Studio's DROP panel shows the first three parts.
-  - A new FM-1's DROP 8 (and RESET's) is by chance: ROLL, BREAK, GAP, SWEEP, EFFECT 1/2 BAR, KICK BANK of all twenty. Room: 4.4 KB of flash, 230 B of SRAM (the BLACK: 578,364 B of 581,564, 3.2 KB left: something has to be made smaller before the next big thing). Scenarios dropbank, dropold (a save of 1.0.1: `old_save 1`), dropsfresh, dropscustom.
+  - A new FM-1's DROP 8 (and RESET's) is by chance: ROLL, BREAK, GAP, SWEEP, EFFECT 1/2 BAR, KICK BANK of all twenty. Room: 4.4 KB of flash, 230 B of SRAM (the BLACK, VERSION 44: about 579,100 B of 581,564, 2.4 KB left: something has to be made smaller before the next big thing). Scenarios dropbank, dropold (a save of 1.0.1: `old_save 1`), dropsfresh, dropscustom.
     A scenario that turned ALGORITHM past SOUND to come back to BUILD now lands on EFFECT: turn it back (gapkeep, stage, doors).
 - **PLAY BEGINS WITH 1:2** (28 Dec 2026, everybody): `pat_cycle` is 0 at PLAY and HOME + PLAY (`brk_play_n`), where it went on from the power-on: one PLAY in two began without the step. What it counts stays
   four bars (64 16ths) whatever the pattern's length, so a 32-step pattern plays twice with it, twice without: saved patterns would play otherwise; FLEXOR's to say. The manual says it. Scenario onetwo.

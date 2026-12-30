@@ -23,6 +23,7 @@ static volatile int p_playing;
 static volatile uint32_t p_pads;         /* bit PAD_*: held */
 static uint32_t p_also;                  /* (29 Dec 2026: held by a build's EFFECT, the render's own: no finger on them) */
 static float p_also_n;                   /* (and for how many 16ths: VINYL's stop takes them all) */
+static uint32_t p_also_end;              /* (the next 16th lets go of them: the drop, its GAP or its FAKE; a chain's rewind in the build doesn't) */
 static volatile uint32_t p_reset;        /* a count: changed = reset at the next render */
 static volatile int p_keep;              /* pitch keeps the length (granular), not the speed */
 static volatile int p_half_mt = 1;       /* GLOUPI BREAKS: HALF SPEED keeps the pitch (master tempo) */
@@ -1502,6 +1503,9 @@ BRK_COLD static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
     voice_t *c = &v[cur];
     uint32_t rolls = now & (1u << PAD_ROLL8 | 1u << PAD_ROLL16 | 1u << PAD_ROLL32) & ~(uint32_t)MFX_PADOFF, k;
     pads_now = now;
+    if (off >> PAD_FREEZE & now >> PAD_HALF & 1u)
+        on |= 1u << PAD_HALF;            /* (30 Dec 2026: FREEZE let go takes the voice's loop away: HALF SPEED still held takes its own again; the
+                                          * break stayed silent until its key was let go) */
     for (k = 0; k < 3u; k++)             /* the roll pad pressed last sets the rate */
         if ((on >> k) & 1u)
             roll_pad = (int32_t)k;
@@ -1588,9 +1592,9 @@ BRK_COLD static void pads_changed(const brk_break_t *b, uint32_t now, float sl)
         }
     }
 }
-BRK_COLD static uint32_t also_out(const brk_break_t *b, float sl)   /* (the drop: they end on its very sample) */
+BRK_COLD static uint32_t also_out(const brk_break_t *b, float sl)   /* (they end on that 16th's very sample) */
 {
-    brk_pads_also(0u, 0.0f);
+    brk_pads_also(0u, 0.0f, 0u);
     pads_changed(b, p_pads, sl);
     return p_pads;
 }
@@ -2017,12 +2021,12 @@ BRK_COLD void brk_render(float *out, uint32_t n)
                     step = dt_home;
                 }
 #endif
+                if (p_also && p_also_end) {
+                    pads = also_out(b, sl);
+                    half = pads_half(pads, &hmt);
+                }
                 if (p_rewind != rewind_seen) {   /* LOAF BREAKER: a new pattern: this step is its first */
                     rewind_seen = p_rewind;
-                    if (p_also) {
-                        pads = also_out(b, sl);
-                        half = pads_half(pads, &hmt);
-                    }
                     step = -1;
                     pat_org = steps_total;
                 }
@@ -2941,12 +2945,13 @@ BRK_COLD void brk_key(int slice, int down)
     q_w++;
 }
 
-void brk_pads_also(uint32_t mask, float n)   /* (the render's, before brk_render; VINYL let go: the record at speed at once) */
+void brk_pads_also(uint32_t mask, float n, uint32_t end)   /* (the render's, before brk_render; VINYL let go: the record at speed at once) */
 {
     if ((p_also & ~mask & ~p_pads) >> PAD_TAPESTOP & 1u)
         tape = 1.0f;
     p_also = mask;
     p_also_n = n;
+    p_also_end = end;
 }
 BRK_COLD void brk_pad(int pad, int down)
 {

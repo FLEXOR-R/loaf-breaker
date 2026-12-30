@@ -63,3 +63,4 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **VARY**, new on ENV › DROP: the kick's PITCH, LENGTH, DRIVE and TONE changed by chance at each drop, as far as you say. Your saved kick never changes.
 - **EFFECT**, new on ENV › DROP: the build ends on VINYL, REVERSE, HALF SPEED, FREEZE, DUB or any ARP effect, held for you; a **FAKE DROP** in the silence; and **ENTRY**: the kick alone, or the break without it, for the drop's first bars.
 - **RANDOM** on GAP, BREAK and PATTERN too, as ROLL and SWEEP had it: another drop each time. On a new FM-1, DROP 8 is made of it.
+- **HALF SPEED held or latched while you let FREEZE go**: the break goes on at half speed. It stayed silent until you let go of HALF SPEED.

@@ -218,6 +218,7 @@ static const char *const RS_SAY[1] = {"ONE THING BACK AS IT CAME"};
 #define NH_BARS "NO BARS: BUILD, K1"     /* (DROP: what only a build plays) */
 #define NH_GAP "NO GAP: BUILD, K4"
 #define NH_DFX "NO EFFECT: K1"
+#define NH_ROOM "GAP TOO LONG: BUILD, K4"
 #define NH_BANK "KICK ISN'T BANK: AFTER, K2"
 
 #define KEY_NEW "AS NEW"                 /* (KEY 3, held, SEL pressed) */

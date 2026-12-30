@@ -151,7 +151,7 @@ wait 100
 expect dfxp 64
 expect dfxl 4
 expect dfxn 12
-expect dfake 1
+expect dfake 4
 expect din 16
 expect dfkd 0
 wait 1650
