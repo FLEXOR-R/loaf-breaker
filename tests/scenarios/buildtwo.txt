@@ -1,4 +1,4 @@
-# #97 (28 Dec 2026, both editions): a build's own break roll (ENV, DROP: ROLLS) and the player's key of that same roll. Held from the build to past the drop, it
+# #97 (28 Dec 2026, both editions): a build's own break roll (ENV, DROP: ROLL, SNARE+BRK) and the player's key of that same roll. Held from the build to past the drop, it
 # rolls on; tapped in the build, the build's goes on. Each ended the other.
 master 4096
 wait 4500
@@ -8,7 +8,9 @@ bkput 3 R32
 tap ENV
 wait 300
 at DROP 0
-turn K3 1 10
+turn K2 5 10
+wait 60
+card K2 ROLL=SNARE+BRK
 wait 200
 expect broll 1
 tap PLAY

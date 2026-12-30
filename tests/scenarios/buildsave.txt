@@ -11,7 +11,7 @@ turn K1 -2 10
 turn ALGO 2 10
 wait 200
 at DROP 2
-turn K4 7 10
+turn K2 7 10
 wait 200
 expect dkick 7
 tap HOME

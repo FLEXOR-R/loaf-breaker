@@ -1,47 +1,75 @@
-# DROP's EFFECT, BANK and VARY (29 Dec 2026, FLEXOR: "je veux pouvoir régler des paramètres aléatoires ou mettre plusieurs kicks possibles dans
-# une banque pour avoir des kicks nouveaux mais choisis a chaque drop ... aussi les effets et les possibilités des drops"): ui/drop2.c, dx.dp.
-# A new FM-1: all off. A 1-bar build into the same pattern: BUILD K1 BARS 1; AFTER K1 SAME, K2 past KICK 20: BANK
+# DROP, WHAT IS LIT MAY COME (31 Dec 2026, FLEXOR: "pouvoir choisir exactement tout ce qui est en rotation avec un mode aléatoire, mais des choses choisies
+# comme par exemple pour les kicks ... un algorithme de drop aléatoire, mais avec des effets choisis seulement"): ui/drop2.c, dx.rt. A new FM-1: one lit in
+# each list. The kicks in rotation, IN TURN; a hand's pick over them; VARY; an EFFECT, the FAKE, the ENTRY. A 1-bar build into the same pattern
 wait 4500
 eight
 go DROP
 wait 60
 expect dget12 0
 expect dget15 0
-expect dget20 0
-expect dbankm 1048575
+expect dget10 0
+expect rtset4 1
+expect rtset6 1
+expect rtset0 1
 turn K1 -2 10
 card K1 BARS=1
 turn ALGO 1 10
 turn K1 -2 10
 card K1 PATTERN=SAME
 card K2 KICK=SAME
+# the card's last place: chance among the twenty, as nobody chose yet
 turn K2 25 10
 wait 60
-card K2 KICK=BANK
-# the bank: 3, 7 and 12 in; the first put in is alone, not with all twenty
-turn ALGO 1 10
-turn ALGO 1 10
-turn ALGO 1 10
+card K2 KICK=RANDOM_20
+turn K2 -30 10
+wait 60
+card K2 KICK=SAME
+# ROTATION opens on the list of the card turned last, on the box after the one alone. SAME goes out as the first goes in; one alone is always that one
+turn ALGO 3 10
 wait 60
 at DROP 4
-card K2 IN_BANK=OUT
-turn K1 2 10
-turn K2 1 10
-expect dbankm 4
-turn K1 4 10
-turn K2 1 10
-turn K1 5 10
-turn K2 1 10
-wait 60
-card K1 KICK=KICK_12
-card K2 IN_BANK=IN
-card K3 ORDER=RANDOM
-expect dbankm 2116
+card K1 LIST=KICK
+card K2 KICK=KICK_1
+card K3 ROTATION=OUT
+nh K4 NOTHING_IN_ROTATION
+turn K2 2 10
 turn K3 1 10
 wait 60
-card K3 ORDER=IN_TURN
+card K2 KICK=KICK_3
+card K3 ROTATION=IN
+expect rtset4 8
+expect dget5 3
+turn K2 4 10
+turn K3 1 10
+wait 60
+expect rtset4 136
+expect dget5 21
+turn K2 5 10
+turn K3 1 10
+wait 60
+card K2 KICK=KICK_12
+card K3 ROTATION=IN
+card K4 ORDER=RANDOM
+expect rtset4 4232
+turn K4 1 10
+wait 60
+card K4 ORDER=IN_TURN
+turn ALGO -3 10
+wait 60
+card K2 KICK=IN_TURN_3
+# picked by hand and back: those chosen are still there
+turn K2 -9 10
+wait 60
+card K2 KICK=KICK_12
+expect rtset4 4096
+turn K2 9 10
+wait 60
+card K2 KICK=IN_TURN_3
+expect rtset4 4232
+turn ALGO 3 10
+wait 60
 shot db_bank.png
-# in turn: the kick playing is KICK 1 or another; the drops bring 3, 7, 12, then 3 again
+# in turn: the kick playing is KICK 4; the drops bring 3, 7, 12, then 3 again
 go PERFORM
 wait 60
 tap PLAY
@@ -78,7 +106,7 @@ wait 30
 release SEL
 wait 2900
 expect kslot 2
-# a hand's pick in the build wins over the bank (SEL + PRESETS: from the one drawn, 7, one more)
+# a hand's pick in the build wins over the one drawn (SEL + PRESETS: from the one drawn, 7, one more)
 press SEL
 wait 30
 tap ENV
@@ -90,17 +118,15 @@ turn PRESET 1 10
 release SEL
 wait 1900
 expect kslot 7
-# VARY: PITCH 100, LENGTH 100: each drop another kick, its memory as it was; stopped, the kick itself again
+# VARY PITCH 100, VARY SOUND 100: each drop another kick, its memory as it was; stopped, the kick itself again
 go DROP
-turn ALGO 5 10
+turn ALGO 2 10
 wait 60
-at DROP 5
-turn K1 20 10
-turn K2 20 10
+at DROP 2
+turn K3 20 10
 wait 60
-card K1 PITCH=100%
-card K3 DRIVE=OFF
-shot db_vary.png
+card K3 VARY_PITCH=100%
+card K4 VARY_SOUND=OFF
 expect dvk 0
 press SEL
 wait 30
@@ -110,8 +136,8 @@ release SEL
 wait 4300
 expect kslot 11
 expect dvk 12
+expect dv1 0
 expect dv2 0
-shot db_vary2.png
 tap PLAY
 wait 200
 expect dvk 0
@@ -123,12 +149,12 @@ turn ALGO 3 10
 wait 60
 at DROP 3
 turn K1 1 10
-turn K3 1 10
+turn K3 4 10
 turn K4 1 10
 wait 60
 card K1 EFFECT=VINYL
 card K2 LENGTH=1_BEAT
-card K3 FAKE_DROP=ON
+card K3 IN_GAP=FAKE
 card K4 ENTRY=KICK_1_BAR
 turn ALGO -3 10
 wait 60
@@ -163,31 +189,31 @@ wait 1400
 expect dinl 0
 tap PLAY
 wait 200
-# RANDOM, the last place of the wheels: GAP, BREAK, PATTERN, the drop's BREAK
+# the last place of the other wheels, nobody having chosen: how many may come
 go DROP
 wait 60
 at DROP 0
-turn K4 9 10
+turn K2 10 10
 turn K3 9 10
+turn K4 9 10
 wait 60
-card K4 GAP=RANDOM
-card K3 BREAK=RANDOM
+card K2 ROLL=IN_TURN_5
+card K3 SWEEP=IN_TURN_3
+card K4 GAP=IN_TURN_3
 turn ALGO 1 10
 turn K1 99 10
 turn K3 30 10
 wait 60
-card K1 PATTERN=RANDOM
-card K3 BREAK=RANDOM
+card K1 PATTERN=IN_TURN_8
 # DROP 2 is its own: nothing of DROP 1's
 turn PRESET 1 10
 wait 60
 expect dget12 0
-expect dget20 0
-expect dbankm 1048575
+expect dget10 0
+expect rtset4 1
 turn PRESET -1 10
 wait 60
 expect dget12 1
-expect dbankm 2116
+expect rtset4 4232
 expect dget0 1
 expect dget3 6
-# kept by SAVE; a save of 1.0.1, before these: the drops as they were, the rest of that object (DISTO's and MOTEUR 2's modes) whole

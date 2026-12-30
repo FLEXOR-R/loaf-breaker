@@ -10,8 +10,8 @@ wait 100
 go DROP
 # DROP 1
 card K1 BARS=4
-card K2 ROLL=SNARE_ROLL
-card K3 BREAK=ROLLS_1/4
+card K2 ROLL=SNARE+BRK
+card K3 SWEEP=HIGH-PASS
 card K4 GAP=1/2_BAR
 turn ALGO 1 10
 wait 100
@@ -21,18 +21,24 @@ card K3 BREAK=SAME
 card K4 CRASH=100%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=HIGH-PASS
-card K2 RISER=100%
-card K3 GAP_KEEPS=BREAK
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
+card K1 RISER=100%
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
+wait 100
+card K1 EFFECT=NONE
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=BREAK
+card K4 ENTRY=ALL
+turn ALGO -3 10
 wait 100
 # DROP 2
 turn PRESET 1 10
 wait 100
 card K1 BARS=1
 card K2 ROLL=STUTTER
-card K3 BREAK=ROLLS_1/2
+card K3 SWEEP=NONE
 card K4 GAP=1/8
 turn ALGO 1 10
 wait 100
@@ -42,18 +48,24 @@ card K3 BREAK=SAME
 card K4 CRASH=OFF
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=NONE
-card K2 RISER=OFF
-card K3 GAP_KEEPS=NOTHING
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
+card K1 RISER=OFF
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
 wait 100
-# DROP 3
+card K1 EFFECT=NONE
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=NOTHING
+card K4 ENTRY=ALL
+turn ALGO -3 10
+wait 100
+# DROP 3 (31 Dec 2026: the kick climbs, a FAKE in its GAP)
 turn PRESET 1 10
 wait 100
 card K1 BARS=2
-card K2 ROLL=KICK_ROLL
-card K3 BREAK=PLAYS_ON
+card K2 ROLL=KICK_CLIMB
+card K3 SWEEP=LOW-PASS
 card K4 GAP=1/2_BAR
 turn ALGO 1 10
 wait 100
@@ -63,18 +75,24 @@ card K3 BREAK=SAME
 card K4 CRASH=100%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=LOW-PASS
-card K2 RISER=60%
-card K3 GAP_KEEPS=ECHOES
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
+card K1 RISER=60%
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
+wait 100
+card K1 EFFECT=NONE
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=FAKE
+card K4 ENTRY=ALL
+turn ALGO -3 10
 wait 100
 # DROP 4
 turn PRESET 1 10
 wait 100
 card K1 BARS=8
-card K2 ROLL=KICK+SNARE
-card K3 BREAK=ROLLS_1/4
+card K2 ROLL=ALL_ROLL
+card K3 SWEEP=HIGH-PASS
 card K4 GAP=1_BAR
 turn ALGO 1 10
 wait 100
@@ -84,18 +102,24 @@ card K3 BREAK=SAME
 card K4 CRASH=100%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=HIGH-PASS
-card K2 RISER=160%
-card K3 GAP_KEEPS=BREAK
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
+card K1 RISER=160%
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
+wait 100
+card K1 EFFECT=NONE
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=BREAK
+card K4 ENTRY=ALL
+turn ALGO -3 10
 wait 100
 # DROP 5
 turn PRESET 1 10
 wait 100
 card K1 BARS=4
-card K2 ROLL=SWEEP_ONLY
-card K3 BREAK=ROLLS
+card K2 ROLL=BRK_ROLLS
+card K3 SWEEP=HIGH-PASS
 card K4 GAP=1_BEAT
 turn ALGO 1 10
 wait 100
@@ -105,18 +129,24 @@ card K3 BREAK=SAME
 card K4 CRASH=100%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=HIGH-PASS
-card K2 RISER=OFF
-card K3 GAP_KEEPS=DRUMS
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
+card K1 RISER=OFF
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
+wait 100
+card K1 EFFECT=NONE
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=DRUMS
+card K4 ENTRY=ALL
+turn ALGO -3 10
 wait 100
 # DROP 6
 turn PRESET 1 10
 wait 100
 card K1 BARS=2
 card K2 ROLL=SNARE_ROLL
-card K3 BREAK=PLAYS_ON
+card K3 SWEEP=NONE
 card K4 GAP=NONE
 turn ALGO 1 10
 wait 100
@@ -126,55 +156,71 @@ card K3 BREAK=NEXT
 card K4 CRASH=100%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=NONE
-card K2 RISER=200%
-card K3 GAP_KEEPS=NOTHING
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
-wait 100
-# DROP 7
-turn PRESET 1 10
-wait 100
-card K1 BARS=4
-card K2 ROLL=STUTTER
-card K3 BREAK=PLAYS_ON
-card K4 GAP=1/16
+card K1 RISER=200%
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
 turn ALGO 1 10
 wait 100
-card K1 PATTERN=SAME
+card K1 EFFECT=NONE
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=NOTHING
+card K4 ENTRY=ALL
+turn ALGO -3 10
+wait 100
+# DROP 7 (31 Dec 2026: the record stopped, half a bar of silence, then the kick alone)
+turn PRESET 1 10
+wait 100
+card K1 BARS=1
+card K2 ROLL=NO_ROLL
+card K3 SWEEP=NONE
+card K4 GAP=1/2_BAR
+turn ALGO 1 10
+wait 100
+card K1 PATTERN=NEXT:_P2
 card K2 KICK=SAME
 card K3 BREAK=SAME
 card K4 CRASH=100%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=LOW-PASS
-card K2 RISER=100%
-card K3 GAP_KEEPS=ECHOES
-card K4 BUILD_KICK=SAME
-turn ALGO -2 10
+card K1 RISER=OFF
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
 wait 100
-# DROP 8 (29 Dec 2026: by chance: ROLL, BREAK, GAP, SWEEP, its EFFECT, a kick of the twenty)
+card K1 EFFECT=VINYL
+card K2 LENGTH=1_BEAT
+card K3 IN_GAP=NOTHING
+card K4 ENTRY=KICK_1_BAR
+turn ALGO -3 10
+wait 100
+# DROP 8 (by chance: roll, sweep, gap, effect, a kick of the twenty)
 turn PRESET 1 10
 wait 100
 card K1 BARS=1
-card K2 ROLL=RANDOM
-card K3 BREAK=RANDOM
-card K4 GAP=RANDOM
+card K2 ROLL=RANDOM_9
+card K3 SWEEP=RANDOM_3
+card K4 GAP=RANDOM_3
 turn ALGO 1 10
 wait 100
 card K1 PATTERN=NEXT:_P2
-card K2 KICK=BANK
+card K2 KICK=RANDOM_20
 card K3 BREAK=SAME
 card K4 CRASH=50%
 turn ALGO 1 10
 wait 100
-card K1 SWEEP=RANDOM
-card K2 RISER=100%
-card K3 GAP_KEEPS=NOTHING
-card K4 BUILD_KICK=SAME
-expect dget12 22
-expect dget13 1
-turn ALGO -2 10
+card K1 RISER=100%
+card K2 BUILD_KICK=SAME
+card K3 VARY_PITCH=OFF
+card K4 VARY_SOUND=OFF
+turn ALGO 1 10
+wait 100
+card K1 EFFECT=RANDOM_12
+card K2 LENGTH=1/2_BAR
+card K3 IN_GAP=NOTHING
+card K4 ENTRY=ALL
+turn ALGO -3 10
 wait 100
 turn PRESET -7 10
 wait 100
@@ -309,9 +355,11 @@ tap ENV
 wait 30
 release SEL
 wait 13900
-expect pattern 0
+expect pattern 1
 tap PLAY
 wait 400
+turn PRESET -1 10
+wait 200
 # DROP 8
 go DROP
 turn PRESET 1 10

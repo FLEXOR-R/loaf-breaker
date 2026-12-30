@@ -80,7 +80,8 @@ static void drop_clip(void)
     if (clip_new(t, &clip_drop, cur))
         return;
     memcpy(steps.dm[cur], steps.dm[clip_drop % NDROPS], DM_N);   /* (the copied one's memory is its own: not selected) */
-    DP2_IF(memcpy(dx.dp[cur], dx.dp[clip_drop % NDROPS], DP2_N);)
+    memcpy(dx.dp[cur], dx.dp[clip_drop % NDROPS], DP2_N);
+    dx.rt[cur] = dx.rt[clip_drop % NDROPS];
     dm_get(steps.dm[cur]);
     changed();
     clip_done(t, &clip_drop, cur);
@@ -2486,13 +2487,14 @@ void app_frame(void)
     }
     /* (BUILD's TEMPO RISE gone, 29 Nov 2026, FLEXOR: "supprime le tempo rise"; set.drop_accel, as the DROP BANK's
      * bytes keep it, read by nothing now) */
-    DP2_IF(if (build_on()) drop_late();)
+    if (build_on())
+        drop_late();
     if (build_p >= 0.0f && brk_pick < 0 && now - ui.build_said >= 250u) {   /* LOAF BREAKER: the build, how far (never over the
                                           * breaks browsed: their names were wiped until ALGORITHM rested, since 9 Dec 2026) */
-        char t[20];
+        char t[24];
         ui.build_said = now;
         num_unit((int32_t)(build_p * 100.0f + 0.5f), t, "%");
-        DP2_IF(if (set.drop_accel == (AKICK_TAG | AKICK_BANK) && bank_k) cat_num(t, " > KICK ", bank_k, 0);)   /* (the bank's one coming) */
+        drop_comes(t);                   /* (what chance drew) */
         if (drop_tpick && drop_last == 4u)
             drop_tpick_say();            /* (24 Dec 2026: the pattern it lands on, turned last) */
         else if (drop_ppick && (drop_last == 3u || (!drop_kpick && brk_next < 0)))
@@ -2531,7 +2533,7 @@ void app_frame(void)
             kick_mem_go(drop_kpick - 1u);
             drop_kpick = drop_last = 0u;
         }
-        DP2_IF(if (!playing_now()) vary_in(0);)
+        if (!playing_now()) vary_in(0);
         if (!b)
             drop_kearly = 0u;
         else if (!drop_kearly && playing_now()) {   /* (29 Nov 2026, FLEXOR: "le premier kick du drop, ce sera quand
@@ -2542,14 +2544,14 @@ void app_frame(void)
             brk_status_t bs;
             uint32_t k = drop_kick_target();
             brk_status(&bs);
-            if ((k || LB_DP2) DP2_IF(&& !(b_fkd && b_gap > 2u && b_left < b_gap && b_left + b_fake >= b_gap)) && (gap_live ||   /* (never into the FAKE's) */
+            if (!(b_fkd && b_gap > 2u && b_left < b_gap && b_left + b_fake >= b_gap) && (gap_live ||   /* (never into the FAKE's) */
                  (build_last_bar() && loop_last_beat()))) {
                 if (k) {
                     kick_go1(k);
                     drop_kick_back = 0u;
                     drop_kearly = (uint8_t)k;
                 }
-                DP2_IF(vary_in(1);)
+                vary_in(1);
             }
         }
     }
@@ -2581,7 +2583,7 @@ void app_frame(void)
             uint32_t k = drop_kick_target();
             if (k)
                 kick_go1(k);
-            DP2_IF(vary_in(1);)
+            vary_in(1);
         }
         drop_kick_back = 0u;
         drop_kick_want = 0u;
@@ -2663,10 +2665,9 @@ void app_frame(void)
     {                                    /* LOAF BREAKER: a STUTTER build: the break rolled, 8ths, 16ths, then 32nds,
                                           * let go at the drop */
         static const float BF[3] = {0.0f, 0.5f, 0.75f};   /* (0.9.50, FLEXOR: SONG › BREAK, ROLL from) */
-        uint32_t br = MS_NOBROLL ? 0u : bk_broll();
-        DP2_IF(if (br == DROLL_RND) br = b_brl;)
+        const uint32_t br = b_brl;       /* (31 Dec 2026: the build's own, drop_draw) */
         float f = br & 1u && b_style != DS_STUTTER && !b_stut ? BF[(br >> 2) % 3u] : 0.0f, q = (build_p - f) / (1.0f - f);
-        int want = build_p >= f && build_len DP2_IF(&& !b_fkd) && ((!MS_NOSTYLES && b_style == DS_STUTTER) || b_stut || br & 1u)
+        int want = build_p >= f && build_len && !b_fkd && ((!MS_NOSTYLES && b_style == DS_STUTTER) || b_stut || br & 1u)
                    ? (q < 0.5f ? PAD_ROLL8 : q < 0.8f ? PAD_ROLL16 : PAD_ROLL32) : -1;
         if (want != build_stut) {
             int was = build_stut;

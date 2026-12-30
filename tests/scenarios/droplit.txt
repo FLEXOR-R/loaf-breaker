@@ -1,0 +1,132 @@
+# DROP, WHAT IS LIT MAY COME: the draws themselves (31 Dec 2026): ui/drop2.c rt_draw. RANDOM is a bag: each of those lit once before one comes twice; IN
+# TURN the next one; AGAIN what came last; the effects chosen and no other; a copied drop has its boxes; a STOP gives back what was drawn; which of the
+# eight drops comes; KICK 1 BAR into a pattern without a kick plays all of it; NO ROLL and no SWEEP never together by chance
+wait 4500
+eight
+go DROP
+wait 60
+turn K1 -2 10
+turn ALGO 1 10
+turn K1 -2 10
+# three effects: VINYL (1), DIVE and CHOP by their names
+turn ALGO 2 10
+wait 60
+at DROP 3
+turn K1 1 10
+wait 60
+card K1 EFFECT=VINYL
+turn ALGO 1 10
+wait 60
+at DROP 4
+card K1 LIST=EFFECT
+card K2 EFFECT=REVERSE
+turn K3 1 10
+turn K2 2 10
+turn K3 1 10
+wait 60
+card K2 EFFECT=FREEZE
+card K4 ORDER=RANDOM
+expect rtset6 22
+turn ALGO -1 10
+wait 60
+card K1 EFFECT=RANDOM_3
+go PERFORM
+tap PLAY
+wait 300
+lits 6 6
+expect litseen 22
+expect litmin 2
+expect litmax 2
+expect litback 0
+# IN TURN
+go DROP
+turn ALGO 4 10
+wait 60
+at DROP 4
+turn K4 1 10
+lits 6 6
+expect litseen 22
+expect litmin 2
+expect litmax 2
+expect litback 0
+# AGAIN
+turn K4 1 10
+wait 60
+card K4 ORDER=AGAIN
+lits 6 4
+expect litmax 4
+turn K4 -2 10
+wait 60
+card K4 ORDER=RANDOM
+# the twenty kicks, twice round: each twice, never twice in a row
+turn ALGO -3 10
+wait 60
+at DROP 1
+turn K2 21 5
+wait 60
+card K2 KICK=RANDOM_20
+lits 4 40
+expect litseen 2097150
+expect litmin 2
+expect litmax 2
+expect litback 0
+# all the lists by chance: NO ROLL never with NONE
+turn ALGO -1 10
+wait 60
+at DROP 0
+turn K2 10 10
+turn K3 9 10
+wait 60
+card K2 ROLL=RANDOM_5
+card K3 SWEEP=RANDOM_3
+lits 1 200
+expect litseen 7
+expect litnone 0
+# SEL + ARP: DROP 1 whole on DROP 3
+press SEL
+tap ARP
+release SEL
+wait 60
+turn PRESET 2 10
+wait 60
+expect dsel 2
+expect rtset6 1
+press SEL
+tap ARP
+release SEL
+wait 60
+expect rtset6 22
+turn ALGO 3 10
+wait 60
+card K1 EFFECT=RANDOM_3
+# which DROP: 3 in hand, 5 and 8 put in
+turn ALGO 1 10
+wait 60
+turn K1 9 10
+wait 60
+card K1 LIST=DROPS
+card K2 DROPS=DROP_4
+turn K2 1 10
+turn K3 1 10
+turn K2 3 10
+turn K3 1 10
+wait 60
+expect rtset9 148
+expect dget20 8
+lits 9 6
+expect litseen 148
+expect litmin 2
+expect litmax 2
+# a hand on PRESETS: the one picked, no more chance; past DROP 8, those in rotation again
+go DROP
+turn PRESET -1 10
+wait 60
+expect dget20 7
+turn PRESET 1 10
+wait 60
+expect dget20 8
+turn PRESET 1 10
+wait 60
+expect dget20 0
+tap PLAY
+wait 200

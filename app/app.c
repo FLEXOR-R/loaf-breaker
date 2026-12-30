@@ -252,7 +252,7 @@ static uint32_t brk_view(void);          /* (below: set is declared after) */
 /* (LOAF BREAKER, 0.244: FILL gone, set.fill_cfg unused) */
 #define DROP_SAME 0xFFu                  /* (0.9.55, FLEXOR: AFTER DROP SAME, the pattern playing again) */
 #define DBRK_NEXT 0xFFu                  /* (0.9.71, FLEXOR: DROP BREAK NEXT, the break after the one playing, round) */
-enum { DS_SNARE, DS_KICK, DS_BOTH, DS_STUTTER, DS_SWEEP, DS_RANDOM, DS_N };
+enum { DS_SNARE, DS_KICK, DS_BOTH, DS_STUTTER, DS_SWEEP, DS_RANDOM, DS_CLIMB, DS_N };   /* (DS_CLIMB, 31 Dec 2026: a KICK ROLL that climbs an octave; an older firmware reads RANDOM) */
 static const uint8_t DROP_GAP[6] = {0u, 1u, 2u, 4u, 8u, 16u};   /* its steps: none, a 16th, an 8th, a beat, half a bar, a
                                           * bar (29 Nov 2026, FLEXOR: "1/2 bar, c'est pas assez") */
 #define COMP_RATIO BRK_PUNCH_RATIO        /* (the same eight: 1.5:1 .. 20:1) */
@@ -2150,7 +2150,6 @@ static void kick_syn_sw(int8_t *sy)      /* (10 Dec 2026: the CPU page's RUMBLE 
     if (co_off(KICK_CO_ASYM))
         sy[KS_ASYM] = 0;
 }
-#if LB_DP2
 /* (29 Dec 2026, FLEXOR: "je veux pouvoir régler des paramètres aléatoires ... pour avoir des kicks nouveaux mais choisis a chaque drop")
  * DROP's VARY: what chance gave this drop, -100 .. 100 each, laid over the kick it brought as it is sent, its memory untouched: PITCH
  * (its hits' note, dv_pm, the render's), LENGTH, DRIVE, TONE */
@@ -2177,7 +2176,6 @@ static void kick_vary(kick_t *k)
     KICK_T_FIZZ(k) = dv_u8(KICK_T_FIZZ(k), (float)dv[3] * 0.4f, -50, 50, 1);
     KICK_T2_SCREAM(k) = dv_u8(KICK_T2_SCREAM(k), (float)dv[3] * 0.4f, -50, 50, 1);
 }
-#endif
 static void kick_now(kick_t *k, int8_t *sy)   /* (24 Dec 2026) the kick as the engine gets it: MORPH's, less what is switched off. Its
                                           * picture (ui/kick.c) draws this one */
 {
@@ -2218,10 +2216,8 @@ static void kick_now(kick_t *k, int8_t *sy)   /* (24 Dec 2026) the kick as the e
         for (j = 0; j < KS_N; j++)
             sy[j] = (int8_t)morph_i(set.ksyn[j], ksmem_at(set.kmorph_to % KICK_MEMS)[j], m);
     }
-#if LB_DP2
     if (dv_k == ks_now() + 1u)
         kick_vary(k);
-#endif
     kick_sw(k);
     kick_syn_sw(sy);
 }
@@ -2234,12 +2230,10 @@ static void kick_send(void)
 {
     kick_t k;
     int8_t sy[KS_N];
-#if LB_DP2
     if (dv_k != ks_now() + 1u DP2_AG(|| ag_came)) {   /* (another kick, or another one put there, a PRESET, a paste: as it is) */
         dv_k = 0u;
         dv_pm = 1.0f;
     }
-#endif
     kick_now(&k, sy);
     kick_set(&k);
     kick_set_synth(sy);
@@ -2919,6 +2913,12 @@ _Static_assert(sizeof(((motion_t *)0)->pat) == NPAT_ALL, "a motion for each patt
 /* (0.9.30: the snare's, hat's, clap's bars 3 and 4, every group's: dx_of below) */
 #define DX_MAGIC 0x31435844u             /* "DXC1" */
 #define DP2_N 9u
+/* (31 Dec 2026, VERSION 45) what may come, by chance among chosen things: ui/drop2.c. A list's boxes a bit each (0: never touched), the place that came last
+ * + 1; ord bits 0-1 the lists' ORDER (0 never said), bit 7 (the DROPS' record) in rotation; VARY's four as they came */
+#define RT_N 10u
+#define RT_KICK 4u
+#define RT_BRK 5u
+typedef struct { uint32_t m[RT_N]; uint8_t last[RT_N], ord; int8_t dv[4]; } drop_rt_t;
 typedef struct {
     uint32_t magic;
     uint16_t b[NGRP][NPAT][6];           /* the snare's bars 3, 4, the hat's, the clap's */
@@ -2933,7 +2933,8 @@ typedef struct {
                                           * airl bits 2, 3: AIR, CRACK latched on at the SAVE, as KIL and X2 (sw_put) */
     uint8_t rs, rsa, mof[8], mofn, rsv;  /* (23 Dec 2026) the RSB key, every kick's: 0 not pressed yet, each kick's ROLL SUB
                                           * as set; RS_ON heard: a kick's own, or rsa (0: 100) where it has none; RS_OFF none */
-    uint8_t dp[NDROPS][DP2_N];           /* (29 Dec 2026) DROP 1-8's EFFECT, BANK, VARY: ui/drop2.c; a save before them: 0, as they were */
+    uint8_t dp[NDROPS][DP2_N];           /* (29 Dec 2026) DROP 1-8's EFFECT, LENGTH, FAKE, ENTRY, VARY: ui/drop2.c; a save before them: 0, as they were */
+    drop_rt_t rt[NDROPS + 1u];           /* (31 Dec 2026) what may come in each, then which of the eight; a save before them: 0 */
 #endif
 } dx_t;
 static dx_t dx PLAT_POOL;
@@ -3710,7 +3711,6 @@ static volatile uint8_t b_gapm;          /* (0.9.26, FLEXOR: what the GAP keeps:
 static volatile uint8_t b_style, b_sweep, b_gap;   /* (the main loop's, as it asks: this build's style (DS_*, chance
                                           * picked), its filter (0 HP, 1 LP, 2 none), its gap (steps)) */
 static volatile float b_riser = 1.0f;    /* its noise's level (1: as it always was) */
-#if LB_DP2
 /* (29 Dec 2026) DROP's EFFECT (ui/drop2.c): what the build holds for b_fxl 16ths, up to the GAP (from b_fxn before the drop), black keys (bit PAD_*) or ARP's (bit OV_*); the
  * FAKE: a kick, the crash and the break open for half of the GAP, a beat at most, then its silence; the ENTRY: b_in bits 0-6 the 16ths the
  * kick (bit 7: all but the kick) plays alone from the drop */
@@ -3719,10 +3719,6 @@ static volatile uint8_t b_fxn, b_fxl, b_fake, b_in, b_fkd;   /* (b_fake: the FAK
 static uint8_t b_left, in_left, in_brk, nx16;         /* (the render's: 16ths left of the build; of the ENTRY, and who is alone; the next 16th in
                                           * the next block, or nearly: the break goes and comes a hair ahead) */
 #define DP_FX (b_on && build_len && !b_fkd && !gap_now && b_left < b_fxn)
-#define DP2_IF(...) __VA_ARGS__
-#else
-#define DP2_IF(...)
-#endif
 /* LOAF BREAKER: THE KICK'S ROLLS. kroll what asks for one: the roll pad held + 1 (its THRU KICK or BOTH); 0 none: the main loop's. KR_TRI the render's own (0.9.55: TRI, KICK KEYS' triplet key): 1/8T from the
  * next beat, at the last kick's note, the pattern's kicks out from the press. The render hits the kick at that rate, in place of the pattern's
  * kicks, from the step START says (25 Dec 2026: the break's roll alone waited), the one before going on till then; let go before it, that one step
@@ -4692,6 +4688,11 @@ static void un_swap(uint32_t a, uint32_t b)   /* (breaks a and b, one for the ot
         kfxm.scb[i] = un_no(kfxm.scb[i], a + 1u, b + 1u);
     for (i = 0; i < NDROPS; i++)
         steps.dm[i][2] = un_no(steps.dm[i][2], a + 1u, b + 1u);
+    for (i = 0; i < NDROPS; i++) {       /* (31 Dec 2026: a drop's chosen breaks, SAME and NEXT before them) */
+        uint32_t *m = &dx.rt[i].m[RT_BRK], x = (*m >> (a + 2u) ^ *m >> (b + 2u)) & 1u;
+        *m ^= x << (a + 2u) | x << (b + 2u);
+        dx.rt[i].last[RT_BRK] = un_no(dx.rt[i].last[RT_BRK], a + 3u, b + 3u);
+    }
     for (i = 0; i < WK_NB; i++)
         kx2.sp[i] = (sp_t)((kx2.sp[i] & ~SP_BMASK) | un_no(kx2.sp[i] & SP_BMASK, a + 1u, b + 1u));
     un_two(kx2.sp, sizeof kx2.sp[0], a, b);
@@ -5551,8 +5552,10 @@ void app_init(void)
         {
             int n = lbs_load(OBJ_DX, &dx, sizeof dx);
 #if LB_KM2
-            if (n < (int)sizeof dx)
+            if (n < (int)offsetof(dx_t, rt))
                 memset(dx.dp, 0, sizeof dx.dp);
+            if (n < (int)sizeof dx)
+                memset(dx.rt, 0, sizeof dx.rt);
             if (n < (int)offsetof(dx_t, dp) || dx.magic != DX_MAGIC || dx.tag != K2_TAG) {
                 memset(&dx.tag, 0, DX_TAIL);   /* (22 Dec 2026: a save without MOTEUR 2: every kick as it was) */
                 dx.tag = K2_TAG;
@@ -6113,6 +6116,9 @@ static __attribute__((noinline)) void drop_rewind(void)   /* (the drop is next: 
         for (q = 0; q < PAT_STEPS; q++)
             pat_step_of(drop_to, q);
 }
+/* (31 Dec 2026: a kick to play alone, DROP's ENTRY: in the first bar of the pattern playing, or of the drop's to come, or a white key's rhythm; none: the
+ * drop plays whole, no silence) */
+static uint32_t in_kick(uint32_t next) { return kick_rhy || (kick_rmode != 1u && (next && drum_next_ok ? drum_next : drum_now)[DR_KICK][0]); }
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     if (!MFX_NOSPK && app_spk_cut) {
@@ -6235,12 +6241,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         const uint32_t kdo = kd_opt();
         brk_gate_to(kdo ? kr : 0);       /* (kr: nobody's before the overlays) */
 #endif
-#if LB_DP2
-        const int in_mute = b_rew && nx16 ? b_in && !(b_in & 128u) : in_left && !in_brk && !(in_left == 1u && nx16);
+        const int in_mute = b_rew && nx16 ? b_in && !(b_in & 128u) && in_kick(1u) : in_left && !in_brk && !(in_left == 1u && nx16);
         brk_pads_also(DP_FX || (b_on && b_left == b_fxn && nx16) ? b_fxp : 0u, (float)b_fxl, b_rew || b_left == b_gap);
-#else
-        const int in_mute = 0;
-#endif
         brk_render(mono, m);
 #if LB_FX2
         kp_ne = brk_step_events(kp_at, kp_ix, 8u);
@@ -6250,10 +6252,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 #endif
         SOAK_CHK(SK_BRK, mono, m);
         brk_status(&st);
-#if LB_DP2
         nx16 = st.playing && (1.0f - st.phase16) * s16 * (float)(100u - set.swing) < 70.0f * (float)m;   /* (1.4 blocks of a pair's second 16th,
                                           * SWING's short one: what comes at a beat or a bar follows it) */
-#endif
 #if LB_FX2
         kp_off = st.playing ? 0u : 2u;
 #endif
@@ -6410,10 +6410,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             }
             if (!st.playing)
                 b_on = b_drop = b_rew = build_wait = gap_now = ch_dm = 0u;   /* (stopped: no build) */
-#if LB_DP2
             if (!st.playing)
                 in_left = b_fkd = 0u;
-#endif
             if (b_on && half_due >= 0 && half_due < (int32_t)m)     /* (the 32nd between two steps) */
                 ph_put(&ph, (uint32_t)half_due, 1u << PV_SNARE);
             if (half_due >= 0 && (half_due -= (int32_t)m) < 0)
@@ -6443,9 +6441,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     b_steps = 0u;
                     build_len = 16u * build_bars;
                     half_due = -1;
-                    DP2_IF(in_left = b_fkd = 0u;)
+                    in_left = b_fkd = 0u;
                 }
-                DP2_IF(if (in_left) in_left--;)
+                if (in_left) in_left--;
                 if (b_on) {              /* LOAF BREAKER: the build's roll in the drums' place */
                     if (b_rew && s == 0u) {   /* the drop: the new pattern's first step (rewound at the bar's
                                           * last), everything back, its drums at once */
@@ -6464,12 +6462,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         drum_next_ok = 0u;
                         drop_n++;
                         crash = MS_NOCRASH ? 0.0f : drop_gain;
-                        DP2_IF(b_fkd = 0u; in_left = b_in & 127u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = st.tape;)
+                        b_fkd = 0u; in_left = b_in & 128u || in_kick(0u) ? b_in & 127u : 0u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = st.tape;
                     } else if (build_len) {
                         uint32_t q4 = b_steps * 4u / build_len, div = q4 < 1u ? 4u : q4 < 2u ? 2u : 1u;
                         uint32_t sty = MS_NOSTYLES ? DS_SNARE : b_style, rem = !MS_NOCHAIN && !MS_NOLAND && ch_dm ? (uint16_t)(ch_dt - ab) : b_drop ? lp - lpos
                                                                                     : build_len - b_steps;
-#if LB_DP2
                         const uint32_t fk = b_fake;
                         b_left = (uint8_t)(rem - 1u);
                         if (fk && rem <= b_gap && !b_fkd) {   /* (the false drop) */
@@ -6480,20 +6477,17 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                             if (b_fxp >> PAD_TAPESTOP & 1u)
                                 tape0 = st.tape;   /* (out of the EFFECT's VINYL: whole at once) */
                         }
-#else
-                        const uint32_t fk = 0u;
-#endif
                         if (!MS_NOGAP && b_gap && rem <= b_gap - fk && !gap_now && ngev < 4u) {   /* (LOAF BREAKER: the GAP: silence
                                           * till the drop) */
                             gev_at[ngev] = off[k];
                             gev_v[ngev++] = 1u;
                             gap_now = 1u;
                         }
-                        if (!(b_steps % div) && sty <= DS_BOTH && !(fk && rem <= b_gap && rem > b_gap - fk)) {   /* (quarters, eighths, 16ths, 32nds: a quarter
+                        if (!(b_steps % div) && (sty <= DS_BOTH || sty == DS_CLIMB) && !(fk && rem <= b_gap && rem > b_gap - fk)) {   /* (quarters, eighths, 16ths, 32nds: a quarter
                                           * each; LOAF BREAKER: the snare's, the kick's, or the two in turn) */
-                            int kick = sty == DS_KICK || (sty == DS_BOTH && !((b_steps / div) & 1u));
+                            int kick = sty == DS_KICK || sty == DS_CLIMB || (sty == DS_BOTH && !((b_steps / div) & 1u));
                             if (kick)
-                                kh_put(&kh, off[k], 1.0f, 0u);
+                                kh_put(&kh, off[k], sty == DS_CLIMB ? brk_exp2f_c((float)b_steps / (float)build_len) : 1.0f, 0u);
                             else {
                                 ph_put(&ph, off[k], 1u << PV_SNARE);
                                 if (q4 >= 3u)
@@ -6644,11 +6638,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         who[b - 1u] = tw;
                     }
             }
-#if LB_DP2                               /* (DROP's ENTRY: the kick alone, or all but it, as KIL) */
             const uint32_t kil_k = (kick_hold && kil_what() != KIL_DRUMS) || (in_left && in_brk), kil_d = (kick_hold && kil_what() != KIL_KICKS) || (in_left && !in_brk);
-#else
-            const uint32_t kil_k = kick_hold && kil_what() != KIL_DRUMS, kil_d = kick_hold && kil_what() != KIL_KICKS;
-#endif
             if (kil_k) {                 /* LOAF BREAKER: KIL held: the sequencer's kicks quiet (a roll still plays); the
                                           * white keys' (KICK KEYS, key 16) play on, 18 Dec 2026 */
                 uint32_t a, b = 0u;
@@ -6692,7 +6682,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 static float v_pos;
                 static int32_t v_last;
                 if (vin && (st.pads >> PAD_TAPESTOP & 1u) && st.playing
-                    DP2_IF(&& !(b_on && build_len && b_fxp >> PAD_TAPESTOP & 1u && (b_style != DS_SWEEP || b_fkd)))) {   /* (a build's own VINYL: its roll goes on, lower and
+                    && !(b_on && build_len && b_fxp >> PAD_TAPESTOP & 1u && (b_style != DS_SWEEP || b_fkd))) {   /* (a build's own VINYL: its roll goes on, lower and
                                           * lower, not the pattern's kicks back) */
                     float sl = s16;
                     if (!v_on) {
@@ -6756,7 +6746,6 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * kick": no kick hit at all, not even a silent lane for DUCK or CROSS) */
             nk = 0u;
 #endif
-#if LB_DP2
             if (b_rew && nx16 && gap_now && !ngev && b_gapm != 2u && b_in >> 7) {   /* (ENTRY, the BREAK first: the build's last kick, still
                                           * ringing under the GAP's silence, doesn't come back at the drop) */
                 nk = 0u;
@@ -6764,9 +6753,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                 if (b_gapm != 3u)
                     brk_fx_kick_gone();
             }
-#endif
             kick_hit_n += nk;
-            const float kpf = nte_kf DP2_IF(* dv_pm);   /* (DROP's VARY: PITCH) */
+            const float kpf = nte_kf * dv_pm;   /* (DROP's VARY: PITCH) */
             if (kpf != 1.0f)            /* (8 Dec 2026: an NTE key held or latched, its TARGET the kick: every hit its
                                           * note) */
                 for (i = 0; i < nk; i++)
@@ -7074,7 +7062,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                     bad |= q < 0.88f || q > 1.13f;
                 }
 #if LB_KM2
-                bad |= ck_was DP2_IF(| dv_k);   /* (DROP's VARY: not the kick as it is) */
+                bad |= ck_was | dv_k;   /* (DROP's VARY: not the kick as it is) */
 #if LB_FX2
                 bad |= ovl_live(OV_TCUT, LV_KICK) | ovl_live(OV_THROW, LV_KICK) | ovl_live(OV_DOUBLE, LV_KICK) | ovl_live(OV_FOLLOW, LV_KICK) | kx.one;
 #endif
@@ -7204,7 +7192,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * 2026: the tempo's 16th's phase, as bar16's: the break's step's ran the ARP's
                                           * grid at half speed with a jump each two 16ths in HALF, twice as fast and back
                                           * each 16th in DOUBLE: CHOP, GATE, DUCK, PAN off the beat, DUCK and PAN clicking) */
-            DP2_IF(ovl_also(DP_FX ? b_fxo : 0u, b_fxl);)
+            ovl_also(DP_FX ? b_fxo : 0u, b_fxl);
             if (kick_dry) {              /* (0.9.50: the break's effects on the break and the drums, the kick's on the
                                           * kick alone, the kick joining, then the THRU ones on the whole mix) */
                 if (dr_dry) {            /* (28 Dec 2026: those on the break alone, then the drums join it) */
@@ -7263,7 +7251,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * everything; the drop's crash */
             static float h1l, h1r, h2l, h2r, cl;
             static uint32_t nz = 0x1234567u;
-            int bu = b_on && build_len DP2_IF(&& !b_fkd) && !(!MS_NOGAP && !MS_NOGAPM && gap_now && b_gapm), sw = MS_NOSWEEP ? 0 : b_sweep;   /* (LOAF BREAKER: its filter: 0 HP, 1 LP, 2
+            int bu = b_on && build_len && !b_fkd && !(!MS_NOGAP && !MS_NOGAPM && gap_now && b_gapm), sw = MS_NOSWEEP ? 0 : b_sweep;   /* (LOAF BREAKER: its filter: 0 HP, 1 LP, 2
                                           * none; 0.9.26: a GAP that keeps something, heard open) */
             float p = bu ? build_p : 0.0f, rz = MS_NORISER || (!MS_NOGAP && gap_now) ? 0.0f : 0.22f * p * p * b_riser;   /* (0.9.26: the riser quiet in
                                           * the GAP whatever it keeps) */

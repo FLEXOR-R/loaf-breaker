@@ -41,14 +41,14 @@ expect dkat 7
 expect dkpick 0
 tap PLAY
 wait 300
-# a BUILD KICK set (ENV › DROP, SOUND K4: KICK 2): it plays in the build; a kick turned there (from yours: KICK 7 > 8)
+# a BUILD KICK set (ENV › DROP, SOUND K2: KICK 2): it plays in the build; a kick turned there (from yours: KICK 7 > 8)
 # comes in at the drop, not yours back
 tap ENV
 wait 300
 turn ALGO 2 10
 wait 200
 at DROP 2
-turn K4 2 10
+turn K2 2 10
 wait 200
 expect dkick 2
 tap HOME

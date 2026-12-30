@@ -26,7 +26,6 @@ static const uint8_t TORDER[NTORD] = {0u, 1u, 2u, 8u, 9u};   /* (8 Dec 2026, FLE
 #endif
 #define DM_NEXT 4u                       /* (steps.dm[][11]: bits 0-1 GAP KEEPS, bit 2 this drop's NEXT: drop_lands) */
 #include "reset.c"                       /* (GLO's RESET) */
-static const char *const DS_NAME[DS_N] = {"SNARE ROLL", "KICK ROLL", "KICK+SNARE", "STUTTER", "SWEEP ONLY", "RANDOM"};
 static const char *const SWEEP_NAME[4] = {"HIGH-PASS", "LOW-PASS", "NONE", "RANDOM"};
 static uint32_t drop_rng = 0x2545F491u;
 static uint32_t drop_rand(uint32_t n)    /* 0..n-1, by chance (the drops unlike each other) */
@@ -143,25 +142,19 @@ static void drop_start_k(uint32_t to, int item);
 static uint8_t b_stut;                   /* (0.9.26, FLEXOR: this build's STUTTER, a track's DROP item's K3: the break
                                           * rolled over the BUILD's style; kept in the item's break byte, a DROP's unused:
                                           * bit 0; bits 1-2 its K4, what the GAP keeps, b_gapm) */
-static const char *const GAPM_NAME[4] = {"NOTHING", "BREAK", "DRUMS", "ECHOES"};
 #define AKICK_TAG 0xA0u                  /* (DROP's K3 AFTER DROP KICK in set.drop_accel, TEMPO RISE's byte: the tag | 0..20) */
-DP2_IF(static uint8_t bank_k;)
-static uint32_t drop_akick(void)         /* (29 Nov 2026, FLEXOR: "met after drop kick sur k3 dans drop": the kick the drop
+static uint32_t rt_now(uint32_t l);     /* (drop2.c: a list's place, drawn or picked) */
+static uint32_t dp_get(uint32_t q);
+static int pat_wrote(uint32_t g);
+static uint32_t drop_akick(void) { return rt_now(RT_KICK); }   /* (29 Nov 2026, FLEXOR: "met after drop kick sur k3 dans drop": the kick the drop
                                           * brings in, 0 SAME, n KICK n) */
-{
-    uint32_t v = set.drop_accel;
-    DP2_IF(if (v == (AKICK_TAG | (KICK_MEMS + 1u))) return bank_k;)   /* (BANK: the one drawn) */
-    return (v & 0xE0u) == AKICK_TAG && (v & 0x1Fu) <= KICK_MEMS ? v & 0x1Fu : 0u;
-}
 static void kick_or_same(uint32_t k, char *t)   /* (0 SAME, n KICK n) */
 {
     text_cat(t, k && k <= KICK_MEMS ? "KICK " : "SAME");
     if (t[0] == 'K')
         int_text((int32_t)k, t + 5);
 }
-#if LB_DP2
-#include "drop2.c"                       /* (EFFECT, BANK, VARY: what a drop draws by chance) */
-#endif
+#include "drop2.c"                       /* (what a drop is made of, and draws by chance) */
 static void drop_kick_text(char *t) { kick_or_same(set.drop_kick, t); }   /* (the Studio's) */
 static void drop_start(uint32_t to) { drop_start_k(to, -1); }
 /* (15 Dec 2026, FLEXOR: "si je fais une chaîne de 8 patterns ... quand je lance un drop ... ça arrive forcément donc sur
@@ -332,6 +325,8 @@ static void drop_aim(uint32_t to)
             drum_next[d][b] = nx[d][b];
     drum_next_ok = 1u;
 }
+#define DROP_OWN 0xFFFFu                 /* (drop_start_k's to: DROP's own PATTERN, once this drop is drawn) */
+static uint32_t drop_lands(void);
 static void drop_word(int come);         /* (scene.c: what a hand picks in a build, what a drop brings) */
 static int build_on(void);               /* (scene.c) */
 static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (its kick), -1 none (DROP's PRESETS) */
@@ -347,6 +342,7 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         ch_drow = -1;
         if (MS_THEN)
             ch_dc = -1;
+        drop_which(to == DROP_OWN);
         if (item < 0) {                  /* (15 Dec 2026: a chain playing: on its place 1 or its half) */
             uint32_t bb = DROP_BARS[set.drop_bars % 5u];
             if (!MS_NOCHAIN && !MS_NOLAND && (cr = chain_land(bb ? 16u * bb : 1u, &cat)) >= 0 && cr < 8)
@@ -357,20 +353,19 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         if (item >= 0 && trk_dropn_of(set.trk, (uint32_t)item))   /* (0.9.58: a DROP item's own drop, selected as it
                                           * builds, as an item's kick) */
             drop_go(trk_dropn_of(set.trk, (uint32_t)item) - 1u);
+        rt_keep();
+        if (to == DROP_OWN) {
+            (void)rt_draw(L_PAT);
+            to = drop_lands();
+        }
         drop_aim(to);
         drop_word(0);
         drop_kick_want = item >= 0 ? *trk_kick((uint32_t)item) : set.drop_kick;   /* (the build's kick) */
         b_stut = (uint8_t)(item >= 0 && *trk_brk((uint32_t)item) & 1u);
-        b_gapm = (uint8_t)(item >= 0 ? *trk_brk((uint32_t)item) >> 1 & 3u : 0u);
-        if (!b_gapm)                     /* (0.9.58: the item's GAP KEEPS NOTHING, or a drop by hand: the drop's own) */
-            b_gapm = (uint8_t)(steps.dm[drop_sel()][11] & 3u);
         build_bars = DROP_BARS[set.drop_bars % 5u];
         drop_gain = (float)set.drop_crash * 0.01f;
-        b_style = (uint8_t)(set.drop_style < DS_RANDOM ? set.drop_style : drop_rand(DS_RANDOM));   /* (BUILD) */
-        b_sweep = (uint8_t)(set.drop_sweep < 3u ? set.drop_sweep : drop_rand(3u));
-        b_riser = (float)(set.drop_riser > 100u ? 100u : set.drop_riser) * 0.02f;
-        b_gap = DROP_GAP[set.drop_gap % 6u];
-        DP2_IF(drop_draw();)
+        b_riser = (float)(set.drop_riser > 200u ? 200u : set.drop_riser) * 0.02f;
+        drop_draw(item >= 0 ? *trk_brk((uint32_t)item) >> 1 & 3u : 0u);   /* (0.9.58: a track's item's GAP KEEPS, over the drop's own) */
         ui.build_said = plat_ms();
         ui.drop_early = ui.drop_asked = 0u;
         int_text((int32_t)ui.drop_pat + 1, t + 3);
@@ -401,13 +396,13 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
 /* NEXT, sure to land on something (24 Dec 2026, the players' review: a drop into a pattern nobody wrote plays no kick): the pattern after
  * the one playing; nobody having written it, the one playing again. A saved drop keeps what it did: only where DM_NEXT is (a new FM-1's
  * eight, a RESET's, a drop whose PATTERN a hand turned to NEXT on ENV's DROP) */
-static uint32_t drop_lands(void)         /* (the pattern a drop by hand brings: DROP's PATTERN; from RAM alone, a card asks it as it is drawn) */
+static uint32_t pat_to(uint32_t a)       /* (PATTERN's place a, SAME, NEXT, P1..: the pattern; from RAM alone, a card asks it as it is drawn) */
 {
-    uint32_t a = set.drop_after, p = pat_cur(), n = (p + 1u) % NPAT_ALL;
+    uint32_t p = pat_cur(), n = (p + 1u) % NPAT_ALL;
     pfull[set.pgrp % NGRP] = pat_scan(pats.p);
-    DP2_IF(if (drop_prnd()) return pat_rnd;)
-    return a == DROP_SAME || (!a && steps.dm[drop_sel()][11] & DM_NEXT && !pat_wrote(n)) ? p : a ? (a - 1u) % NPAT_ALL : n;
+    return !a || (a == 1u && steps.dm[drop_sel()][11] & DM_NEXT && !pat_wrote(n)) ? p : a > 1u ? (a - 2u) % NPAT_ALL : n;
 }
+static uint32_t drop_lands(void) { return pat_to(rt_now(L_PAT)); }   /* (the pattern a drop by hand brings: DROP's PATTERN) */
 /* SEL + ENV: the drop, into DROP's PATTERN (a track playing: its next pattern, the track on from it) */
 static void build_click(void)
 {
@@ -420,8 +415,7 @@ static void build_click(void)
             return;
         }
     }
-    DP2_IF(if (drop_prnd() && build_p < 0.0f && !build_wait) pat_draw();)
-    drop_start(drop_lands());
+    drop_start(DROP_OWN);
 }
 
 /* PLAY: the track from its first item (TRK_FROM; a DROP there: the pattern after it), from bar 1; HOME (home: 0, from
@@ -569,10 +563,10 @@ static void track_poll(const brk_status_t *st)
 static uint32_t trk_drop_brk(void)
 {
     uint32_t b = TRK_ON && ui.trk_drop != 0xFFu ? *trk_brk(ui.trk_drop) : 0u;
-    if (!b || b > n_breaks)
-        b = set.drop_brk == DBRK_NEXT && n_breaks ? bord_step(set.brk, 1) + 1u   /* (0.9.71, FLEXOR: NEXT, the break
-                                          * after the one playing, round) */
-            : set.drop_brk <= n_breaks ? set.drop_brk : DP2_IF(set.drop_brk == DBRK_RND && brk_rnd <= n_breaks ? brk_rnd :) 0u;
+    if (!b || b > n_breaks) {
+        b = rt_now(L_BRK);
+        b = b == 1u && n_breaks ? bord_step(set.brk, 1) + 1u : b ? b - 1u : 0u;   /* (0.9.71, FLEXOR: NEXT, the break after the one playing, round) */
+    }
 #if MS_SCENE
     if (!b && ui.drop_pat < NPAT_ALL && kfxm.scb[ui.drop_pat] <= n_breaks)
         b = kfxm.scb[ui.drop_pat];       /* PROTOTYPE: the drop's pattern's own break */
@@ -910,200 +904,99 @@ static void chain_picture(void)          /* the 8 x 8 grid: the place edited fra
     }
 }
 /* ---- ENV › DROP (24 Dec 2026: the tabs DROP, BUILD, BUILD BRK and DROP BANK in one page; 0.9.58, FLEXOR: "customiser des drops comme si
- * j'avais des patterns de drop"): PRESETS the drop, 1-8, a whole one each; ALGORITHM its three parts: BUILD what rolls before it, AFTER what
- * it brings, SOUND the build's noise, what its gap keeps, its kick. A card is q = 4 x part + knob. What only a build plays says so while BARS
- * is NONE, what a gap keeps while there is no GAP; a STUTTER rolls the break itself, BREAK stays ---- */
-static const char *const DP_NAME[][4] = {{"BARS", "ROLL", "BREAK", "GAP"}, {"PATTERN", "KICK", "BREAK", "CRASH"},
-                                         {"SWEEP", "RISER", "GAP KEEPS", "BUILD KICK"}
-#if LB_DP2
-                                         , {"EFFECT", "LENGTH", "FAKE DROP", "ENTRY"}, {"KICK", "IN BANK", "ORDER", 0}, {"PITCH", "LENGTH", "DRIVE", "TONE"}
-#endif
-};
-static const char *const DP_ROLL[5] = {"PLAYS ON", "ROLLS", "ROLLS 1/2", "ROLLS 1/4", "RANDOM"};
-static const char *const DP_GAP[7] = {"NONE", "1/16", "1/8", "1 BEAT", "1/2 BAR", "1 BAR", "RANDOM"};
-#if LB_DP2                               /* (29 Dec 2026: RANDOM, the last place of ROLL and SWEEP, on GAP, BREAK, PATTERN and the drop's BREAK too) */
+ * j'avais des patterns de drop"; 31 Dec 2026: every choice a list, drop2.c): PRESETS the drop, 1-8, a whole one each; ALGORITHM its five parts:
+ * BUILD what rolls before it, AFTER what it brings, SOUND the build's noise and the kicks', EFFECT how it ends and how the drop lands, ROTATION
+ * what chance may take. A card is q = 4 x part + knob. What only a build plays says so while BARS is NONE, what a gap holds while there is none ---- */
 #include "drop2.c"
-#else
-#define DROLL_RND 16u
-#define DBRK_RND 0u
-#define DM_RND 0u
-#define drop_prnd() 0
-#define DGAP_RND 5u
-#define AKICK_BANK KICK_MEMS
-#endif
-static uint8_t *const DP_V[12] = {&set.drop_bars, &set.drop_style, 0, &set.drop_gap, 0, 0, 0, &set.drop_crash, &set.drop_sweep,
-                                  &set.drop_riser, 0, &set.drop_kick};   /* (the bytes a card is as they are; the others: below) */
-static int32_t dp_get(uint32_t q)        /* a card's place on its wheel, 0 the first */
-{
-    uint32_t v = bk_broll();
-    DP2_IF(if (q > 11u) return dp2_get(q);)
-    if (q == 2u)
-        return v == DROLL_RND ? 4 : v & 1u ? 1 + (int32_t)((v >> 2) % 3u) : 0;
-    if (q == 4u)                         /* (0.9.55, FLEXOR: SAME left of NEXT, then P1..P64) */
-        return drop_prnd() ? (int32_t)NPAT_ALL + 2 : set.drop_after == DROP_SAME ? 0 : (int32_t)set.drop_after + 1;
-    if (q == 5u)
-        return LB_DP2 && set.drop_accel == (AKICK_TAG | AKICK_BANK) ? (int32_t)AKICK_BANK : (int32_t)drop_akick();
-    if (q == 6u)                         /* (0.9.71, FLEXOR: SAME, NEXT, then each break) */
-        return set.drop_brk == DBRK_NEXT ? 1 : LB_DP2 && set.drop_brk == DBRK_RND ? (int32_t)n_breaks + 2 : set.drop_brk && set.drop_brk <= n_breaks ? (int32_t)set.drop_brk + 1 : 0;
-    return q == 10u ? (int32_t)(steps.dm[drop_sel()][11] & 3u) : (int32_t)*DP_V[q];
-}
-static const char *dp_name(uint32_t p, uint32_t k) { return DP_NAME[p][k]; }
-static void dp_value(uint32_t p, uint32_t k, char *t)
-{
-    uint32_t q = p * 4u + k, v = (uint32_t)dp_get(q);
-#if LB_DP2
-    if (q > 11u) {
-        dp2_value(q, t);
-        return;
-    }
-    if ((q == 4u && v > NPAT_ALL + 1u) || (q == 6u && v > n_breaks + 1u) || (q == 5u && v == AKICK_BANK))
-        text_cat(t, q == 5u ? "BANK" : "RANDOM");
-    else
-#endif
-    if (q == 5u || q == 11u)
-        kick_or_same(v, t);
-    else if (q == 0u && v)
-        int_text((int32_t)DROP_BARS[v % 5u], t);
-    else if (q == 4u && v) {             /* (NEXT says where it lands) */
-        cat_num(t, v == 1u ? HD_NEXT : "P", (int32_t)(v == 1u ? drop_lands() + 1u : v - 1u), 0);
-    } else if (q == 6u && v > 1u)
-        text_cat(t, break_name(v - 2u));
-    else if ((q == 7u || q == 9u) && v) {
-        num_unit((int32_t)(q == 9u ? 2u * v : v), t, "%");
-    } else
-        text_cat(t, q == 1u ? DS_NAME[v % DS_N] : q == 2u ? DP_ROLL[v] : q == 3u ? DP_GAP[v % 7u] : q == 8u ? SWEEP_NAME[v & 3u]
-                 : q == 10u ? GAPM_NAME[v] : q == 0u ? "NONE" : q == 4u ? "SAME" : q == 6u ? v ? "NEXT" : "SAME" : "OFF");
-}
-static float dp_norm(uint32_t p, uint32_t k)
-{
-    uint32_t q = p * 4u + k;
-    return q == 7u || q == 9u || q > 19u ? (float)dp_get(q) * 0.01f : -1.0f;
-}
-static const char *dp_wait(uint32_t p, uint32_t k)
-{
-    uint32_t q = p * 4u + k;
-    DP2_IF(if (q > 11u) return dp2_wait(q);)
-    if (q == 2u && set.drop_style == DS_STUTTER)
-        return DP_WSTUT;
-    return nh(!q || p == 1u ? 0 : !set.drop_bars ? NH_BARS : q == 10u && !set.drop_gap ? NH_GAP : 0);
-}
-static void dp_turn(uint32_t p, uint32_t k, int32_t d)
-{
-    static const uint8_t MAX[12] = {4u, DS_N - 1u, 3u + LB_DP2, 5u + LB_DP2, NPAT_ALL + 1u + LB_DP2, KICK_MEMS + LB_DP2, 0u, 100u, 3u, 100u, 3u, KICK_MEMS};
-    uint32_t q = p * 4u + k;
-    int32_t v = q > 11u ? 0 : clamp(dp_get(q) + (q == 7u || q == 9u ? 5 * d : d), 0, q == 6u ? (int32_t)n_breaks + 1 + LB_DP2 : (int32_t)MAX[q]);
-    uint8_t *g = &steps.dm[drop_sel()][11];
-    char t[16];
-#if LB_DP2
-    if (q > 11u) {
-        dp2_turn(q, d);
-        if (q == 19u)
-            return;
-    } else
-#endif
-    if (q == 2u)
-        set.bkeys.bk[BK_BROLL] = (uint8_t)(0xE0u | (v ? 1u | (uint32_t)(v - 1) << 2 : 0u));
-    else if (q == 4u) {
-        *g &= (uint8_t)~DM_RND;
-        if (LB_DP2 && v > (int32_t)NPAT_ALL + 1) {
-            *g |= DM_RND;
-            v = 0;
-        }
-        set.drop_after = (uint8_t)(v ? (uint32_t)v - 1u : DROP_SAME);
-        if (v == 1)
-            *g |= DM_NEXT;               /* (NEXT by a hand, here: sure to land on something) */
-    } else if (q == 5u)
-        set.drop_accel = (uint8_t)(AKICK_TAG | (uint32_t)v);
-    else if (q == 6u)
-        set.drop_brk = (uint8_t)(v == 1 ? DBRK_NEXT : LB_DP2 && v > (int32_t)n_breaks + 1 ? DBRK_RND : v ? (uint32_t)v - 1u : 0u);
-    else if (q == 10u)
-        *g = (uint8_t)((*g & ~3u) | (uint32_t)v);
-    else
-        *DP_V[q] = (uint8_t)v;
-    if (q < 12u)
-        changed();
-    t[0] = 0;
-    dp_value(p, k, t);
-    app_say(DP_NAME[p][k], t);
-}
-static int dp_presets(int32_t d)
-{
-    char t[4];
-    drop_go((drop_sel() + (d > 0 ? 1u : NDROPS - 1u)) % NDROPS);
-    dirty();
-    int_text((int32_t)drop_sel() + 1, t);
-    app_say("DROP", t);
-    return 1;
-}
-/* the build on its time line: its bars, the drums' roll, the break, the filter's sweep, the riser, the gap (what it keeps still there), the
- * drop, what comes after at its right; the drops 1-8 on top (PRESETS), the lines of the part in hand lit; while it builds, where it is */
+/* the build on its time line, the same picture on the four parts: the drums' roll, the break, the filter, the riser, the effect, the gap and what is
+ * still heard in it, the drop, what it brings at its right; what the part in hand sets is lit. By chance: how many may come; while it builds, and on
+ * AGAIN, the one that comes, amber. The drops 1-8 on top (PRESETS), those in rotation in coral */
 static void drop_picture(void)
 {
-    static const char *const LN[4] = {"DRUMS", "BREAK", "SWEEP", "RISER"};
-    uint32_t i, k, p = pg_part(), bars = DROP_BARS[set.drop_bars % 5u], sty = set.drop_style % DS_N, br = (uint32_t)dp_get(2u);
-    uint32_t keep = steps.dm[drop_sel()][11] & 3u, sw = set.drop_sweep & 3u;
-    int32_t x0 = 44, w = 128, x1 = x0 + w, gx = x1 - (bars ? w * DROP_GAP[set.drop_gap % 6u] / (int32_t)(16u * bars) : 0), x, y;
-    char s[20] = "DROP ";
-    if (LB_DP2 && set.drop_gap == DGAP_RND && bars)   /* (RANDOM: drawn as a beat) */
-        gx = x1 - w / (int32_t)(4u * bars);
+    static const char *const LN[5] = {"DRUMS", "BREAK", "SWEEP", "RISER", "EFFECT"};
+    static const uint8_t R[5] = {Q_PAT, Q_KICK, Q_BRK, Q_ENTRY, Q_CRASH};
+    static const uint16_t LIT[4] = {0x007u, 0x2E0u, 0x008u, 0x110u};   /* (bits 0-4 the lines, 5-9 what comes after) */
+    uint32_t i, k, p = pg_part(), bars = DROP_BARS[set.drop_bars % 5u], sty = rt_now(L_ROLL), keep = rt_now(L_KEEP), sw = rt_now(L_SWEEP), e = rt_now(L_FX);
+    uint32_t gap = DROP_GAP[rt_now(L_GAP) % 6u], fl = DF_LEN[(DP2[1] & 7u) % 5u], in = rt_on(L_DROP) ? rt_set(L_DROP) : 0u;
+    int32_t x0 = 44, w = 128, x1 = x0 + w, gx, x, y;
+    char s[24] = "DROP ";
     int_text((int32_t)drop_sel() + 1, s + 5);
     cv_text(6, 1, &FONT_B, s, C_HI);
     for (i = 0; i < NDROPS; i++) {
         s[0] = (char)('1' + i);
         s[1] = 0;
-        box_in(76 + (int32_t)i * 20, 2, 18, 15, s, i == drop_sel() ? C_HI : C_BLOCK, i == drop_sel() ? C_BLACK : C_GRAY, 0u);
+        box_in(76 + (int32_t)i * 20, 2, 18, 15, s, i == drop_sel() ? C_HI : C_BLOCK, i == drop_sel() ? C_BLACK : in >> i & 1u ? C_HI : C_GRAY, 0u);
     }
-#if LB_DP2
     if (p > 3u) {
-        p == 4u ? drop2_bank() : drop2_vary();
+        drop2_list();
         return;
     }
-#endif
-    for (i = 0; i < 4u; i++) {
-        y = 23 + (int32_t)i * 26;
-        text_in(4, y, 38, 22, p == 3u && i > 1u ? i == 2u ? DP_NAME[3][0] : "FAKE" : LN[i], p == (i < 2u ? 0u : 2u) || (p == 3u && i > 1u) ? C_WHITE : C_DIM, 1, 1);
+    gx = bars ? x1 - w * (int32_t)gap / (int32_t)(16u * bars) : x0;
+    if (gx < x0)
+        gx = x0;
+    for (i = 0; i < 5u; i++) {
+        const uint32_t l = i == 0u ? L_ROLL : i == 2u ? L_SWEEP : i == 4u ? L_FX : RT_N;
+        y = 21 + (int32_t)i * 21;
+        text_in(4, y, 38, 18, LN[i], LIT[p] >> i & 1u ? C_WHITE : C_DIM, 1, 1);
         for (k = 0; k < bars; k++)
-            cv_rect(x0 + w * (int32_t)k / (int32_t)bars, y, w / (int32_t)bars - 1, 22, C_BLOCK);
+            cv_rect(x0 + w * (int32_t)k / (int32_t)bars, y, w / (int32_t)bars - 1, 18, C_BLOCK);
+        if (bars && l < RT_N && !rt_known(l)) {   /* (RANDOM 4) */
+            s[0] = 0;
+            dp_value(RT_Q[l] >> 2, RT_Q[l] & 3u, s);
+            text_in(x0, y, gx - x0, 18, s, C_AMB, 1, 1);
+            continue;
+        }
         for (k = 0; bars && k < 32u; k++) {   /* (32 columns of 4 px: how near the drop) */
             uint32_t n = k < 8u ? 8u : k < 16u ? 4u : k < 24u ? 2u : 1u;
-            int hit = !(k % n), dr = sty <= DS_BOTH || sty == DS_RANDOM;
+            int hit = !(k % n);
             int32_t h = 0;
             uint16_t c = C_AMB;
             x = x0 + (int32_t)k * 4;
-            if (x >= gx && !(i == 0u && keep == 2u) && !(i == 1u && keep == 1u))
+            if (x >= gx && !(i == 0u && (keep & 3u) == 2u) && !(i == 1u && (keep & 3u) == 1u))
                 continue;
-            if (i == 0u && dr && hit)
-                h = 20, c = sty == DS_KICK ? DR_COL[0] : DR_COL[1];
-            else if (p == 3u && i > 1u)
-                break;
+            if (i == 0u && hit && !(0x118u >> sty & 1u))   /* (STUTTER, NO ROLL, BRK ROLLS: none) */
+                h = sty == RP_CLIMB ? 4 + (int32_t)k * 12 / 31 : 16, c = sty == 1u || sty == 6u || sty == RP_CLIMB ? DR_COL[0] : DR_COL[1];
             else if (i == 1u)
-                h = sty == DS_STUTTER || (br && k >= (br == 1u ? 0u : br == 2u ? 16u : 24u)) ? hit ? 20 : 0 : 10, c = C_GRAY;
+                h = !RP_ROLLS(sty) && sty != 3u ? 8 : hit ? 16 : 0, c = C_GRAY;
             else if (i == 2u && sw < 2u)
-                h = 2 + (int32_t)(sw ? 31u - k : k) * 18 / 31, c = C_HI;
+                h = 2 + (int32_t)(sw ? 31u - k : k) * 14 / 31, c = C_HI;
             else if (i == 3u)
-                h = (int32_t)(k * set.drop_riser) / 155;
+                h = (int32_t)(k * set.drop_riser) / 388;
             if (h)
-                cv_rect(x, y + 21 - h, 3, h, c);
-            if (h && i == 0u && sty == DS_BOTH)
-                cv_rect(x, y + 11, 3, 10, DR_COL[0]);
+                cv_rect(x, y + 17 - h, 3, h, c);
+            if (h && i == 0u && (sty == 2u || sty == 7u))
+                cv_rect(x, y + 9, 3, 8, DR_COL[0]);
         }
     }
-#if LB_DP2
-    if (bars && p == 3u)
-        drop2_effect(x0, x1, gx, bars);
-#endif
-    if (!bars)
-        text_in(x0, 23, w, 100, "NO BUILD", C_GRAY, 1, 0);
-    else if (build_p >= 0.0f)            /* (where the build is) */
-        cv_rect(x0 + (int32_t)((float)(w - 2) * build_p), 21, 2, 104, C_WHITE);
-    cv_rect(x1 + 1, 21, 2, 104, C_HI);   /* the drop */
-    for (i = 0; i < 4u; i++) {           /* (what comes after) */
-        y = 23 + (int32_t)i * 26;
-        const uint32_t e = p == 3u && i == 3u ? 3u : 1u;   /* (ENTRY in CRASH's place) */
+    x = gx - w * (int32_t)fl / (int32_t)(16u * (bars ? bars : 1u));
+    if (x < x0)
+        x = x0;
+    if (bars && e && gx > x && rt_known(L_FX)) {   /* (the EFFECT: its length, up to the GAP, its name in it or before it) */
+        cv_rect(x, 105, gx - x, 18, C_AMB);
         s[0] = 0;
-        dp_value(e, i, s);
-        text_in(x1 + 7, y, 60, 10, DP_NAME[e][i], p == e ? C_WHITE : C_DIM, 0, 1);
-        text_in(x1 + 7, y + 10, 60, 12, s, p == e ? C_HI : C_GRAY, 1, 1);
+        dp_text(Q_FX, e, s);
+        if (gx - x > 60)
+            text_in(x, 105, gx - x, 18, s, C_BLACK, 1, 0);
+        else
+            text_in(x0, 105, x - x0 - 4, 18, s, C_AMB, 1, 1);
+    }
+    if (bars && keep > 3u && gx < x1)    /* (the FAKE: half the GAP) */
+        cv_rect(gx, 21, (x1 - gx + 1) / 2, 102, DR_COL[0]);
+    if (!bars)
+        text_in(x0, 21, w, 102, "NO BUILD", C_GRAY, 1, 0);
+    else if (build_p >= 0.0f)            /* (where the build is) */
+        cv_rect(x0 + (int32_t)((float)(w - 2) * build_p), 19, 2, 106, C_WHITE);
+    cv_rect(x1 + 1, 19, 2, 106, C_HI);   /* the drop */
+    for (i = 0; i < 5u; i++) {           /* (what comes after) */
+        uint32_t q = R[i], on = LIT[p] >> (5u + i) & 1u, l = rt_of(q), now = l < RT_N && rt_on(l) && rt_known(l);
+        y = 21 + (int32_t)i * 21;
+        s[0] = 0;
+        if (now)
+            dp_text(q, rt_now(l), s);
+        else
+            dp_value(q >> 2, q & 3u, s);
+        text_in(x1 + 7, y, 60, 9, DP_NAME[q], on ? C_WHITE : C_DIM, 0, 1);
+        text_in(x1 + 7, y + 9, 60, 11, s, now ? C_AMB : on ? C_HI : C_GRAY, 1, 1);
     }
 }
 #include "motion.c"                      /* (MOTION, M SET) */

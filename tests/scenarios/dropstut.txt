@@ -1,6 +1,5 @@
 # LOAF BREAKER 0.9.26 (FLEXOR): a build whose ROLL is STUTTER rolls the break (8ths, 16ths, 32nds) to the drop, and lets it
-# go there. ENV › DROP, BUILD K2 ROLL (24 Dec 2026; a track's DROP item's K3 until then). It rolls the whole build: BREAK
-# (PLAYS ON, ROLLS ..) says so and doesn't move.
+# go there. ENV › DROP, BUILD K2 ROLL (24 Dec 2026; a track's DROP item's K3 until then). It rolls the whole build.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropstut.txt app/build/scenarios
 wait 4200
 tap ENV
@@ -8,10 +7,8 @@ wait 300
 at DROP 0
 turn K2 3 10
 wait 200
+card K2 ROLL=STUTTER
 expect drop_style 3
-turn K3 1 10
-wait 200
-expect footsay 1
 expect broll 0
 shot t_dropstut.png
 tap PLAY

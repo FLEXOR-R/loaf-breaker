@@ -61,7 +61,7 @@ static uint8_t drop_k0, drop_b0;         /* (+ 1: the kick before the build; the
 static uint8_t drop_left;                /* (brought by the drop come, for scene_poll to leave: 1 a kick, 2 a break) */
 static void drop_word(int come)
 {
-    drop_left = come ? (uint8_t)((drop_kpick || drop_akick() ? 1u : 0u) | (drop_bpick || dp_get(6u) ? 2u : 0u)) : 0u;
+    drop_left = come ? (uint8_t)((drop_kpick || drop_akick() ? 1u : 0u) | (drop_bpick || rt_now(RT_BRK) ? 2u : 0u)) : 0u;
     drop_tpick = drop_bpick = drop_b0 = 0u;
     drop_k0 = (uint8_t)(ks_now() + 1u);
 }

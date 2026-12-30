@@ -1,41 +1,91 @@
-# DROP's EFFECT, BANK and VARY in a save (29 Dec 2026): kept by SAVE; a save of 1.0.1 has none of them (dx_t ends before dx.dp): the drops as they
-# were, and the rest of that object, MOTEUR 2's modes, whole
+# DROP's settings in a save (29 and 31 Dec 2026): what is in rotation kept by SAVE; a save of VERSION 44 (dx_t ends before dx.rt) has its bank of kicks as
+# the kicks in rotation, its RANDOMs what they drew, its ROLLS 1/2 and its FAKE as they were; a save of 1.0.1 has none of it (it ends before dx.dp): the
+# drops as they were; the rest of that object, MOTEUR 2's modes, whole each time
 wait 4500
 kick_part 32
 wait 100
 turn K2 3 10
 wait 200
 expect k2sub 3
+# VERSION 44's bytes: EFFECT VINYL; LENGTH 1/2 BAR, FAKE ON, ENTRY KICK 2 BARS; the bank KICK 3, 7, 12, IN TURN; VARY 40, 0, 20, 0; KICK on BANK; ROLLS 1/2;
+# GAP 1/2 BAR, GAP KEEPS DRUMS
+drop_byte 16 1
+drop_byte 17 73
+drop_byte 18 68
+drop_byte 19 8
+drop_byte 20 128
+drop_byte 21 40
+drop_byte 23 20
+drop_byte 8 4
+drop_byte 9 181
+drop_byte 10 229
+drop_byte 11 2
+tap SAVE
+wait 1200
+old_save 2
+reboot
+wait 4500
+expect k2sub 3
 go DROP
+card K1 BARS=4
+card K2 ROLL=SNARE+BRK
+card K4 GAP=1/2_BAR
+expect broll 5
+turn ALGO 1 10
+wait 60
+card K2 KICK=IN_TURN_3
+expect rtset4 4232
+turn ALGO 1 10
+wait 60
+card K3 VARY_PITCH=40%
+card K4 VARY_SOUND=20%
+turn ALGO 1 10
+wait 60
+card K1 EFFECT=VINYL
+card K2 LENGTH=1/2_BAR
+card K3 IN_GAP=FAKE+DRUMS
+card K4 ENTRY=KICK_2_BARS
+# one more kick in rotation, two effects: kept by SAVE
+turn ALGO -2 10
+turn K2 -1 10
+turn K2 1 10
+wait 60
+card K2 KICK=IN_TURN_3
 turn ALGO 3 10
 wait 60
-at DROP 3
-turn K1 1 10
-turn K4 2 10
-turn ALGO 1 10
+at DROP 4
+card K1 LIST=KICK
+card K3 ROTATION=IN
 turn K2 1 10
-turn ALGO 1 10
-turn K1 8 10
+turn K3 1 10
+expect rtset4 4248
+turn K1 2 10
 wait 60
-expect dget12 1
-expect dget15 2
-expect dbankm >0
-expect dget20 40
+card K1 LIST=EFFECT
+card K2 EFFECT=REVERSE
+turn K3 1 10
+wait 60
+expect rtset6 6
 tap SAVE
 wait 1200
 reboot
 wait 4500
 expect k2sub 3
-expect dget12 1
-expect dget15 2
-expect dget17 1
-expect dget20 40
+expect rtset4 4248
+expect rtset6 6
+expect dget5 21
+expect dget12 22
+expect dget10 40
+# 1.0.1's: the bytes it kept alone
 old_save 1
 reboot
 wait 4500
 expect k2sub 3
 expect dget12 0
 expect dget15 0
-expect dget20 0
-expect dbankm 1048575
+expect dget10 0
+expect dget11 0
+expect dget14 2
+expect rtset4 2097150
+expect rtset6 1
 expect dget0 3

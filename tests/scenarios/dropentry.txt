@@ -1,0 +1,95 @@
+# DROP, what the kick does (31 Dec 2026): ROLL's KICK CLIMB, the kick roll an octave up by the drop (KICK ROLL's hits, another sound); ENTRY's KICK 1 BAR into a
+# pattern with no kick in its first bar plays all of it, never a silent bar; a kick there, or a white key's rhythm held: the kick alone
+wait 4500
+go DROP
+wait 60
+turn K1 -2 10
+turn K2 1 10
+turn K3 2 10
+turn ALGO 1 10
+turn K1 -2 10
+turn K4 -30 5
+turn ALGO -1 10
+wait 60
+card K1 BARS=1
+card K2 ROLL=KICK_ROLL
+card K3 SWEEP=NONE
+kbar 1 0x1111
+master 4096
+take 1
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 3200
+expect building 0
+tap PLAY
+wait 200
+turn K2 8 10
+wait 60
+card K2 ROLL=KICK_CLIMB
+take 2
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 200
+expect dstyle 6
+wait 3000
+tap PLAY
+wait 200
+expect takeback >2
+take 3
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 3200
+tap PLAY
+wait 200
+expect takeback <2
+take 0
+# ENTRY: KICK 1 BAR, P1 with its kick: the kick alone for a bar
+turn K2 -9 10
+turn ALGO 3 10
+turn K4 1 10
+wait 60
+card K4 ENTRY=KICK_1_BAR
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 3000
+expect building 0
+expect dinl >0
+tap PLAY
+wait 300
+# no kick in its first bar: all of it at once
+kbar 1 0
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 2800
+expect building 0
+expect dinl 0
+peakreset
+wait 400
+expect peak_db_max >-30
+tap PLAY
+wait 300

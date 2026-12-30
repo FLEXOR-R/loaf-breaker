@@ -64,6 +64,7 @@ static int (*const CMD[])(const char *cmd, const char *a, const char *b) = {
     hk_cmd,
     /* a new FM-1 */
     fa_cmd,
+    dp2_cmd,
 };
 static int (*const PROBE[])(const char *name, int *v) = {
     mo_probe, pg_probe,
@@ -76,9 +77,7 @@ static int (*const PROBE[])(const char *name, int *v) = {
     sq_probe,
     /* ENV, what every page has */
     env_probe,
-#if LB_DP2
     dp2_probe,
-#endif
     /* EDIT: the KICK */
     kp_probe,
 #if LB_KM2
@@ -349,11 +348,21 @@ int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, c
 #if LB_KM2
     if (!strcmp(cmd, "old_save")) {      /* old_save: the drums' bars 3-4 as a firmware before MOTEUR 2 SAVEs them (its part
                                           * of the object alone: the kicks' modes, the motions' new functions gone); then
-                                          * reboot. old_save 1: as 1.0.1 does, without the drops' EFFECT, BANK, VARY */
-        plat_store_save(OBJ_DX, &dx, atoi(a) ? offsetof(dx_t, dp) : DX_OLD);
+                                          * reboot. old_save 1: as 1.0.1 does, without the drops' EFFECT and all that came with it; 2: as
+                                          * VERSION 44 does, without what is in rotation */
+        plat_store_save(OBJ_DX, &dx, atoi(a) > 1 ? offsetof(dx_t, rt) : atoi(a) ? offsetof(dx_t, dp) : DX_OLD);
         return 1;
     }
 #endif
+    if (!strcmp(cmd, "drop_byte")) {     /* drop_byte I V: a byte of the drop in hand as another firmware left it: 0-11 its memory (dm_put), 16 on
+                                          * dx.dp's (EFFECT, LENGTH FAKE ENTRY, the bank's three, VARY's four) (31 Dec 2026) */
+        const uint32_t i = (uint32_t)atoi(a);
+        dm_put(steps.dm[drop_sel()]);
+        *(i < 16u ? &steps.dm[drop_sel()][i % DM_N] : &dx.dp[drop_sel()][(i - 16u) % DP2_N]) = (uint8_t)atoi(b);
+        dm_get(steps.dm[drop_sel()]);
+        changed();
+        return 1;
+    }
     if (!strcmp(cmd, "save_base")) {     /* save_base N: the kept set2 as a firmware whose own breaks begin at N would have saved it (the
                                           * CUSTOMs' 7 and 6, BREAK's 8); then reboot (24 Dec 2026) */
         const uint8_t tag = set2.un_tag, base = set2.un_base;

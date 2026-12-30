@@ -189,17 +189,14 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
 #if MS_FACT
     static const uint8_t D[NDROPS][DM_N] = {
         {3u, 0u, 0u, 100u, 0u, DS_SNARE, 0u, 50u, 4u, AKICK_TAG, 0xE9u, DM_NEXT | 1u},
-        {1u, DROP_SAME, 0u, 0u, 0u, DS_STUTTER, 2u, 0u, 2u, AKICK_TAG, 0xE5u, DM_NEXT},
-        {2u, 0u, 0u, 100u, 0u, DS_KICK, 1u, 30u, 4u, AKICK_TAG, 0xE0u, DM_NEXT | 3u},
+        {1u, DROP_SAME, 0u, 0u, 0u, DS_STUTTER, 2u, 0u, 2u, AKICK_TAG, 0xE0u, DM_NEXT},
+        {2u, 0u, 0u, 100u, 0u, DS_CLIMB, 1u, 30u, 4u, AKICK_TAG, 0xE0u, DM_NEXT},   /* (31 Dec 2026: the kick climbs, a FAKE in its GAP) */
         {4u, 0u, 0u, 100u, 0u, DS_BOTH, 0u, 80u, 5u, AKICK_TAG, 0xE9u, DM_NEXT | 1u},
         {3u, 0u, 0u, 100u, 0u, DS_SWEEP, 0u, 0u, 3u, AKICK_TAG | 18u, 0xE1u, DM_NEXT | 2u},
         {2u, 0u, DBRK_NEXT, 100u, 0u, DS_SNARE, 2u, 100u, 0u, AKICK_TAG, 0xE0u, DM_NEXT},
-        {3u, DROP_SAME, 0u, 100u, 0u, DS_STUTTER, 1u, 50u, 1u, AKICK_TAG, 0xE0u, DM_NEXT | 3u},
-#if LB_DP2                               /* (29 Dec 2026: DROP 8 by chance: roll, sweep, gap, effect, and a kick of the twenty) */
-        {1u, 0u, 0u, 50u, 0u, DS_RANDOM, 3u, 50u, DGAP_RND, AKICK_TAG | AKICK_BANK, 0xE0u | DROLL_RND, DM_NEXT},
-#else
-        {1u, 0u, 0u, 50u, 0u, DS_RANDOM, 3u, 50u, 3u, AKICK_TAG, 0xE9u, DM_NEXT},
-#endif
+        {1u, 0u, 0u, 100u, 0u, DS_SWEEP, 2u, 0u, 4u, AKICK_TAG, 0xE0u, DM_NEXT},   /* (31 Dec 2026: the record stopped, half a bar of silence, the kick alone) */
+        {1u, 0u, 0u, 50u, 0u, DS_RANDOM, 3u, 50u, 6u, AKICK_TAG | AKICK_BANK, 0xE0u | DROLL_RND, DM_NEXT},   /* (by chance: roll, sweep, gap, effect,
+                                          * and a kick of the twenty) */
     };
     uint8_t own[DM_N] = {0};
     dm_put(own);
@@ -209,10 +206,10 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
     steps.dsel = 0u;                     /* (DROP 1 the one in hand) */
     steps.dtag = DM_TAG;
     dm_get(steps.dm[0]);
-#if LB_DP2
-    memset(dx.dp, 0, sizeof dx.dp);
+    memset(dx.dp, 0, sizeof dx.dp + sizeof dx.rt);
+    dx.dp[2][1] = 1u << 3;               /* (DROP 3's FAKE; DROP 7's VINYL for a beat, its ENTRY KICK 1 BAR) */
+    dx.dp[6][0] = 1u, dx.dp[6][1] = 1u << 5;
     dx.dp[7][0] = DF_N, dx.dp[7][1] = 1u;   /* (DROP 8's EFFECT by chance, half a bar) */
-#endif
 #endif
 }
 static void fact_rest(void)
@@ -323,11 +320,14 @@ static int fa_probe(const char *name, int *v)
         *v = tk_far(name[4] == 'o' || !tk_at ? 1u : tk_at - 1u, tk_at);
         return 1;
     }
-    if (!strcmp(name, "takegap")) {
+    if (!strcmp(name, "takegap") || !strcmp(name, "takepair")) {   /* (takepair: which two, 100 x the later + the other) */
+        uint32_t pair = 0u;
         for (*v = 999, i = 1u; i <= TK_N; i++)
             for (k = 1u; k < i; k++)
                 if (tk_n[i] && tk_n[k] && tk_far(i, k) < *v)
-                    *v = tk_far(i, k);
+                    *v = tk_far(i, k), pair = 100u * i + k;
+        if (name[4] == 'p')
+            *v = (int)pair;
         return 1;
     }
     if (!strcmp(name, "patall")) {       /* (how many of the sixty-four patterns have something) */

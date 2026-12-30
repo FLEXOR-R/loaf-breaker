@@ -1,6 +1,6 @@
-# DROP's EFFECT, BANK and VARY where they met something else (30 Dec 2026, what five readings of VERSION 43 found): the bank full, BANK turned to while
-# it builds, a turn not used up by a STOP, a PRESET over a varied kick, PATTERN RANDOM as an older firmware reads it, a FAKE in the shortest GAP, no
-# room for the EFFECT, FREEZE held by the build over a HALF SPEED latched by hand (the break stayed silent after the drop)
+# DROP where its parts met something else (30 Dec 2026, what five readings of VERSION 43 found; 31 Dec 2026, WHAT IS LIT MAY COME): a list full, then
+# emptied; KICK turned to its chance while it builds; a turn not used up by a STOP; a PRESET over a varied kick, PATTERN's chance as an older firmware
+# reads it, a FAKE in the shortest GAP, no room for the EFFECT, FREEZE held by the build over a HALF SPEED latched by hand (the break stayed silent after the drop)
 wait 4500
 eight
 go DROP
@@ -9,71 +9,150 @@ turn K1 -4 10
 turn K1 1 10
 turn ALGO 1 10
 turn K1 -90 5
+turn K2 1 10
+turn K2 -1 10
 wait 60
-# the bank: the twenty put in one by one, all IN; the last taken out leaves nineteen
+# the kicks: the twenty put in one by one, SAME out from the first; KICK 20 out leaves nineteen; the last one out brings SAME back, and SAME stays
 turn ALGO 3 10
 wait 60
 at DROP 4
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-turn K1 1 10
-turn K2 1 10
-wait 60
-card K1 KICK=KICK_20
-card K2 IN_BANK=IN
-expect dbankm 1048575
-turn K2 1 10
-wait 60
-card K2 IN_BANK=IN
-expect dbankm 1048575
-turn K2 -1 10
-wait 60
-card K2 IN_BANK=OUT
-expect dbankm 524287
-# DROP 2: 6 and 9 in, IN TURN; AFTER's KICK turned to BANK while it builds: drawn then, and it comes at the drop
-turn PRESET 1 10
-wait 60
-turn K1 -30 5
-turn K1 5 10
-turn K2 1 10
-turn K1 3 10
+card K1 LIST=KICK
+card K2 KICK=KICK_1
+turn K3 1 10
 turn K2 1 10
 turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+wait 60
+card K2 KICK=KICK_20
+card K3 ROTATION=IN
+expect rtset4 2097150
+turn K3 1 10
+wait 60
+expect rtset4 2097150
+turn K3 -1 10
+wait 60
+card K3 ROTATION=OUT
+expect rtset4 1048574
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+turn K3 -1 10
+turn K2 -1 10
+wait 60
+card K2 KICK=KICK_1
+card K3 ROTATION=IN
+expect rtset4 2
+expect dget5 1
+turn K3 -1 10
+wait 60
+expect rtset4 1
+expect dget5 0
+turn K2 -1 10
+wait 60
+card K2 KICK=SAME
+card K3 ROTATION=IN
+turn K3 -1 10
+wait 60
+expect rtset4 1
+# ROLL: no place that means nothing: the last one lit stays
+turn K1 -4 10
+turn K2 -9 10
+wait 60
+card K1 LIST=ROLL
+card K2 ROLL=SNARE_ROLL
+turn K3 -1 10
+wait 60
+card K3 ROTATION=IN
+expect rtset0 1
+# PATTERN: one nobody wrote doesn't go in
+turn K1 3 10
+turn K2 10 10
+wait 60
+card K1 LIST=PATTERN
+card K2 PATTERN=P10
+turn K3 1 10
+wait 60
+card K3 ROTATION=OUT
+expect rtset3 1
+# DROP 2: 6 and 9 in, IN TURN; AFTER's KICK on SAME, turned back to its chance while it builds: drawn then, and it comes at the drop
+turn PRESET 1 10
+turn K1 1 10
+wait 60
+card K1 LIST=KICK
+turn K2 -30 5
+turn K2 6 10
+turn K3 1 10
+turn K2 3 10
+turn K3 1 10
+turn K4 1 10
+expect rtset4 576
 turn ALGO -3 10
 wait 60
 at DROP 1
@@ -81,7 +160,6 @@ turn K1 -90 5
 turn K2 -30 5
 wait 60
 card K2 KICK=SAME
-expect dbankm 288
 tap PLAY
 wait 300
 press SEL
@@ -92,7 +170,7 @@ release SEL
 wait 100
 turn K2 21 5
 wait 100
-card K2 KICK=BANK
+card K2 KICK=IN_TURN_2
 expect dbank 6
 turn ALGO -1 10
 wait 60
@@ -124,11 +202,11 @@ release SEL
 wait 4300
 expect kslot 8
 # a PRESET over the varied kick: it comes as it is
-turn ALGO 5 10
+turn ALGO 2 10
 wait 60
-at DROP 5
-turn K1 20 10
+at DROP 2
 turn K3 20 10
+turn K4 20 10
 press SEL
 wait 30
 tap ENV
@@ -151,7 +229,7 @@ turn ALGO 1 10
 wait 60
 turn K1 99 5
 wait 60
-card K1 PATTERN=RANDOM
+card K1 PATTERN=IN_TURN_8
 expect dafter 255
 turn K1 -1 10
 wait 60
@@ -218,9 +296,10 @@ wait 60
 card K4 GAP=1/16
 turn ALGO 3 10
 wait 60
-turn K3 1 10
+turn K3 -9 10
+turn K3 4 10
 wait 60
-card K3 FAKE_DROP=ON
+card K3 IN_GAP=FAKE
 tap PLAY
 wait 300
 press SEL
@@ -234,7 +313,7 @@ expect dfake 1
 tap PLAY
 wait 200
 # 1 BAR of build, 1 BAR of GAP: no room for an EFFECT, said
-turn K3 -1 10
+turn K3 -9 10
 turn ALGO -3 10
 wait 60
 turn K4 4 10
@@ -261,16 +340,12 @@ wait 60
 turn K1 -110 5
 turn K2 -110 5
 turn K2 9 5
-turn ALGO 1 10
+turn ALGO 2 10
 wait 60
 turn K3 -110 5
-turn K3 1 5
-turn ALGO 1 10
+turn K3 5 5
 wait 60
-turn K3 -110 5
-turn K3 1 5
-wait 60
-card K3 FAKE_DROP=ON
+card K3 IN_GAP=FAKE+BRK
 tap PLAY
 wait 300
 press SEL

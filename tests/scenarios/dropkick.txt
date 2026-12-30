@@ -1,5 +1,5 @@
 # LOAF BREAKER: a drop's own kick for its build (its kick roll), the one before back at the drop. ENV › DROP: BUILD
-# K1 BARS 1, SOUND K4 BUILD KICK 7; playing, SEL + ENV: KICK 7 through the build, KICK 4 again after. Then a chain's
+# K1 BARS 1, SOUND K2 BUILD KICK 7; playing, SEL + ENV: KICK 7 through the build, KICK 4 again after. Then a chain's
 # own drop (24 Dec 2026: CHAIN's THEN is what a track's DROP item was): C1 THEN X1 DROP into C2, KICK 7 through its
 # build again, KICK 4 at the drop.
 #   app/build/host/loaf-breaker_host tests/scenarios/dropkick.txt app/build/scenarios
@@ -11,7 +11,7 @@ expect dbars 1
 turn ALGO 2 10
 wait 200
 at DROP 2
-turn K4 7 10
+turn K2 7 10
 wait 200
 expect dkick 7
 shot dk_drop.png

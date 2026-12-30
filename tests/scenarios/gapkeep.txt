@@ -1,36 +1,36 @@
 # LOAF BREAKER 0.9.26 (FLEXOR): what a drop's GAP keeps (BUILD's K4 GAP: its length): NOTHING (the silence, as before),
 # BREAK (the break plays on, the kick and the drums quiet), DRUMS, ECHOES (the sources quiet, the FX's reverb and delay
-# ringing on). ENV › DROP, SOUND K3 GAP KEEPS (24 Dec 2026; a track's DROP item's K4 until then): with no GAP it moves and the
+# ringing on). ENV › DROP, EFFECT K3 IN GAP (31 Dec 2026, FAKE DROP in it; SOUND's GAP KEEPS from 24 Dec; a track's DROP item's K4 until then): with no GAP it moves and the
 # header says it isn't heard (25 Dec 2026; it waited until then). Here a beat, BREAK: kept in the gap alone. DROP 2 keeps its own, and its NEXT (the same byte) isn't touched by the turn.
 #   app/build/host/loaf-breaker_host tests/scenarios/gapkeep.txt app/build/scenarios
 wait 4200
 tap ENV
 wait 300
 at DROP 0
-turn ALGO 2 10
+turn ALGO 3 10
 wait 200
-at DROP 2
+at DROP 3
 texts
 turn K3 1 10
 wait 200
 expect footsay 0
 expect_text NOT HEARD: NO GAP: BUILD, K4
-expect_text GAP KEEPS  BREAK
+expect_text IN GAP  BREAK
 nh K3 NO_GAP:_BUILD,_K4
 turn K3 -1 10
 wait 60
-turn ALGO -2 10
+turn ALGO -3 10
 wait 200
 at DROP 0
 turn K4 3 10
 wait 200
 card K4 GAP=1_BEAT
-turn ALGO 2 10
+turn ALGO 3 10
 wait 200
 turn K3 1 10
 wait 300
 expect footsay 0
-expect_msg GAP KEEPS / BREAK
+expect_msg IN GAP / BREAK
 shot t_gapkeep.png
 tap PLAY
 wait 300
@@ -46,31 +46,31 @@ expect building 0
 expect bgapm 0
 tap PLAY
 wait 200
-# NEXT by a hand (AFTER K1), then GAP KEEPS turned on: NEXT stays
-turn ALGO -1 10
+# NEXT by a hand (AFTER K1), then IN GAP turned on: NEXT stays
+turn ALGO -2 10
 wait 200
 expect dnext 0
 turn K1 1 10
 turn K1 -1 10
 wait 100
 expect dnext 1
-turn ALGO 1 10
+turn ALGO 2 10
 wait 200
 turn K3 2 10
 wait 200
-expect_msg GAP KEEPS / ECHOES
+expect_msg IN GAP / ECHOES
 expect dnext 1
-# DROP 2: its own GAP KEEPS
+# DROP 2: its own
 turn PRESET 1 10
 wait 200
 expect dsel 1
-turn ALGO -2 10
+turn ALGO -3 10
 wait 200
 at DROP 0
 turn K4 3 10
 wait 200
 texts
-turn ALGO 2 10
+turn ALGO 3 10
 wait 200
 expect_text NOTHING
 expect dnext 0

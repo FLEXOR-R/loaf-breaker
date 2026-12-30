@@ -1314,8 +1314,8 @@ turn ALGO 1
 wait 200
 at DROP 1
 expect chip 1
-expect chips 6
-expect_text SEL + ENV: A BUILD, THEN THE DROP
+expect chips 5
+expect_text WHAT THE DROP BRINGS
 wait 1200
 cards
 pix lit DROP_1
@@ -1324,8 +1324,8 @@ turn ALGO 1
 wait 200
 at DROP 2
 expect chip 2
-expect chips 6
-expect_text SEL + ENV: A BUILD, THEN THE DROP
+expect chips 5
+expect_text THE BUILD'S NOISE, THE KICKS
 wait 1200
 cards
 pix lit DROP_2
@@ -1334,8 +1334,8 @@ turn ALGO 1
 wait 200
 at DROP 3
 expect chip 3
-expect chips 6
-expect_text WHAT THE BUILD DOES AT ITS END
+expect chips 5
+expect_text HOW IT ENDS, HOW IT LANDS
 wait 1200
 cards
 texts
@@ -1343,15 +1343,7 @@ turn ALGO 1
 wait 200
 at DROP 4
 expect chip 4
-expect_text KICKS THE DROP DRAWS FROM
-wait 1200
-cards
-texts
-turn ALGO 1
-wait 200
-at DROP 5
-expect chip 5
-expect_text THE KICK, OTHER AT EACH DROP
+expect_text WHAT IS LIT MAY COME
 wait 1200
 cards
 texts
@@ -1359,26 +1351,26 @@ turn ALGO 1
 wait 200
 at DROP 0
 expect chip 0
-expect chips 6
+expect chips 5
 expect_text SEL + ENV: A BUILD, THEN THE DROP
 texts
 turn ALGO -1
 wait 200
-at DROP 5
-expect chip 5
-expect chips 6
+at DROP 4
+expect chip 4
+expect chips 5
 texts
-turn ALGO -4
+turn ALGO -3
 wait 200
 at DROP 1
 expect chip 1
-expect chips 6
+expect chips 5
 texts
 turn ALGO -1
 wait 200
 at DROP 0
 expect chip 0
-expect chips 6
+expect chips 5
 press SEL
 turn SELECT 7
 turn ALGO 1

@@ -31,7 +31,7 @@ static const row_t ROW[ROWS + 1u] = {
     [R_SQ + 4] = {T_CLAP, B_SEQ, 0, D_SQ, 4, 1, LY_GRID, 200},
     [R_SQ + 5] = {T_BREAK, B_SEQ, 0, D_SQ, 5, 1, LY_GRID, 200},
     [R_KQ] = {T_KICKKEYS, B_SEQ, 0, D_KQ, 0, 1, LY_GRID, 200},
-    [R_DP] = {T_DROP, B_ENV, 0, D_DP, 0, LB_DP2 ? 6 : 3, LY_TALL, 200},   /* BUILD AFTER SOUND (EFFECT BANK VARY) */
+    [R_DP] = {T_DROP, B_ENV, 0, D_DP, 0, 5, LY_TALL, 200},   /* BUILD AFTER SOUND EFFECT ROTATION */
     [R_CN] = {T_CHAIN, B_ENV, 0, D_CN, 0, 1, LY_TALL, 200},
     [R_FX] = {0, B_FX, 0, D_FX, 0, 1, LY_WAVE, 66},            /* (the four slots: the name of what is in each, pg_word) */
     [R_FX + 1] = {0, B_FX, 0, D_FX, 1, 1, LY_WAVE, 66},
@@ -134,11 +134,8 @@ static const struct { uint32_t row : 6, part : 6, page : 4, b1 : 6, v1 : 4, b2 :
     {R_DP, 0, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 0},
     {R_DP, 1, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 1},
     {R_DP, 2, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 2},
-#if LB_DP2
     {R_DP, 3, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 3},
     {R_DP, 4, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 4},
-    {R_DP, 5, PG_TRACK, AT_(tpage), 2, AT2_dp_part, 5},
-#endif
     {R_DP, 0, PG_TRACK, AT_(tpage), 4, AT2_NO, 0},        /* (BUILD, BUILD BRK, DROP BANK) */
     {R_DP, 0, PG_TRACK, AT_(tpage), 6, AT2_NO, 0},
     {R_DP, 0, PG_TRACK, AT_(tpage), 7, AT2_NO, 0},
