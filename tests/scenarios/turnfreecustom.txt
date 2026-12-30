@@ -152,7 +152,7 @@ turnall DROP 0
 turn K2 3 10
 wait 200
 expect drop_style 3
-turnall DROP 1
+turnall DROP 0
 turnall CHAIN 0
 go CHAOS
 wait 200

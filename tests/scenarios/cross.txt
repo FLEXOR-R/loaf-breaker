@@ -46,6 +46,8 @@ turn SELECT 1 10
 wait 100
 turn SELECT 1 10
 wait 300
+turn ALGO 1 10
+wait 100
 turn K3 2 10
 wait 200
 shot x_dropbrk.png

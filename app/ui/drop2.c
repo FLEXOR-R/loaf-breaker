@@ -396,10 +396,10 @@ static void rt_put(uint32_t l, uint32_t s)   /* these boxes lit: one, the card i
     } else
         dp_put(q, rt_place(q, nth_bit(s, 0u)));
 }
-static void rt_open(void)                /* (the box in hand: several lit, the one that came last; one alone, the box after it, the first to put in) */
+static void rt_open(void)                /* (the box in hand: several lit, the one that came last; one alone, the box beside it, the first to put in) */
 {
     uint32_t s = rt_set(rt_l), i = s ? nth_bit(s & (s - 1u) ? rt_bit(rt_q(), rt_now(rt_l)) : s, 0u) : 0u;
-    rt_i = (uint8_t)(s & (s - 1u) || i + 1u >= rt_n(rt_q()) ? i : i + 1u);
+    rt_i = (uint8_t)(s & (s - 1u) ? i : i + 1u < rt_n(rt_q()) ? i + 1u : i - 1u);
 }
 static void dp_turn(uint32_t p, uint32_t k, int32_t d)
 {
