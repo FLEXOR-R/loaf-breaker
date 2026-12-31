@@ -362,3 +362,5 @@ rollseq                  # (BRK SEQ playing, a roll key takes its last hit, neve
 dropread                 # (31 Dec 2026: what ROTATION and the header say, read back)
 dropsturn                # (31 Dec 2026: a chain's THEN DROP and the DROPS in rotation)
 droponly                 # (31 Dec 2026: ROTATION's SEL + REC, the box in hand alone, and back)
+drophand                 # (31 Dec 2026: a hand in the build, PRESETS there and back, a kick picked, a list changed)
+dropstop                 # (31 Dec 2026: a STOP in the build gives every turn back; AGAIN's last one no longer lit)

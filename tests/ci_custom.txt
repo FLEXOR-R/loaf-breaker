@@ -141,3 +141,5 @@ dropentry LB_CLEAR1=1
 dropread LB_CLEAR1=1
 dropsturn LB_CLEAR1=1
 droponly LB_CLEAR1=1
+drophand LB_CLEAR1=1
+dropstop LB_CLEAR1=1

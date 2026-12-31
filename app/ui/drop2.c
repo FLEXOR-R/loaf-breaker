@@ -31,11 +31,12 @@ static const uint8_t DF_LEN[5] = {4u, 8u, 16u, 32u, 128u};   /* (EFFECT's LENGTH
 static uint8_t rt_li[2];                 /* (ROTATION's K1, K2: the list, the box in hand) */
 #define rt_l rt_li[0]
 #define rt_i rt_li[1]
-static uint8_t b_brl, b_d, dv_due;       /* (the build's break, as bk_broll; the drop asked; VARY's to come) */
+static uint8_t b_brl, b_d, b_e, dv_due;  /* (the build's break, as bk_broll; the drop asked, the one whose KICK and BREAK come; VARY's to come) */
 static int8_t b_dv[4];                   /* (VARY's, drawn) */
 static uint32_t rt_left[NDROPS + 1u][RT_N] PLAT_POOL;   /* (RANDOM is a bag: a list's not come yet, a bit each: all of them once before one comes twice) */
-static uint32_t left_was[RT_N] PLAT_POOL;
-static uint8_t rt_was[RT_N + 4u], drop_was;   /* (last[], dv[]; the DROPS' last) */
+static struct { uint32_t left[RT_N]; uint8_t last[RT_N + 4u]; } rt_was[2] PLAT_POOL;   /* (before this drop's draws: b_d's row, last[] and dv[]; b_e's KICK and BREAK) */
+static uint32_t left_was;                /* (the DROPS') */
+static uint8_t drop_was;
 static uint8_t b_say[RT_N];              /* (what chance drew for the build on its way: the place, + 1; 0 nothing, a hand's or a chain's) */
 static __attribute__((noinline)) uint8_t *dp2(void) { return dx.dp[drop_sel()]; }
 static __attribute__((noinline)) uint8_t *dm11(void) { return &steps.dm[drop_sel()][11]; }   /* (GAP KEEPS, DM_NEXT, DM_RND) */
@@ -107,7 +108,7 @@ static void dp_put(uint32_t q, uint32_t v)
         p = &b[1];
         switch (q) {
         case Q_ROLL:
-            if (v < 10u)
+            if (v < 10u && v != dp_get(q))   /* (ROLLS 1/2, 1/4: until it is turned) */
                 set.bkeys.bk[BK_BROLL] = (uint8_t)(0xE0u + RP_ROLLS(v));
             p = &set.drop_style, v = RP_DS[v];
             break;
@@ -213,6 +214,8 @@ static uint32_t rt_now(uint32_t l)       /* (a card's place: its one, else the o
         b_say[l] = 0u;
     if (v < dp_n(q))
         return v;
+    if (!draw && build_on() && b_say[l])
+        return b_say[l] - 1u;
     s = rt_set(l), r = rt_at(l), o = rt_ord(l);
     i = r->last[l] - 1u;
     m = s & rt_bit(q, i);                /* (none came yet: no bit) */
@@ -242,23 +245,31 @@ static uint32_t rt_now(uint32_t l)       /* (a card's place: its one, else the o
     b_say[l] = (uint8_t)(i + 1u);
     return i;
 }
+static void rt_io(uint32_t k, uint32_t l, uint32_t n, int back)   /* (row k's lists l .. n - 1, L_DROP and after it VARY's: kept, or given back) */
+{
+    const uint32_t d = k ? b_e : b_d;
+    uint8_t *r = (uint8_t *)&dx.rt[d] + offsetof(drop_rt_t, last), *w = rt_was[k].last;
+    for (; l < n; l++) {
+        *(back ? r + l : w + l) = back ? w[l] : r[l];
+        if (l < L_DROP)
+            *(back ? &rt_left[d][l] : &rt_was[k].left[l]) = back ? rt_was[k].left[l] : rt_left[d][l];
+    }
+}
 static void rt_keep(void)                /* (a STOP before the drop gives them back) */
 {
-    b_d = drop_sel();
-    memcpy(rt_was, dx.rt[b_d].last, sizeof rt_was);
-    memcpy(left_was, rt_left[b_d], L_DROP * sizeof left_was[0]);
+    b_d = b_e = drop_sel();
+    rt_io(0u, 0u, RT_N + 4u, 0);
+    rt_io(1u, L_KICK, L_BRK + 1u, 0);
 }
-static void rt_back(void)
-{
-    memcpy(dx.rt[b_d].last, rt_was, sizeof rt_was);
-    memcpy(rt_left[b_d], left_was, L_DROP * sizeof left_was[0]);
-}
-static void drop_which(int own)          /* (the DROPS put in rotation: which one comes; its choice is no change of a hand's) */
+static void drop_which(int own, int got)   /* (the DROPS put in rotation: which one comes; its choice is no change of a hand's; got: drawn already, for a chain) */
 {
     uint8_t was = set_dirty;
-    drop_was = dx.rt[NDROPS].last[L_DROP];
-    left_was[L_DROP] = rt_left[NDROPS][L_DROP];
-    memset(b_say, 0, sizeof b_say);
+    if (!got) {
+        drop_was = dx.rt[NDROPS].last[L_DROP];
+        left_was = rt_left[NDROPS][L_DROP];
+        b_say[L_DROP] = 0u;
+    }
+    memset(b_say, 0, L_DROP);
     if (own) {
         drop_go(rt_draw(L_DROP));
         set_dirty = was;
@@ -266,9 +277,13 @@ static void drop_which(int own)          /* (the DROPS put in rotation: which on
 }
 static void drop_late(void)              /* (KICK and BREAK: drawn again when the DROP in hand, or what is lit, changes while it builds) */
 {
-    uint32_t l, other = b_d != drop_sel();
-    if (other)
-        rt_back(), rt_keep();
+    uint32_t l, other = b_e != drop_sel();
+    if (other) {                         /* (these two alone: the roll and the effect of the one asked are what plays) */
+        if (dv_due)
+            rt_io(1u, L_KICK, L_BRK + 1u, 1);
+        b_e = drop_sel();
+        rt_io(1u, L_KICK, L_BRK + 1u, 0);
+    }
     for (l = L_KICK; l <= L_BRK; l++)
         if (other || !(rt_set(l) & rt_bit(RT_Q[l], b_say[l] - 1u)))
             (void)rt_draw(l);
@@ -318,9 +333,10 @@ static void drop_draw(uint32_t keep)     /* (a drop asked for: what this one is 
 static void vary_in(int on)              /* (with the drop's kick, ahead as it is, or on the drop; 0: stopped, the kick as it is again) */
 {
     if (!on && dv_due) {                 /* (stopped before its drop: what was drawn hasn't had its turn) */
-        rt_back();
+        rt_io(0u, 0u, RT_N + 4u, 1);
+        rt_io(1u, L_KICK, L_BRK + 1u, 1);
         dx.rt[NDROPS].last[L_DROP] = drop_was;
-        rt_left[NDROPS][L_DROP] = left_was[L_DROP];
+        rt_left[NDROPS][L_DROP] = left_was;
         dv_due = 0u;
     }
     if (on ? !dv_due : !dv_k)
@@ -376,7 +392,7 @@ static uint32_t rt_of(uint32_t q)        /* (a card's list; RT_N: it has none) *
 static int rt_on(uint32_t l) { return dp_get(RT_Q[l]) >= dp_n(RT_Q[l]); }   /* (by chance) */
 static uint32_t rt_state(uint32_t l)     /* (0 its one, or no list; by chance: 1 not known yet, 2 what comes is said already) */
 {
-    return l >= RT_N || !rt_on(l) ? 0u : (build_on() ? b_say[l] : rt_ord(l) == 3u && rt_at(l)->last[l]) ? 2u : 1u;
+    return l >= RT_N || !rt_on(l) ? 0u : (build_on() ? b_say[l] : rt_ord(l) == 3u && rt_set(l) & rt_bit(RT_Q[l], rt_at(l)->last[l] - 1u)) ? 2u : 1u;
 }
 static uint32_t dp_at(uint32_t q) { return q == Q_IN ? rt_set(rt_l) >> rt_i & 1u : dp_get(q); }   /* (its own: rt_set asks dp_get) */
 static void dp_value(uint32_t p, uint32_t k, char *t)
@@ -457,10 +473,10 @@ static void dp_turn(uint32_t p, uint32_t k, int32_t d)
     dp_value(p, k, t);
     app_say(q != Q_ORDER || rt_l == L_DROP ? dp_name(p, k) : v == 2 ? "THE LAST DROP" : "ORDER: ALL ITS LISTS", t);
 }
-static void dp_in(uint32_t p) { if (p == 4u) rt_open(); }
+static void dp_in(uint32_t p) { if (p == 4u && rt_set(rt_l) == 1u << rt_i) rt_open(); }   /* (not on the one alone, which can't go out) */
 static int dp_clear(void)                /* (SEL + REC on ROTATION: the box in hand alone; the same press again: those that were lit back) */
 {
-    static uint32_t m;
+    static uint32_t m, raw;
     static uint8_t at;
     char t[24];
     uint32_t s = rt_set(rt_l), b = 1u << rt_i, w = rt_row(rt_l) * 28u + rt_l;
@@ -471,8 +487,13 @@ static int dp_clear(void)                /* (SEL + REC on ROTATION: the box in h
     else if (rt_void())
         text_cat(t, DP_EMPTY);
     else {
+        uint32_t *lit = &rt_at(rt_l)->m[rt_l];
         back = s == b && at == (uint8_t)w && m;
+        if (!back)
+            raw = *lit;
         rt_put(rt_l, back ? m : b);
+        if (back && m & (m - 1u) && (raw || rt_l - L_PAT < 3u))
+            *lit = raw;                  /* (those of another group too; PATTERN, KICK, BREAK never chosen: all there are) */
         m = back ? 0u : s;
         at = (uint8_t)w;
         changed();
@@ -547,7 +568,7 @@ static int dp2_cmd(const char *cmd, const char *a, const char *b)
         memset(lit_v, 0, sizeof lit_v);
         while (n--) {
             if (l == L_DROP)
-                drop_which(1);
+                drop_which(1, 0);
             drop_draw(0u);
             i = nth_bit(rt_bit(q, l == L_DROP ? drop_sel() : rt_now(l)), 0u);
             c[i]++;
@@ -587,6 +608,10 @@ static int dp2_probe(const char *name, int *v)
         return *v = (int)dp_at((uint32_t)atoi(name + 4) % Q_N), 1;
     if (!strncmp(name, "rtset", 5))
         return *v = (int)rt_set((uint32_t)atoi(name + 5) % RT_N), 1;
+    if (!strncmp(name, "rtmask", 6))
+        return *v = (int)rt_at((uint32_t)atoi(name + 6) % RT_N)->m[atoi(name + 6) % RT_N], 1;
+    if (!strncmp(name, "rtnow", 5))
+        return *v = (int)rt_now((uint32_t)atoi(name + 5) % RT_N), 1;
     if (!strncmp(name, "rtlast", 6))
         return *v = rt_at((uint32_t)atoi(name + 6) % RT_N)->last[atoi(name + 6) % RT_N], 1;
     for (i = 0; i < sizeof P / sizeof P[0]; i++)

@@ -1,0 +1,144 @@
+# DROP, a STOP in the build gives every turn back (31 Dec 2026): a chain's DROP drawn a bar ahead; the effect of the DROP asked, PRESETS gone to another
+# since; ORDER on AGAIN whose last one is no longer lit says no name
+wait 4500
+press SEL
+wait 40
+turn SELECT -20 5
+release SEL
+wait 60
+expect tempo10 1500
+eight
+go DROP
+wait 60
+turn K1 -4 10
+turn K1 1 10
+turn PRESET 1 10
+turn K1 -4 10
+turn K1 1 10
+turn PRESET -1 10
+turn ALGO -1 10
+wait 60
+turn K1 9 10
+wait 60
+card K1 LIST=DROPS
+turn K2 -9 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K4 1 10
+wait 60
+card K4 ORDER=IN_TURN
+expect rtset9 3
+go CHAIN
+wait 200
+card K1 CHAIN=C1
+turn K4 -1 10
+wait 60
+card K4 THEN=DROP
+turn K1 1 10
+turn K4 5 10
+wait 60
+card K4 THEN=DROP
+turn K1 -1 10
+wait 60
+tap HOME
+wait 300
+turn PRESET -2 10
+wait 300
+tap PLAY
+wait 200
+expect chrun 0
+expect dsel 0
+wait 7000
+expect dsel 0
+expect building 0
+wait 4600
+expect building 1
+expect rtlast9 1
+tap PLAY
+wait 300
+expect rtlast9 0
+# EFFECT: VINYL, REVERSE, HALF SPEED in turn, on DROP 3
+go DROP
+wait 60
+turn PRESET -6 10
+wait 60
+expect dsel 2
+at DROP 0
+turn K1 -4 10
+turn K1 2 10
+wait 60
+card K1 BARS=2
+turn ALGO 3 10
+wait 60
+at DROP 3
+turn K1 -30 5
+turn K1 1 10
+turn ALGO 1 10
+wait 60
+card K1 LIST=EFFECT
+card K2 EFFECT=REVERSE
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K4 1 10
+wait 60
+card K4 ORDER=IN_TURN
+expect rtset6 14
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect rtnow6 1
+turn PRESET 1 10
+wait 60
+expect dsel 3
+tap PLAY
+wait 300
+turn PRESET -1 10
+wait 60
+expect dsel 2
+expect rtlast6 0
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect rtnow6 1
+# (a hand's drop in a chain waits for its step 1 or 5)
+wait 13200
+expect building 0
+expect rtlast6 2
+tap PLAY
+wait 300
+# AGAIN, then VINYL out: no name is promised
+turn K4 1 10
+turn ALGO -4 10
+wait 60
+at DROP 0
+expect_text VINYL
+turn ALGO -1 10
+wait 60
+turn K2 -9 10
+turn K2 1 10
+turn K3 -1 10
+wait 60
+expect rtset6 12
+turn ALGO 1 10
+wait 60
+at DROP 0
+texts
+turn PRESET 1 10
+wait 100
+turn PRESET -1 10
+wait 200
+texts
+turn K1 1 10
+wait 100
+turn K1 -1 10
+wait 200
+expect_no_text VINYL
+expect_no_text REVERSE

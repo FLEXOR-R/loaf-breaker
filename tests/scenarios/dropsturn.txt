@@ -75,3 +75,22 @@ wait 100
 expect dsel 0
 tap PLAY
 wait 300
+# the chain has drawn its next one (its first bar), then PRESETS goes to DROP 8 and back to the rotation: a hand's drop is one of those lit
+tap PLAY
+wait 4000
+expect chrun >-1
+go DROP
+wait 60
+turn PRESET -1 10
+wait 60
+expect dsel 7
+turn PRESET 1 10
+wait 60
+expect rtset9 3
+press SEL
+tap ENV
+release SEL
+wait 100
+expect dsel <2
+tap PLAY
+wait 300

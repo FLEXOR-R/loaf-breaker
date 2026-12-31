@@ -1,0 +1,145 @@
+# DROP, a hand in the build (31 Dec 2026): PRESETS to another DROP and back leaves the roll that plays where it is in its turn; a STOP after it gives
+# the first DROP's kick its turn back; a kick, a break picked by a hand are what the picture says, and what AGAIN brings; a list changed in the
+# build doesn't change what was drawn for it
+wait 4500
+eight
+go DROP
+wait 60
+turn K1 -4 10
+turn K1 1 10
+turn K4 -8 10
+wait 60
+card K1 BARS=1
+card K4 GAP=NONE
+# ROLL: SNARE ROLL and KICK ROLL; KICK: 6 and 9; IN TURN
+turn K2 -12 5
+wait 60
+card K2 ROLL=SNARE_ROLL
+turn ALGO -1 10
+wait 60
+at DROP 4
+card K1 LIST=ROLL
+card K2 ROLL=KICK_ROLL
+turn K3 1 10
+turn K4 1 10
+wait 60
+card K4 ORDER=IN_TURN
+turn K1 4 10
+wait 60
+card K1 LIST=KICK
+turn K2 -30 5
+turn K2 6 10
+turn K3 1 10
+turn K2 3 10
+turn K3 1 10
+wait 60
+expect rtset4 576
+expect rtset0 3
+turn ALGO 2 10
+wait 60
+at DROP 1
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect rtnow0 0
+expect dstyle 0
+expect dbank 6
+turn PRESET 1 10
+wait 100
+turn PRESET -1 10
+wait 100
+expect dbank 6
+expect rtnow0 0
+wait 4500
+expect kslot 5
+press SEL
+tap ENV
+release SEL
+wait 300
+expect rtnow0 1
+expect dstyle 1
+expect dbank 9
+# another DROP, then a STOP: the first one's kick still has its turn
+turn PRESET 1 10
+wait 100
+tap PLAY
+wait 300
+turn PRESET -1 10
+wait 100
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect dbank 9
+# a hand's kick over it: the picture's, the drop's, and AGAIN's (9 and 6 are in, KICK 6)
+press SEL
+turn PRESET -3 10
+release SEL
+wait 100
+expect_text KICK 6
+wait 4500
+expect kslot 5
+tap PLAY
+wait 300
+turn ALGO 3 10
+wait 60
+turn K4 1 10
+wait 60
+card K4 ORDER=AGAIN
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect dbank 6
+# the list changed in the build: what was drawn for it stays what it says
+tap PLAY
+wait 300
+turn PRESET 2 10
+wait 100
+turn ALGO 1 10
+wait 60
+at DROP 0
+turn K1 -4 10
+turn K1 2 10
+wait 60
+card K1 BARS=2
+turn ALGO 3 10
+wait 60
+at DROP 3
+turn K1 -30 5
+turn K1 1 10
+turn ALGO 1 10
+wait 60
+card K1 LIST=EFFECT
+turn K2 -30 5
+turn K2 6 10
+turn K3 1 10
+turn K4 -9 10
+turn K4 1 10
+wait 60
+expect rtset6 66
+card K4 ORDER=IN_TURN
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect rtnow6 1
+turn K2 1 10
+turn K3 1 10
+turn K2 -6 10
+turn K3 -1 10
+wait 60
+expect rtset6 192
+expect rtnow6 1
+wait 2000
+expect building 1
+expect rtnow6 1

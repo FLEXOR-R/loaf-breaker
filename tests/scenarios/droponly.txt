@@ -70,3 +70,45 @@ release SEL
 wait 60
 expect_msg ONLY / DROP 4
 expect rtset9 8
+# back is back whole: a PATTERN list nobody touched still takes what is written later; ROLLS 1/4 stays on the ROLL already alone
+turn ALGO 2 10
+wait 60
+at DROP 1
+turn K1 99 5
+wait 60
+expect rtset3 1020
+turn ALGO 3 10
+wait 60
+card K1 LIST=PATTERN
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect_msg ONLY / P1
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect rtset3 1020
+expect rtmask3 0
+drop_byte 5 2
+drop_byte 10 233
+turn K1 -9 10
+wait 60
+card K1 LIST=ROLL
+card K2 ROLL=BRK_ROLLS
+turn K2 -1 10
+wait 60
+expect broll 9
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect_msg ONLY / ALL ROLL
+expect broll 9

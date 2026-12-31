@@ -343,7 +343,8 @@ static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (
         ch_drow = -1;
         if (MS_THEN)
             ch_dc = -1;
-        drop_which(!th_got && (to == DROP_OWN || (MS_THEN && th_drop)));
+        const int got = th_got && rt_set(L_DROP) >> drop_sel() & 1u;   /* (still one of those lit) */
+        drop_which(!got && (to == DROP_OWN || (MS_THEN && th_drop)), got);
         th_got = th_drop;
         if (item < 0) {                  /* (15 Dec 2026: a chain playing: on its place 1 or its half) */
             uint32_t bb = drop_bars();
@@ -919,6 +920,7 @@ static int32_t pic_x(int32_t x, uint32_t n, uint32_t bars)   /* (n 16ths before 
     x -= (int32_t)(8u * n / bars);
     return x < 44 ? 44 : x;
 }
+static uint8_t drop_kpick, drop_bpick;   /* (scene.c's) */
 static void drop_picture(void)
 {
     static const char *const LN[5] = {"DRUMS", "BREAK", "SWEEP", "RISER", "EFFECT"};
@@ -996,11 +998,12 @@ static void drop_picture(void)
     cv_rect(x1 + 1, 19, 2, 106, C_HI);   /* the drop */
     for (i = 0; i < 5u; i++) {           /* (what comes after) */
         const uint32_t q = R[i], on = lit >> (5u + i) & 1u, l = rt_of(q);
-        const int now = rt_state(l) > 1u;
+        const uint32_t hand = l == L_KICK ? drop_kpick : l == L_BRK && drop_bpick ? set.brk + 2u : 0u;   /* (picked while it builds: that one) */
+        const int now = hand || rt_state(l) > 1u;
         y = 21 + (int32_t)i * 21;
         s[0] = 0;
         if (now)
-            dp_text(q, rt_now(l), s);
+            dp_text(q, hand ? hand : rt_now(l), s);
         else
             dp_value(q >> 2, q & 3u, s);
         text_in(x1 + 7, y, 60, 9, DP_NAME[q], on ? C_WHITE : C_DIM, 0, 1);
