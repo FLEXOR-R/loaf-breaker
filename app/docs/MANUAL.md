@@ -629,7 +629,8 @@ NEXT is the pattern after the one playing; if nobody wrote it, the one playing a
 | K3 | **VARY PITCH**: the drop's kick higher or lower at each drop, up to five semitones | **IN GAP**, what is heard in the silence: NOTHING, BREAK, DRUMS, ECHOES; FAKE, a false drop first, a kick and the crash, alone or with one of the three |
 | K4 | **VARY SOUND**: its length, its drive and its tone, another way each time | **ENTRY**, who comes in first: ALL, the KICK alone or the BREAK without it, for 1 or 2 bars |
 
-VARY never touches your kick itself: stop, and it is back as you made it.
+The kick a drop brings stays, varied or not: STOP and PLAY leave it, until you, another drop or a pattern with a KICK of its own changes it.
+VARY never touches your kick itself: turn VARY PITCH and VARY SOUND to OFF, and it is back as you made it.
 
 #### ROTATION: what is lit may come
 

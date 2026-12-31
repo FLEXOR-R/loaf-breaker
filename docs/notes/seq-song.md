@@ -2,6 +2,10 @@
 
 (Notes for Claude sessions, by subject: CLAUDE.md has the rules and the index. Newest facts win over older ones in the same file.)
 
+- **THE KICK A DROP BRINGS STAYS** (31 Dec 2026, VERSION 46; FLEXOR: "parfois après un drop, quand j'appuie sur play pause, ça change le kick que le drop avait mis, et il faut pas que ce soit le cas. Si un kick a été induit par un drop, il faut que ce
+  kick reste. Enfin, qu'il reste jusqu'à ce qu'il soit changé"). Two causes: a STOP took VARY off (`vary_in(0)`, decided in VERSION 43, over now: it only gives a build's draws back); a chain stopped goes back to its first pattern, whose own KICK came over the drop's (`drop_kk`, set by
+  drop_word when AFTER, a hand or VARY made the kick; `chain_stop_poll` then sets `drop_left`). VARY PITCH and VARY SOUND both turned OFF: the kick as it was made (`dp_put`). Left as they were: a KICK of the pattern's own, brought by a drop on SAME, goes with its pattern when a chain stops; a chain's
+  next pattern brings its own; a BUILD KICK, stopped in its build, gives back the drop's kick without its VARY; so does KICK › LEVEL's listening. 120 random drops, STOP and PLAY three times: scenarios dropbank, dropckick.
 - **DROP: WHAT IS LIT MAY COME** (30 Dec 2026, VERSION 45; FLEXOR, after playing 44: "pour les drops, c'est bien, il y a une bonne base, mais il y a des paramètres qui servent pas forcément ou qui sont pas super utiles dans la construction
   des drops. [...] pouvoir mettre un mode aléatoire, c'est bien, mais ce serait encore mieux de pouvoir choisir exactement tout ce qui est en rotation avec un mode aléatoire, mais des choses choisies comme par exemple pour les kicks. [...] pousse le
   concept encore plus loin [...] et fais un drop mode overhaul en gardant le corps"). Three plans drawn and played in the simulator, three judges; the one kept has one rule for everything. It replaces what the next entry says of BANK, VARY, RANDOM and GAP KEEPS.
@@ -38,7 +42,7 @@
   - *Drawn* by `drop_draw` as the drop is asked for (`drop_start_k`), so all that came ahead still does: `drop_akick()` says the bank's kick (`bank_k`), the header names it (BUILD 40% > KICK 7), a hand's pick in the build wins. RANDOM in the bank
     is a bag: all of them once before one twice, never the one playing.
   - *VARY* (`kick_vary`, app.c): laid over the kick in `kick_now`, never in set.kick nor its memory; from half to all of what the knob says, up or down, so each drop is heard as another; PITCH is a factor on its hits (`dv_pm`, 100 %: 5 semitones). In with
-    the drop's kick (`vary_in`), gone when another kick comes by a hand or at STOP.
+    the drop's kick (`vary_in`), gone when another kick comes by a hand (at STOP too until VERSION 46, below).
   - *EFFECT* (render): `brk_pads_also`, `ovl_also`: held beside the fingers, `b_fxl` 16ths up to the GAP's start; the engine lets go of the pads on the rewind's own sample, so the drop's first slice is whole (REVERSE, HALF: from the drop on the same
     samples as without). VINYL and the sweeps (DIVE, RISE) take the LENGTH, not their own settings; in a build VINYL lowers the roll, it doesn't bring the pattern's kicks back.
   - *FAKE DROP*: the GAP's first half (a beat at most) is a kick, the crash, the break open, sweep and effect over (`b_fkd`); then its silence. *ENTRY*: `b_in`, `in_left`: from the drop the kick alone (the break out as KILL BREAK's CUT, a hair ahead of the step; the

@@ -59,6 +59,7 @@ static uint8_t drop_tpick;               /* (the pattern picked in the build, + 
 static uint8_t drop_bpick;               /* (the break of this drop picked by a hand) */
 static uint8_t drop_k0, drop_b0;         /* (+ 1: the kick before the build; the break before the drop asked its own, 0 not yet) */
 static uint8_t drop_left;                /* (brought by the drop come, for scene_poll to leave: 1 a kick, 2 a break) */
+static uint8_t drop_kk;                  /* (the kick a drop gave, or varied, + 1: a chain stopped, back on its first pattern, leaves it) */
 static void drop_word(int come)
 {
     drop_left = come ? (uint8_t)((drop_kpick || drop_akick() ? 1u : 0u) | (drop_bpick || rt_now(RT_BRK) ? 2u : 0u)) : 0u;
@@ -70,6 +71,8 @@ static void drop_word(int come)
     if (come && drop_bpick && rt_set(RT_BRK) >> (set.brk + 2u) & 1u)   /* (its break too) */
 #endif
         dx.rt[drop_sel()].last[RT_BRK] = (uint8_t)(set.brk + 3u);
+    if (come)
+        drop_kk = (uint8_t)(drop_left & 1u || dv_k ? ks_now() + 1u : 0u);
     drop_tpick = drop_bpick = drop_b0 = 0u;
     drop_k0 = (uint8_t)(ks_now() + 1u);
 }

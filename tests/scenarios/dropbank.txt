@@ -118,7 +118,7 @@ turn PRESET 1 10
 release SEL
 wait 1900
 expect kslot 7
-# VARY PITCH 100, VARY SOUND 100: each drop another kick, its memory as it was; stopped, the kick itself again
+# VARY PITCH 100, VARY SOUND 100: each drop another kick, its memory as it was; STOP and PLAY leave it
 go DROP
 turn ALGO 2 10
 wait 60
@@ -140,9 +140,22 @@ expect dv1 0
 expect dv2 0
 tap PLAY
 wait 200
+expect dvk 12
+expect kslot 11
+tap PLAY
+wait 1500
+expect dvk 12
+expect kslot 11
+tap PLAY
+wait 200
+# VARY PITCH turned OFF: the kick as it was made
+turn K3 -20 10
+wait 60
+card K3 VARY_PITCH=OFF
 expect dvk 0
 expect dpm 1000
-expect kslot 11
+turn K3 20 10
+wait 60
 # EFFECT: VINYL for the last beat, the FAKE in a GAP of 1/2 BAR, KICK 1 BAR first after it
 go DROP
 turn ALGO 3 10

@@ -153,6 +153,10 @@ static void dp_put(uint32_t q, uint32_t v)
         }
     }
     *p = (uint8_t)((*p & m) | v);
+    if ((q == Q_VPITCH || q == Q_VSOUND) && dv_k && !(b[5] | b[6] | b[7] | b[8])) {   /* (VARY turned OFF: the kick as it was made) */
+        dv_k = 0u;
+        kick_send();
+    }
 }
 #if LB_BIG
 static uint32_t rt_bigs(uint32_t v)      /* (its table: the bit of the place v, 0 not in it; 0: all those there) */
@@ -358,19 +362,20 @@ static void drop_draw(uint32_t keep)     /* (a drop asked for: what this one is 
         b_dv[i] = dvl[i];
     }
 }
-static void vary_in(int on)              /* (with the drop's kick, ahead as it is, or on the drop; 0: stopped, the kick as it is again) */
+static void vary_in(int on)              /* (with the drop's kick, ahead as it is, or on the drop; 0: stopped before it. 31 Dec 2026, FLEXOR: "Si un kick a été
+                                          * induit par un drop, il faut que ce kick reste ... jusqu'à ce qu'il soit changé": a STOP leaves it) */
 {
-    if (!on && dv_due) {                 /* (stopped before its drop: what was drawn hasn't had its turn) */
+    if (!dv_due)
+        return;
+    dv_due = 0u;
+    if (!on) {                           /* (what was drawn hasn't had its turn) */
         rt_io(0u, 0u, RT_N + 4u, 1);
         rt_io(1u, L_KICK, L_BRK + 1u, 1);
         dx.rt[NDROPS].last[L_DROP] = drop_was;
         rt_left[NDROPS][L_DROP] = left_was;
-        dv_due = 0u;
-    }
-    if (on ? !dv_due : !dv_k)
         return;
-    dv_due = 0u;
-    on = on && (b_dv[0] | b_dv[1] | b_dv[2] | b_dv[3]);
+    }
+    on = (b_dv[0] | b_dv[1] | b_dv[2] | b_dv[3]) != 0;
     if (!on && !dv_k)
         return;
     memcpy(dv, b_dv, sizeof dv);

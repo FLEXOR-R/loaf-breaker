@@ -329,6 +329,7 @@ static void drop_aim(uint32_t to)
 }
 #define DROP_OWN 0xFFFFu                 /* (drop_start_k's to: DROP's own PATTERN, once this drop is drawn) */
 static uint32_t pat_to(uint32_t a);
+static uint8_t drop_kpick, drop_bpick, drop_kk, drop_left;   /* (scene.c's) */
 static void drop_word(int come);         /* (scene.c: what a hand picks in a build, what a drop brings) */
 static void drop_start_k(uint32_t to, int item)   /* item: a track's DROP item (its kick), -1 none (DROP's PRESETS) */
 {
@@ -759,6 +760,8 @@ static void chain_stop_poll(int playing)
         if ((!MS_NOCHAIN && ch_run >= 0) && (r = chain_after(set2.chn, (uint32_t)ch_run, 7u)) >= 0 && (r != ch_pos || (MS_THEN && (uint32_t)set2.chn[ch_run][r] - 1u != pat_cur())) &&
             pat_go((uint32_t)set2.chn[ch_run][r] - 1u)) {
             pat_apply();
+            if (drop_kk == ks_now() + 1u)
+                drop_left |= 1u;         /* (31 Dec 2026, FLEXOR: the drop's kick stays, not the first pattern's own: scene_poll) */
             ch_pos = (int8_t)r;
             ch_seen = (int32_t)pat_cur();
             pat_next = -1;
@@ -920,7 +923,6 @@ static int32_t pic_x(int32_t x, uint32_t n, uint32_t bars)   /* (n 16ths before 
     x -= (int32_t)(8u * n / bars);
     return x < 44 ? 44 : x;
 }
-static uint8_t drop_kpick, drop_bpick;   /* (scene.c's) */
 static void drop_picture(void)
 {
     static const char *const LN[5] = {"DRUMS", "BREAK", "SWEEP", "RISER", "EFFECT"};
