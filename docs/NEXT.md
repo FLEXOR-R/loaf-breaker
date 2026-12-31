@@ -63,4 +63,5 @@ the release's notes. Emptied (this comment kept) once the release is out. -->
 - **VARY PITCH** and **VARY SOUND**, new on ENV › DROP › SOUND: the drop's kick a little or a lot different each time. Your saved kick never changes.
 - **EFFECT**, new on ENV › DROP: the build ends on VINYL, REVERSE, HALF SPEED, FREEZE, DUB or any ARP effect, held for you; **IN GAP**, with a FAKE drop in the silence; and **ENTRY**: the kick alone, or the break without it, for the drop's first bars.
 - **ENV › DROP, tidied**: GAP KEEPS is IN GAP, on EFFECT; the break rolled in the build is one of ROLL's places (SNARE+BRK, KICK+BRK, ALL ROLL, BRK ROLLS); ROLLS from half way or the last quarter can't be picked any more, a drop that has them keeps them. New: **KICK CLIMB**, a kick roll that climbs an octave, and RISER up to 400%. Your saved drops sound the same.
+- **A drop in a chain (THEN › DROP, or SEL + ENV)** starts on the DROP's own kick, or the one you picked in the build, from its first hit. It started on its pattern's.
 - **HALF SPEED held or latched while you let FREEZE go**: the break goes on at half speed. It stayed silent until you let go of HALF SPEED.

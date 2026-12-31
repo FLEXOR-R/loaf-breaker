@@ -138,3 +138,61 @@ wait 700
 expect dinl >0
 tap PLAY
 wait 300
+# LEVELS: KICK at 0, no bar of the kick alone; BREAK and DRUMS at 0, none of the break alone
+kbar 1 0x1111
+pg LEVELS
+wait 200
+turn K2 -99 10
+wait 60
+card K2 KICK=0%
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 2800
+expect building 0
+expect dinl 0
+tap PLAY
+wait 300
+go DROP
+turn ALGO 3 10
+wait 60
+at DROP 3
+turn K4 1 10
+wait 60
+card K4 ENTRY=BRK_1_BAR
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 2800
+expect building 0
+expect dinl >0
+tap PLAY
+wait 300
+pg LEVELS
+wait 200
+turn K1 -99 10
+turn K3 -99 10
+turn K2 60 10
+wait 60
+card K1 BREAK=0%
+card K3 DRUMS=0%
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 2800
+expect building 0
+expect dinl 0
+tap PLAY
+wait 300

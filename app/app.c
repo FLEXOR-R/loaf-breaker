@@ -6121,9 +6121,14 @@ static __attribute__((noinline)) void drop_rewind(void)   /* (the drop is next: 
 }
 /* (31 Dec 2026: a kick to play alone, DROP's ENTRY: in the first bar of the pattern playing, or of the drop's to come, or a white key's rhythm; none: the
  * drop plays whole, no silence) */
-static uint32_t in_kick(uint32_t next)   /* (KIL, or KEYS ONLY: none either) */
+static uint32_t in_kick(uint32_t next)   /* (KIL, KEYS ONLY, its level at 0: none either) */
 {
-    return kick_rhy || (kick_rmode != 1u && !(kick_hold && kil_what() != KIL_DRUMS) && (next && drum_next_ok ? drum_next : drum_now)[DR_KICK][0]);
+    return set.kick.volume > 0.0f && (kick_rhy || (kick_rmode != 1u && !(kick_hold && kil_what() != KIL_DRUMS) && (next && drum_next_ok ? drum_next : drum_now)[DR_KICK][0]));
+}
+static uint32_t in_rest(void)            /* (ENTRY's BRK: a break or drums to be heard without the kick) */
+{
+    return (set.brk_level && !kbrk_hold) || (set.perc.volume > 0.0f && !(kick_hold && kil_what() != KIL_KICKS) &&
+                                             (drum_now[DR_SNARE][0] | drum_now[DR_HAT][0] | drum_now[DR_CLAP][0]));
 }
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
@@ -6468,7 +6473,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         drum_next_ok = 0u;
                         drop_n++;
                         crash = MS_NOCRASH ? 0.0f : drop_gain;
-                        b_fkd = 0u; in_left = b_in & 128u || in_kick(0u) ? b_in & 127u : 0u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = st.tape;
+                        b_fkd = 0u; in_left = (b_in & 128u ? in_rest() : in_kick(0u)) ? b_in & 127u : 0u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = st.tape;
                         if (in_left > 16u && !in_brk && !kick_rhy && !drum_now[DR_KICK][1])
                             in_left = 16u;   /* (no kick in its second bar: one bar alone) */
                         if (b_riser > 2.0f)

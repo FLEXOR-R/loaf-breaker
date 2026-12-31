@@ -109,7 +109,7 @@ static void scene_poll(void)             /* the pattern come in: its kick; the o
     nx = pat_next >= 0 ? (int32_t)pat_next : (!MS_NOCHAIN && ch_run >= 0) ? (int32_t)ch_next : -1;
     if ((int32_t)p != seen) {
         k = kfxm.sck[p];
-        if (seen >= 0 && k && k <= KICK_MEMS && !(drop_left & 1u)) {
+        if (seen >= 0 && k && k <= KICK_MEMS && !(drop_left & 1u) && !(drop_kearly && (drop_kpick || drop_akick()))) {   /* (the drop's, in ahead) */
             drop_k0 = (uint8_t)k;
             if (drop_kick_back)          /* (come in during a build that has a kick of its own: at the drop) */
                 drop_kick_back = (uint8_t)k;

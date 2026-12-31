@@ -1,0 +1,75 @@
+# A CHAIN'S DROP HAS ITS OWN KICK FROM ITS FIRST HIT (31 Dec 2026): C1 THEN DROP, every pattern with a kick of its own, DROP's KICK 9
+# and VARY PITCH: the first kick of the drop is KICK 9, varied, not its pattern's (P2's KICK 3); the chain's next pattern brings its own (P6's KICK 17).
+# Then a hand's KICK, SEL + PRESETS in the build
+wait 4500
+press SEL
+wait 40
+turn SELECT -20 5
+release SEL
+wait 60
+expect tempo10 1500
+eight
+go DROP
+wait 60
+turn K1 -4 10
+turn K1 1 10
+wait 60
+card K1 BARS=1
+turn ALGO 1 10
+wait 60
+at DROP 1
+turn K2 9 10
+wait 60
+card K2 KICK=KICK_9
+turn ALGO 1 10
+wait 60
+at DROP 2
+turn K3 99 5
+wait 60
+card K3 VARY_PITCH=100%
+go CHAIN
+wait 200
+card K1 CHAIN=C1
+turn K4 -1 10
+wait 60
+card K4 THEN=DROP
+tap HOME
+wait 300
+turn PRESET -2 10
+wait 300
+tap PLAY
+wait 200
+expect chrun 0
+wait 12200
+expect building 1
+wait 1500
+expect building 0
+expect dkat 9
+expect dvk 9
+wait 3000
+expect pattern 5
+expect kslot 16
+expect dvk 0
+tap PLAY
+wait 300
+# a hand's, in the build
+turn PRESET -99 10
+wait 300
+turn PRESET 99 10
+wait 300
+tap PLAY
+wait 200
+expect chrun 0
+wait 11700
+expect building 1
+press SEL
+turn PRESET 4 10
+release SEL
+wait 60
+expect dkpick 13
+wait 2200
+expect building 0
+expect dkat 13
+expect dvk 13
+tap PLAY
+wait 300
