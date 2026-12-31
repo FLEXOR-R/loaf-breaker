@@ -93,3 +93,48 @@ wait 400
 expect peak_db_max >-30
 tap PLAY
 wait 300
+# KIL held: no kick to play alone, the drop whole
+kbar 1 0x1111
+bkput 1 KIL
+go LEVELS
+go PERFORM
+wait 60
+key b0 down
+wait 60
+expect kickhold 1
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 2800
+expect building 0
+expect dinl 0
+tap PLAY
+wait 300
+key b0 up
+wait 60
+# KICK 2 BARS, no kick in the second: one bar alone
+go DROP
+turn ALGO 3 10
+wait 60
+at DROP 3
+turn K4 1 10
+wait 60
+card K4 ENTRY=KICK_2_BARS
+kbar 1 0x11111
+tap PLAY
+wait 300
+press SEL
+wait 30
+tap ENV
+wait 30
+release SEL
+wait 2100
+expect dinl <17
+wait 700
+expect dinl >0
+tap PLAY
+wait 300

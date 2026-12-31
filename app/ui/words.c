@@ -230,8 +230,8 @@ static const char *const CARD_ROW[3][3] = {{"SELECT", "TEMPO", "BREAK TIME"}, {"
 static const char *const CARD_KEYS[2] = {"KEYS: THE BREAK", "KEYS: THE KICK"};   /* (the two words only on LOAF's own keys) */
 static const char *const CARD_OCT[2] = {"OCT-", "OCT+"};   /* (then each one's function there, when it has one) */
 static const char *const CARD_OWN[3] = {"ARP: COPY THIS", CARD_CLR, "ARP: PASTE ON THIS"};   /* (SEL's: what its page copies, clears, a word) */
-enum { CT_KICK = 1, CT_DRUM, CT_DROP, CT_BAR, CT_BP, CT_BANK, CT_ROW, CT_KEY, CT_EFFECT, CT_BAND };
-static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTERN", "BANK", "ROW", "KEY", "EFFECT", "BAND"};
+enum { CT_KICK = 1, CT_DRUM, CT_DROP, CT_BAR, CT_BP, CT_BANK, CT_ROW, CT_KEY, CT_EFFECT, CT_BAND, CT_OTHERS };
+static const char *const CARD_THIS[] = {0, "KICK", "DRUM", "DROP", "BAR", "PATTERN", "BANK", "ROW", "KEY", "EFFECT", "BAND", "ALL BUT THIS"};
 #define CARD_RULE "SEL PICKS THE SOUND, REC PICKS THE RHYTHM"
 #define CARD_REC "TO RECORD: SEQ, THEN REC"
 #define MU_SPK "SPEAKER IS OFF: GLO, SETUP"

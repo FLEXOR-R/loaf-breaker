@@ -1,0 +1,72 @@
+# DROP, ROTATION: SEL + REC (31 Dec 2026): the box in hand alone, the others out in one press; again: those that were lit back; the list of the
+# DROPS too; a pattern nobody wrote: refused; the other parts: nothing to clear. (The CUSTOM BLACK's clear is REC three times with SEL.)
+wait 4500
+eight
+go DROP
+wait 60
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect_msg CLEAR / NOTHING HERE
+turn ALGO 1 10
+wait 60
+# KICK by chance: the twenty, then the ninth alone, then the twenty again
+turn K2 40 5
+wait 60
+card K2 KICK=RANDOM_20
+turn ALGO 3 10
+wait 60
+at DROP 4
+card K1 LIST=KICK
+expect rtset4 2097150
+turn K2 -40 5
+turn K2 9 10
+wait 60
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect rtset4 512
+expect_msg ONLY / KICK 9
+card K4 ORDER=RANDOM
+shot droponly
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect rtset4 2097150
+turn K2 1 10
+wait 60
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect rtset4 1024
+turn K2 3 10
+turn K3 1 10
+wait 60
+expect rtset4 9216
+# the DROPS: DROP 4 alone, it comes in hand
+turn K1 5 10
+wait 60
+card K1 LIST=DROPS
+turn K2 -8 5
+turn K2 3 10
+wait 60
+press SEL
+wait 40
+tap REC
+wait 60
+release SEL
+wait 60
+expect_msg ONLY / DROP 4
+expect rtset9 8

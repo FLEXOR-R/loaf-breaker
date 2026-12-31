@@ -359,3 +359,6 @@ hitsix                   # (.. one of the bank's sixth, the player's own breaks 
 keypics2                 # (a black key held, its picture: ARP, the kick's, the break's; LB_VIS)
 whitepic1                # (.. a white key's, on ARP, EFFECTS)
 rollseq                  # (BRK SEQ playing, a roll key takes its last hit, never the recording)
+dropread                 # (31 Dec 2026: what ROTATION and the header say, read back)
+dropsturn                # (31 Dec 2026: a chain's THEN DROP and the DROPS in rotation)
+droponly                 # (31 Dec 2026: ROTATION's SEL + REC, the box in hand alone, and back)

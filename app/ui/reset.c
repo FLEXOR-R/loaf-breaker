@@ -295,7 +295,7 @@ static void reset_all(void)
     chaos_push();
     kx2.sp_tag = SP_TAG2;
     drops_init();                        /* (0.9.58: DROP 1-8 all as the defaults, DROP 1 selected) */
-    memset(dx.dp, 0, sizeof dx.dp + sizeof dx.rt);
+    dx_drops_from(offsetof(dx_t, dp));
     mo_defaults();                       /* (0.9.85: no motion) */
     set2_defaults();                     /* (0.9.95: set2's, CHAOS+ too) */
     set2.news = NEWS_SAID;               /* (24 Dec 2026: as a new FM-1: no WHAT'S NEW) */

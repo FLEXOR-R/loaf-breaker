@@ -2918,7 +2918,7 @@ _Static_assert(sizeof(((motion_t *)0)->pat) == NPAT_ALL, "a motion for each patt
 #define RT_N 10u
 #define RT_KICK 4u
 #define RT_BRK 5u
-typedef struct { uint32_t m[RT_N]; uint8_t last[RT_N], ord; int8_t dv[4]; } drop_rt_t;
+typedef struct { uint32_t m[RT_N]; uint8_t last[RT_N]; int8_t dv[4]; uint8_t ord; } drop_rt_t;
 typedef struct {
     uint32_t magic;
     uint16_t b[NGRP][NPAT][6];           /* the snare's bars 3, 4, the hat's, the clap's */
@@ -2939,6 +2939,10 @@ typedef struct {
 } dx_t;
 static dx_t dx PLAT_POOL;
 #if LB_KM2
+static __attribute__((noinline)) void dx_drops_from(uint32_t at)   /* (DROP 1-8's EFFECT and all that came with it, or what may come alone: none) */
+{
+    memset((uint8_t *)&dx + at, 0, sizeof dx - at);
+}
 #define K2_TAG 0x5332324Bu               /* "K22S" */
 #define DX_OLD __builtin_offsetof(dx_t, tag)
 _Static_assert(sizeof dx <= PLAT_STORE_MAX, "a store object holds 3840 bytes");
@@ -4686,12 +4690,13 @@ static void un_swap(uint32_t a, uint32_t b)   /* (breaks a and b, one for the ot
     set.drop_brk = un_no(set.drop_brk, a + 1u, b + 1u);
     for (i = 0; i < NPAT_ALL; i++)
         kfxm.scb[i] = un_no(kfxm.scb[i], a + 1u, b + 1u);
-    for (i = 0; i < NDROPS; i++)
+    for (i = 0; i < NDROPS; i++) {
+        const uint32_t w = 1u << (a + 2u) | 1u << (b + 2u);
+        drop_rt_t *r = &dx.rt[i];
         steps.dm[i][2] = un_no(steps.dm[i][2], a + 1u, b + 1u);
-    for (i = 0; i < NDROPS; i++) {       /* (31 Dec 2026: a drop's chosen breaks, SAME and NEXT before them) */
-        uint32_t *m = &dx.rt[i].m[RT_BRK], x = (*m >> (a + 2u) ^ *m >> (b + 2u)) & 1u;
-        *m ^= x << (a + 2u) | x << (b + 2u);
-        dx.rt[i].last[RT_BRK] = un_no(dx.rt[i].last[RT_BRK], a + 3u, b + 3u);
+        if (r->m[RT_BRK] & w && ~r->m[RT_BRK] & w)   /* (31 Dec 2026: a drop's chosen breaks, SAME and NEXT before them) */
+            r->m[RT_BRK] ^= w;
+        r->last[RT_BRK] = un_no(r->last[RT_BRK], a + 3u, b + 3u);
     }
     for (i = 0; i < WK_NB; i++)
         kx2.sp[i] = (sp_t)((kx2.sp[i] & ~SP_BMASK) | un_no(kx2.sp[i] & SP_BMASK, a + 1u, b + 1u));
@@ -5552,10 +5557,8 @@ void app_init(void)
         {
             int n = lbs_load(OBJ_DX, &dx, sizeof dx);
 #if LB_KM2
-            if (n < (int)offsetof(dx_t, rt))
-                memset(dx.dp, 0, sizeof dx.dp);
             if (n < (int)sizeof dx)
-                memset(dx.rt, 0, sizeof dx.rt);
+                dx_drops_from(n < (int)offsetof(dx_t, rt) ? offsetof(dx_t, dp) : offsetof(dx_t, rt));
             if (n < (int)offsetof(dx_t, dp) || dx.magic != DX_MAGIC || dx.tag != K2_TAG) {
                 memset(&dx.tag, 0, DX_TAIL);   /* (22 Dec 2026: a save without MOTEUR 2: every kick as it was) */
                 dx.tag = K2_TAG;
@@ -6118,7 +6121,10 @@ static __attribute__((noinline)) void drop_rewind(void)   /* (the drop is next: 
 }
 /* (31 Dec 2026: a kick to play alone, DROP's ENTRY: in the first bar of the pattern playing, or of the drop's to come, or a white key's rhythm; none: the
  * drop plays whole, no silence) */
-static uint32_t in_kick(uint32_t next) { return kick_rhy || (kick_rmode != 1u && (next && drum_next_ok ? drum_next : drum_now)[DR_KICK][0]); }
+static uint32_t in_kick(uint32_t next)   /* (KIL, or KEYS ONLY: none either) */
+{
+    return kick_rhy || (kick_rmode != 1u && !(kick_hold && kil_what() != KIL_DRUMS) && (next && drum_next_ok ? drum_next : drum_now)[DR_KICK][0]);
+}
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     if (!MFX_NOSPK && app_spk_cut) {
@@ -6190,7 +6196,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             brk_sync(sync_n16, age);
     }
     while (n) {
-        uint32_t m = n < APP_BLOCK ? n : APP_BLOCK, i, ngev = 0u;
+        uint32_t m = n < APP_BLOCK ? n : APP_BLOCK, i, ngev = 0u, lim_at = ~0u;
 #if LB_BIG
         const uint32_t lb_at = total - n;   /* (this piece's place in the block, for the VST's outputs) */
         for (i = 0; i < m && lb_at + i < APP_BLOCK; i++)
@@ -6463,6 +6469,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                         drop_n++;
                         crash = MS_NOCRASH ? 0.0f : drop_gain;
                         b_fkd = 0u; in_left = b_in & 128u || in_kick(0u) ? b_in & 127u : 0u; in_brk = b_in >> 7; if (b_fxp >> PAD_TAPESTOP & 1u) tape0 = st.tape;
+                        if (in_left > 16u && !in_brk && !kick_rhy && !drum_now[DR_KICK][1])
+                            in_left = 16u;   /* (no kick in its second bar: one bar alone) */
+                        if (b_riser > 2.0f)
+                            lim_at = off[k];
                     } else if (build_len) {
                         uint32_t q4 = b_steps * 4u / build_len, div = q4 < 1u ? 4u : q4 < 2u ? 2u : 1u;
                         uint32_t sty = MS_NOSTYLES ? DS_SNARE : b_style, rem = !MS_NOCHAIN && !MS_NOLAND && ch_dm ? (uint16_t)(ch_dt - ab) : b_drop ? lp - lpos
@@ -7353,6 +7363,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                                           * sample; the same values) */
             uint32_t w = lw;
             for (i = 0; i < m; i++) {
+                if (i == lim_at)         /* (a drop out of a RISER over 200 %: its first kick whole, the noise held it 3 dB down) */
+                    e = 0.0f, g = 1.0f;
                 float al = brk_fabsf(l[i]), ar = brk_fabsf(r[i]);   /* (|l| and |r| by their sign bits, 17 Dec
                                           * 2026: lenv the same, -0 adding nothing and NaN never above it, as before;
                                           * as values, not a union, 18 Dec 2026: the FM-1's max then in registers, not

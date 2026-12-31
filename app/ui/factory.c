@@ -206,7 +206,7 @@ static void fact_drops(void)             /* DROP 1-8 (SPEC 4.3), eight that diff
     steps.dsel = 0u;                     /* (DROP 1 the one in hand) */
     steps.dtag = DM_TAG;
     dm_get(steps.dm[0]);
-    memset(dx.dp, 0, sizeof dx.dp + sizeof dx.rt);
+    dx_drops_from(offsetof(dx_t, dp));
     dx.dp[2][1] = 1u << 3;               /* (DROP 3's FAKE; DROP 7's VINYL for a beat, its ENTRY KICK 1 BAR) */
     dx.dp[6][0] = 1u, dx.dp[6][1] = 1u << 5;
     dx.dp[7][0] = DF_N, dx.dp[7][1] = 1u;   /* (DROP 8's EFFECT by chance, half a bar) */

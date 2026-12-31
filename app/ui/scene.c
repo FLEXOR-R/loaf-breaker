@@ -62,6 +62,8 @@ static uint8_t drop_left;                /* (brought by the drop come, for scene
 static void drop_word(int come)
 {
     drop_left = come ? (uint8_t)((drop_kpick || drop_akick() ? 1u : 0u) | (drop_bpick || rt_now(RT_BRK) ? 2u : 0u)) : 0u;
+    if (come && drop_kpick && rt_set(RT_KICK) >> drop_kpick & 1u)   /* (AGAIN: the kick the hand gave it) */
+        dx.rt[drop_sel()].last[RT_KICK] = (uint8_t)(drop_kpick + 1u);
     drop_tpick = drop_bpick = drop_b0 = 0u;
     drop_k0 = (uint8_t)(ks_now() + 1u);
 }

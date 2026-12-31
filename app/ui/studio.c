@@ -878,12 +878,12 @@ static int edx_vedit(uint32_t kind, uint32_t op, uint32_t a, uint32_t b, int32_t
     } else if (kind == 5u && op == 1u && a < SPT_CHANGE)   /* SPLIT: SPT_* a turned c */
         split_turn((int)a, c);
     else if (kind == 6u && op == 1u && a < 3u && b < 4u) {   /* DROP / BUILD / BUILD BRK: knob b of a turned c */
-        uint8_t was = ui.dp_part;
+        uint8_t was = ui.dp_part, l = rt_l, i = rt_i;
         ui.page = PG_TRACK;
         ui.tpage = 2u;
         ui.dp_part = (uint8_t)(a % 3u);
         knob_turn(EN_K1 + (int)b, c);
-        ui.dp_part = was;
+        ui.dp_part = was, rt_l = l, rt_i = i;
     } else if (kind == 6u && op == 2u)
         build_click();
     else if (kind == 7u) {               /* STEP: 1 the step a, 2 step a written b (0 REST, 1 LOOP, 2 + a slice; stopped),

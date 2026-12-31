@@ -625,7 +625,7 @@ static uint8_t lb_hw_sel;               /* (0.9.79: the VST's core: SELECT turne
 /* what SEL + ARP copies on the page shown (i 0), what SEL + REC clears there (1), in a word; 0: nothing */
 static const char *sel_own(uint32_t i)
 {
-    static const uint8_t W[DOORS][2] = {[D_KP] = {CT_KICK, 0}, [D_DR] = {CT_DRUM, 0}, [D_DP] = {CT_DROP, 0}, [D_SQ] = {CT_BAR, CT_ROW},
+    static const uint8_t W[DOORS][2] = {[D_KP] = {CT_KICK, 0}, [D_DR] = {CT_DRUM, 0}, [D_DP] = {CT_DROP, CT_OTHERS}, [D_SQ] = {CT_BAR, CT_ROW},
         [D_KQ] = {CT_BANK, CT_KEY}, [D_PL] = {CT_BP, CT_ROW}, [D_FX] = {0, CT_EFFECT}, [D_SP] = {0, CT_EFFECT},
 #if LB_MYK
         [D_MY] = {0, CT_KEY},
@@ -639,6 +639,8 @@ static const char *sel_own(uint32_t i)
     if (my_pf())                  /* (its PERFORM: nothing to clear) */
         return 0;
 #endif
+    if (i && d == D_DP && pg_part() < 4u)   /* (its ROTATION's alone) */
+        return 0;
     if (d == D_PL && pl_row() >= PL_MIX)   /* (28 Dec 2026: MIX: SEL + REC empties the whole pattern) */
         i = 0u;
     return CARD_THIS[!i || d != D_KP ? W[d][i] : r == R_KFX ? CT_EFFECT : r == R_KP + 5u ? CT_BAND : 0u];

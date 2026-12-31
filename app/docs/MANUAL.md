@@ -646,10 +646,12 @@ all its boxes. One box lit: always that one. Several: each drop draws one of the
 | K4 ORDER | **RANDOM**: every one of them once before one comes twice. **IN TURN**: one after the other. **AGAIN**: the last drop once more, the same roll, effect and kick |
 
 - **For three effects by chance**: turn EFFECT, go to ROTATION, K2 to the first, K3 IN, and so on. The card now reads RANDOM 3.
+- **Too many lit?** SEL + REC leaves the box in hand alone. The same again: the others are back.
 - **Back to one thing**: turn the card itself. Its last place, all the way right, is the rotation again, as you left it.
 - While it builds, the header names what was drawn, and SEL + PRESETS still picks another kick.
 - **You loved that drop?** ORDER on AGAIN, and SEL + ENV plays it again. To keep it: SEL + ARP, PRESETS to another DROP, SEL + ARP.
-- **DROPS**: put DROP 2 and DROP 5 in, SEL + ENV plays one or the other. PRESETS picks one as before; past DROP 8, the rotation again.
+- **DROPS**: put DROP 2 and DROP 5 in, SEL + ENV plays one or the other, a chain's THEN › DROP too. PRESETS picks one as before; past
+  DROP 8, the rotation again.
 - A card you never chose for has a set of its own to start with, the ones heard best; they are lit there too.
 
 On a new FM-1, DROP 8 is made of it.

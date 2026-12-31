@@ -1,0 +1,216 @@
+# DROP read again by five (31 Dec 2026, VERSION 45): what each found, once. K3 left on a box that is OUT changes nothing; an empty pattern that is IN can go
+# out; KICK turned to its chance in the build takes its turn, not the last one again; another DROP in hand and a STOP: the turn is given back; AGAIN follows
+# VARY's knobs and the kick a hand gave the drop; the header names what this drop draws alone; NO ROLL never with NONE; a chain's THEN DROP has the DROPS in turn
+wait 4500
+eight
+go DROP
+wait 60
+turn K1 -4 10
+turn K1 1 10
+turn K2 4 10
+turn K4 -6 10
+turn ALGO 1 10
+wait 60
+at DROP 1
+# PATTERN on P20, another group's: no box of the list is lit, OUT turned out changes nothing
+turn K1 -90 5
+turn K1 21 5
+wait 60
+card K1 PATTERN=P20
+turn ALGO 3 10
+wait 60
+card K1 LIST=PATTERN
+card K3 ROTATION=OUT
+turn K3 -1 10
+wait 60
+expect dafter 20
+# P12, nobody wrote it, picked on its card: it goes out, SAME
+turn ALGO -3 10
+turn K1 -8 10
+wait 60
+card K1 PATTERN=P12
+turn ALGO 3 10
+wait 60
+turn K2 -20 5
+turn K2 13 5
+wait 60
+card K2 PATTERN=P12
+card K3 ROTATION=IN
+turn K3 -1 10
+wait 60
+expect dafter 255
+expect rtset3 1
+# KICK: 6 and 9 IN TURN; 6 comes; KICK to SAME, a drop; back to its chance in the next build: 9
+turn K1 1 10
+wait 60
+card K1 LIST=KICK
+turn K2 -30 5
+turn K2 6 10
+turn K3 1 10
+turn K2 3 10
+turn K3 1 10
+turn K4 1 10
+expect rtset4 576
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 5000
+expect building 0
+expect kslot 5
+turn ALGO -3 10
+wait 60
+at DROP 1
+turn K2 -1 10
+wait 60
+turn K2 -30 5
+wait 60
+card K2 KICK=SAME
+press SEL
+tap ENV
+release SEL
+wait 200
+turn K2 30 5
+wait 100
+card K2 KICK=IN_TURN_2
+expect dbank 9
+wait 4500
+expect building 0
+expect kslot 8
+# 6 is announced, PRESETS to DROP 2, STOP: DROP 1's turn is given back, 6 comes at the next
+press SEL
+tap ENV
+release SEL
+wait 300
+expect dbank 6
+turn PRESET 1 10
+wait 200
+tap PLAY
+wait 300
+turn PRESET -1 10
+wait 100
+expect dbank 9
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+expect dbank 6
+wait 4500
+expect kslot 5
+# a hand's kick for the drop, one of those lit: AGAIN brings that one
+press SEL
+tap ENV
+release SEL
+wait 1000
+expect dbank 9
+press SEL
+turn PRESET -3 10
+release SEL
+wait 4500
+expect kslot 5
+turn ALGO 3 10
+wait 60
+turn K4 1 10
+wait 60
+expect_msg THE LAST DROP / AGAIN
+card K4 ORDER=AGAIN
+press SEL
+tap ENV
+release SEL
+wait 300
+expect dbank 6
+wait 4500
+expect kslot 5
+# VARY PITCH on AGAIN: the same at each drop, another once its knob has turned
+turn ALGO -2 10
+wait 60
+at DROP 2
+turn K3 20 10
+wait 60
+card K3 VARY_PITCH=100%
+press SEL
+tap ENV
+release SEL
+wait 5000
+expect dvk 6
+expect dpm >1115,<871
+turn K3 -19 10
+wait 60
+card K3 VARY_PITCH=5%
+press SEL
+tap ENV
+release SEL
+wait 5000
+expect dv0 >-6
+expect dv0 <6
+tap PLAY
+wait 300
+# the header: EFFECT by chance named, NOTHING and ENTRY not; an EFFECT put by chance in the build isn't, nothing was drawn for it
+turn ALGO 1 10
+wait 60
+at DROP 3
+turn K1 30 5
+turn K4 9 10
+wait 60
+card K1 EFFECT=AGAIN
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 1000
+texts
+wait 600
+expect_no_text ALL
+tap PLAY
+wait 300
+turn K1 -30 5
+turn ALGO 1 10
+wait 60
+turn K4 -1 10
+turn K4 -1 10
+wait 60
+card K4 ORDER=RANDOM
+tap PLAY
+wait 300
+press SEL
+tap ENV
+release SEL
+wait 300
+turn ALGO -1 10
+turn K1 30 5
+wait 100
+card K1 EFFECT=RANDOM_12
+expect dfxp 0
+expect dfxo 0
+wait 600
+texts
+wait 700
+expect_no_text VINYL
+tap PLAY
+wait 300
+# NO ROLL with HIGH-PASS or NONE by chance: never NONE
+turn ALGO -3 10
+wait 60
+at DROP 0
+turn K3 -9 10
+turn ALGO 4 10
+wait 60
+turn K1 -9 10
+turn K1 1 10
+wait 60
+card K1 LIST=SWEEP
+turn K2 9 10
+turn K3 1 10
+wait 60
+expect rtset1 5
+turn K1 -1 10
+turn K2 -20 5
+turn K3 1 10
+wait 60
+expect rtset0 17
+lits 1 200
+expect litnone 0

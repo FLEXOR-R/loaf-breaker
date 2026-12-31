@@ -1,0 +1,77 @@
+# THE DROPS IN ROTATION, a chain's too (31 Dec 2026, VERSION 45): DROP 1 and DROP 2 IN TURN; C1 and C2 both THEN DROP, no hand on it: one, then the other;
+# SEL + ENV goes on with the turn. At 150 BPM a pattern is 3.2 s
+wait 4500
+press SEL
+wait 40
+turn SELECT -20 5
+release SEL
+wait 60
+expect tempo10 1500
+eight
+go DROP
+wait 60
+turn K1 -4 10
+turn K1 1 10
+turn PRESET 1 10
+turn K1 -4 10
+turn K1 1 10
+turn PRESET -1 10
+turn ALGO -1 10
+wait 60
+turn K1 9 10
+wait 60
+card K1 LIST=DROPS
+turn K2 -9 10
+turn K3 1 10
+turn K2 1 10
+turn K3 1 10
+turn K4 1 10
+wait 60
+card K4 ORDER=IN_TURN
+expect rtset9 3
+go CHAIN
+wait 200
+card K1 CHAIN=C1
+turn K4 -1 10
+wait 60
+card K4 THEN=DROP
+turn K1 1 10
+turn K4 5 10
+wait 60
+card K4 THEN=DROP
+turn K1 -1 10
+wait 60
+tap HOME
+wait 300
+turn PRESET -2 10
+wait 300
+tap PLAY
+wait 200
+expect chrun 0
+expect dsel 0
+wait 7000
+expect dsel 0
+expect building 0
+wait 5200
+expect building 1
+expect dsel 0
+expect rtlast9 1
+wait 1500
+expect building 0
+expect chrun 1
+expect dsel 1
+wait 11200
+expect building 1
+expect dsel 1
+wait 1500
+expect building 0
+expect chrun 0
+expect dsel 0
+# a hand's: the one the chain was about to have, not the one after
+press SEL
+tap ENV
+release SEL
+wait 100
+expect dsel 0
+tap PLAY
+wait 300

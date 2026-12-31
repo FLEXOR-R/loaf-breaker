@@ -201,7 +201,7 @@ wait 100
 card K1 BARS=1
 card K2 ROLL=RANDOM_9
 card K3 SWEEP=RANDOM_3
-card K4 GAP=RANDOM_3
+card K4 GAP=RANDOM_4
 turn ALGO 1 10
 wait 100
 card K1 PATTERN=NEXT:_P2

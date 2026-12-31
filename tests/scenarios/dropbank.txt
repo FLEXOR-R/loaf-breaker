@@ -199,7 +199,7 @@ turn K4 9 10
 wait 60
 card K2 ROLL=IN_TURN_5
 card K3 SWEEP=IN_TURN_3
-card K4 GAP=IN_TURN_3
+card K4 GAP=IN_TURN_4
 turn ALGO 1 10
 turn K1 99 10
 turn K3 30 10
