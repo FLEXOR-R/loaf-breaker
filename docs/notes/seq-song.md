@@ -25,6 +25,9 @@
     out of a RISER over 200 % with no SWEEP nor GAP the last limiter held the drop's first kick 3 dB down: it forgets the noise there (`lim_at`; measured: the same level as without a RISER, to 0.1 dB); a turn of K3 that changes nothing writes nothing.
     DUB held by a build is 8 to 14 dB under the sound over ALL OF IT, hardly there over 1/2 BAR: it wants a long LENGTH.
   - *Room*: `dp2()`, `dm11()`, one row of words (`WORD`, `W_AT`), `rt_now` and `rt_draw` one function, the cards' bytes by a table: 1,016 B less, the same sound and screen. The BLACK as it goes out: 581,236 B of 581,564, 328 left: the next thing of any size needs room made first.
+  - *The VST's BREAK list* (31 Dec 2026, asked by the VST's session, `LB_BIG` alone; the FM-1's code is the same to the byte, preprocessed): its library has more breaks than a list has boxes, so `kfxm.rtb[29]` says which break each box after
+    SAME and NEXT is, `kfxm.rtd` which ones an untouched list draws; the VST's core fills both (`rt_bigs`, `rt_place`, `rt_bit`, `rt_all`, `un_swap`, drop_word). On the FM-1 a box is the break of its number: a save that goes from one to the other has its BREAK
+    bits (`dx.rt[].m[RT_BRK]`, `last`) to translate, the VST's affair.
   - *Left, to offer only if it is asked*: the next drop shown and dealt again before SEL + ENV (524 B); ENTRY in half time; triplet rolls. The Studio shows BUILD, AFTER, SOUND; EFFECT and ROTATION are the FM-1's alone.
 - **DROP HAS SIX PARTS: EFFECT, BANK AND VARY** (29 Dec 2026, VERSION 43; FLEXOR: "cherche aussi une bonne façon d'améliorer le système de drop. je veux pouvoir régler des paramètres aléatoires ou mettre plusieurs kicks possibles dans une
   banque pour avoir des kicks nouveaux mais choisis a chaque drop, il faudrait intégrer ça de façon digeste, garder le coeur mais tout améliorer et pousser plus loin. aussi les effets et les possibilités des drops, inspire toi de ce qui se fait

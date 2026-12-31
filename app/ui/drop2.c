@@ -60,8 +60,12 @@ static uint32_t dp_n(uint32_t q) { return q == Q_BRK ? n_breaks + 2u : DP_MAX[q]
 static uint32_t rt_n(uint32_t q)         /* (a list's boxes; PATTERN's: SAME, NEXT, the group playing's sixteen) */
 {
 #if LB_BIG
-    if (q == Q_BRK && n_breaks > 29u)    /* (the VST's library: its first 29 breaks) */
-        return 31u;
+    if (q == Q_BRK) {                    /* (the VST: SAME, NEXT, then the breaks of its table) */
+        uint32_t i = sizeof kfxm.rtb;
+        while (i && !kfxm.rtb[i - 1u])
+            i--;
+        return i + 2u;
+    }
 #endif
     return q == Q_PAT ? NPAT + 2u : dp_n(q);
 }
@@ -150,9 +154,25 @@ static void dp_put(uint32_t q, uint32_t v)
     }
     *p = (uint8_t)((*p & m) | v);
 }
+#if LB_BIG
+static uint32_t rt_bigs(uint32_t v)      /* (its table: the bit of the place v, 0 not in it; 0: all those there) */
+{
+    uint32_t i, m = 0u;
+    for (i = 0; i < sizeof kfxm.rtb; i++)
+        if (kfxm.rtb[i] && kfxm.rtb[i] <= n_breaks && (!v || kfxm.rtb[i] + 1u == v))
+            m |= 4u << i;
+    return m;
+}
+static uint32_t rt_place(uint32_t q, uint32_t i) { return q == Q_PAT && i > 1u ? i + set.pgrp % NGRP * NPAT : q == Q_BRK && i > 1u && i < 31u ? kfxm.rtb[i - 2u] + 1u : i; }
+#else
 static uint32_t rt_place(uint32_t q, uint32_t i) { return q == Q_PAT && i > 1u ? i + set.pgrp % NGRP * NPAT : i; }   /* (a box's place on its card) */
+#endif
 static uint32_t rt_bit(uint32_t q, uint32_t v)   /* (a place's bit in its list, 0 not there) */
 {
+#if LB_BIG
+    if (q == Q_BRK && v > 1u)
+        return rt_bigs(v);
+#endif
     if (q == Q_PAT && v > 1u) {
         v -= set.pgrp % NGRP * NPAT;
         if (v < 2u)
@@ -176,7 +196,11 @@ static uint32_t nth_bit(uint32_t m, uint32_t n)
     return i;
 }
 static uint32_t bits_of(uint32_t m) { uint32_t n = 0u; for (; m; m &= m - 1u) n++; return n; }
+#if LB_BIG
+static uint32_t rt_all(uint32_t q) { return q == Q_PAT ? rt_wrote() : q == Q_BRK ? 3u | rt_bigs(0u) : (1u << rt_n(q)) - 1u; }
+#else
 static uint32_t rt_all(uint32_t q) { return q == Q_PAT ? rt_wrote() : (1u << rt_n(q)) - 1u; }
+#endif
 static uint32_t rt_set(uint32_t l)       /* what may come, a bit each: the card's one, or those put in; none ever put in: what its RANDOM drew before */
 {
     /* (SWEEP all; GAP 1/16 to 1/2 BAR; the patterns written; the twenty kicks; the breaks; ENTRY; DROPS) */
@@ -198,6 +222,10 @@ static uint32_t rt_set(uint32_t l)       /* what may come, a bit each: the card'
         return 0x87D5Eu;
     if (l == L_KEEP)                     /* (what the GAP kept, with a FAKE and without) */
         return 0x11u << (*dm11() & 3u);
+#if LB_BIG
+    if (l == L_BRK)
+        all &= kfxm.rtd;
+#endif
     m = (uint32_t)DEF[l] & all;
     return m ? m : 1u;                   /* (PATTERN, none written: SAME) */
 }
@@ -541,6 +569,10 @@ static void drop2_list(void)
     for (i = 0; i < n; i++) {
         int32_t x = 4 + (int32_t)(i % nc) * bw, y = 22 + (int32_t)(i / nc) * h;
         const uint32_t in = s >> i & 1u, v = rt_place(q, i);
+#if LB_BIG
+        if (q == Q_BRK && !(rt_all(q) >> i & 1u))
+            continue;                    /* (a place of the table with no break) */
+#endif
         t[0] = 0;
         dp_text(q, v, t);
         box_in(x, y, bw - 2, h - 3, t, !in ? C_BLOCK : s & (s - 1u) && last == v + 1u ? C_AMB : C_HI, in ? C_BLACK : w >> i & 1u ? C_GRAY : C_DIM, 0u);

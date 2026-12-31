@@ -3219,6 +3219,11 @@ typedef struct {
     uint8_t o2k[16];                     /* (27 Dec 2026, VERSION 28) EFFECTS 2's K3, 1 + its place (dsp/ovl2.h), 0: the two bits it had (ui/ovl2.c). An
                                           * older object: none; a firmware before it keeps none, and plays those two bits, the nearest of its four */
 #endif
+#if LB_BIG
+    uint8_t rtb[29];                     /* (31 Dec 2026, VERSION 45) the VST alone: the breaks (+ 1, 0 none) the boxes of a drop's BREAK are, after SAME and NEXT: 29 at
+                                          * most, of the whole library, the same for the eight drops (ui/drop2.c rt_place). Which: the VST's core writes them */
+    uint32_t rtd;                        /* (those a drop on RANDOM draws from while nobody chose: the FM-1's own; an older object: none yet) */
+#endif
 } kfxm_t;
 #define KFXM_SPL offsetof(kfxm_t, spg)
 #define KFXM_OLD offsetof(kfxm_t, bchn)
@@ -4694,12 +4699,20 @@ static void un_swap(uint32_t a, uint32_t b)   /* (breaks a and b, one for the ot
         const uint32_t w = 1u << (a + 2u) | 1u << (b + 2u);
         drop_rt_t *r = &dx.rt[i];
         steps.dm[i][2] = un_no(steps.dm[i][2], a + 1u, b + 1u);
+#if LB_BIG
+        (void)w;                         /* (the boxes stay: their breaks' numbers, kfxm.rtb, below) */
+#else
         if (r->m[RT_BRK] & w && ~r->m[RT_BRK] & w)   /* (31 Dec 2026: a drop's chosen breaks, SAME and NEXT before them) */
             r->m[RT_BRK] ^= w;
+#endif
         r->last[RT_BRK] = un_no(r->last[RT_BRK], a + 3u, b + 3u);
     }
     for (i = 0; i < WK_NB; i++)
         kx2.sp[i] = (sp_t)((kx2.sp[i] & ~SP_BMASK) | un_no(kx2.sp[i] & SP_BMASK, a + 1u, b + 1u));
+#if LB_BIG
+    for (i = 0; i < sizeof kfxm.rtb; i++)
+        kfxm.rtb[i] = un_no(kfxm.rtb[i], a + 1u, b + 1u);
+#endif
     un_two(kx2.sp, sizeof kx2.sp[0], a, b);
     un_two(kx2.wk, sizeof kx2.wk[0], a, b);
     un_two(kx2.wks, sizeof kx2.wks[0], a, b);
