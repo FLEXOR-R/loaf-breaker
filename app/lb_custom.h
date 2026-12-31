@@ -6,27 +6,27 @@
  * and the CUSTOM read each other's. A plain header: the engine (dsp/) includes it too */
 #pragma once
 #ifndef LB_CUSTOM
-#define LB_CUSTOM 0
+#define LB_CUSTOM 1
 #endif
 #ifndef LB_CUSTOM_SPLASH                 /* (the CUSTOM with the start picture kept: FLEXOR, 14 Dec 2026, on his choosing page) */
-#define LB_CUSTOM_SPLASH 0
+#define LB_CUSTOM_SPLASH 1
 #endif
 #ifndef LB_CUSTOM_SFX                    /* (SCREEN FX kept in the CUSTOM: FLEXOR, 14 Dec 2026, "remet les screen fx") */
-#define LB_CUSTOM_SFX 0
+#define LB_CUSTOM_SFX 1
 #endif
 #ifndef LB_CUSTOM_VINYL                  /* (VINYL BREAK's picture kept: 0, the CUSTOM without it, FLEXOR, 14 Dec 2026) */
-#define LB_CUSTOM_VINYL 0
+#define LB_CUSTOM_VINYL 1
 #endif
 #ifndef LB_CUSTOM_METRO                  /* (SYSTEM › MIDI's page of 0.9.83, TAP, BPM FINE kept: 0, the CUSTOM without them, FLEXOR, 14 Dec 2026) */
 #define LB_CUSTOM_METRO 0
 #endif
 #ifndef LB_CUSTOM_STUDIO                 /* (the Studio's link kept: 19 Dec 2026, FLEXOR: "remets dans les customs le lien avec le
                                           * studio"; it hides what the CUSTOM leaves out, told by ED_INFO's last bytes) */
-#define LB_CUSTOM_STUDIO 0
+#define LB_CUSTOM_STUDIO 1
 #endif
 #ifndef LB_CUSTOM_DRUMS                  /* (the snare, hat, clap back, and their LABs' pages, which the public one hides: 26 Dec 2026,
                                           * FLEXOR: "remettre les drums, donc vraiment le drum lab et tout le bordel ... dans la version custom") */
-#define LB_CUSTOM_DRUMS 0
+#define LB_CUSTOM_DRUMS 1
 #endif
 #ifndef LB_KICKER                       /* (18 Dec 2026, FLEXOR: LOAF KICKER, his kick machine: LB_CUSTOM 1 too, the drums,
                                           * the WT tables and MOTION put back, the break out; perso/kicker) */
@@ -90,7 +90,7 @@
 #ifndef LB_FX2                           /* (26 Dec 2026, FLEXOR: "Et pourquoi pas faire une deuxième page de [ARP FX] si on trouve des trucs qui sont
                                           * pertinents") ARP's second sixteen, tab EFFECTS 2: the list dsp/ovl2.h, a line an effect. The CUSTOM BLACK's
                                           * alone (tools/custom_commit.py): at 0 the image is byte for byte the one without it */
-#define LB_FX2 LB_BIGX
+#define LB_FX2 1
 #endif
 #ifndef LB_VIS                           /* (27 Dec 2026, FLEXOR: "rajouter des visuels sur les effets de touche noires quand c'est pertinent") a picture for
                                           * the black keys held that had none (ui/pads.c fx_bar). Every firmware's since 28 Dec 2026 (FLEXOR's page to
